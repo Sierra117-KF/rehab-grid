@@ -80,7 +80,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 - **Flexible Image Import**: Local file upload, drag and drop (JPEG / PNG / GIF / WebP, up to 20 MB), or direct clipboard paste (`Ctrl+V` / `Cmd+V`), with automatic client-side compression
 - **Image Editor Modal**: Full or per-panel horizontal flip, 90° rotation, 5:3 cropping, and arrow/circle/rectangle annotations (saves as a new image while keeping the original intact)
 
-### Print Styling & PDF Generation
+### Print Styling, PDF & PowerPoint Export
 
 - **Customizable Print Design**:
   - Theme colors (6 print-friendly presets + custom color picker / hex input)
@@ -89,6 +89,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 - **Sheet Header & Adherence Checklists**: Optional date field (blank line or print date), handwritten patient name box (no patient name input stored), weekly or monthly adherence check tables, and automatic multi-page numbering
 - **A4 Page Fit Guide**: Real-time estimated page count and page-break indicators directly inside the editor
 - **Non-Blocking Client-Side PDF**: Embedded local Japanese fonts (Noto Sans JP) rendered inside a Web Worker; precached by the Service Worker so PDF export works even offline
+- **Editable PowerPoint (.pptx) Export**: From the "Download" menu, export a landscape A4 deck with one exercise per slide regardless of the grid setting. Text is never truncated and uses Yu Gothic; images, precaution boxes, and adherence tables (native tables) stay fully editable in PowerPoint for finishing touches such as facility logos, arrows, or multi-slide handouts (generated in the browser, nothing is uploaded)
 
 ### Personal Libraries, Storage & Backup
 
@@ -101,7 +102,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 ## Security, Privacy & Regulatory Positioning
 
 > [!IMPORTANT]
-> Rehab-Grid runs **100% locally on your device**. No user inputs, images, or generated PDFs are ever transmitted to external servers. No analytics (such as Google Analytics) or cookies are used.
+> Rehab-Grid runs **100% locally on your device**. No user inputs, images, or generated PDF / PowerPoint files are ever transmitted to external servers. No analytics (such as Google Analytics) or cookies are used.
 
 ### Data Storage & Technical Safeguards
 
@@ -166,7 +167,7 @@ When used in healthcare settings, responsibility for managing created data and p
 | Desktop & Monorepo | Tauri 2 (Windows / Rust), Turborepo 2, pnpm 11 |
 | State, Storage & Validation | Zustand 5, Dexie 4 (IndexedDB), Zod 4, DOMPurify |
 | Components & Interaction | shadcn/ui + Radix UI, Lucide React, @dnd-kit, Sonner |
-| PDF, Images & Archives | @react-pdf/renderer 4 (Web Worker), browser-image-compression, JSZip |
+| PDF, PowerPoint, Images & Archives | @react-pdf/renderer 4 (Web Worker), PptxGenJS 4, browser-image-compression, JSZip |
 | Testing & Quality | Vitest 4, Testing Library (jsdom), Vitest Browser (Playwright), ESLint 9 (`strictTypeChecked`) |
 
 ### Architecture Overview
@@ -174,7 +175,7 @@ When used in healthcare settings, responsibility for managing created data and p
 ```mermaid
 flowchart TB
     subgraph UI["UI Layer (@rehab-grid/pages, @rehab-grid/ui)"]
-        Header["EditorHeader<br/>(My Sheets / Design / Templates / I/O / PDF)"]
+        Header["EditorHeader<br/>(My Sheets / Design / Templates / I/O / PDF・PowerPoint)"]
         Editor["TrainingPage"]
         subgraph Panels["3-Column Layout"]
             ImageLib["ImageLibraryPanel<br/>(Search / Samples / Uploads)"]

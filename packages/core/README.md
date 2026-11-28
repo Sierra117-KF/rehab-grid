@@ -100,6 +100,7 @@ packages/core/
 │   │   ├── constants/      # 定数定義（13モジュール）
 │   │   ├── db/             # IndexedDB（Dexie）
 │   │   ├── pdf/            # PDF ドキュメント要素の組み立て（layout/metrics はメインスレッド共用）
+│   │   ├── pptx/           # PowerPoint（.pptx）スライドの組み立て（pptxgenjs は動的 import）
 │   │   ├── schemas/        # Zod スキーマ
 │   │   ├── store/          # Zustand ストア
 │   │   ├── templates/      # テンプレートメタデータ
@@ -321,6 +322,7 @@ const safeText = sanitizeText(userInput);
 | `messages.ts` | UI メッセージ（140 以上） |
 | `modal.ts` | `SECURITY_DISCLAIMER_EXPIRY_MS` |
 | `pdf.ts` | `PDF_PAGE_SIZE`, `PDF_MARGINS`, `PDF_FONT_FAMILY`, `PDF_COLORS` |
+| `pptx.ts` | `PPTX_FONT_FAMILY`（游ゴシック）, `PPTX_LANG`, `PPTX_SLIDE_SIZE_A4_LANDSCAPE`, `PPTX_RIGHT_COLUMN_SCALES`, `PPTX_MIME_TYPE` |
 | `precautions.ts` | `PRECAUTION_SNIPPETS`, `PRECAUTION_SNIPPET_CATEGORIES` |
 | `sampleImages.ts` | `SAMPLE_IMAGES`, `getSampleImagePath()`, `getSampleThumbnailPath()`（一覧用サムネイル）, `isSampleImage()` |
 | `shared.ts` | `LAYOUT_COLUMNS`, `FONT_SIZES`, `LABELS`, `TEXT_LIMITS` |
@@ -379,10 +381,12 @@ type TemplateMetadata = {
 | `download.ts` | `downloadBlob()`, `downloadJSON()` | ファイルダウンロード |
 | `editor.ts` | `reorderEditorItems()`, `getDosageBadgeLayout()` | エディタ並び替え・バッジレイアウト計算 |
 | `export.ts` | `exportToJSON()`, `exportToZIP()`, `importProject()` | プロジェクトのエクスポート・インポート |
+| `exportImages.ts` | `collectExportImageBlobs()` | PDF・PowerPoint 出力で使う画像 Blob の収集（IndexedDB・サンプル画像） |
 | `externalLink.ts` | `isAllowedExternalUrl()` | 外部リンク検証 |
 | `image.ts` | `processAndSaveImage()`, `isValidImageBlob()`, `partitionImageIds()` | 画像処理・検証 |
 | `imageEdit.ts` | `loadImageEditSource()`, `applyOrientation()`, `drawEditedImage()`, `createEditedImageBlob()`, `saveEditedImage()` | 画像編集（反転・回転・トリミング・注釈）。座標計算は純粋関数 |
 | `pdf.ts` | `calculatePdfCardWidth()`, `truncateToLines()`, `preparePdfGenerationData()` | PDF レイアウト計算・生成データ準備 |
+| `pptx.ts` | `preparePptxGenerationData()`, `generatePptxFilename()` | PowerPoint 生成データ準備（画像を JPEG/PNG と寸法に変換）・ファイル名 |
 | `project.ts` | `applyImportResult()` | インポート／テンプレート結果を指定 ID で IndexedDB に保存（ストアへの反映は `openImportResult`） |
 | `search.ts` | `normalizeSearchText()`, `matchesSearchQuery()` | 表記揺れを吸収したキーワード検索 |
 | `storage.ts` | `requestPersistentStorage()`, `readLocalStorage()`, `writeLocalStorage()` | ストレージ永続化の要求・例外を出さない localStorage 読み書き |
@@ -537,6 +541,7 @@ lib/pdf/
 ├── header.ts     # createHeader（タイトル・日付欄・氏名欄。1ページ目のみ。スライドは全ページ）
 ├── footer.ts     # createFooter（2ページ以上のときのページ番号。fixed で全ページに描画）
 ├── checkTable.ts # 自主トレ実施チェック表（1週間はカードの後ろ（スライドはヘッダー付きの別ページ）、1か月は A4 横の別ページ）
+├── colors.ts     # getPdfCardColors（カードの配色。PowerPoint 出力と共用のため react-pdf に依存しない）
 ├── metrics.ts    # 画像サイズ・フォントサイズ・文字幅による折り返しと切り詰め・スライドのカード寸法と説明／注意点の行数（getPdfSlideCardSize / getPdfSlideColumns / getSlideTextLines）の計算
 ├── layout.ts     # estimatePdfLayout（A4 ページ収容の見積もり：ページ数と各ページの先頭のカード。スライドは 1 カード 1 ページ）
 └── styles.ts     # StyleSheet 定義
@@ -572,6 +577,36 @@ const blob = data ? await generatePdf(data) : null;
 
 ---
 
+## lib/pptx/ - PowerPoint 出力
+
+`pptxgenjs` で編集できる `.pptx` をメインスレッドで生成する（10 枚＋画像でも軽量なため Worker は使わない）。`pptxgenjs` は `generatePptx` の中で動的 import し、初期表示のバンドルに含めない。レイアウト設定に関わらず PDF のスライド形式（A4 横・1 スライド 1 運動）と同じページ構成で出力する。
+
+```
+lib/pptx/
+├── index.ts      # generatePptx を export
+├── document.ts   # generatePptx（スライドサイズ定義・テーマフォント・全スライドとページ番号の組み立て・Blob 化）
+├── layout.ts     # PptxGenJS 非依存の純粋関数（ptToInches / toPptxHex / fitImageRect / computePptxSlideGeometry / computePptxRightColumnLayout）
+├── card.ts       # 運動カードスライド（外枠・番号バッジ・画像・用量・説明・注意点ボックス）
+├── header.ts     # ヘッダー（左寄せタイトル・右寄せの日付欄／氏名欄・下線）
+├── checkTable.ts # 実施チェック表（ネイティブ表。1 か月表はセル余白を最小化）
+└── text.ts       # 全テキスト共通の書式（游ゴシック・lang="ja-JP"）
+```
+
+- 寸法は `lib/pdf/metrics.ts` の `getPdfSlideCardSize(contentSize?)` / `getPdfSlideColumns(cardSize?)` を共有する（スライドサイズは `PptxGenerationOptions.slideSize` で差し替え可能。既定は A4 横）
+- 説明・注意点は切り詰めず、右の列に収まらないときだけ `PPTX_RIGHT_COLUMN_SCALES`（1.0〜0.72）で文字を縮小する
+- 実ファイルの構造は `tests/lib/pptx/document.test.ts` で JSZip 展開して検証している
+
+```typescript
+import { generatePptx } from "@rehab-grid/core/lib/pptx";
+import { downloadBlob } from "@rehab-grid/core/utils/download";
+import { generatePptxFilename, preparePptxGenerationData } from "@rehab-grid/core/utils/pptx";
+
+const data = await preparePptxGenerationData(items, meta, settings);
+if (data) downloadBlob(await generatePptx(data), generatePptxFilename(meta.title));
+```
+
+---
+
 ## 外部依存ライブラリ
 
 | ライブラリ | バージョン | 用途 |
@@ -584,6 +619,7 @@ const blob = data ? await generatePdf(data) : null;
 | @tauri-apps/api | 2.11.1 | Tauri ランタイム検出・連携 |
 | browser-image-compression | 2.0.2 | 画像圧縮 |
 | jszip | 3.10.1 | ZIP 生成・展開 |
+| pptxgenjs | 4.0.1 | PowerPoint（.pptx）生成（動的 import） |
 | dompurify | 3.4.17 | XSS 対策 |
 | nanoid | 5.1.16 | 一意 ID 生成 |
 | lucide-react | 0.563.0 | アイコン |
@@ -622,6 +658,9 @@ tests/
 │   │   ├── layout.test.ts
 │   │   ├── metrics.test.ts
 │   │   └── pdfTestUtils.ts
+│   ├── pptx/
+│   │   ├── document.test.ts  # 実 .pptx を JSZip で展開して XML を検証
+│   │   └── layout.test.ts
 │   ├── schemas/
 │   │   ├── project.test.ts
 │   │   └── sanitize.test.ts
@@ -642,6 +681,7 @@ tests/
 │   ├── image.test.ts
 │   ├── imageEdit.test.ts
 │   ├── pdf.test.ts
+│   ├── pptx.test.ts
 │   ├── project.test.ts
 │   ├── search.test.ts
 │   ├── storage.test.ts

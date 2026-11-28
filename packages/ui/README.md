@@ -38,7 +38,7 @@ packages/ui/
 │   │   │   │   ├── ExportMenu.tsx
 │   │   │   │   ├── ImportConfirmDialog.tsx
 │   │   │   │   ├── MobileEditorMenu.tsx
-│   │   │   │   ├── PdfMenu.tsx
+│   │   │   │   ├── OutputMenu.tsx
 │   │   │   │   └── ProjectInfo.tsx
 │   │   │   ├── ImageLibraryPanel/  # 画像ライブラリ
 │   │   │   │   ├── index.tsx
@@ -145,7 +145,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | コンポーネント | 説明 | サブコンポーネント |
 |--------------|------|------------------|
 | `Canvas` | @dnd-kit統合ドラッグ&ドロップグリッド（インライン編集・A4収容ガイド・用量自動縮小対応） | `AutoFitText`, `CardDosages`, `CardImage`, `CardPrecautions`, `CardTitle`, `EmptyState`, `InlineEditInput`, `PageEstimateBadge`, `SheetSummary`, `SlideCardBody`, `SortableCard`, `VerticalCardBody` |
-| `EditorHeader` | エクスポート/インポート/PDF出力メニュー | `ExportMenu`, `ImportConfirmDialog`, `PdfMenu`, `ProjectInfo`, `MobileEditorMenu` |
+| `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー | `ExportMenu`, `ImportConfirmDialog`, `OutputMenu`, `ProjectInfo`, `MobileEditorMenu` |
 | `ImageLibraryPanel` | 画像アップロード・管理・検索・一括削除（他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDropzone`, `ImageSearchInput`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |
 | `DesignSettingsDialog` | デザイン設定（レイアウト（1〜4列・スライド）・用紙の向き・プリセット・テーマカラー・印刷の色・文字サイズ・カード番号・用量ラベル・PDF のヘッダーと実施チェック表）。開閉と初期セクションは `useModalStore` | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `DosageLabelSettings`, `SheetSettings` |
 | `ImageEditModal` | カード画像の編集（左右反転・90°回転・5:3 トリミング・矢印/丸/四角の注釈） | - |
@@ -173,7 +173,7 @@ import { Canvas } from "@rehab-grid/ui";
 
 #### EditorHeader
 
-エディタ上部のツールバー。プロジェクト管理、エクスポート、PDF出力機能を提供。
+エディタ上部のツールバー。プロジェクト管理、エクスポート、PDF・PowerPoint 出力機能を提供。右上の「ダウンロード」（`OutputMenu`）から PDF プレビュー／PDF ダウンロード／PowerPoint ダウンロードを選ぶ。
 
 ```typescript
 import { EditorHeader } from "@rehab-grid/ui";
@@ -244,6 +244,8 @@ import { DisclaimerModalProvider, SecurityDisclaimerModal } from "@rehab-grid/ui
 ### PDF出力について
 
 PDF の描画はこのパッケージには含まれません。ドキュメント要素の組み立ては `@rehab-grid/core` の `lib/pdf/`（`buildPdfDocument`）、生成は `pdf.worker.ts`（Web Worker）で行い、UI からは `usePdfWorker` フック経由で呼び出します。
+
+PowerPoint（`.pptx`）も同様に `@rehab-grid/core` 側で生成します。UI は `preparePptxGenerationData`（`utils/pptx`）→ `generatePptx`（`lib/pptx`）→ `downloadBlob` の順に呼ぶだけです（`pptxgenjs` は `generatePptx` 内で動的 import され、このパッケージからは直接参照しません）。
 
 ---
 
