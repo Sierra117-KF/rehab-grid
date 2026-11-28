@@ -289,7 +289,7 @@ export const OPEN_AS_NEW_PROJECT_LABEL = "新しい指導箋で開く";
 export const OVERWRITE_CURRENT_PROJECT_LABEL = "現在の指導箋に上書き";
 
 // PDF出力関連メッセージ
-/** PDF出力対象がない場合のエラーメッセージ */
+/** 出力対象のカードがない場合のエラーメッセージ（PDF・PowerPoint 共通） */
 export const PDF_NO_CARDS_ERROR = "出力するカードがありません";
 
 /** PDF生成中のメッセージ */
@@ -300,6 +300,16 @@ export const PDF_DOWNLOAD_SUCCESS = "PDF をダウンロードしました";
 
 /** PDF生成失敗メッセージ */
 export const PDF_GENERATE_FAILED = "PDF 生成に失敗しました";
+
+// PowerPoint出力関連メッセージ
+/** PowerPoint生成中のメッセージ */
+export const PPTX_GENERATING_MESSAGE = "PowerPoint を生成しています...";
+
+/** PowerPointダウンロード成功メッセージ */
+export const PPTX_DOWNLOAD_SUCCESS = "PowerPoint をダウンロードしました";
+
+/** PowerPoint生成失敗メッセージ */
+export const PPTX_GENERATE_FAILED = "PowerPoint 生成に失敗しました";
 
 /** Workerエラー時のデフォルトメッセージ */
 export const WORKER_ERROR_MESSAGE = "Worker でエラーが発生しました";
@@ -325,6 +335,25 @@ export const PDF_PREVIEW_FULLSCREEN_TOOLTIP = "フルスクリーン";
 
 /** PDFプレビュー生成中メッセージ */
 export const PDF_PREVIEW_GENERATING = "プレビューを生成中...";
+
+// ヘッダー右上の出力メニュー（PDF・PowerPoint）のラベル
+/** 出力メニューボタンのラベル */
+export const OUTPUT_MENU_LABEL = "ダウンロード";
+
+/** 出力メニューボタンのツールチップ・アクセシブルネーム（表示中のラベルを先頭に含める：WCAG 2.5.3） */
+export const OUTPUT_MENU_TOOLTIP = "ダウンロード（PDF・PowerPoint）";
+
+/** 出力メニューの PDF プレビュー項目のラベル */
+export const OUTPUT_PDF_PREVIEW_LABEL = "PDFプレビュー";
+
+/** 出力メニューの PDF ダウンロード項目のラベル */
+export const OUTPUT_PDF_DOWNLOAD_LABEL = "PDFダウンロード";
+
+/** 出力メニューの PowerPoint ダウンロード項目のラベル */
+export const OUTPUT_PPTX_DOWNLOAD_LABEL = "PowerPointダウンロード";
+
+/** 出力メニューの PowerPoint ダウンロード項目に添える補足テキスト */
+export const OUTPUT_PPTX_DOWNLOAD_DESCRIPTION = "編集できるスライド形式（.pptx）";
 
 // 共通ボタンラベル
 /** キャンセルボタンのラベル */
@@ -723,11 +752,12 @@ export const createDosageLabelInputLabel = (defaultLabel: string): string =>
   `「${defaultLabel}」の欄`;
 
 /** デザイン設定ダイアログのヘッダー・チェック表セクションの見出し */
-export const DESIGN_SETTINGS_SHEET_HEADING = "ヘッダー・チェック表（PDF）";
+export const DESIGN_SETTINGS_SHEET_HEADING =
+  "ヘッダー・チェック表（PDF・PowerPoint）";
 
 /** ヘッダー・チェック表セクションの説明 */
 export const DESIGN_SETTINGS_SHEET_DESCRIPTION =
-  "PDF の1ページ目の先頭に出す項目と、自主トレ実施チェック表を設定します（キャンバスには表示されません）";
+  "PDF・PowerPoint に出力するヘッダー項目と、自主トレ実施チェック表を設定します（キャンバスには表示されません）";
 
 /** 氏名欄の表示切り替えのラベル */
 export const PATIENT_NAME_BOX_TOGGLE_LABEL =
@@ -744,7 +774,7 @@ export const CHECK_TABLE_DESCRIPTION =
   "1週間：カードの後ろに追加／1か月：A4横の別ページに追加（月と日付は手書き）";
 
 /** キャンバス上部のヘッダー・チェック表の要約の見出し */
-export const SHEET_SUMMARY_LABEL = "PDFのみ";
+export const SHEET_SUMMARY_LABEL = "出力時のみ";
 
 /** 要約：ヘッダー */
 export const SHEET_SUMMARY_HEADER_LABEL = "ヘッダー";
@@ -765,8 +795,7 @@ export const SHEET_SUMMARY_DATE_BLANK = "日付欄";
 export const SHEET_SUMMARY_DATE_PRINTED = "出力日";
 
 /** 要約ボタンの説明（クリックで設定を開く） */
-export const SHEET_SUMMARY_BUTTON_LABEL =
-  "PDFのヘッダー・チェック表の設定を開く";
+export const SHEET_SUMMARY_BUTTON_LABEL = "ヘッダー・チェック表の設定を開く";
 
 /**
  * キャンバス上部の A4 ページ数の目安

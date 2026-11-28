@@ -387,7 +387,7 @@ export function DesignSettingsDialog({
             />
           </SettingsSection>
 
-          {/* ヘッダー・チェック表（PDF） */}
+          {/* ヘッダー・チェック表（PDF・PowerPoint） */}
           <SettingsSection
             headingId={sheetHeadingId}
             heading={DESIGN_SETTINGS_SHEET_HEADING}

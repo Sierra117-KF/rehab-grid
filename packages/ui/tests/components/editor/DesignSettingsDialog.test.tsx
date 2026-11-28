@@ -439,7 +439,7 @@ describe("DesignSettingsDialog", () => {
     });
   });
 
-  describe("ヘッダー・チェック表（PDF）", () => {
+  describe("ヘッダー・チェック表（PDF・PowerPoint）", () => {
     const defaultHeader = resolveProjectSettings(undefined).header;
 
     it("氏名欄のチェックを外すと showPatientNameBox: false のヘッダーが渡される", async () => {

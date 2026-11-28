@@ -81,6 +81,6 @@ export type ModalState = {
 /**
  * デザイン設定ダイアログのセクション（開いたときにそこまでスクロールする）
  *
- * - sheet: ヘッダー・チェック表（PDF）
+ * - sheet: ヘッダー・チェック表（PDF・PowerPoint）
  */
 export type DesignSettingsSection = "sheet";
