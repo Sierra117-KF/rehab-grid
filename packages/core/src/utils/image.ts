@@ -307,14 +307,25 @@ export async function convertBlobToPdfSupportedDataUrl(
 export async function convertBlobToImageAsset(
   blob: Blob
 ): Promise<PptxImageAsset | null> {
-  const dataUrl = await convertBlobToPdfSupportedDataUrl(blob);
-  if (dataUrl === null || dataUrl === "") return null;
-
   try {
-    const bitmap = await createImageBitmap(blob);
-    const { width, height } = bitmap;
-    bitmap.close();
-    return { dataUrl, width, height };
+    // 既に JPEG/PNG の場合は寸法取得と data URL 変換を行う
+    if (PDF_SUPPORTED_TYPES.some((type) => type === blob.type)) {
+      const bitmap = await createImageBitmap(blob);
+      const { width, height } = bitmap;
+      bitmap.close();
+      if (width <= 0 || height <= 0) return null;
+
+      const dataUrl = await blobToDataUrl(blob);
+      if (dataUrl === "") return null;
+      return { dataUrl, width, height };
+    }
+
+    // WebP/GIF 等は 1 回のデコードで寸法取得と JPEG 再エンコードを同時に行う
+    const asset = await reencodeToJpegAsset(blob);
+    if (asset.width <= 0 || asset.height <= 0 || asset.dataUrl === "") {
+      return null;
+    }
+    return asset;
   } catch {
     return null;
   }
@@ -340,61 +351,80 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 /**
- * 画像BlobをJPEG形式のdata URLに再エンコード
+ * 画像BlobをJPEG形式のdata URLと元画像の寸法に再エンコード
  *
  * createImageBitmap + OffscreenCanvas（または通常のCanvas）を使用
+ *
+ * @param blob - 変換する画像Blob
+ * @returns JPEG形式のdata URLと元画像の幅・高さ
+ */
+async function reencodeToJpegAsset(blob: Blob): Promise<PptxImageAsset> {
+  // Blobから画像ビットマップを作成
+  const imageBitmap = await createImageBitmap(blob);
+
+  try {
+    const { width, height } = imageBitmap;
+
+    // OffscreenCanvasが使用可能な場合は使用（Worker対応）
+    if (typeof OffscreenCanvas !== "undefined") {
+      const canvas = new OffscreenCanvas(width, height);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        throw new Error("OffscreenCanvas 2D contextの取得に失敗しました");
+      }
+
+      // 背景を白で塗りつぶし（透過部分対策）
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(imageBitmap, 0, 0);
+
+      // JPEGにエンコードしてBlobを取得
+      const jpegBlob = await canvas.convertToBlob({
+        type: "image/jpeg",
+        quality: JPEG_QUALITY,
+      });
+
+      return { dataUrl: await blobToDataUrl(jpegBlob), width, height };
+    }
+
+    // フォールバック: 通常のCanvas（メインスレッドのみ）
+    if (typeof document !== "undefined") {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        throw new Error("Canvas 2D contextの取得に失敗しました");
+      }
+
+      // 背景を白で塗りつぶし（透過部分対策）
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(imageBitmap, 0, 0);
+
+      // JPEGにエンコードしてdata URLを取得
+      return {
+        dataUrl: canvas.toDataURL("image/jpeg", JPEG_QUALITY),
+        width,
+        height,
+      };
+    }
+
+    throw new Error("Canvas APIが利用できません");
+  } finally {
+    imageBitmap.close();
+  }
+}
+
+/**
+ * 画像BlobをJPEG形式のdata URLに再エンコード
  *
  * @param blob - 変換する画像Blob
  * @returns JPEG形式のdata URL
  */
 async function reencodeToJpegDataUrl(blob: Blob): Promise<string> {
-  // Blobから画像ビットマップを作成
-  const imageBitmap = await createImageBitmap(blob);
-
-  const { width, height } = imageBitmap;
-
-  // OffscreenCanvasが使用可能な場合は使用（Worker対応）
-  if (typeof OffscreenCanvas !== "undefined") {
-    const canvas = new OffscreenCanvas(width, height);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      throw new Error("OffscreenCanvas 2D contextの取得に失敗しました");
-    }
-
-    // 背景を白で塗りつぶし（透過部分対策）
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(imageBitmap, 0, 0);
-
-    // JPEGにエンコードしてBlobを取得
-    const jpegBlob = await canvas.convertToBlob({
-      type: "image/jpeg",
-      quality: JPEG_QUALITY,
-    });
-
-    return blobToDataUrl(jpegBlob);
-  }
-
-  // フォールバック: 通常のCanvas（メインスレッドのみ）
-  if (typeof document !== "undefined") {
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      throw new Error("Canvas 2D contextの取得に失敗しました");
-    }
-
-    // 背景を白で塗りつぶし（透過部分対策）
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(imageBitmap, 0, 0);
-
-    // JPEGにエンコードしてdata URLを取得
-    return canvas.toDataURL("image/jpeg", JPEG_QUALITY);
-  }
-
-  throw new Error("Canvas APIが利用できません");
+  const { dataUrl } = await reencodeToJpegAsset(blob);
+  return dataUrl;
 }
 
 // ============================================================================

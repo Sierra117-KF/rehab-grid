@@ -12,6 +12,7 @@ import {
   PDF_COLORS,
   PDF_DEFAULT_LINE_HEIGHT,
   PDF_LABELS,
+  TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import {
   type CheckTableType,
@@ -140,11 +141,16 @@ export function addPptxCheckTable(
     fontSize: columnLabelFontSize,
     align: "center",
   };
-  // 運動名は切り詰めない（2 行になっても行の高さに収まる）
+  // 運動名は切り詰めない（上限文字数なら 2 行になっても行の高さに収まる）
   const nameCellOptions: PptxGenJS.TableCellProps = {
     fontSize: PDF_CHECK_TABLE.nameFontSize,
     align: "left",
     margin: cellMargin(PDF_CHECK_TABLE.cellPaddingHorizontal),
+  };
+  // PowerPoint 上でチェック欄に「○」を入力したときも綺麗に収まるよう中央揃え・9pt を指定する
+  const checkCellOptions: PptxGenJS.TableCellProps = {
+    fontSize: PDF_CHECK_TABLE.nameFontSize,
+    align: "center",
   };
 
   const rows: PptxGenJS.TableRow[] = [
@@ -156,8 +162,11 @@ export function addPptxCheckTable(
       ...columnLabels.map((label) => createCell(label, headerCellOptions)),
     ],
     ...items.map((item) => [
-      createCell(item.title.trim() || LABELS.untitledExercise, nameCellOptions),
-      ...columnLabels.map(() => createCell("")),
+      createCell(
+        item.title.trim().slice(0, TEXT_LIMITS.title) || LABELS.untitledExercise,
+        nameCellOptions
+      ),
+      ...columnLabels.map(() => createCell("", checkCellOptions)),
     ]),
   ];
 

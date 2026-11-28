@@ -135,9 +135,13 @@ function addTitleRow(
     titleX += badgeSize + PDF_SPACING.cardNumberGap;
   }
 
-  slide.addText(title.slice(0, TEXT_LIMITS.title) || LABELS.untitledExercise, {
+  slide.addText(title, {
     ...PPTX_BASE_TEXT_OPTIONS,
-    ...toInchRect({ ...titleRow, x: titleX, w: titleRow.x + titleRow.w - titleX }),
+    ...toInchRect({
+      ...titleRow,
+      x: titleX,
+      w: Math.max(0, titleRow.x + titleRow.w - titleX),
+    }),
     fontSize: titleFontSize,
     bold: true,
     color: toPptxHex(PDF_COLORS.textPrimary),
@@ -297,6 +301,24 @@ function addPrecautionBox(
   colors: PdfCardColors
 ): void {
   const lastIndex = layout.lines.length - 1;
+  // 注意点は 1 件ずつ別の段落にする（1 件の中に改行がある場合は、先頭行だけに項目間の余白を付ける）
+  const precautionRuns: PptxGenJS.TextProps[] = layout.lines.flatMap(
+    (line, index) => {
+      const subLines = line.split("\n");
+      const lastSubIndex = subLines.length - 1;
+      return subLines.map((subLine, subIndex) => ({
+        text: subLine,
+        options: {
+          fontSize: layout.textFontSize,
+          color: toPptxHex(colors.precautionText),
+          ...(index > 0 && subIndex === 0
+            ? { paraSpaceBefore: layout.itemGap }
+            : {}),
+          breakLine: index < lastIndex || subIndex < lastSubIndex,
+        },
+      }));
+    }
+  );
   const runs: PptxGenJS.TextProps[] = [
     {
       text: LABELS.precautionTitle,
@@ -309,16 +331,7 @@ function addPrecautionBox(
         breakLine: true,
       },
     },
-    // 注意点は 1 件ずつ別の段落にする（最後の 1 件の後ろには改行を入れない）
-    ...layout.lines.map((line, index) => ({
-      text: line,
-      options: {
-        fontSize: layout.textFontSize,
-        color: toPptxHex(colors.precautionText),
-        ...(index > 0 ? { paraSpaceBefore: layout.itemGap } : {}),
-        breakLine: index < lastIndex,
-      },
-    })),
+    ...precautionRuns,
   ];
 
   slide.addText(runs, {
@@ -379,10 +392,13 @@ export function addPptxCard(
     },
   });
 
+  const displayTitle =
+    item.title.trim().slice(0, TEXT_LIMITS.title) || LABELS.untitledExercise;
+
   addTitleRow(
     slide,
     geometry.titleRow,
-    item.title,
+    displayTitle,
     showCardNumbers ? cardNumber : null,
     colors.cardNumberBackground
   );
@@ -398,7 +414,7 @@ export function addPptxCard(
     w: leftColumn.w,
     h: imageHeight,
   };
-  addImage(slide, imageBox, image, item.title || LABELS.untitledExercise);
+  addImage(slide, imageBox, image, displayTitle);
   if (dosageRows.length > 0) {
     addDosages(
       slide,
@@ -421,7 +437,7 @@ export function addPptxCard(
     printColorMode
   );
   if (rightLayout.description) {
-    slide.addText(item.description.slice(0, TEXT_LIMITS.description), {
+    slide.addText(rightLayout.description.text, {
       ...PPTX_BASE_TEXT_OPTIONS,
       ...toInchRect(rightLayout.description.rect),
       fontSize: rightLayout.description.fontSize,

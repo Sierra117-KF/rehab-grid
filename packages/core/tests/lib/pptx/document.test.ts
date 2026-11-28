@@ -30,6 +30,14 @@ const PNG_IMAGE: PptxImageAsset = {
   height: 1,
 };
 
+/** 1×1 の JPEG 画像 */
+const JPEG_IMAGE: PptxImageAsset = {
+  dataUrl:
+    "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+  width: 1,
+  height: 1,
+};
+
 /** 出力日（日付欄を「出力日を印字」にしたときに使う） */
 const OUTPUT_DATE = new Date(2026, 10, 28);
 
@@ -250,6 +258,22 @@ describe("generatePptx", () => {
         ]);
       });
     });
+
+    it("注意点の中に改行があっても、項目間の余白（spcBef）は各項目の先頭行だけに付ける", async () => {
+      const item = createTestItem({
+        precautions: [
+          { id: "p1", value: "1件目" },
+          { id: "p2", value: "2件目1行目\n2件目2行目" },
+        ],
+      });
+      const { slides } = await generateAndExtract(createData([item]));
+      const paragraphs = extractParagraphs(slides[0] ?? "");
+      const secondHead = paragraphs.find((p) => p.includes("2件目1行目"));
+      const secondTail = paragraphs.find((p) => p.includes("2件目2行目"));
+
+      expect(secondHead).toContain('<a:spcBef><a:spcPts val="200"/></a:spcBef>');
+      expect(secondTail).not.toContain("<a:spcBef>");
+    });
   });
 
   describe("カードの中身", () => {
@@ -320,23 +344,35 @@ describe("generatePptx", () => {
       expect(adjValues.some((value) => Math.abs(value - 1738) <= 2)).toBeTruthy();
     });
 
-    it("画像は ppt/media に格納し、画像なしのカードもエラーなく作る", async () => {
+    it("空白のみの運動名は「無題の運動」として表示する", async () => {
+      const { slides } = await generateAndExtract(
+        createData([createTestItem({ title: "   " })])
+      );
+
+      expect(extractTexts(slides[0] ?? "")).toContain("無題の運動");
+    });
+
+    it("画像は ppt/media に格納し（PNG・JPEG 両対応）、画像なしのカードもエラーなく作る", async () => {
       const items = [
         createTestItem({ id: "a", order: 0, imageSource: "img1" }),
-        createTestItem({ id: "b", order: 1, imageSource: "" }),
-        createTestItem({ id: "c", order: 2, imageSource: "missing" }),
+        createTestItem({ id: "b", order: 1, imageSource: "img2" }),
+        createTestItem({ id: "c", order: 2, imageSource: "" }),
+        createTestItem({ id: "d", order: 3, imageSource: "missing" }),
       ];
       const { zip, slides } = await generateAndExtract(
-        createData(items, {}, { img1: PNG_IMAGE })
+        createData(items, {}, { img1: PNG_IMAGE, img2: JPEG_IMAGE })
       );
 
       const mediaFiles = Object.values(zip.files).filter(
         (file) => file.name.startsWith("ppt/media/") && !file.dir
       );
-      expect(mediaFiles).toHaveLength(1);
+      expect(mediaFiles).toHaveLength(2);
+      expect(mediaFiles.some((file) => file.name.endsWith(".png"))).toBeTruthy();
+      expect(mediaFiles.some((file) => file.name.endsWith(".jpeg"))).toBeTruthy();
       expect(countMatches(slides[0] ?? "", /<p:pic>/g)).toBe(1);
-      expect(countMatches(slides[1] ?? "", /<p:pic>/g)).toBe(0);
+      expect(countMatches(slides[1] ?? "", /<p:pic>/g)).toBe(1);
       expect(countMatches(slides[2] ?? "", /<p:pic>/g)).toBe(0);
+      expect(countMatches(slides[3] ?? "", /<p:pic>/g)).toBe(0);
     });
 
     it("画像は縦横比を保って枠の中央に置く", async () => {
@@ -374,9 +410,11 @@ describe("generatePptx", () => {
       expect(colorXml).toContain('<a:srgbClr val="3B82F6"');
       expect(monoXml).not.toContain('<a:srgbClr val="3B82F6"');
       expect(monoXml).toContain('<a:srgbClr val="64748B"');
-      // 注意点：カラーはアンバーの塗り、白黒は濃い枠線
+      // 注意点：カラーはアンバーの塗り・内側余白 10pt（127000 EMU）、白黒は濃い枠線・内側余白 11pt（139700 EMU）
       expect(colorXml).toContain('<a:srgbClr val="FEF3C7"');
+      expect(colorXml).toContain('lIns="127000"');
       expect(monoXml).toContain('<a:srgbClr val="334155"');
+      expect(monoXml).toContain('lIns="139700"');
     });
   });
 
@@ -439,6 +477,32 @@ describe("generatePptx", () => {
       // 運動名のセルは左右 4pt = 50800 EMU
       const nameCell = /<a:t>スクワット<\/a:t>[\s\S]*?<a:tcPr([^>]*)>/.exec(xml);
       expect(nameCell?.[1]).toContain('marL="50800"');
+      // チェック欄の空セルは 9pt・中央揃え・ja-JP（PowerPoint 上で「○」を打ちやすい書式）
+      const emptyCells = Array.from(
+        xml.matchAll(/<a:tc>(?:(?!<a:t>)[\s\S])*?<\/a:tc>/g),
+        (m) => m[0]
+      );
+      expect(emptyCells.length).toBeGreaterThan(0);
+      expect(
+        emptyCells.every(
+          (cell) =>
+            cell.includes('algn="ctr"') &&
+            cell.includes('lang="ja-JP"') &&
+            cell.includes('sz="900"')
+        )
+      ).toBeTruthy();
+    });
+
+    it("チェック表の見出し行はカラーで薄グレー、白黒で白背景にする", async () => {
+      const { slides: colorSlides } = await generateAndExtract(
+        createData(items, { checkTable: "weekly", printColorMode: "color" })
+      );
+      const { slides: monoSlides } = await generateAndExtract(
+        createData(items, { checkTable: "weekly", printColorMode: "monochrome" })
+      );
+
+      expect(colorSlides.at(-1)).toContain('<a:srgbClr val="F1F5F9"/>');
+      expect(monoSlides.at(-1)).not.toContain('<a:srgbClr val="F1F5F9"/>');
     });
   });
 });

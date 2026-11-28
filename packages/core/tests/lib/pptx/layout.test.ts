@@ -81,8 +81,11 @@ describe("fitImageRect", () => {
     }
   );
 
-  it("寸法が 0 の画像は枠をそのまま返す", () => {
+  it("寸法が 0 や非有限の画像は枠をそのまま返す", () => {
     expect(fitImageRect(box, 0, 100)).toEqual(box);
+    expect(fitImageRect(box, -10, 100)).toEqual(box);
+    expect(fitImageRect(box, Number.NaN, 100)).toEqual(box);
+    expect(fitImageRect(box, Number.POSITIVE_INFINITY, 100)).toEqual(box);
   });
 });
 
@@ -277,5 +280,35 @@ describe("computePptxRightColumnLayout", () => {
 
     expect(layout.description).toBeNull();
     expect(layout.precautions).toBeNull();
+  });
+
+  it("CRLF（\\r\\n）を LF に正規化して説明と注意点の高さを見積もる", () => {
+    const lfLayout = computePptxRightColumnLayout(
+      {
+        description: "1行目\n2行目",
+        precautions: precautions(["注意1\n続き"]),
+      },
+      rightColumn,
+      "color"
+    );
+    const crlfLayout = computePptxRightColumnLayout(
+      {
+        description: "1行目\r\n2行目",
+        precautions: precautions(["注意1\r\n続き"]),
+      },
+      rightColumn,
+      "color"
+    );
+
+    expect(crlfLayout.description?.text).toBe("1行目\n2行目");
+    expect(crlfLayout.description?.rect.h).toBeCloseTo(
+      lfLayout.description?.rect.h ?? 0,
+      6
+    );
+    expect(crlfLayout.precautions?.lines).toEqual(["• 注意1\n続き"]);
+    expect(crlfLayout.precautions?.rect.h).toBeCloseTo(
+      lfLayout.precautions?.rect.h ?? 0,
+      6
+    );
   });
 });

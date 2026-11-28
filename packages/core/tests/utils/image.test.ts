@@ -572,6 +572,49 @@ describe("convertBlobToImageAsset", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it("WebP は 1 回のデコードで JPEG data URL と寸法を取得し、ビットマップを閉じる", async () => {
+    const close = vi.fn();
+    const mockCreateBitmap = vi
+      .fn()
+      .mockResolvedValue({ width: 800, height: 600, close });
+    globalThis.createImageBitmap = mockCreateBitmap;
+    const originalOffscreenCanvas = globalThis.OffscreenCanvas;
+    const drawImage = vi.fn();
+    const fillRect = vi.fn();
+    const jpegBlob = new Blob(["jpeg-bytes"], { type: "image/jpeg" });
+    globalThis.OffscreenCanvas = vi.fn(function MockOffscreenCanvas() {
+      return {
+        getContext: () => ({ fillStyle: "", fillRect, drawImage }),
+        convertToBlob: async () => Promise.resolve(jpegBlob),
+      };
+    }) as unknown as typeof OffscreenCanvas;
+
+    try {
+      const webpBlob = new Blob(["webp-data"], { type: "image/webp" });
+      const result = await convertBlobToImageAsset(webpBlob);
+
+      expect(result?.dataUrl).toMatch(/^data:image\/jpeg;base64,/);
+      expect(result?.width).toBe(800);
+      expect(result?.height).toBe(600);
+      expect(mockCreateBitmap).toHaveBeenCalledOnce();
+      expect(close).toHaveBeenCalledOnce();
+    } finally {
+      globalThis.OffscreenCanvas = originalOffscreenCanvas;
+    }
+  });
+
+  it("幅または高さが 0 の画像は null を返す", async () => {
+    const close = vi.fn();
+    globalThis.createImageBitmap = vi
+      .fn()
+      .mockResolvedValue({ width: 0, height: 480, close });
+
+    const pngBlob = new Blob(["png-data"], { type: "image/png" });
+
+    await expect(convertBlobToImageAsset(pngBlob)).resolves.toBeNull();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
   it("寸法を取得できない場合は null を返す", async () => {
     globalThis.createImageBitmap = vi
       .fn()

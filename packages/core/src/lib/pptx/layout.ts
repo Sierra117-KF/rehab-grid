@@ -87,7 +87,14 @@ export function fitImageRect(
   naturalWidth: number,
   naturalHeight: number
 ): PptxRect {
-  if (naturalWidth <= 0 || naturalHeight <= 0) return box;
+  if (
+    !Number.isFinite(naturalWidth) ||
+    !Number.isFinite(naturalHeight) ||
+    naturalWidth <= 0 ||
+    naturalHeight <= 0
+  ) {
+    return box;
+  }
   const scale = Math.min(box.w / naturalWidth, box.h / naturalHeight);
   const w = naturalWidth * scale;
   const h = naturalHeight * scale;
@@ -196,6 +203,8 @@ export function computePptxSlideGeometry(
 export type PptxDescriptionLayout = {
   /** テキストボックスの矩形（ポイント単位） */
   rect: PptxRect;
+  /** 出力する説明文（改行コード正規化・最大文字数制限済み） */
+  text: string;
   /** フォントサイズ（ポイント） */
   fontSize: number;
   /** 行間（ポイント固定指定） */
@@ -272,8 +281,12 @@ export function computePptxRightColumnLayout(
   rightColumn: PptxRect,
   printColorMode: PrintColorMode
 ): PptxRightColumnLayout {
-  const description = item.description.slice(0, TEXT_LIMITS.description);
-  const lines = (item.precautions ?? []).map((p) => toPdfPrecautionLine(p.value));
+  const description = item.description
+    .replace(/\r\n?/g, "\n")
+    .slice(0, TEXT_LIMITS.description);
+  const lines = (item.precautions ?? []).map((p) =>
+    toPdfPrecautionLine(p.value.replace(/\r\n?/g, "\n"))
+  );
   const hasDescription = description !== "";
   const hasPrecautions = lines.length > 0;
 
@@ -364,6 +377,7 @@ export function computePptxRightColumnLayout(
             w: rightColumn.w,
             h: result.descriptionHeight,
           },
+          text: description,
           fontSize: sizes.descriptionFontSize,
           lineSpacing: sizes.descriptionLineSpacing,
         }
