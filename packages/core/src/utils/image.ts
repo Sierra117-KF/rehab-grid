@@ -14,6 +14,7 @@ import {
   isSampleImage,
   MAX_FILE_SIZE,
 } from "@rehab-grid/core/lib/constants";
+import { type PptxImageAsset } from "@rehab-grid/core/types";
 import imageCompression from "browser-image-compression";
 
 /** 圧縮後の長辺最大サイズ（px）。画像編集の出力サイズにも使う */
@@ -289,6 +290,32 @@ export async function convertBlobToPdfSupportedDataUrl(
     return await reencodeToJpegDataUrl(blob);
   } catch {
     // 変換失敗時はnullを返す
+    return null;
+  }
+}
+
+/**
+ * Blob を PowerPoint に埋め込む画像（JPEG/PNG の data URL ＋元画像の寸法）に変換
+ *
+ * @remarks
+ * PowerPoint 2016 / 2019 は WebP を表示できないため、PDF と同じく JPEG/PNG に変換する。
+ * PptxGenJS は元画像の寸法を測らないため、縦横比を保って配置できるよう寸法も取得する。
+ *
+ * @param blob - 変換する画像Blob
+ * @returns 画像（data URL と幅・高さ）。変換・寸法の取得に失敗した場合はnull
+ */
+export async function convertBlobToImageAsset(
+  blob: Blob
+): Promise<PptxImageAsset | null> {
+  const dataUrl = await convertBlobToPdfSupportedDataUrl(blob);
+  if (dataUrl === null || dataUrl === "") return null;
+
+  try {
+    const bitmap = await createImageBitmap(blob);
+    const { width, height } = bitmap;
+    bitmap.close();
+    return { dataUrl, width, height };
+  } catch {
     return null;
   }
 }

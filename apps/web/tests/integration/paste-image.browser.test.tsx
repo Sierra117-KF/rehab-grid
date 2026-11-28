@@ -115,6 +115,7 @@ vi.mock("@rehab-grid/core/utils/image", () => ({
   getFileNameWithoutExtension: vi.fn((name: string) => name.replace(/\.[^.]+$/, "")),
   getDisplayFileName: vi.fn((name: string) => name),
   convertBlobToPdfSupportedDataUrl: vi.fn(async () => Promise.resolve("")),
+  convertBlobToImageAsset: vi.fn(async () => Promise.resolve(null)),
   partitionImageIds: vi.fn(() => ({ userImageIds: [], sampleImageIds: [] })),
   fetchSampleImageBlobs: vi.fn(async () => Promise.resolve(new Map())),
   detectImageMimeType: vi.fn(async () => Promise.resolve("image/png")),

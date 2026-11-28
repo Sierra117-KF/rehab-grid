@@ -5,6 +5,7 @@ import {
 } from "@rehab-grid/core/lib/constants";
 import {
   compressImage,
+  convertBlobToImageAsset,
   convertBlobToPdfSupportedDataUrl,
   fetchSampleImageBlobs,
   filterImageFiles,
@@ -538,6 +539,56 @@ describe("convertBlobToPdfSupportedDataUrl", () => {
 
       expect(result).toBeNull();
     });
+  });
+});
+
+// ============================================================================
+// convertBlobToImageAsset
+// ============================================================================
+
+describe("convertBlobToImageAsset", () => {
+  let originalCreateImageBitmap: typeof globalThis.createImageBitmap;
+
+  beforeEach(() => {
+    originalCreateImageBitmap = globalThis.createImageBitmap;
+  });
+
+  afterEach(() => {
+    globalThis.createImageBitmap = originalCreateImageBitmap;
+  });
+
+  it("JPEG/PNG の data URL と元画像の幅・高さを返す", async () => {
+    const close = vi.fn();
+    globalThis.createImageBitmap = vi
+      .fn()
+      .mockResolvedValue({ width: 640, height: 480, close });
+
+    const pngBlob = new Blob(["png-data"], { type: "image/png" });
+    const result = await convertBlobToImageAsset(pngBlob);
+
+    expect(result?.dataUrl).toMatch(/^data:image\/png;base64,/);
+    expect(result?.width).toBe(640);
+    expect(result?.height).toBe(480);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("寸法を取得できない場合は null を返す", async () => {
+    globalThis.createImageBitmap = vi
+      .fn()
+      .mockRejectedValue(new Error("Invalid image"));
+
+    const jpegBlob = new Blob(["broken"], { type: "image/jpeg" });
+
+    await expect(convertBlobToImageAsset(jpegBlob)).resolves.toBeNull();
+  });
+
+  it("JPEG/PNG に変換できない場合は null を返す", async () => {
+    // @ts-expect-error - createImageBitmapを意図的にundefinedに設定
+    globalThis.createImageBitmap = undefined;
+
+    const webpBlob = new Blob(["webp-data"], { type: "image/webp" });
+
+    await expect(convertBlobToImageAsset(webpBlob)).resolves.toBeNull();
   });
 });
 

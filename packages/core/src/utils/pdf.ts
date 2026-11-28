@@ -7,7 +7,6 @@ import {
   LAYOUT_COLUMNS,
   PDF_GRID_GAP,
 } from "@rehab-grid/core/lib/constants";
-import { db } from "@rehab-grid/core/lib/db";
 import {
   type EditorItem,
   type LayoutType,
@@ -18,11 +17,8 @@ import {
 } from "@rehab-grid/core/types";
 
 import { getDateString } from "./date";
-import {
-  convertBlobToPdfSupportedDataUrl,
-  fetchSampleImageBlobs,
-  partitionImageIds,
-} from "./image";
+import { collectExportImageBlobs } from "./exportImages";
+import { convertBlobToPdfSupportedDataUrl } from "./image";
 
 /**
  * レイアウトタイプと用紙の向きの設定に応じたPDFカード幅を計算
@@ -120,35 +116,9 @@ export async function preparePdfGenerationData(
     return null;
   }
 
-  // 使用されている画像IDを取得
-  const imageIds = items
-    .map((item) => item.imageSource)
-    .filter((id): id is string => id !== "");
-
-  // サンプル画像と取り込み画像を分離
-  const { sampleIds, dbImageIds } = partitionImageIds(imageIds);
-
   const imagesMap: Record<string, string> = {};
-
-  // IndexedDBから取り込み画像を取得してBase64に変換
-  if (dbImageIds.length > 0) {
-    const imageRecords = await db.images
-      .where("id")
-      .anyOf(dbImageIds)
-      .toArray();
-
-    for (const record of imageRecords) {
-      // BlobをPDF対応形式のdata URLに変換（WebP/GIF等はJPEGに再エンコード）
-      const dataUrl = await convertBlobToPdfSupportedDataUrl(record.blob);
-      if (dataUrl !== null && dataUrl !== "") {
-        imagesMap[record.id] = dataUrl;
-      }
-    }
-  }
-
-  // サンプル画像をfetchで取得してBase64に変換
-  const sampleImages = await fetchSampleImageBlobs(sampleIds);
-  for (const [id, blob] of sampleImages) {
+  for (const [id, blob] of await collectExportImageBlobs(items)) {
+    // BlobをPDF対応形式のdata URLに変換（WebP/GIF等はJPEGに再エンコード）
     const dataUrl = await convertBlobToPdfSupportedDataUrl(blob);
     if (dataUrl !== null && dataUrl !== "") {
       imagesMap[id] = dataUrl;
@@ -161,6 +131,21 @@ export async function preparePdfGenerationData(
     items,
     images: imagesMap,
   };
+}
+
+/**
+ * ページ番号の文字列を作る（PDF・PowerPoint 共通）
+ *
+ * @param pageNumber - 現在のページ番号（1 始まり）
+ * @param totalPages - 総ページ数
+ * @returns 「1 / 2」形式の文字列（1 ページだけのときは空文字）
+ */
+export function formatPageNumber(
+  pageNumber: number,
+  totalPages: number
+): string {
+  if (totalPages <= 1) return "";
+  return `${String(pageNumber)} / ${String(totalPages)}`;
 }
 
 /**

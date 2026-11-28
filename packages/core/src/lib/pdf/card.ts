@@ -5,11 +5,7 @@
 import { Image, Text, View } from "@react-pdf/renderer";
 import {
   CARD_NUMBER_BADGE_RATIO,
-  DOSAGE_DIVIDER_OPACITY,
   LABELS,
-  MONOCHROME_COLORS,
-  PDF_COLORS,
-  PDF_DOSAGE_COLORS,
   PDF_HALF_WIDTH_CHAR_RATIO,
   PDF_SLIDE,
   PDF_SPACING,
@@ -22,13 +18,12 @@ import {
   type DosageLabels,
   type EditorItem,
   type LayoutType,
-  type PrintColorMode,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
-import { mixWithWhite } from "@rehab-grid/core/utils/color";
 import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
 import { createElement, type ReactElement } from "react";
 
+import { getPdfCardColors, type PdfCardColors } from "./colors";
 import {
   breakPdfOverflowWords,
   fitPdfFontSizeToSingleLine,
@@ -49,64 +44,6 @@ import {
   type PdfCardFontSizes,
 } from "./metrics";
 import { pdfStyles as styles } from "./styles";
-
-/**
- * カードの描画に使う色
- */
-type PdfCardColors = {
-  /** カードの枠線 */
-  border: string;
-  /** 用量の数値とラベルの間の区切り線 */
-  dosageDivider: string;
-  /** 用量のラベル */
-  dosageLabel: string;
-  /** カード番号バッジの背景 */
-  cardNumberBackground: string;
-  /** 注意点の背景 */
-  precautionBackground: string;
-  /** 注意点の枠線（カラーでは枠線を付けない） */
-  precautionBorder: string | undefined;
-  /** 注意点の見出し */
-  precautionTitle: string;
-  /** 注意点の本文 */
-  precautionText: string;
-};
-
-/**
- * テーマカラーと印刷の色づかいから、カードの描画に使う色を求める
- *
- * @param themeColor - テーマカラー（#RRGGBB）
- * @param printColorMode - 印刷の色づかい
- * @returns カードの描画に使う色
- */
-function getPdfCardColors(
-  themeColor: string,
-  printColorMode: PrintColorMode
-): PdfCardColors {
-  if (printColorMode === "monochrome") {
-    return {
-      border: MONOCHROME_COLORS.cardBorder,
-      dosageDivider: MONOCHROME_COLORS.dosageDivider,
-      dosageLabel: MONOCHROME_COLORS.dosageLabel,
-      cardNumberBackground: MONOCHROME_COLORS.cardNumberBackground,
-      precautionBackground: MONOCHROME_COLORS.precautionBackground,
-      precautionBorder: MONOCHROME_COLORS.precautionBorder,
-      precautionTitle: MONOCHROME_COLORS.precautionTitle,
-      precautionText: MONOCHROME_COLORS.precautionText,
-    };
-  }
-  return {
-    border: themeColor,
-    // react-pdf では半透明の線の色味が変わることがあるため、白地と合成した不透明色で描く
-    dosageDivider: mixWithWhite(themeColor, DOSAGE_DIVIDER_OPACITY),
-    dosageLabel: PDF_DOSAGE_COLORS.label,
-    cardNumberBackground: themeColor,
-    precautionBackground: PDF_COLORS.precautionBackground,
-    precautionBorder: undefined,
-    precautionTitle: PDF_COLORS.precautionTitle,
-    precautionText: PDF_COLORS.precautionText,
-  };
-}
 
 /**
  * 用量の描画に使う値
