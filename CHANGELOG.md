@@ -7,6 +7,21 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-29
+
+### Added
+
+- 編集可能な PowerPoint（`.pptx`）スライド出力機能を追加。`pptxgenjs` を動的 `import` して完全クライアントサイド（外部通信ゼロ）で生成する。プロジェクトのレイアウト設定（1〜4 列・スライド）に関わらず A4 横（297×210mm）・1 スライド 1 運動形式で出力し、游ゴシック（`Yu Gothic`）と `lang: "ja-JP"`・テーマフォント・pt 固定行間を指定する。説明文と注意点は切り詰めず、右列に収まらない場合のみ文字サイズを段階縮小し、ヘッダー（各スライドの通常オブジェクト）・番号バッジ／注意点ボックス（図形内テキスト）・実施チェック表（ネイティブ表）・画像（JPEG/PNG 変換＋比率維持の中央配置）を PowerPoint 上でそのまま編集できる
+
+### Changed
+
+- 編集画面ヘッダー右上の「PDF」ボタンを「ダウンロード」（`aria-label`: `ダウンロード（PDF・PowerPoint）`）に変更し、ドロップダウンメニューに「PDFプレビュー」「PDFダウンロード」「PowerPointダウンロード（補足：編集できるスライド形式（.pptx））」を配置。あわせて、デザイン設定とキャンバス要約の「PDFのみ」表記を PDF・PowerPoint 両対応の表現に更新した
+- Web 版の Service Worker で、ビルド出力の全 JS チャンク（PDF Worker・PowerPoint 生成・ZIP 書き出し等の動的 `import` チャンクを含む）をインストール時にプリキャッシュする方式へ変更し、デプロイ直後のオフライン環境でも利用できるようにした（ハッシュ付きチャンクは HTTP キャッシュをそのまま利用）
+
+### Fixed
+
+- 出力処理（PDF プレビュー／PDF ダウンロード／PowerPoint ダウンロード）で画像データの準備中も含めてボタンを無効化し、二重実行や出力処理の相互競合を防ぐように修正
+
 ## [1.5.0] - 2026-11-28
 
 ### Added
@@ -160,7 +175,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.3.3...v1.4.0
 [1.3.3]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.3.2...v1.3.3
