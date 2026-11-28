@@ -601,12 +601,12 @@ export type PdfSlideTextLines = {
   precautionLines: number;
 };
 
-/** スライドのカードの枠線と内側の余白（片側） */
-const PDF_SLIDE_CARD_INSET =
+/** スライドのカードの枠線と内側の余白（片側。PowerPoint 出力でも同じ値を使う） */
+export const PDF_SLIDE_CARD_INSET =
   PDF_CARD_STYLE.borderWidth + PDF_SLIDE.cardPadding;
 
-/** スライドのタイトル行の高さ（下の余白を含む。番号バッジの有無に関わらず同じ高さを確保する） */
-const PDF_SLIDE_TITLE_ROW_HEIGHT =
+/** スライドのタイトル行の高さ（下の余白を含む。番号バッジの有無に関わらず同じ高さを確保する。PowerPoint 出力でも同じ値を使う） */
+export const PDF_SLIDE_TITLE_ROW_HEIGHT =
   Math.max(
     FONT_SIZES_SLIDE.title * PDF_DEFAULT_LINE_HEIGHT,
     FONT_SIZES_SLIDE.title * CARD_NUMBER_BADGE_RATIO.size
@@ -621,11 +621,14 @@ const PDF_SLIDE_PRECAUTION_LINE_STEPS = [LINE_CLAMP.precaution, 2, 1] as const;
  * @remarks
  * A4 横のコンテンツ領域から、ヘッダー・ヘッダーとの間隔・ページ下端の余裕を引いた固定の大きさ。
  * ヘッダーは全ページに出すため、全ページで同じ大きさになる。キャンバスは縦横比にこの値を使う。
+ * PowerPoint 出力ではスライドサイズから求めたコンテンツ領域を渡して同じ計算を使う。
  *
+ * @param contentSize - ページのコンテンツ領域（余白を除いた大きさ。省略時は A4 横）
  * @returns カードの大きさ（ポイント単位）
  */
-export function getPdfSlideCardSize(): PdfSlideCardSize {
-  const contentSize = getPdfContentSize("slide");
+export function getPdfSlideCardSize(
+  contentSize: { width: number; height: number } = getPdfContentSize("slide")
+): PdfSlideCardSize {
   return {
     width: contentSize.width,
     height:
@@ -642,10 +645,12 @@ export function getPdfSlideCardSize(): PdfSlideCardSize {
  * @remarks
  * 左の列（画像＋用量）は基本の比率の幅で 5:3 の画像を置く。
  *
+ * @param cardSize - カードの大きさ（省略時は A4 横のスライドのカード）
  * @returns カード内の寸法（ポイント単位）
  */
-export function getPdfSlideColumns(): PdfSlideColumns {
-  const cardSize = getPdfSlideCardSize();
+export function getPdfSlideColumns(
+  cardSize: PdfSlideCardSize = getPdfSlideCardSize()
+): PdfSlideColumns {
   const innerWidth = cardSize.width - PDF_SLIDE_CARD_INSET * 2;
   const bodyHeight =
     cardSize.height - PDF_SLIDE_CARD_INSET * 2 - PDF_SLIDE_TITLE_ROW_HEIGHT;
@@ -680,12 +685,12 @@ export function getPdfPrecautionTextWidth(
 }
 
 /**
- * 注意点 1 件を行頭の「•」付きの文字列にする
+ * 注意点 1 件を行頭の「•」付きの文字列にする（PowerPoint 出力でも同じ表記を使う）
  *
  * @param value - 注意点
  * @returns 「• 注意点」形式の文字列（最大文字数で切る）
  */
-function toPdfPrecautionLine(value: string): string {
+export function toPdfPrecautionLine(value: string): string {
   return `• ${value.slice(0, TEXT_LIMITS.precaution)}`;
 }
 

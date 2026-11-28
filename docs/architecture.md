@@ -121,6 +121,16 @@ Dexie の version 2 で `userTemplates`（`ProjectFile` を名前付きで保存
 
 CJK ハイフネーション問題は [react-pdf-renderer-hyphenation.md](./react-pdf-renderer-hyphenation.md) を参照。
 
+### PowerPoint 出力
+
+ヘッダー右上の「ダウンロード」メニュー（PDFプレビュー / PDFダウンロード / PowerPointダウンロード）から、編集できる `.pptx` を出力する。`pptxgenjs` を `@rehab-grid/core` の `lib/pptx/` 内で動的 import して生成し（Worker は使わない）、`downloadBlob` で保存する。外部通信はなく、画像は data URL で埋め込む。
+
+- レイアウト設定（`grid1`〜`grid4`・`slide`）に関わらず、PDF のスライド形式と同じページ構成（A4 横 297×210mm・1 スライド 1 運動・末尾にチェック表・2 枚以上でページ番号）で出す。寸法は `getPdfSlideCardSize` / `getPdfSlideColumns` を PDF と共有する
+- PDF との違いは「PowerPoint で編集しやすいこと」を優先した結果: 説明・注意点は切り詰めず、収まらないときだけ文字を段階縮小（`PPTX_RIGHT_COLUMN_SCALES`）。ヘッダーはスライドマスターではなく各スライドの通常オブジェクト。チェック表はネイティブ表
+- フォントは游ゴシック（`Yu Gothic`）を指定し、全テキストに `lang="ja-JP"` を付ける（禁則処理のため）。行間は pt 固定（`lineSpacing`）。テーマフォントも游ゴシックにし、PowerPoint で追加したテキストボックスも揃える
+- 画像は JPEG / PNG に変換して埋め込む（WebP 非対応の PowerPoint 2016/2019 のため）。縦横比は `fitImageRect` で自前計算する
+- Web 版の Service Worker はビルド出力の全 JS チャンクをプリキャッシュするため、デプロイ直後のオフラインでも PowerPoint を生成できる
+
 ## URL 構造
 
 | パス         | Web版                        | Desktop版           |

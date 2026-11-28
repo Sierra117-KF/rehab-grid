@@ -80,15 +80,16 @@
 - **多様な画像取り込み**: ローカルファイル選択・ドラッグ＆ドロップ（JPEG / PNG / GIF / WebP、最大 20MB）およびクリップボード貼り付け（`Ctrl+V` / `Cmd+V`）。取り込み時に自動圧縮して保存
 - **画像編集モーダル**: 全体／2 コマずつの左右反転、90° 回転、横 5:縦 3 トリミング、矢印・丸・四角の注釈描画（編集結果は別画像として保存し、元画像を保持）
 
-### デザイン設定・PDF 出力
+### デザイン設定・PDF / PowerPoint 出力
 
 - **印刷スタイルと用途別プリセット**:
   - テーマカラー（プリセット 6 色＋カラーピッカー／カラーコード入力）
   - 用紙の向き（自動／縦／横）、印刷の色（カラー／白黒・インク節約）、文字サイズ（標準／大きめ）、カード番号バッジ、用量ラベルのカスタマイズ
   - 「標準カラー」「白黒・インク節約」「高齢者向け」の用途別プリセット
-- **PDF ヘッダー・実施チェック表**: 日付欄（記入欄／出力日印字）、氏名の手書き枠の設定に加え、自主トレ実施チェック表（1 週間／1 か月）や複数ページ時のページ番号出力に対応
+- **ヘッダー・実施チェック表**: 日付欄（記入欄／出力日印字）、氏名の手書き枠の設定に加え、自主トレ実施チェック表（1 週間／1 か月）や複数ページ時のページ番号出力に対応（PDF・PowerPoint 両対応）
 - **A4 ページ収容ガイド**: 編集画面上で PDF のページ数目安と改ページ位置をリアルタイム表示
 - **クライアントサイド PDF 生成**: 日本語フォント（Noto Sans JP）をローカル埋め込み。Web Worker による非同期生成でメインスレッドをブロックせず、PWA ではオフライン時も生成可能
+- **編集できる PowerPoint（.pptx）出力**: 右上の「ダウンロード」から、列数の設定に関わらず A4 横・1 スライド 1 運動の `.pptx` を出力。文字は切り詰めずに游ゴシックで出力し、画像・注意点ボックス・実施チェック表（ネイティブ表）を PowerPoint 上でそのまま編集できる。院内ロゴや矢印の追記、割り付け印刷などの仕上げに利用可能（ブラウザ内で生成し、外部送信なし）
 
 ### マイライブラリ・保存とバックアップ
 
@@ -101,7 +102,7 @@
 ## セキュリティ・プライバシーとガイドライン上の位置づけ
 
 > [!IMPORTANT]
-> 本アプリは **完全ローカル動作** です。入力内容・画像・PDF が外部サーバーへ送信されることは一切ありません。Google Analytics などのアクセス解析や Cookie も使用していません。
+> 本アプリは **完全ローカル動作** です。入力内容・画像・PDF・PowerPoint ファイルが外部サーバーへ送信されることは一切ありません。Google Analytics などのアクセス解析や Cookie も使用していません。
 
 ### データの保存と保護
 
@@ -166,7 +167,7 @@ form-action 'self';
 | デスクトップ / モノレポ | Tauri 2（Windows / Rust）、Turborepo 2、pnpm 11 |
 | 状態管理・データ・検証 | Zustand 5、Dexie 4（IndexedDB）、Zod 4、DOMPurify |
 | UI コンポーネント・操作 | shadcn/ui + Radix UI、Lucide React、@dnd-kit、Sonner |
-| PDF・画像・ZIP 処理 | @react-pdf/renderer 4（Web Worker）、browser-image-compression、JSZip |
+| PDF・PowerPoint・画像・ZIP 処理 | @react-pdf/renderer 4（Web Worker）、PptxGenJS 4、browser-image-compression、JSZip |
 | テスト・品質管理 | Vitest 4、Testing Library（jsdom）、Vitest Browser（Playwright）、ESLint 9（strictTypeChecked） |
 
 ### アーキテクチャ概要
@@ -174,7 +175,7 @@ form-action 'self';
 ```mermaid
 flowchart TB
     subgraph UI["UI Layer (@rehab-grid/pages, @rehab-grid/ui)"]
-        Header["EditorHeader<br/>(マイ指導箋 / デザイン / テンプレート / 入出力 / PDF)"]
+        Header["EditorHeader<br/>(マイ指導箋 / デザイン / テンプレート / 入出力 / PDF・PowerPoint)"]
         Editor["TrainingPage"]
         subgraph Panels["3-Column Layout"]
             ImageLib["ImageLibraryPanel<br/>(検索・サンプル・取り込み)"]
@@ -193,6 +194,7 @@ flowchart TB
 
     subgraph Output["Client-Side Output"]
         Worker["PDF Web Worker<br/>(@react-pdf/renderer)"]
+        Pptx["PowerPoint 生成<br/>(PptxGenJS・動的 import)"]
         Export["Export / Import<br/>(JSON / ZIP + Zod & DOMPurify)"]
     end
 
@@ -201,6 +203,7 @@ flowchart TB
     Header --> Store
     Store <-.-> DB
     Store --> Worker
+    Store --> Pptx
     Store <--> Export
 ```
 

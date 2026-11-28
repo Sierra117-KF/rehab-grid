@@ -42,6 +42,13 @@ export type {
   PdfWorkerResponse,
 } from "./pdf";
 export type {
+  PptxGenerationData,
+  PptxGenerationOptions,
+  PptxImageAsset,
+  PptxRect,
+  PptxSlideSizeSpec,
+} from "./pptx";
+export type {
   CheckTableType,
   DosageLabels,
   ImageRecord,

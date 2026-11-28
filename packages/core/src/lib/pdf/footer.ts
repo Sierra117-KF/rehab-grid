@@ -3,24 +3,10 @@
  */
 
 import { Text } from "@react-pdf/renderer";
+import { formatPageNumber } from "@rehab-grid/core/utils/pdf";
 import { createElement, type ReactElement } from "react";
 
 import { pdfStyles as styles } from "./styles";
-
-/**
- * ページ番号の文字列を作る
- *
- * @param pageNumber - 現在のページ番号（1 始まり）
- * @param totalPages - 総ページ数
- * @returns 「1 / 2」形式の文字列（1 ページだけのときは空文字）
- */
-export function formatPageNumber(
-  pageNumber: number,
-  totalPages: number
-): string {
-  if (totalPages <= 1) return "";
-  return `${String(pageNumber)} / ${String(totalPages)}`;
-}
 
 /**
  * ページ番号のフッター要素を生成する

@@ -33,3 +33,6 @@ overrides:
   # （packages/core の直接依存 nanoid@5.x をダウングレードしないため）
   "nanoid@<3.3.18": "3.3.18"
   "@babel/core": "7.29.7"
+  # pptxgenjs@4.0.1 の間接依存 image-size@1.2.1 の DoS 脆弱性対策（GHSA-5p2g-fcmc-qvqq / GHSA-w3rx-r6r6-pgpr）
+  # （pptxgenjs の browser フィールドでは false 指定でブラウザバンドルには含まれない）
+  "image-size": "2.2.0"

@@ -227,6 +227,13 @@ describe("スライドの寸法", () => {
       expect(size.width).toBeCloseTo(761.89, 6);
       expect(size.height).toBeCloseTo(460.28, 6);
     });
+
+    it("コンテンツ領域を渡すと、その大きさからヘッダー等を引いた大きさになる", () => {
+      // 600 − ヘッダー 35 − 間隔 12 − 下端の余裕 8 = 545
+      const size = getPdfSlideCardSize({ width: 1000, height: 600 });
+      expect(size.width).toBe(1000);
+      expect(size.height).toBeCloseTo(545, 6);
+    });
   });
 
   describe("getPdfSlideColumns", () => {
@@ -241,6 +248,19 @@ describe("スライドの寸法", () => {
       expect(columns.leftColumnWidth).toBeCloseTo(424.734, 6);
       expect(columns.imageHeight).toBeCloseTo(254.8404, 6);
       expect(columns.rightColumnWidth).toBeCloseTo(283.156, 6);
+    });
+
+    it("カードの大きさを渡すと、列の寸法がその大きさに合わせて変わる", () => {
+      const columns = getPdfSlideColumns({ width: 1000, height: 545 });
+
+      // 1000 − (枠線 1 + 余白 16) × 2
+      expect(columns.innerWidth).toBeCloseTo(966, 6);
+      // 545 − 34 − タイトル行 46.752
+      expect(columns.bodyHeight).toBeCloseTo(464.248, 6);
+      // (966 − 20) × 0.6
+      expect(columns.leftColumnWidth).toBeCloseTo(567.6, 6);
+      expect(columns.imageHeight).toBeCloseTo(340.56, 6);
+      expect(columns.rightColumnWidth).toBeCloseTo(378.4, 6);
     });
   });
 

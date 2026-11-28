@@ -24,6 +24,9 @@ export default defineConfig({
   },
   optimizeDeps: {
     // Viteの自動依存関係スキャンを有効化し、明示的なincludeは最小限に
+    // pptxgenjs は core 内の動的 import でしか参照されずスキャンで見つからないため、
+    // 実行中の検出でテストがリロードされないよう事前にバンドルする
+    include: ["@rehab-grid/core > pptxgenjs"],
     esbuildOptions: {
       define: {
         "process.env": "{}",
