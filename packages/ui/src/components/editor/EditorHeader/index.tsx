@@ -209,9 +209,10 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   // PDF生成フック
   const { state: pdfState, generatePdf } = usePdfWorker();
 
-  // PowerPoint生成中かどうか（PDF と合わせて出力メニューを無効化し、二重実行を防ぐ）
-  const [isGeneratingPptx, setIsGeneratingPptx] = useState(false);
-  const isGeneratingOutput = pdfState.isGenerating || isGeneratingPptx;
+  // PDF・PowerPoint の出力処理中かどうか（画像の準備中も含めて出力メニューを無効化し、二重実行・相互競合を防ぐ）
+  const isRunningOutputRef = useRef(false);
+  const [isRunningOutput, setIsRunningOutput] = useState(false);
+  const isGeneratingOutput = pdfState.isGenerating || isRunningOutput;
 
   /**
    * 軽量JSONとしてエクスポート
@@ -237,11 +238,14 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
    * PDFプレビュー
    */
   const handlePreviewPDF = useCallback(async () => {
+    if (isRunningOutputRef.current || pdfState.isGenerating) return;
     if (items.length === 0) {
       toast.error(PDF_NO_CARDS_ERROR);
       return;
     }
 
+    isRunningOutputRef.current = true;
+    setIsRunningOutput(true);
     try {
       const pdfData = await preparePdfGenerationData(items, meta, settings);
       if (!pdfData) return;
@@ -260,18 +264,24 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       const message =
         error instanceof Error ? error.message : PDF_GENERATE_FAILED;
       toast.error(message);
+    } finally {
+      isRunningOutputRef.current = false;
+      setIsRunningOutput(false);
     }
-  }, [items, meta, settings, generatePdf]);
+  }, [items, meta, settings, generatePdf, pdfState.isGenerating]);
 
   /**
    * PDFダウンロード
    */
   const handleDownloadPDF = useCallback(async () => {
+    if (isRunningOutputRef.current || pdfState.isGenerating) return;
     if (items.length === 0) {
       toast.error(PDF_NO_CARDS_ERROR);
       return;
     }
 
+    isRunningOutputRef.current = true;
+    setIsRunningOutput(true);
     try {
       const pdfData = await preparePdfGenerationData(items, meta, settings);
       if (!pdfData) return;
@@ -290,8 +300,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       const message =
         error instanceof Error ? error.message : PDF_GENERATE_FAILED;
       toast.error(message);
+    } finally {
+      isRunningOutputRef.current = false;
+      setIsRunningOutput(false);
     }
-  }, [items, meta, settings, generatePdf]);
+  }, [items, meta, settings, generatePdf, pdfState.isGenerating]);
 
   /**
    * PowerPoint（.pptx）ダウンロード
@@ -300,12 +313,14 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
    * レイアウト設定に関わらず、スライド形式（1 スライド 1 運動）で出力する
    */
   const handleDownloadPptx = useCallback(async () => {
+    if (isRunningOutputRef.current || pdfState.isGenerating) return;
     if (items.length === 0) {
       toast.error(PDF_NO_CARDS_ERROR);
       return;
     }
 
-    setIsGeneratingPptx(true);
+    isRunningOutputRef.current = true;
+    setIsRunningOutput(true);
     try {
       const pptxData = await preparePptxGenerationData(items, meta, settings);
       if (!pptxData) return;
@@ -320,9 +335,10 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         error instanceof Error ? error.message : PPTX_GENERATE_FAILED;
       toast.error(message);
     } finally {
-      setIsGeneratingPptx(false);
+      isRunningOutputRef.current = false;
+      setIsRunningOutput(false);
     }
-  }, [items, meta, settings]);
+  }, [items, meta, settings, pdfState.isGenerating]);
 
   /**
    * プレビューモーダルからのダウンロード

@@ -194,6 +194,7 @@ flowchart TB
 
     subgraph Output["Client-Side Output"]
         Worker["PDF Web Worker<br/>(@react-pdf/renderer)"]
+        Pptx["PowerPoint Export<br/>(PptxGenJS, dynamic import)"]
         Export["Export / Import<br/>(JSON / ZIP + Zod & DOMPurify)"]
     end
 
@@ -202,6 +203,7 @@ flowchart TB
     Header --> Store
     Store <-.-> DB
     Store --> Worker
+    Store --> Pptx
     Store <--> Export
 ```
 

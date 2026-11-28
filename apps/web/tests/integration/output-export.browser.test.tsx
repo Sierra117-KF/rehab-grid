@@ -339,7 +339,7 @@ describe("PDF出力（EditorHeader経由）", () => {
     expect(mockToastSuccess).toHaveBeenCalledWith(PDF_DOWNLOAD_SUCCESS);
   });
 
-  it("PDFメニュー → プレビューでプレビューモーダルが表示され、閉じられる", async () => {
+  it("ダウンロードメニュー → PDFプレビューでプレビューモーダルが表示され、閉じられる", async () => {
     const meta = createTestMeta({ title: "テストプロジェクト" });
     const items = [createTestItem({ id: "item-1", title: "スクワット" })];
 

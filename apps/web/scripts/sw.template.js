@@ -84,16 +84,18 @@ const REVALIDATE = { cache: "no-cache" };
 /**
  * インストール時: 静的アセットをキャッシュ
  *
- * HTTP キャッシュの旧版を新しい CACHE_NAME に保存しないよう、再検証して取得する。
+ * ハッシュの付かないアセットは HTTP キャッシュの旧版を新しい CACHE_NAME に保存しないよう再検証する。
+ * PRECACHE_CHUNKS（/_next/static/chunks/）はハッシュ付きで不変のため HTTP キャッシュをそのまま使う。
  * 有効化は画面からの SKIP_WAITING を待つ（初回は待機する旧版がないのでそのまま有効になる）
  */
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log("[SW] Caching static assets");
-      return cache.addAll(
-        [...STATIC_ASSETS, ...PRECACHE_CHUNKS].map((url) => new Request(url, REVALIDATE))
-      );
+      return cache.addAll([
+        ...STATIC_ASSETS.map((url) => new Request(url, REVALIDATE)),
+        ...PRECACHE_CHUNKS,
+      ]);
     })
   );
 });

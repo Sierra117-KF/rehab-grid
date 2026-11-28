@@ -73,6 +73,7 @@ const {
   mockUndo,
   mockRedo,
   mockGeneratePdf,
+  mockPreparePdfGenerationData,
   mockGeneratePptx,
   mockPreparePptxGenerationData,
   mockDownloadBlob,
@@ -111,6 +112,7 @@ const {
   mockGeneratePdf: vi
     .fn()
     .mockResolvedValue(new Blob(["pdf"], { type: "application/pdf" })),
+  mockPreparePdfGenerationData: vi.fn().mockResolvedValue({}),
   mockGeneratePptx: vi.fn(),
   mockPreparePptxGenerationData: vi.fn(),
   mockDownloadBlob: vi.fn(),
@@ -270,7 +272,7 @@ vi.mock("@/hooks/useMediaQuery", () => ({
  */
 vi.mock("@/utils/pdf", () => ({
   generatePdfFilename: vi.fn(() => "test.pdf"),
-  preparePdfGenerationData: vi.fn().mockResolvedValue({}),
+  preparePdfGenerationData: mockPreparePdfGenerationData,
 }));
 
 /**
@@ -1477,6 +1479,60 @@ describe("EditorHeader", () => {
       expect(
         screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
       ).not.toBeDisabled();
+    });
+
+    it("準備データが null のときは生成・ダウンロードせずボタンが元に戻る", async () => {
+      mockStoreState.items = [createTestItem()];
+      mockPreparePptxGenerationData.mockResolvedValueOnce(null);
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await clickPptxDownload(user);
+
+      await waitFor(() => {
+        expect(mockPreparePptxGenerationData).toHaveBeenCalledTimes(1);
+      });
+      expect(mockGeneratePptx).not.toHaveBeenCalled();
+      expect(mockDownloadBlob).not.toHaveBeenCalled();
+      expect(mockToastInfo).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+      ).not.toBeDisabled();
+    });
+
+    it("PDFダウンロードの準備中も出力ボタンが無効になり、完了すると元に戻る", async () => {
+      mockStoreState.items = [createTestItem()];
+      let resolvePrepare: (data: Record<string, unknown>) => void = () => {};
+      mockPreparePdfGenerationData.mockReturnValueOnce(
+        new Promise<Record<string, unknown>>((resolve) => {
+          resolvePrepare = resolve;
+        })
+      );
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await user.click(
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+      );
+      await user.click(
+        screen.getByRole("menuitem", { name: OUTPUT_PDF_DOWNLOAD_LABEL })
+      );
+
+      // Worker 開始前の画像準備中でもボタンが無効化され、PowerPoint との競合や二重実行を防ぐ
+      const generatingButton = await screen.findByRole("button", {
+        name: PDF_GENERATING_SHORT,
+      });
+      expect(generatingButton).toBeDisabled();
+
+      resolvePrepare({});
+
+      await waitFor(() => {
+        expect(
+          screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+        ).not.toBeDisabled();
+      });
+      expect(mockGeneratePdf).toHaveBeenCalledTimes(1);
+      expect(mockDownloadBlob).toHaveBeenCalledTimes(1);
     });
   });
 });

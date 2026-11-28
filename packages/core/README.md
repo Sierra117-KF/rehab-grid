@@ -11,7 +11,7 @@
 | **データ永続化** | Dexie を用いた IndexedDB 管理（プロジェクト・画像保存） |
 | **状態管理** | Zustand によるグローバルストア（エディタ・モーダル） |
 | **検証・サニタイズ** | Zod スキーマ + DOMPurify による安全性確保 |
-| **マルチメディア処理** | 画像圧縮、PDF 生成（Web Worker）、ZIP 操作 |
+| **マルチメディア処理** | 画像圧縮、PDF 生成（Web Worker）、PowerPoint（`.pptx`）生成、ZIP 操作 |
 | **定数・テンプレート管理** | 8 個の自主トレテンプレートと 140 以上のメッセージ定数 |
 
 ---
@@ -97,7 +97,7 @@ packages/core/
 │   │   └── usePdfWorker.ts
 │   ├── lib/
 │   │   ├── changelog/      # 更新履歴エントリ
-│   │   ├── constants/      # 定数定義（13モジュール）
+│   │   ├── constants/      # 定数定義（14モジュール）
 │   │   ├── db/             # IndexedDB（Dexie）
 │   │   ├── pdf/            # PDF ドキュメント要素の組み立て（layout/metrics はメインスレッド共用）
 │   │   ├── pptx/           # PowerPoint（.pptx）スライドの組み立て（pptxgenjs は動的 import）
@@ -107,8 +107,8 @@ packages/core/
 │   │   ├── platform.ts     # プラットフォーム検出
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
-│   ├── types/              # 型定義（8モジュール）
-│   ├── utils/              # ユーティリティ関数（14モジュール）
+│   ├── types/              # 型定義（10モジュール）
+│   ├── utils/              # ユーティリティ関数（18モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -456,6 +456,13 @@ import type {
   PdfGenerationState,
   PdfWorkerRequest,
   PdfWorkerResponse,
+
+  // PowerPoint 関連
+  PptxGenerationData,
+  PptxGenerationOptions,
+  PptxImageAsset,
+  PptxRect,
+  PptxSlideSizeSpec,
 
   // その他
   ChangelogEntry,

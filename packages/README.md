@@ -205,10 +205,12 @@ const result = projectFileSchema.safeParse(importedData);
 | `color.ts` | HEX 色と白の合成色生成 |
 | `date.ts` | ローカル日付の文字列整形 |
 | `export.ts` | JSON/ZIP エクスポート・インポート |
+| `exportImages.ts` | PDF・PowerPoint 出力用の画像 Blob 収集 |
 | `externalLink.ts` | 外部リンクの許可リスト検証 |
 | `image.ts` | 画像圧縮・処理（長辺1200px, WebP推奨） |
 | `imageEdit.ts` | 画像編集（左右反転・90°回転・5:3 トリミング・注釈）と編集画像の保存 |
 | `pdf.ts` | PDF生成ヘルパー |
+| `pptx.ts` | PowerPoint（`.pptx`）生成データ準備・ファイル名 |
 | `editor.ts` | エディタロジック（並び替え等） |
 | `project.ts` | インポート／テンプレート結果の適用 |
 | `search.ts` | 表記揺れを吸収したキーワード検索 |
@@ -252,6 +254,7 @@ type LayoutType = "grid1" | "grid2" | "grid3" | "grid4";
 | @react-pdf/renderer | 4.5.1 | PDF生成 |
 | browser-image-compression | 2.0.2 | 画像圧縮 |
 | jszip | 3.10.1 | ZIP生成 |
+| pptxgenjs | 4.0.1 | PowerPoint（`.pptx`）生成（動的 import） |
 | dompurify | 3.4.17 | XSS対策 |
 | nanoid | 5.1.16 | ID生成 |
 
@@ -306,10 +309,10 @@ ui/src/
 | コンポーネント | 説明 |
 |--------------|------|
 | `Canvas` | @dnd-kit 統合ドラッグ&ドロップグリッド |
-| `EditorHeader` | エクスポート/インポート/PDF出力メニュー |
+| `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー |
 | `ImageLibraryPanel` | 画像アップロード・管理・一括削除 |
 | `PropertyPanel` | 選択カードの編集パネル |
-| `DesignSettingsDialog` | デザイン設定（レイアウト［1〜4列・スライド］・テーマカラー・印刷スタイル・PDF のヘッダーと実施チェック表） |
+| `DesignSettingsDialog` | デザイン設定（レイアウト［1〜4列・スライド］・テーマカラー・印刷スタイル・ヘッダーと実施チェック表） |
 | `ImageEditModal` | 画像編集（反転・90°回転・5:3 トリミング・注釈） |
 | `ProjectListModal` | マイ指導箋一覧（検索・切替・新規・複製・削除） |
 | `ExerciseCardLibraryModal` | マイ運動ライブラリ（保存済みカードの検索・追加・削除） |
