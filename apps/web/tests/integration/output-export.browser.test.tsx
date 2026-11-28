@@ -1,22 +1,29 @@
 /**
- * PDF出力 結合テスト（Browser Mode）
+ * PDF・PowerPoint 出力 結合テスト（Browser Mode）
  *
  * @remarks
- * - UIフロー（PDFメニュー → 生成 → ダウンロード/プレビュー）を実ブラウザで検証する
+ * - UIフロー（ダウンロードメニュー → 生成 → ダウンロード/プレビュー）を実ブラウザで検証する
  * - PDF Worker 実行と実ダウンロードは不安定要因になりやすいため、`usePdfWorker.generatePdf` と
  *   `downloadBlob` はモックして「呼び出し」と「表示」を確認する
+ * - PowerPoint も `generatePptx` / `preparePptxGenerationData` をモックする
+ *   （実 .pptx の構造は core の document.test.ts、Turbopack のバンドルは本番ビルドで確認する）
  */
 import {
+  OUTPUT_MENU_TOOLTIP,
+  OUTPUT_PDF_DOWNLOAD_LABEL,
+  OUTPUT_PDF_PREVIEW_LABEL,
+  OUTPUT_PPTX_DOWNLOAD_LABEL,
   PDF_DOWNLOAD_LABEL,
   PDF_DOWNLOAD_SUCCESS,
   PDF_GENERATING_MESSAGE,
-  PDF_MENU_LABEL,
   PDF_NO_CARDS_ERROR,
   PDF_PREVIEW_GENERATING,
-  PDF_PREVIEW_LABEL,
   PDF_PREVIEW_TITLE,
+  PPTX_DOWNLOAD_SUCCESS,
+  PPTX_GENERATING_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import type { LayoutType } from "@rehab-grid/core/types";
 import { EditorHeader } from "@rehab-grid/ui/components/editor/EditorHeader";
 import {
   afterEach,
@@ -54,6 +61,8 @@ const {
   mockDownloadBlob,
   mockPreparePdfGenerationData,
   mockGeneratePdfFilename,
+  mockGeneratePptx,
+  mockPreparePptxGenerationData,
 } = vi.hoisted(() => ({
   mockToastSuccess: vi.fn(),
   mockToastError: vi.fn(),
@@ -62,6 +71,8 @@ const {
   mockDownloadBlob: vi.fn(),
   mockPreparePdfGenerationData: vi.fn(),
   mockGeneratePdfFilename: vi.fn(() => "test.pdf"),
+  mockGeneratePptx: vi.fn(),
+  mockPreparePptxGenerationData: vi.fn(),
 }));
 
 // sonner（トースト）のモック
@@ -141,7 +152,7 @@ vi.mock("@/lib/db", () => ({
 
 // useIsMobile を常に false（デスクトップ）を返すようにモック
 // @remarks
-// PdfMenu はモバイルではプレビューを出さないため、テストを安定させる
+// OutputMenu はモバイルではプレビューを出さないため、テストを安定させる
 vi.mock("@/hooks/useMediaQuery", () => ({
   useMediaQuery: vi.fn(() => false),
   useIsMobile: vi.fn(() => false),
@@ -160,6 +171,16 @@ vi.mock("@/hooks/usePdfWorker", () => ({
 vi.mock("@/utils/pdf", () => ({
   preparePdfGenerationData: mockPreparePdfGenerationData,
   generatePdfFilename: mockGeneratePdfFilename,
+}));
+
+// PowerPoint 生成のモック（pptxgenjs による実生成は core の単体テストで担保）
+vi.mock("@/lib/pptx", () => ({
+  generatePptx: mockGeneratePptx,
+}));
+
+vi.mock("@/utils/pptx", () => ({
+  preparePptxGenerationData: mockPreparePptxGenerationData,
+  generatePptxFilename: vi.fn(() => "test.pptx"),
 }));
 
 // ダウンロード実行はモック（アンカーclickの副作用を避ける）
@@ -206,11 +227,18 @@ async function renderHeader() {
   await render(<EditorHeader />);
 }
 
-async function openPdfMenu() {
-  const pdfButton = page.getByRole("button", {
-    name: new RegExp(PDF_MENU_LABEL),
-  });
-  await userEvent.click(pdfButton);
+/** ヘッダー右上のダウンロード（PDF・PowerPoint）ボタン */
+function getOutputMenuButton() {
+  return page.getByRole("button", { name: OUTPUT_MENU_TOOLTIP });
+}
+
+async function openOutputMenu() {
+  await userEvent.click(getOutputMenuButton());
+}
+
+/** メニュー項目をクリックする（トリガーボタンの「ダウンロード」と衝突しないよう menuitem で取得） */
+async function clickMenuItem(name: string) {
+  await userEvent.click(page.getByRole("menuitem", { name, exact: true }));
 }
 
 describe("PDF出力（EditorHeader経由）", () => {
@@ -229,18 +257,15 @@ describe("PDF出力（EditorHeader経由）", () => {
     vi.clearAllMocks();
   });
 
-  it("空プロジェクトではPDFボタンが無効（=実行できない）", async () => {
+  it("空プロジェクトではダウンロードボタンが無効（=実行できない）", async () => {
     useEditorStore.setState(getInitialEditorState({ items: [] }));
 
     await renderHeader();
 
-    const pdfButton = page.getByRole("button", {
-      name: new RegExp(PDF_MENU_LABEL),
-    });
-    await expect.element(pdfButton).toBeDisabled();
+    await expect.element(getOutputMenuButton()).toBeDisabled();
   });
 
-  it("PDFメニュー → ダウンロードでPDF生成→ダウンロードが実行される", async () => {
+  it("ダウンロードメニュー → PDFダウンロードでPDF生成→ダウンロードが実行される", async () => {
     const meta = createTestMeta({ title: "テストプロジェクト" });
     const items = [createTestItem({ id: "item-1", title: "スクワット" })];
 
@@ -257,8 +282,8 @@ describe("PDF出力（EditorHeader経由）", () => {
 
     await renderHeader();
 
-    await openPdfMenu();
-    await userEvent.click(page.getByText(PDF_DOWNLOAD_LABEL));
+    await openOutputMenu();
+    await clickMenuItem(OUTPUT_PDF_DOWNLOAD_LABEL);
 
     // 生成開始トースト
     expect(mockToastInfo).toHaveBeenCalledWith(PDF_GENERATING_MESSAGE);
@@ -301,8 +326,8 @@ describe("PDF出力（EditorHeader経由）", () => {
 
     await renderHeader();
 
-    await openPdfMenu();
-    await userEvent.click(page.getByText(PDF_DOWNLOAD_LABEL));
+    await openOutputMenu();
+    await clickMenuItem(OUTPUT_PDF_DOWNLOAD_LABEL);
 
     expect(mockPreparePdfGenerationData).toHaveBeenCalledWith(
       items,
@@ -331,8 +356,8 @@ describe("PDF出力（EditorHeader経由）", () => {
 
     await renderHeader();
 
-    await openPdfMenu();
-    await userEvent.click(page.getByText(PDF_PREVIEW_LABEL));
+    await openOutputMenu();
+    await clickMenuItem(OUTPUT_PDF_PREVIEW_LABEL);
 
     // 生成開始トースト
     expect(mockToastInfo).toHaveBeenCalledWith(PDF_PREVIEW_GENERATING);
@@ -373,8 +398,8 @@ describe("PDF出力（EditorHeader経由）", () => {
 
     await renderHeader();
 
-    await openPdfMenu();
-    await userEvent.click(page.getByText(PDF_PREVIEW_LABEL));
+    await openOutputMenu();
+    await clickMenuItem(OUTPUT_PDF_PREVIEW_LABEL);
 
     // モーダル表示
     await expect
@@ -421,8 +446,8 @@ describe("PDF出力（EditorHeader経由）", () => {
 
     await renderHeader();
 
-    await openPdfMenu();
-    await userEvent.click(page.getByText(PDF_DOWNLOAD_LABEL));
+    await openOutputMenu();
+    await clickMenuItem(OUTPUT_PDF_DOWNLOAD_LABEL);
 
     expect(mockPreparePdfGenerationData).toHaveBeenCalledWith(
       items,
@@ -433,18 +458,62 @@ describe("PDF出力（EditorHeader経由）", () => {
     expect(mockDownloadBlob).toHaveBeenCalledWith(blob, "test.pdf");
   });
 
-  it("（参考）空状態はPDFボタン無効のため、実行時エラー（トースト）は発生しない", async () => {
+  it("（参考）空状態はダウンロードボタン無効のため、実行時エラー（トースト）は発生しない", async () => {
     // 仕様確認用のテスト（壊れにくさのため、トーストよりもボタン状態を優先）
     useEditorStore.setState(getInitialEditorState({ items: [] }));
 
     await renderHeader();
 
-    const pdfButton = page.getByRole("button", {
-      name: new RegExp(PDF_MENU_LABEL),
-    });
-    await expect.element(pdfButton).toBeDisabled();
+    await expect.element(getOutputMenuButton()).toBeDisabled();
 
     // UI的には押せないため、エラートーストも発生しない
     expect(mockToastError).not.toHaveBeenCalledWith(PDF_NO_CARDS_ERROR);
   });
+});
+
+describe("PowerPoint出力（EditorHeader経由）", () => {
+  beforeEach(() => {
+    useEditorStore.setState(getInitialEditorState());
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it.each<LayoutType>(["grid2", "slide"])(
+    "レイアウトが %s でも、ダウンロードメニューから PowerPoint 生成→ダウンロードまで完走する",
+    async (layoutType) => {
+      const meta = createTestMeta({ title: "テストプロジェクト" });
+      const items = [
+        createTestItem({ id: "item-1", title: "スクワット", order: 0 }),
+        createTestItem({ id: "item-2", title: "ランジ", order: 1 }),
+      ];
+      const settings = { ...TEST_SETTINGS, layoutType };
+      useEditorStore.setState(getInitialEditorState({ meta, items, settings }));
+
+      const pptxData = { meta, settings, items, images: {} };
+      const blob = new Blob(["PPTX"]);
+      mockPreparePptxGenerationData.mockResolvedValueOnce(pptxData);
+      mockGeneratePptx.mockResolvedValueOnce(blob);
+
+      await renderHeader();
+
+      await openOutputMenu();
+      await clickMenuItem(OUTPUT_PPTX_DOWNLOAD_LABEL);
+
+      await expect
+        .poll(() => mockToastSuccess)
+        .toHaveBeenCalledWith(PPTX_DOWNLOAD_SUCCESS);
+      expect(mockToastInfo).toHaveBeenCalledWith(PPTX_GENERATING_MESSAGE);
+      expect(mockPreparePptxGenerationData).toHaveBeenCalledWith(
+        items,
+        meta,
+        settings
+      );
+      expect(mockGeneratePptx).toHaveBeenCalledWith(pptxData);
+      expect(mockDownloadBlob).toHaveBeenCalledWith(blob, "test.pptx");
+      // PDF の生成は走らない
+      expect(mockGeneratePdf).not.toHaveBeenCalled();
+    }
+  );
 });

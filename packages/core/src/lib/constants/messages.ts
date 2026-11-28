@@ -317,11 +317,8 @@ export const WORKER_ERROR_MESSAGE = "Worker でエラーが発生しました";
 /** ファイル読み込み失敗メッセージ */
 export const IMPORT_FAILED_MESSAGE = "ファイルの読み込みに失敗しました";
 
-// PDFメニューのラベル
-/** PDFプレビューのラベル */
-export const PDF_PREVIEW_LABEL = "プレビュー";
-
-/** PDFダウンロードのラベル */
+// PDFプレビューモーダルのラベル
+/** PDFダウンロードのラベル（プレビューモーダル内のボタン） */
 export const PDF_DOWNLOAD_LABEL = "ダウンロード";
 
 /** PDFプレビューモーダルのタイトル */
@@ -393,10 +390,7 @@ export const EXPORT_MENU_TOOLTIP = "指導箋の書き出し・まとめてバ�
 /** 単一指導箋の書き出し失敗メッセージ */
 export const EXPORT_FAILED_MESSAGE = "書き出しに失敗しました";
 
-/** PDFメニューボタンのラベル */
-export const PDF_MENU_LABEL = "PDF";
-
-/** PDF生成中の短いラベル */
+/** PDF・PowerPoint 生成中の短いラベル（出力メニューボタン） */
 export const PDF_GENERATING_SHORT = "生成中...";
 
 /** ホームリンクのツールチップ */

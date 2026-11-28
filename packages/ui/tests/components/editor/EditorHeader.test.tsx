@@ -15,11 +15,17 @@ import {
   IMPORT_LOADING_LABEL,
   IMPORT_OPEN_LABEL,
   OPEN_AS_NEW_PROJECT_LABEL,
+  OUTPUT_MENU_LABEL,
+  OUTPUT_MENU_TOOLTIP,
+  OUTPUT_PDF_DOWNLOAD_LABEL,
+  OUTPUT_PDF_PREVIEW_LABEL,
+  OUTPUT_PPTX_DOWNLOAD_DESCRIPTION,
+  OUTPUT_PPTX_DOWNLOAD_LABEL,
   OVERWRITE_CURRENT_PROJECT_LABEL,
-  PDF_DOWNLOAD_LABEL,
   PDF_GENERATING_SHORT,
-  PDF_MENU_LABEL,
-  PDF_PREVIEW_LABEL,
+  PDF_NO_CARDS_ERROR,
+  PPTX_DOWNLOAD_SUCCESS,
+  PPTX_GENERATING_MESSAGE,
   PROJECT_DELETE_CONFIRM_DESCRIPTION,
   PROJECT_DELETE_CONFIRM_TITLE,
   PROJECT_DELETE_SUCCESS_MESSAGE,
@@ -42,9 +48,9 @@ import {
   type ImportConfirmDialogProps,
 } from "@rehab-grid/ui/components/editor/EditorHeader/ImportConfirmDialog";
 import {
-  PdfMenu,
-  type PdfMenuProps,
-} from "@rehab-grid/ui/components/editor/EditorHeader/PdfMenu";
+  OutputMenu,
+  type OutputMenuProps,
+} from "@rehab-grid/ui/components/editor/EditorHeader/OutputMenu";
 import { ProjectInfo } from "@rehab-grid/ui/components/editor/EditorHeader/ProjectInfo";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -67,6 +73,9 @@ const {
   mockUndo,
   mockRedo,
   mockGeneratePdf,
+  mockGeneratePptx,
+  mockPreparePptxGenerationData,
+  mockDownloadBlob,
   mockDownloadProjectAsJSON,
   mockDownloadProjectAsZIP,
   mockCollectCurrentBackupCounts,
@@ -102,6 +111,9 @@ const {
   mockGeneratePdf: vi
     .fn()
     .mockResolvedValue(new Blob(["pdf"], { type: "application/pdf" })),
+  mockGeneratePptx: vi.fn(),
+  mockPreparePptxGenerationData: vi.fn(),
+  mockDownloadBlob: vi.fn(),
   mockDownloadProjectAsJSON: vi.fn(),
   mockDownloadProjectAsZIP: vi.fn().mockResolvedValue(undefined),
   mockCollectCurrentBackupCounts: vi.fn().mockResolvedValue({
@@ -265,7 +277,19 @@ vi.mock("@/utils/pdf", () => ({
  * ダウンロードユーティリティのモック
  */
 vi.mock("@/utils/download", () => ({
-  downloadBlob: vi.fn(),
+  downloadBlob: mockDownloadBlob,
+}));
+
+/**
+ * PowerPoint 生成のモック（実ファイルの構造は core の document.test.ts で確認する）
+ */
+vi.mock("@/lib/pptx", () => ({
+  generatePptx: mockGeneratePptx,
+}));
+
+vi.mock("@/utils/pptx", () => ({
+  generatePptxFilename: vi.fn(() => "test.pptx"),
+  preparePptxGenerationData: mockPreparePptxGenerationData,
 }));
 
 /**
@@ -577,93 +601,125 @@ describe("ExportMenu", () => {
 });
 
 // ============================================================
-// PdfMenu のテスト
+// OutputMenu のテスト
 // ============================================================
 
-describe("PdfMenu", () => {
+describe("OutputMenu", () => {
   /**
    * デフォルトのpropsを生成
    */
-  function createDefaultPdfMenuProps(): PdfMenuProps {
+  function createDefaultOutputMenuProps(): OutputMenuProps {
     return {
       onPreview: vi.fn(),
       onDownload: vi.fn(),
+      onDownloadPptx: vi.fn(),
       isGenerating: false,
       disabled: false,
     };
   }
 
   /**
-   * PdfMenu のセットアップヘルパー
+   * OutputMenu のセットアップヘルパー
    */
-  function setupPdfMenu(overrides: Partial<PdfMenuProps> = {}): PdfMenuProps {
-    const props = { ...createDefaultPdfMenuProps(), ...overrides };
-    render(<PdfMenu {...props} />);
+  function setupOutputMenu(
+    overrides: Partial<OutputMenuProps> = {}
+  ): OutputMenuProps {
+    const props = { ...createDefaultOutputMenuProps(), ...overrides };
+    render(<OutputMenu {...props} />);
     return props;
   }
 
-  it("PDFボタンが表示される", () => {
-    setupPdfMenu();
+  /** トリガーボタンを開く */
+  async function openMenu(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP }));
+  }
+
+  it("ダウンロードボタンが表示され、アクセシブルネームとツールチップは表示ラベルで始まる", () => {
+    setupOutputMenu();
+
+    const button = screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP });
+    expect(button).toHaveAttribute("title", OUTPUT_MENU_TOOLTIP);
+    expect(button).toHaveTextContent(OUTPUT_MENU_LABEL);
+    expect(OUTPUT_MENU_TOOLTIP).toMatch(new RegExp(`^${OUTPUT_MENU_LABEL}`));
+  });
+
+  it("開くと PDFプレビュー・PDFダウンロード・PowerPointダウンロードが表示される", async () => {
+    const user = userEvent.setup();
+    setupOutputMenu();
+
+    await openMenu(user);
 
     expect(
-      screen.getByRole("button", { name: new RegExp(PDF_MENU_LABEL) })
+      screen.getByRole("menuitem", { name: OUTPUT_PDF_PREVIEW_LABEL })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: OUTPUT_PDF_DOWNLOAD_LABEL })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: OUTPUT_PPTX_DOWNLOAD_LABEL })
     ).toBeInTheDocument();
   });
 
-  it("PDFボタンをクリックするとドロップダウンが表示される", async () => {
+  it("PowerPoint 項目の補足テキストは名前に連結せず、説明として結びつける", async () => {
     const user = userEvent.setup();
-    setupPdfMenu();
+    setupOutputMenu();
 
-    const button = screen.getByRole("button", {
-      name: new RegExp(PDF_MENU_LABEL),
+    await openMenu(user);
+
+    const pptxItem = screen.getByRole("menuitem", {
+      name: OUTPUT_PPTX_DOWNLOAD_LABEL,
     });
-    await user.click(button);
-
-    expect(screen.getByText(PDF_PREVIEW_LABEL)).toBeInTheDocument();
-    expect(screen.getByText(PDF_DOWNLOAD_LABEL)).toBeInTheDocument();
+    expect(pptxItem).toHaveAccessibleDescription(
+      OUTPUT_PPTX_DOWNLOAD_DESCRIPTION
+    );
   });
 
-  it("「プレビュー」クリックで onPreview が呼ばれる", async () => {
+  it("モバイルでは PDFプレビューだけを出さず、PowerPointダウンロードは表示する", async () => {
     const user = userEvent.setup();
-    const props = setupPdfMenu();
+    setupOutputMenu({ isMobile: true });
 
-    const button = screen.getByRole("button", {
-      name: new RegExp(PDF_MENU_LABEL),
-    });
-    await user.click(button);
-    await user.click(screen.getByText(PDF_PREVIEW_LABEL));
+    await openMenu(user);
 
-    expect(props.onPreview).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole("menuitem", { name: OUTPUT_PDF_PREVIEW_LABEL })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: OUTPUT_PDF_DOWNLOAD_LABEL })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: OUTPUT_PPTX_DOWNLOAD_LABEL })
+    ).toBeInTheDocument();
   });
 
-  it("「ダウンロード」クリックで onDownload が呼ばれる", async () => {
+  it.each([
+    { label: OUTPUT_PDF_PREVIEW_LABEL, handler: "onPreview" },
+    { label: OUTPUT_PDF_DOWNLOAD_LABEL, handler: "onDownload" },
+    { label: OUTPUT_PPTX_DOWNLOAD_LABEL, handler: "onDownloadPptx" },
+  ] as const)("「$label」クリックで $handler が呼ばれる", async ({
+    label,
+    handler,
+  }) => {
     const user = userEvent.setup();
-    const props = setupPdfMenu();
+    const props = setupOutputMenu();
 
-    const button = screen.getByRole("button", {
-      name: new RegExp(PDF_MENU_LABEL),
-    });
-    await user.click(button);
-    await user.click(screen.getByText(PDF_DOWNLOAD_LABEL));
+    await openMenu(user);
+    await user.click(screen.getByRole("menuitem", { name: label }));
 
-    expect(props.onDownload).toHaveBeenCalledTimes(1);
+    expect(props[handler]).toHaveBeenCalledTimes(1);
   });
 
-  it("disabled=true のとき PDFボタンが無効になる", () => {
-    setupPdfMenu({ disabled: true });
+  it("disabled=true のときダウンロードボタンが無効になる", () => {
+    setupOutputMenu({ disabled: true });
 
-    const button = screen.getByRole("button", {
-      name: new RegExp(PDF_MENU_LABEL),
-    });
-    expect(button).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+    ).toBeDisabled();
   });
 
-  it("isGenerating=true のとき PDFボタンが無効になり、生成中テキストが表示される", () => {
-    setupPdfMenu({ isGenerating: true });
+  it("isGenerating=true のときボタンが無効になり、生成中テキストが表示される", () => {
+    setupOutputMenu({ isGenerating: true });
 
-    const button = screen.getByRole("button", {
-      name: new RegExp(PDF_GENERATING_SHORT),
-    });
+    const button = screen.getByRole("button", { name: PDF_GENERATING_SHORT });
     expect(button).toBeDisabled();
   });
 });
@@ -961,11 +1017,11 @@ describe("EditorHeader", () => {
       ).toBeInTheDocument();
     });
 
-    it("PDFボタンが表示される", () => {
+    it("ダウンロード（PDF・PowerPoint）ボタンが表示される", () => {
       render(<EditorHeader />);
 
       expect(
-        screen.getByRole("button", { name: new RegExp(PDF_MENU_LABEL) })
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
       ).toBeInTheDocument();
     });
 
@@ -1318,25 +1374,109 @@ describe("EditorHeader", () => {
     });
   });
 
-  describe("アイテムがある場合のPDFボタン状態", () => {
-    it("アイテムがない場合 PDFボタンが無効になる", () => {
+  describe("アイテムの有無とダウンロードボタンの状態", () => {
+    it("アイテムがない場合ダウンロードボタンが無効になる", () => {
       mockStoreState.items = [];
       render(<EditorHeader />);
 
-      const pdfButton = screen.getByRole("button", {
-        name: new RegExp(PDF_MENU_LABEL),
-      });
-      expect(pdfButton).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+      ).toBeDisabled();
     });
 
-    it("アイテムがある場合 PDFボタンが有効になる", () => {
+    it("アイテムがある場合ダウンロードボタンが有効になる", () => {
       mockStoreState.items = [createTestItem()];
       render(<EditorHeader />);
 
-      const pdfButton = screen.getByRole("button", {
-        name: new RegExp(PDF_MENU_LABEL),
+      expect(
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+      ).not.toBeDisabled();
+    });
+  });
+
+  describe("PowerPointダウンロード", () => {
+    /** メニューを開いて PowerPoint ダウンロードを選ぶ */
+    async function clickPptxDownload(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+      );
+      await user.click(
+        screen.getByRole("menuitem", { name: OUTPUT_PPTX_DOWNLOAD_LABEL })
+      );
+    }
+
+    it("グリッド設定のままでも生成データを準備し、生成した .pptx をダウンロードして通知する", async () => {
+      const item = createTestItem();
+      mockStoreState.items = [item];
+      const pptxData = { meta: mockStoreState.meta, items: [item], images: {} };
+      const blob = new Blob(["pptx"]);
+      mockPreparePptxGenerationData.mockResolvedValueOnce(pptxData);
+      mockGeneratePptx.mockResolvedValueOnce(blob);
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await clickPptxDownload(user);
+
+      await waitFor(() => {
+        expect(mockToastSuccess).toHaveBeenCalledWith(PPTX_DOWNLOAD_SUCCESS);
       });
-      expect(pdfButton).not.toBeDisabled();
+      expect(mockPreparePptxGenerationData).toHaveBeenCalledWith(
+        [item],
+        mockStoreState.meta,
+        mockStoreState.settings
+      );
+      expect(mockToastInfo).toHaveBeenCalledWith(PPTX_GENERATING_MESSAGE);
+      expect(mockGeneratePptx).toHaveBeenCalledWith(pptxData);
+      expect(mockDownloadBlob).toHaveBeenCalledWith(blob, "test.pptx");
+      expect(mockGeneratePdf).not.toHaveBeenCalled();
+    });
+
+    it("生成中はボタンが無効になり二重実行できず、完了すると元に戻る", async () => {
+      mockStoreState.items = [createTestItem()];
+      mockPreparePptxGenerationData.mockResolvedValueOnce({});
+      let resolveGenerate: (blob: Blob) => void = () => {};
+      mockGeneratePptx.mockReturnValueOnce(
+        new Promise<Blob>((resolve) => {
+          resolveGenerate = resolve;
+        })
+      );
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await clickPptxDownload(user);
+
+      const generatingButton = await screen.findByRole("button", {
+        name: PDF_GENERATING_SHORT,
+      });
+      expect(generatingButton).toBeDisabled();
+
+      resolveGenerate(new Blob(["pptx"]));
+
+      await waitFor(() => {
+        expect(
+          screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+        ).not.toBeDisabled();
+      });
+      expect(mockGeneratePptx).toHaveBeenCalledTimes(1);
+    });
+
+    it("生成に失敗したらエラーを通知し、ダウンロードしない", async () => {
+      mockStoreState.items = [createTestItem()];
+      mockPreparePptxGenerationData.mockResolvedValueOnce({});
+      mockGeneratePptx.mockRejectedValueOnce(new Error("PPTX生成エラー"));
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await clickPptxDownload(user);
+
+      await waitFor(() => {
+        expect(mockToastError).toHaveBeenCalledWith("PPTX生成エラー");
+      });
+      expect(mockDownloadBlob).not.toHaveBeenCalled();
+      expect(mockToastError).not.toHaveBeenCalledWith(PDF_NO_CARDS_ERROR);
+      expect(
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+      ).not.toBeDisabled();
     });
   });
 });

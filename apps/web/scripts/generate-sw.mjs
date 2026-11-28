@@ -1,12 +1,12 @@
 /**
  * Service Worker 生成スクリプト
  *
- * scripts/sw.template.js の __BUILD_ID__ と __PDF_WORKER_ASSETS__ を置き換えて出力する。
+ * scripts/sw.template.js の __BUILD_ID__ と __PRECACHE_CHUNKS__ を置き換えて出力する。
  *
- * - 引数なし（predev / prebuild）: public/sw.js を出力する。PDF Worker のチャンクはまだ分からないので空
- * - --out（postbuild）: next build の出力（out/）から PDF Worker のチャンクを探し、
+ * - 引数なし（predev / prebuild）: public/sw.js を出力する。ビルド前でチャンクはまだ分からないので空
+ * - --out（postbuild）: next build の出力（out/_next/static/chunks/）にある全 JS チャンクを、
  *   インストール時にプリキャッシュする一覧として out/sw.js に埋め込む
- *   （デプロイ直後にオフラインになっても PDF を生成できるようにするため）
+ *   （デプロイ直後にオフラインになっても、PDF Worker や動的 import される PowerPoint 生成・ZIP 書き出しを使えるようにするため）
  */
 
 import { readdirSync, readFileSync, writeFileSync } from "fs";
@@ -20,37 +20,24 @@ const outDir = resolve(__dirname, "../out");
 const isPostBuild = process.argv.includes("--out");
 
 /**
- * Turbopack が Worker を起動するときに渡す「エントリーポイント＋読み込むチャンク」の記述
- * 例: "static/chunks/turbopack-worker-xxxx.js",["static/chunks/aaaa.js","static/chunks/bbbb.js"]
- */
-const WORKER_CHUNKS_PATTERN =
-  /"(static\/chunks\/turbopack-worker-[\w.-]+\.js)",\[((?:"static\/chunks\/[\w.-]+\.js",?)+)\]/g;
-
-/**
- * out/ のチャンクから PDF Worker の起動に必要なファイル（/_next/ からの絶対パス）を集める
+ * out/ の全 JS チャンク（/_next/ からの絶対パス）を集める
  *
- * Turbopack の出力形式に依存するため、見つからなければビルドを失敗させて気付けるようにする
+ * 動的 import のチャンク（pptxgenjs・jszip 等）は複数機能で共有されやすく、
+ * 出力内容から機能ごとに見分けると取りこぼしや Turbopack の出力形式変更に弱くなるため、まとめて対象にする。
+ * 見つからなければビルドを失敗させて気付けるようにする
  */
-function findPdfWorkerAssets() {
+function findPrecacheChunks() {
   const chunksDir = resolve(outDir, "_next/static/chunks");
-  const assets = new Set();
+  const chunks = readdirSync(chunksDir)
+    .filter((file) => file.endsWith(".js"))
+    .map((file) => `/_next/static/chunks/${file}`);
 
-  for (const file of readdirSync(chunksDir).filter((f) => f.endsWith(".js"))) {
-    const source = readFileSync(resolve(chunksDir, file), "utf8");
-    for (const [, entry, chunkList] of source.matchAll(WORKER_CHUNKS_PATTERN)) {
-      assets.add(`/_next/${entry}`);
-      for (const chunk of chunkList.matchAll(/"([^"]+)"/g)) {
-        assets.add(`/_next/${chunk[1]}`);
-      }
-    }
-  }
-
-  if (assets.size === 0) {
+  if (chunks.length === 0) {
     throw new Error(
-      "PDF Worker のチャンクが out/ に見つかりません（Next.js / Turbopack の出力形式が変わった可能性があります）"
+      "JS チャンクが out/_next/static/chunks/ に見つかりません（Next.js / Turbopack の出力形式が変わった可能性があります）"
     );
   }
-  return [...assets].sort();
+  return chunks.sort();
 }
 
 // ビルドごとに一意な識別子（バージョン + ビルド日時）。
@@ -60,13 +47,13 @@ const buildTime = new Date().toISOString().replace(/[-:.]/g, "");
 const buildId = `${version}-${buildTime}`;
 
 const template = readFileSync(templatePath, "utf8");
-for (const placeholder of ["__BUILD_ID__", "__PDF_WORKER_ASSETS__"]) {
+for (const placeholder of ["__BUILD_ID__", "__PRECACHE_CHUNKS__"]) {
   if (!template.includes(placeholder)) {
     throw new Error(`sw.template.js に ${placeholder} が見つかりません`);
   }
 }
 
-const pdfWorkerAssets = isPostBuild ? findPdfWorkerAssets() : [];
+const precacheChunks = isPostBuild ? findPrecacheChunks() : [];
 const outputPath = isPostBuild
   ? resolve(outDir, "sw.js")
   : resolve(__dirname, "../public/sw.js");
@@ -78,9 +65,9 @@ writeFileSync(
   header +
     template
       .replaceAll("__BUILD_ID__", buildId)
-      .replaceAll("__PDF_WORKER_ASSETS__", JSON.stringify(pdfWorkerAssets))
+      .replaceAll("__PRECACHE_CHUNKS__", JSON.stringify(precacheChunks))
 );
 
 console.log(
-  `✅ Service Worker generated: ${outputPath} (cache: rehab-grid-${buildId}, PDF Worker assets: ${String(pdfWorkerAssets.length)})`
+  `✅ Service Worker generated: ${outputPath} (cache: rehab-grid-${buildId}, precached chunks: ${String(precacheChunks.length)})`
 );

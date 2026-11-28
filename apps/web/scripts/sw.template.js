@@ -22,8 +22,8 @@
  *
  * 注意:
  * - IndexedDBのデータはService Workerとは独立して永続化されます
- * - PDF 用フォントと PDF Worker のチャンクはインストール時にプリキャッシュするため、
- *   デプロイ直後にオフラインになっても PDF を生成できます
+ * - PDF 用フォントと全 JS チャンク（PDF Worker・PowerPoint 生成・ZIP 書き出し等の動的 import を含む）は
+ *   インストール時にプリキャッシュするため、デプロイ直後にオフラインになっても PDF・PowerPoint を生成できます
  * - サンプル画像・テンプレートはプリキャッシュしません（使わない利用者にまで配らない）。
  *   オフラインで使えるのは一度表示したものだけです
  * - ハッシュの付かないファイルは、ネットワークから取るときに HTTP キャッシュを再検証する（cache: "no-cache"）。
@@ -54,13 +54,13 @@ const STATIC_ASSETS = [
 ];
 
 /**
- * PDF Worker の起動に必要なチャンク（/_next/static/ 配下のハッシュ付きファイル）
+ * インストール時にプリキャッシュする JS チャンク（/_next/static/chunks/ 配下のハッシュ付きファイルすべて）
  *
- * ビルド後に generate-sw.mjs --out が out/ から探して埋め込む（開発サーバー用の public/sw.js では空）。
- * Worker は PDF を初めて作るときに読み込まれるため、プリキャッシュしないと
- * デプロイ直後のオフラインでは（フォントがあっても）PDF を生成できない
+ * ビルド後に generate-sw.mjs --out が out/ から集めて埋め込む（開発サーバー用の public/sw.js では空）。
+ * PDF Worker や PowerPoint 生成（pptxgenjs）・ZIP 書き出し（jszip）のチャンクは初めて使うときに読み込まれるため、
+ * プリキャッシュしないとデプロイ直後のオフラインでは使えない
  */
-const PDF_WORKER_ASSETS = __PDF_WORKER_ASSETS__;
+const PRECACHE_CHUNKS = __PRECACHE_CHUNKS__;
 
 /**
  * キャッシュ優先で返すパス接頭辞
@@ -92,7 +92,7 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then((cache) => {
       console.log("[SW] Caching static assets");
       return cache.addAll(
-        [...STATIC_ASSETS, ...PDF_WORKER_ASSETS].map((url) => new Request(url, REVALIDATE))
+        [...STATIC_ASSETS, ...PRECACHE_CHUNKS].map((url) => new Request(url, REVALIDATE))
       );
     })
   );

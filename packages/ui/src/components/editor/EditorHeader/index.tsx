@@ -24,6 +24,9 @@ import {
   PDF_GENERATING_MESSAGE,
   PDF_NO_CARDS_ERROR,
   PDF_PREVIEW_GENERATING,
+  PPTX_DOWNLOAD_SUCCESS,
+  PPTX_GENERATE_FAILED,
+  PPTX_GENERATING_MESSAGE,
   PROJECT_DELETE_CONFIRM_DESCRIPTION,
   PROJECT_DELETE_CONFIRM_TITLE,
   PROJECT_DELETE_SUCCESS_MESSAGE,
@@ -39,6 +42,7 @@ import {
   USER_TEMPLATE_SAVE_SUCCESS_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import { saveUserTemplate } from "@rehab-grid/core/lib/db";
+import { generatePptx } from "@rehab-grid/core/lib/pptx";
 import {
   stateToProjectFile,
   useEditorStore,
@@ -67,6 +71,10 @@ import {
   generatePdfFilename,
   preparePdfGenerationData,
 } from "@rehab-grid/core/utils/pdf";
+import {
+  generatePptxFilename,
+  preparePptxGenerationData,
+} from "@rehab-grid/core/utils/pptx";
 import {
   loadTemplate,
   loadUserTemplate,
@@ -109,7 +117,7 @@ import { toast } from "sonner";
 import { ExportMenu } from "./ExportMenu";
 import { ImportConfirmDialog } from "./ImportConfirmDialog";
 import { MobileEditorMenu } from "./MobileEditorMenu";
-import { PdfMenu } from "./PdfMenu";
+import { OutputMenu } from "./OutputMenu";
 import { ProjectInfo } from "./ProjectInfo";
 
 /**
@@ -130,7 +138,7 @@ type EditorHeaderProps = {
  * エディタ専用ヘッダーコンポーネント
  *
  * コンパクトな設計で作業領域を最大化。
- * インポート/エクスポート機能とPDF出力機能を提供します。
+ * インポート/エクスポート機能とPDF・PowerPoint出力機能を提供します。
  *
  * @param props - コンポーネントのプロパティ
  */
@@ -200,6 +208,10 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
   // PDF生成フック
   const { state: pdfState, generatePdf } = usePdfWorker();
+
+  // PowerPoint生成中かどうか（PDF と合わせて出力メニューを無効化し、二重実行を防ぐ）
+  const [isGeneratingPptx, setIsGeneratingPptx] = useState(false);
+  const isGeneratingOutput = pdfState.isGenerating || isGeneratingPptx;
 
   /**
    * 軽量JSONとしてエクスポート
@@ -280,6 +292,37 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       toast.error(message);
     }
   }, [items, meta, settings, generatePdf]);
+
+  /**
+   * PowerPoint（.pptx）ダウンロード
+   *
+   * @remarks
+   * レイアウト設定に関わらず、スライド形式（1 スライド 1 運動）で出力する
+   */
+  const handleDownloadPptx = useCallback(async () => {
+    if (items.length === 0) {
+      toast.error(PDF_NO_CARDS_ERROR);
+      return;
+    }
+
+    setIsGeneratingPptx(true);
+    try {
+      const pptxData = await preparePptxGenerationData(items, meta, settings);
+      if (!pptxData) return;
+
+      toast.info(PPTX_GENERATING_MESSAGE);
+
+      const blob = await generatePptx(pptxData);
+      downloadBlob(blob, generatePptxFilename(meta.title));
+      toast.success(PPTX_DOWNLOAD_SUCCESS);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : PPTX_GENERATE_FAILED;
+      toast.error(message);
+    } finally {
+      setIsGeneratingPptx(false);
+    }
+  }, [items, meta, settings]);
 
   /**
    * プレビューモーダルからのダウンロード
@@ -666,10 +709,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
             }
             centerSlot={<ProjectInfo variant="mobile" />}
             rightSlot={
-              <PdfMenu
+              <OutputMenu
                 onPreview={() => void handlePreviewPDF()}
                 onDownload={() => void handleDownloadPDF()}
-                isGenerating={pdfState.isGenerating}
+                onDownloadPptx={() => void handleDownloadPptx()}
+                isGenerating={isGeneratingOutput}
                 disabled={items.length === 0}
                 isMobile
               />
@@ -835,12 +879,13 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
                 onExportBackup={() => void handleOpenBackupExport()}
               />
 
-              {/* PDFドロップダウンメニュー */}
+              {/* 出力（PDF・PowerPoint）ドロップダウンメニュー */}
               <div className="ml-4">
-                <PdfMenu
+                <OutputMenu
                   onPreview={() => void handlePreviewPDF()}
                   onDownload={() => void handleDownloadPDF()}
-                  isGenerating={pdfState.isGenerating}
+                  onDownloadPptx={() => void handleDownloadPptx()}
+                  isGenerating={isGeneratingOutput}
                   disabled={items.length === 0}
                   isMobile={isMobile}
                 />
