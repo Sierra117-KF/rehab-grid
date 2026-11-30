@@ -6,9 +6,9 @@
  */
 
 import {
-  ANIMATION_STAGGER_DELAY,
   BUTTON_CANCEL,
   BUTTON_DELETE,
+  getAnimationStaggerDelay,
   IMAGE_DELETE_DESCRIPTION,
   IMAGE_DELETE_TITLE,
   IMAGE_USED_IN_OTHER_PROJECTS_WARNING,
@@ -138,7 +138,7 @@ export function ThumbnailCard({
         isSelected && "ring-2 ring-primary"
       )}
       style={{
-        animationDelay: `${String(animationIndex * ANIMATION_STAGGER_DELAY)}s`,
+        animationDelay: `${String(getAnimationStaggerDelay(animationIndex))}s`,
       }}
     >
       {thumbnailUrl !== undefined ? (

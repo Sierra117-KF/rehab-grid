@@ -63,6 +63,25 @@ export const DOSAGE_DIVIDER_OPACITY = 0.3;
 /** アイテム表示時のアニメーション遅延間隔（秒） */
 export const ANIMATION_STAGGER_DELAY = 0.05;
 
+/** サムネイル一覧のスタガーアニメーションを適用する最大インデックス（最大遅延 0.75 秒で頭打ちにする） */
+export const MAX_ANIMATION_STAGGER_INDEX = 15;
+
+/**
+ * インデックスに応じたスタガーアニメーションの遅延時間（秒）を返す
+ *
+ * @remarks
+ * 画像枚数が増えても下部のサムネイルが長時間透明なままにならないよう、
+ * `MAX_ANIMATION_STAGGER_INDEX` で遅延を頭打ちにする
+ *
+ * @param index - 表示順インデックス（0始まり）
+ * @returns 遅延時間（秒）
+ */
+export function getAnimationStaggerDelay(index: number): number {
+  return (
+    Math.min(index, MAX_ANIMATION_STAGGER_INDEX) * ANIMATION_STAGGER_DELAY
+  );
+}
+
 /** 画像ライブラリのプレースホルダー画像数 */
 export const PLACEHOLDER_IMAGE_COUNT = 6;
 
