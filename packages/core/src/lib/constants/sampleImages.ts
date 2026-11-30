@@ -217,6 +217,31 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "sitting_17_肩すくめ運動",
     path: "/images/samples/sitting_17_shoulder-shrug.webp",
   },
+  {
+    id: "sample_sitting_18",
+    fileName: "sitting_18_肩回し体操",
+    path: "/images/samples/sitting_18_shoulder-rolls.webp",
+  },
+  {
+    id: "sample_sitting_19",
+    fileName: "sitting_19_深呼吸（バンザイ呼吸）",
+    path: "/images/samples/sitting_19_deep-breathing-arms-up.webp",
+  },
+  {
+    id: "sample_sitting_20",
+    fileName: "sitting_20_口すぼめ呼吸",
+    path: "/images/samples/sitting_20_pursed-lip-breathing.webp",
+  },
+  {
+    id: "sample_sitting_21",
+    fileName: "sitting_21_体幹前傾（前方リーチ）",
+    path: "/images/samples/sitting_21_seated-forward-reach.webp",
+  },
+  {
+    id: "sample_sitting_22",
+    fileName: "sitting_22_体幹側屈（体側伸ばし）",
+    path: "/images/samples/sitting_22_seated-side-bend.webp",
+  },
 
   // 立位（standing）
   {
