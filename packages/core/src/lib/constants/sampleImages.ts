@@ -192,6 +192,11 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "sitting_12_舌体操 2",
     path: "/images/samples/sitting_12_tongue-exercise2.webp",
   },
+  {
+    id: "sample_sitting_13",
+    fileName: "sitting_13_膝関節伸展",
+    path: "/images/samples/sitting_13_knee-extension.webp",
+  },
 
   // 立位（standing）
   {
