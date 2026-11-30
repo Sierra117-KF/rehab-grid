@@ -197,6 +197,26 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "sitting_13_膝関節伸展",
     path: "/images/samples/sitting_13_knee-extension.webp",
   },
+  {
+    id: "sample_sitting_14",
+    fileName: "sitting_14_首の体操（前後屈）",
+    path: "/images/samples/sitting_14_neck-flexion-extension.webp",
+  },
+  {
+    id: "sample_sitting_15",
+    fileName: "sitting_15_首の体操（側屈）",
+    path: "/images/samples/sitting_15_neck-side-stretch.webp",
+  },
+  {
+    id: "sample_sitting_16",
+    fileName: "sitting_16_首の体操（回旋）",
+    path: "/images/samples/sitting_16_neck-rotation.webp",
+  },
+  {
+    id: "sample_sitting_17",
+    fileName: "sitting_17_肩すくめ運動",
+    path: "/images/samples/sitting_17_shoulder-shrug.webp",
+  },
 
   // 立位（standing）
   {
