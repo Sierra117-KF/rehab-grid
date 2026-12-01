@@ -294,6 +294,31 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "standing_10_壁スライド",
     path: "/images/samples/standing_10_wall-slide.webp",
   },
+  {
+    id: "sample_standing_11",
+    fileName: "standing_11_片脚立位（支持あり）",
+    path: "/images/samples/standing_11_single-leg-stance.webp",
+  },
+  {
+    id: "sample_standing_12",
+    fileName: "standing_12_立位 もも上げ（支持あり）",
+    path: "/images/samples/standing_12_standing-marching.webp",
+  },
+  {
+    id: "sample_standing_13",
+    fileName: "standing_13_立位 股関節外転（横足上げ）",
+    path: "/images/samples/standing_13_standing-hip-abduction.webp",
+  },
+  {
+    id: "sample_standing_14",
+    fileName: "standing_14_立位 股関節伸展（後ろ足上げ）",
+    path: "/images/samples/standing_14_standing-hip-extension.webp",
+  },
+  {
+    id: "sample_standing_15",
+    fileName: "standing_15_立位 膝曲げ（ハム強化）",
+    path: "/images/samples/standing_15_standing-hamstring-curl.webp",
+  },
 
 ] as const;
 
