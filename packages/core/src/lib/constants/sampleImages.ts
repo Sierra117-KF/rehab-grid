@@ -130,6 +130,31 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "lying_20_ハンドニー",
     path: "/images/samples/lying_20_hand-knee.webp",
   },
+  {
+    id: "sample_lying_21",
+    fileName: "lying_21_クアドセッティング",
+    path: "/images/samples/lying_21_quad-setting.webp",
+  },
+  {
+    id: "sample_lying_22",
+    fileName: "lying_22_ヒールスライド（踵滑り）",
+    path: "/images/samples/lying_22_heel-slide.webp",
+  },
+  {
+    id: "sample_lying_23",
+    fileName: "lying_23_両膝抱えストレッチ",
+    path: "/images/samples/lying_23_double-knee-to-chest.webp",
+  },
+  {
+    id: "sample_lying_24",
+    fileName: "lying_24_仰向けバンザイ（肩関節屈曲）",
+    path: "/images/samples/lying_24_supine-shoulder-flexion.webp",
+  },
+  {
+    id: "sample_lying_25",
+    fileName: "lying_25_クラムシェル（貝開き運動）",
+    path: "/images/samples/lying_25_clamshell.webp",
+  },
 
   // 座位（sitting）
   {
