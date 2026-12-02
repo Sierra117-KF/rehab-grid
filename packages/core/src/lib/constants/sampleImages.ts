@@ -155,6 +155,31 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "lying_25_クラムシェル（貝開き運動）",
     path: "/images/samples/lying_25_clamshell.webp",
   },
+  {
+    id: "sample_lying_26",
+    fileName: "lying_26_側臥位 股関節外転",
+    path: "/images/samples/lying_26_side-lying-hip-abduction.webp",
+  },
+  {
+    id: "sample_lying_27",
+    fileName: "lying_27_お尻ストレッチ（4の字）",
+    path: "/images/samples/lying_27_glute-stretch.webp",
+  },
+  {
+    id: "sample_lying_28",
+    fileName: "lying_28_胸郭開き（オープンブック）",
+    path: "/images/samples/lying_28_open-book.webp",
+  },
+  {
+    id: "sample_lying_29",
+    fileName: "lying_29_腹式呼吸（臥位）",
+    path: "/images/samples/lying_29_diaphragmatic-breathing.webp",
+  },
+  {
+    id: "sample_lying_30",
+    fileName: "lying_30_膝挟み運動（内転筋）",
+    path: "/images/samples/lying_30_hip-adduction-squeeze.webp",
+  },
 
   // 座位（sitting）
   {
