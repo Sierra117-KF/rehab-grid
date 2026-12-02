@@ -394,6 +394,31 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "standing_15_立位 膝曲げ（ハム強化）",
     path: "/images/samples/standing_15_standing-hamstring-curl.webp",
   },
+  {
+    id: "sample_standing_16",
+    fileName: "standing_16_つま先上げ（立位）",
+    path: "/images/samples/standing_16_standing-toe-raise.webp",
+  },
+  {
+    id: "sample_standing_17",
+    fileName: "standing_17_つぎ足立ち（タンデム立位）",
+    path: "/images/samples/standing_17_tandem-stance.webp",
+  },
+  {
+    id: "sample_standing_18",
+    fileName: "standing_18_左右の体重移動（支持あり）",
+    path: "/images/samples/standing_18_weight-shift-lateral.webp",
+  },
+  {
+    id: "sample_standing_19",
+    fileName: "standing_19_前後ステップ（支持あり）",
+    path: "/images/samples/standing_19_forward-step.webp",
+  },
+  {
+    id: "sample_standing_20",
+    fileName: "standing_20_サイドステップ（横歩き）",
+    path: "/images/samples/standing_20_side-step.webp",
+  },
 
 ] as const;
 
