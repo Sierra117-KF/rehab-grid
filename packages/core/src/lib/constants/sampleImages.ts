@@ -292,6 +292,31 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "sitting_22_体幹側屈（体側伸ばし）",
     path: "/images/samples/sitting_22_seated-side-bend.webp",
   },
+  {
+    id: "sample_sitting_23",
+    fileName: "sitting_23_体幹回旋（座位ひねり）",
+    path: "/images/samples/sitting_23_seated-trunk-rotation.webp",
+  },
+  {
+    id: "sample_sitting_24",
+    fileName: "sitting_24_骨盤の前後傾（椅子）",
+    path: "/images/samples/sitting_24_seated-pelvic-tilt.webp",
+  },
+  {
+    id: "sample_sitting_25",
+    fileName: "sitting_25_かかと上げ（座位）",
+    path: "/images/samples/sitting_25_seated-calf-raise.webp",
+  },
+  {
+    id: "sample_sitting_26",
+    fileName: "sitting_26_手指のグーパー運動",
+    path: "/images/samples/sitting_26_hand-open-close.webp",
+  },
+  {
+    id: "sample_sitting_27",
+    fileName: "sitting_27_手首の運動（掌背屈）",
+    path: "/images/samples/sitting_27_wrist-flexion-extension.webp",
+  },
 
   // 立位（standing）
   {
