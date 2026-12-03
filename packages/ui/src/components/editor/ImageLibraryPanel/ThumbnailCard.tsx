@@ -5,31 +5,13 @@
  * 削除ボタン、選択マーク、ドラッグ機能を提供
  */
 
-import {
-  BUTTON_CANCEL,
-  BUTTON_DELETE,
-  getAnimationStaggerDelay,
-  IMAGE_DELETE_DESCRIPTION,
-  IMAGE_DELETE_TITLE,
-  IMAGE_USED_IN_OTHER_PROJECTS_WARNING,
-} from "@rehab-grid/core/lib/constants";
+import { getAnimationStaggerDelay } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
 import type { UnifiedImageRecord } from "@rehab-grid/core/types";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@rehab-grid/ui/components/wrapped/AlertDialog";
-import { CheckCircle, ImagePlus, Trash2 } from "lucide-react";
+import { CheckCircle, ImagePlus } from "lucide-react";
 import Image from "next/image";
 
-import { UsedInOtherProjectsWarning } from "./UsedInOtherProjectsWarning";
+import { ImageDeleteButton } from "./ImageDeleteButton";
 
 /**
  * サムネイルカードの Props
@@ -94,20 +76,6 @@ export function ThumbnailCard({
   };
 
   /**
-   * 削除ボタンのクリックハンドラ（イベント伝播を停止）
-   */
-  const handleDeleteButtonClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
-  /**
-   * 削除確定ハンドラ
-   */
-  const handleDeleteConfirm = () => {
-    onDelete(image.id);
-  };
-
-  /**
    * ドラッグ開始ハンドラ
    */
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>) => {
@@ -166,46 +134,13 @@ export function ThumbnailCard({
 
       {/* 削除ボタン（通常モード時、サンプル画像以外のみ） */}
       {!isBulkDeleteMode && !image.isSample && (
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <button
-              type="button"
-              aria-label="画像を削除"
-              className={cn(
-                "absolute right-1 top-1 z-10",
-                "flex size-6 items-center justify-center rounded-full",
-                "bg-black/60 text-white opacity-0 transition-opacity",
-                "hover:bg-destructive group-hover:opacity-100",
-                "focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-destructive"
-              )}
-              onClick={handleDeleteButtonClick}
-            >
-              <Trash2 className="size-3.5" />
-            </button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{IMAGE_DELETE_TITLE}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {IMAGE_DELETE_DESCRIPTION}
-              </AlertDialogDescription>
-              {isUsedInOtherProjects ? (
-                <UsedInOtherProjectsWarning>
-                  {IMAGE_USED_IN_OTHER_PROJECTS_WARNING}
-                </UsedInOtherProjectsWarning>
-              ) : null}
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{BUTTON_CANCEL}</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={handleDeleteConfirm}
-                className="bg-destructive text-white hover:bg-destructive/90"
-              >
-                {BUTTON_DELETE}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ImageDeleteButton
+          isUsedInOtherProjects={isUsedInOtherProjects}
+          onConfirm={() => {
+            onDelete(image.id);
+          }}
+          className="absolute right-1 top-1 size-6"
+        />
       )}
     </div>
   );

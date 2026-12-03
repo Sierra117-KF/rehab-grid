@@ -16,21 +16,26 @@ import {
   createSelectedImagesDeleteLabel,
   IMAGE_DELETE_DESCRIPTION,
   IMAGE_DELETE_TITLE,
+  IMAGE_DRAG_TYPE,
   IMAGE_LIBRARY_BULK_DELETE,
   IMAGE_LIBRARY_BULK_DELETE_END,
   IMAGE_LIBRARY_CLICK_INSTRUCTION,
   IMAGE_LIBRARY_DROP_INSTRUCTION,
+  IMAGE_LIBRARY_IMPORTED_LABEL,
   IMAGE_LIBRARY_NO_MATCHES,
   IMAGE_LIBRARY_SEARCH_CLEAR,
   IMAGE_LIBRARY_SEARCH_LABEL,
   IMAGE_LIBRARY_UPLOADING,
+  IMAGE_LIBRARY_VIEW_GRID,
+  IMAGE_LIBRARY_VIEW_LIST,
+  IMAGE_LIBRARY_VIEW_MODE_STORAGE_KEY,
   IMAGE_USED_IN_OTHER_PROJECTS_WARNING,
   SAMPLE_IMAGES,
 } from "@rehab-grid/core/lib/constants";
 import { ImageLibraryPanel } from "@rehab-grid/ui/components/editor/ImageLibraryPanel";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // next/imageモック（動的インポートでホイスト問題を回避）
 vi.mock("next/image", async () => {
@@ -156,11 +161,19 @@ function setupImageLibraryPanel(
     ...props,
   };
 
-  render(<ImageLibraryPanel {...defaultProps} />);
-  return defaultProps;
+  const { unmount } = render(<ImageLibraryPanel {...defaultProps} />);
+  return { ...defaultProps, unmount };
 }
 
 describe("ImageLibraryPanel", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   describe("初期表示", () => {
     it("カード追加ボタンが表示される", () => {
       setupImageLibraryPanel();
@@ -559,10 +572,16 @@ describe("ImageLibraryPanel", () => {
 
       await search(user, "すくわっと");
 
-      expect(screen.getAllByRole("img")).toHaveLength(1);
+      // サンプル画像は今後も増えるため、件数固定ではなく
+      // 「スクワットを含む画像だけが絞り込まれる」ことを検証する
+      const altTexts = screen
+        .getAllByRole("img")
+        .map((img) => img.getAttribute("alt") ?? "");
+      expect(altTexts).toContain("standing_05_スクワット");
+      expect(altTexts.filter((alt) => !alt.includes("スクワット"))).toEqual([]);
       expect(
-        screen.getByAltText("standing_05_スクワット")
-      ).toBeInTheDocument();
+        screen.queryByAltText("lying_02_足上げ（SLR）")
+      ).not.toBeInTheDocument();
     });
 
     it("小文字の英字で「足上げ（SLR）」がヒットする", async () => {
@@ -581,14 +600,21 @@ describe("ImageLibraryPanel", () => {
 
       await search(user, "股関節 伸展");
 
+      // サンプル画像は今後も増えるため、件数や一覧の完全一致ではなく
+      // 「すべての語を含むものだけが残る」という振る舞いを検証する
       const altTexts = screen
         .getAllByRole("img")
-        .map((img) => img.getAttribute("alt"));
-      expect(altTexts).toEqual([
-        "lying_05_股関節伸展",
-        "lying_18_四つ這い股関節伸展1",
-        "lying_19_四つ這い股関節伸展2",
-      ]);
+        .map((img) => img.getAttribute("alt") ?? "");
+      expect(altTexts).toContain("lying_05_股関節伸展");
+      expect(
+        altTexts.filter(
+          (alt) => !(alt.includes("股関節") && alt.includes("伸展"))
+        )
+      ).toEqual([]);
+      // 片方の語しか含まない画像は除外される
+      expect(
+        screen.queryByAltText("lying_04_股関節外転")
+      ).not.toBeInTheDocument();
     });
 
     it("取り込み画像もファイル名で検索できる", async () => {
@@ -746,5 +772,274 @@ describe("ImageLibraryPanel", () => {
         expect(props.onImageSelect).not.toHaveBeenCalled();
       }
     );
+  });
+
+  describe("表示切り替え（サムネイル / 運動名の一覧）", () => {
+    /** 運動名の一覧表示に切り替える */
+    async function switchToListView(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
+      );
+    }
+
+    /** 運動名から一覧の行（listitem）を取得する */
+    function getListRow(exerciseName: string) {
+      const row = screen
+        .getAllByRole("listitem")
+        .find((item) => within(item).queryByText(exerciseName));
+      if (!row) throw new Error(`「${exerciseName}」の行が見つからない`);
+      return row;
+    }
+
+    it("初期表示はサムネイルで、サムネイルボタンが押下状態になる", () => {
+      setupImageLibraryPanel({}, { images: [] });
+
+      expect(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_GRID })
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
+      ).toHaveAttribute("aria-pressed", "false");
+      expect(screen.getAllByRole("img")).toHaveLength(SAMPLE_IMAGES.length);
+    });
+
+    it("一覧に切り替えると画像の代わりに運動名が表示される", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images: [] });
+
+      await switchToListView(user);
+
+      expect(screen.queryAllByRole("img")).toHaveLength(0);
+      expect(screen.getAllByRole("listitem")).toHaveLength(SAMPLE_IMAGES.length);
+      expect(screen.getByText("スクワット")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_GRID })
+      ).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("サムネイルに戻すと画像の表示に戻る", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images: [] });
+
+      await switchToListView(user);
+      await user.click(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_GRID })
+      );
+
+      expect(screen.getAllByRole("img")).toHaveLength(SAMPLE_IMAGES.length);
+      expect(screen.queryByText("スクワット")).not.toBeInTheDocument();
+    });
+
+    it.each([
+      { exerciseName: "スクワット", postureLabel: "立位" },
+      { exerciseName: "股関節屈曲", postureLabel: "座位" },
+      { exerciseName: "足上げ（SLR）", postureLabel: "臥位" },
+    ])(
+      "サンプル画像 $exerciseName の行に姿勢ラベル $postureLabel が付く",
+      async ({ exerciseName, postureLabel }) => {
+        const user = userEvent.setup();
+        setupImageLibraryPanel({}, { images: [] });
+
+        await switchToListView(user);
+
+        expect(
+          within(getListRow(exerciseName)).getByText(postureLabel)
+        ).toBeInTheDocument();
+      }
+    );
+
+    it("取り込み画像は「取込」、姿勢の接頭辞が付いた取り込み画像は姿勢ラベルで表示される", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel(
+        {},
+        {
+          images: [
+            createTestImage({ id: "img-1", fileName: "knee_exercise.png" }),
+            createTestImage({
+              id: "img-2",
+              fileName: "standing_自作スクワット.png",
+            }),
+          ],
+        }
+      );
+
+      await switchToListView(user);
+
+      expect(
+        within(getListRow("knee_exercise")).getByText(
+          IMAGE_LIBRARY_IMPORTED_LABEL
+        )
+      ).toBeInTheDocument();
+      expect(
+        within(getListRow("自作スクワット")).getByText("立位")
+      ).toBeInTheDocument();
+    });
+
+    it("一覧表示でも検索で絞り込める", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images: [] });
+
+      await switchToListView(user);
+      await user.type(
+        screen.getByRole("textbox", { name: IMAGE_LIBRARY_SEARCH_LABEL }),
+        "すくわっと"
+      );
+
+      expect(screen.getByText("スクワット")).toBeInTheDocument();
+      expect(screen.queryByText("足上げ（SLR）")).not.toBeInTheDocument();
+    });
+
+    it("一覧表示で該当する画像がないとき「該当なし」を表示する", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images: [] });
+
+      await switchToListView(user);
+      await user.type(
+        screen.getByRole("textbox", { name: IMAGE_LIBRARY_SEARCH_LABEL }),
+        "存在しない運動"
+      );
+
+      expect(screen.getByText(IMAGE_LIBRARY_NO_MATCHES)).toBeInTheDocument();
+    });
+
+    it("検索中に表示を切り替えても検索結果が保たれる", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images: [] });
+
+      await user.type(
+        screen.getByRole("textbox", { name: IMAGE_LIBRARY_SEARCH_LABEL }),
+        "すくわっと"
+      );
+      await switchToListView(user);
+
+      expect(screen.getByText("スクワット")).toBeInTheDocument();
+      expect(screen.queryByText("足上げ（SLR）")).not.toBeInTheDocument();
+    });
+
+    it("行をドラッグすると画像IDがドラッグデータに入る（運動カードへの D&D）", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel(
+        {},
+        { images: [createTestImage({ id: "img-1", fileName: "knee_exercise" })] }
+      );
+
+      await switchToListView(user);
+      const setData = vi.fn();
+      fireEvent.dragStart(getListRow("knee_exercise"), {
+        dataTransfer: { setData, effectAllowed: "" },
+      });
+
+      expect(setData).toHaveBeenCalledWith(IMAGE_DRAG_TYPE, "img-1");
+    });
+
+    it("取り込み画像の行の削除ボタンから確認ダイアログを経て削除できる", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel(
+        {},
+        { images: [createTestImage({ id: "img-1", fileName: "knee_exercise" })] }
+      );
+
+      await switchToListView(user);
+      await user.click(
+        within(getListRow("knee_exercise")).getByRole("button", {
+          name: /画像を削除/i,
+        })
+      );
+      await user.click(screen.getByRole("button", { name: BUTTON_DELETE }));
+
+      expect(mockDeleteImageAndClearReferences).toHaveBeenCalledWith("img-1");
+    });
+
+    it("サンプル画像の行には削除ボタンが表示されない", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images: [] });
+
+      await switchToListView(user);
+
+      expect(
+        screen.queryByRole("button", { name: /画像を削除/i })
+      ).not.toBeInTheDocument();
+    });
+
+    it("まとめて削除モード中は行のクリックで選択を切り替える", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel(
+        {},
+        { images: [createTestImage({ id: "img-1", fileName: "knee_exercise" })] }
+      );
+
+      await switchToListView(user);
+      await user.click(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_BULK_DELETE })
+      );
+      await user.click(screen.getByText("knee_exercise"));
+
+      expect(
+        screen.getByRole("button", { name: createSelectedImagesDeleteLabel(1) })
+      ).toBeEnabled();
+    });
+
+    it("モバイルで行をタップすると onImageSelect が呼ばれる", async () => {
+      const user = userEvent.setup();
+      const props = setupImageLibraryPanel(
+        { isMobile: true },
+        { images: [createTestImage({ id: "img-1", fileName: "knee_exercise" })] }
+      );
+
+      await switchToListView(user);
+      await user.click(screen.getByText("knee_exercise"));
+
+      expect(props.onImageSelect).toHaveBeenCalledWith("img-1");
+    });
+
+    it("選択した表示方法が localStorage に保存され、再マウント後も維持される", async () => {
+      const user = userEvent.setup();
+      const { unmount } = setupImageLibraryPanel({}, { images: [] });
+
+      await switchToListView(user);
+      expect(
+        window.localStorage.getItem(IMAGE_LIBRARY_VIEW_MODE_STORAGE_KEY)
+      ).toBe("list");
+
+      unmount();
+
+      setupImageLibraryPanel({}, { images: [] });
+      expect(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getAllByRole("listitem")).toHaveLength(SAMPLE_IMAGES.length);
+    });
+
+    it("localStorage に不正な値が入っていても既定のサムネイル表示にフォールバックする", () => {
+      window.localStorage.setItem(
+        IMAGE_LIBRARY_VIEW_MODE_STORAGE_KEY,
+        "invalid"
+      );
+      setupImageLibraryPanel({}, { images: [] });
+
+      expect(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_GRID })
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getAllByRole("img")).toHaveLength(SAMPLE_IMAGES.length);
+    });
+
+    it("localStorage へ書き込めない環境でもセッション内で表示を切り替えられる", async () => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("QuotaExceededError");
+      });
+
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images: [] });
+
+      await switchToListView(user);
+
+      expect(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getAllByRole("listitem")).toHaveLength(SAMPLE_IMAGES.length);
+    });
   });
 });

@@ -11,6 +11,8 @@ import {
   getSampleImagePath,
   IMAGE_DISPLAY_NAME_NUMBER_PATTERN,
   IMAGE_DISPLAY_NAME_PREFIXES,
+  IMAGE_POSTURE_CATEGORIES,
+  type ImagePostureCategory,
   isSampleImage,
   MAX_FILE_SIZE,
 } from "@rehab-grid/core/lib/constants";
@@ -252,6 +254,21 @@ export function getDisplayFileName(fileName: string): string {
   name = name.replace(IMAGE_DISPLAY_NAME_NUMBER_PATTERN, "");
 
   return name;
+}
+
+/**
+ * ファイル名の接頭辞から姿勢カテゴリを判別する
+ *
+ * @param fileName - 画像のファイル名
+ * @returns 一致した姿勢カテゴリ（該当なしは undefined）
+ */
+export function findImagePostureCategory(
+  fileName: string
+): ImagePostureCategory | undefined {
+  const lowerName = fileName.toLowerCase();
+  return IMAGE_POSTURE_CATEGORIES.find((category) =>
+    lowerName.startsWith(category.prefix.toLowerCase())
+  );
 }
 
 /** PDF対応の画像形式 */

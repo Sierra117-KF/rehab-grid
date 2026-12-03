@@ -93,6 +93,7 @@ export function BulkDeleteControls({
             <AlertDialogTrigger asChild>
               <Button
                 variant="outline"
+                size="sm"
                 className="w-full gap-2 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
                 disabled={selectedCount === 0}
               >
@@ -133,6 +134,7 @@ export function BulkDeleteControls({
             <AlertDialogTrigger asChild>
               <Button
                 variant="destructive"
+                size="sm"
                 className="w-full gap-2"
                 disabled={imageCount === 0}
               >
@@ -169,6 +171,7 @@ export function BulkDeleteControls({
           {/* まとめて削除を終わる */}
           <Button
             variant="secondary"
+            size="sm"
             className="w-full"
             onClick={onToggleBulkDeleteMode}
           >
@@ -179,6 +182,7 @@ export function BulkDeleteControls({
         /* まとめて削除（取り込み画像がない場合は無効） */
         <Button
           variant="outline"
+          size="sm"
           className="w-full gap-2 bg-white border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
           onClick={onToggleBulkDeleteMode}
           disabled={importedImageCount === 0}
