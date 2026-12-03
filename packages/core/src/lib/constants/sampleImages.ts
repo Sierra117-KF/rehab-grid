@@ -317,6 +317,11 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     fileName: "sitting_27_手首の運動（掌背屈）",
     path: "/images/samples/sitting_27_wrist-flexion-extension.webp",
   },
+  {
+    id: "sample_sitting_28",
+    fileName: "sitting_28_胸開きストレッチ（座位）",
+    path: "/images/samples/sitting_28_chest-opening-stretch.webp",
+  },
 
   // 立位（standing）
   {
@@ -418,6 +423,26 @@ export const SAMPLE_IMAGES: readonly SampleImage[] = [
     id: "sample_standing_20",
     fileName: "standing_20_サイドステップ（横歩き）",
     path: "/images/samples/standing_20_side-step.webp",
+  },
+  {
+    id: "sample_standing_21",
+    fileName: "standing_21_フロントランジ（浅め・支持あり）",
+    path: "/images/samples/standing_21_mini-lunge.webp",
+  },
+  {
+    id: "sample_standing_22",
+    fileName: "standing_22_振り子運動（コッドマン体操）",
+    path: "/images/samples/standing_22_pendulum-exercise.webp",
+  },
+  {
+    id: "sample_standing_23",
+    fileName: "standing_23_太もも前ストレッチ（立位）",
+    path: "/images/samples/standing_23_standing-quad-stretch.webp",
+  },
+  {
+    id: "sample_standing_24",
+    fileName: "standing_24_壁もたれスクワット",
+    path: "/images/samples/standing_24_wall-squat.webp",
   },
 
 ] as const;
