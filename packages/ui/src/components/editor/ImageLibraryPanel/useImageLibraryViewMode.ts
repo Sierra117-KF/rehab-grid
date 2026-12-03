@@ -47,12 +47,6 @@ function emitChange(): void {
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
 
-  if (typeof window === "undefined") {
-    return () => {
-      listeners.delete(listener);
-    };
-  }
-
   const handleStorage = (event: StorageEvent) => {
     if (
       event.key === null ||
