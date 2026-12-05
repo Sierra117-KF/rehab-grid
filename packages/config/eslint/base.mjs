@@ -123,7 +123,11 @@ export default defineConfig(
       },
     },
     settings: {
-      react: { version: "detect" },
+      // "detect" は使わない。eslint-plugin-react 7.37.5 のバージョン検出は
+      // ESLint 10 で削除された context.getFilename() を呼ぶため、
+      // eslint-config-next の互換シムが外れるとクラッシュする。
+      // React のメジャー・マイナーを上げたらここも合わせる。
+      react: { version: "19.2" },
       "import/resolver": {
         typescript: {
           alwaysTryTypes: true,
