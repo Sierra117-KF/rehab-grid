@@ -34,7 +34,7 @@
     "@rehab-grid/config": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
     "@tauri-apps/cli": "2.13.0",
-    "@types/node": "25.6.0",
+    "@types/node": "25.9.12",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.4",
