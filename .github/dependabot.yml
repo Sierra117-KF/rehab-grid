@@ -12,7 +12,13 @@ updates:
       prefix-development: "chore(deps-dev)"
     labels:
       - "dependencies"
+    # メジャー更新はグループに入れず個別PRにする（1件の破壊的変更でグループ全体が止まるのを防ぐ）
     groups:
+      # Tauri の JS バインディングは Rust 側の tauri クレートとメジャー.マイナーを揃える必要があるため、
+      # 単独のグループにして cargo 側の tauri グループと同時に取り込む
+      tauri:
+        patterns:
+          - "@tauri-apps/*"
       # Production dependencies
       production-dependencies:
         patterns:
@@ -22,11 +28,24 @@ updates:
           - "react"
           - "react-dom"
         dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
       # Development dependencies
       dev-dependencies:
         patterns:
           - "*"
         dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # TypeScript 7（ネイティブ版）は typescript-eslint / Next.js の対応待ち。移行は手動で行う
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # 実行環境の Node.js のメジャーに合わせて手動で上げる
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   # GitHub Actions
@@ -55,4 +74,11 @@ updates:
     labels:
       - "dependencies"
       - "rust"
+    groups:
+      # tauri 本体とプラグインは互いに tauri のバージョンを引き上げ合うため 1 つの PR にまとめる
+      # （npm 側の tauri グループと同時に取り込む）
+      tauri:
+        patterns:
+          - "tauri"
+          - "tauri-*"
     open-pull-requests-limit: 3
