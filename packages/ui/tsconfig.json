@@ -1,7 +1,6 @@
 {
   "extends": "@rehab-grid/config/typescript",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/components/*": ["./src/components/*"],
       "@/lib/*": ["../core/src/lib/*"],

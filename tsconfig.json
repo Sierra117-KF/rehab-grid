@@ -1,8 +1,5 @@
 {
   "extends": "@rehab-grid/config/typescript",
-  "compilerOptions": {
-    "baseUrl": "."
-  },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": [
     "node_modules",
