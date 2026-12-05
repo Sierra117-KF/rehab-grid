@@ -59,7 +59,9 @@ async function registerFonts(): Promise<void> {
     ]);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`フォントの読み込みに失敗しました: ${message}`);
+    throw new Error(`フォントの読み込みに失敗しました: ${message}`, {
+      cause: error,
+    });
   }
 }
 

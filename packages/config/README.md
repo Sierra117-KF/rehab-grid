@@ -296,7 +296,7 @@ pnpm test:coverage     # カバレッジ付き
 ```json
 {
   "peerDependencies": {
-    "eslint": "9",
+    "eslint": "10",
     "typescript": "5"
   }
 }
@@ -308,7 +308,7 @@ pnpm test:coverage     # カバレッジ付き
 {
   "devDependencies": {
     "@rehab-grid/config": "workspace:*",
-    "eslint": "9",
+    "eslint": "10",
     "typescript": "5"
   }
 }

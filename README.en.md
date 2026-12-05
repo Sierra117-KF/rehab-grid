@@ -168,7 +168,7 @@ When used in healthcare settings, responsibility for managing created data and p
 | State, Storage & Validation | Zustand 5, Dexie 4 (IndexedDB), Zod 4, DOMPurify |
 | Components & Interaction | shadcn/ui + Radix UI, Lucide React, @dnd-kit, Sonner |
 | PDF, PowerPoint, Images & Archives | @react-pdf/renderer 4 (Web Worker), PptxGenJS 4, browser-image-compression, JSZip |
-| Testing & Quality | Vitest 4, Testing Library (jsdom), Vitest Browser (Playwright), ESLint 9 (`strictTypeChecked`) |
+| Testing & Quality | Vitest 4, Testing Library (jsdom), Vitest Browser (Playwright), ESLint 10 (`strictTypeChecked`) |
 
 ### Architecture Overview
 
