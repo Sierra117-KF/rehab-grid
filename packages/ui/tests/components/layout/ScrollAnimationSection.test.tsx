@@ -52,6 +52,7 @@ function simulateIntersection(isIntersecting: boolean, target?: Element): void {
     const mockObserver: IntersectionObserver = {
       root: null,
       rootMargin: "",
+      scrollMargin: "",
       thresholds: [],
       observe: mockObserve,
       unobserve: mockUnobserve,
@@ -75,6 +76,7 @@ beforeEach(() => {
   class MockIntersectionObserver {
     readonly root: Element | Document | null = null;
     readonly rootMargin: string = "";
+    readonly scrollMargin: string = "";
     readonly thresholds: readonly number[] = [];
 
     constructor(callback: IntersectionObserverCallback) {
