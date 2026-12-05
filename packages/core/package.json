@@ -40,7 +40,7 @@
   "devDependencies": {
     "@rehab-grid/config": "workspace:*",
     "@tauri-apps/plugin-opener": "2.7.3",
-    "eslint": "9.39.4",
+    "eslint": "10.16.0",
     "typescript": "5.9.3"
   }
 }
