@@ -9,6 +9,7 @@ import {
   convertBlobToPdfSupportedDataUrl,
   fetchSampleImageBlobs,
   filterImageFiles,
+  findImagePostureCategory,
   getDisplayFileName,
   getFileNameWithoutExtension,
   isValidImageBlob,
@@ -261,6 +262,32 @@ describe("getDisplayFileName", () => {
     it("接頭辞も番号もない場合はファイル名のみ返す", () => {
       expect(getDisplayFileName("myexercise.jpg")).toBe("myexercise");
     });
+  });
+});
+
+// ============================================================================
+// findImagePostureCategory
+// ============================================================================
+
+describe("findImagePostureCategory", () => {
+  it.each([
+    { fileName: "standing_05_スクワット", value: "standing", label: "立位" },
+    { fileName: "sitting_01_股関節屈曲", value: "sitting", label: "座位" },
+    { fileName: "lying_02_足上げ（SLR）", value: "lying", label: "臥位" },
+    { fileName: "STANDING_custom.png", value: "standing", label: "立位" },
+  ])(
+    "$fileName から姿勢カテゴリ $label を判別する",
+    ({ fileName, value, label }) => {
+      expect(findImagePostureCategory(fileName)).toMatchObject({
+        value,
+        label,
+      });
+    }
+  );
+
+  it("姿勢の接頭辞がない場合は undefined を返す", () => {
+    expect(findImagePostureCategory("knee_exercise.png")).toBeUndefined();
+    expect(findImagePostureCategory("")).toBeUndefined();
   });
 });
 

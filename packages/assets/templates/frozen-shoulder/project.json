@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "version": "1.7.0",
+    "createdAt": "2026-12-03T15:00:00.000Z",
+    "updatedAt": "2026-12-03T15:00:00.000Z",
+    "title": "五十肩・肩関節の自主トレ",
+    "projectType": "training"
+  },
+  "settings": {
+    "layoutType": "grid2",
+    "themeColor": "#3b82f6"
+  },
+  "items": [
+    {
+      "id": "frozenPendulum01",
+      "order": 0,
+      "title": "振り子運動",
+      "imageSource": "sample_standing_22",
+      "description": "良い方の手をテーブルについて前かがみになり、痛い方の腕の力を抜いて体の揺れで前後に小さく振ります。",
+      "dosages": {
+        "reps": "20",
+        "sets": "2",
+        "frequency": "1日3回"
+      },
+      "precautions": [
+        {
+          "id": "frozenPendulumP01",
+          "value": "腕の力ではなく体の体重移動で揺らす"
+        },
+        {
+          "id": "frozenPendulumP02",
+          "value": "肩の力をしっかり抜く"
+        },
+        {
+          "id": "frozenPendulumP03",
+          "value": "痛くない範囲で小さく動かす"
+        }
+      ]
+    },
+    {
+      "id": "frozenSupineFlex01",
+      "order": 1,
+      "title": "仰向けバンザイ",
+      "imageSource": "sample_lying_24",
+      "description": "仰向けで両膝を立て、息を吐きながら両腕を頭の上方向へゆっくり持ち上げて下ろします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日3回"
+      },
+      "precautions": [
+        {
+          "id": "frozenSupineFlexP01",
+          "value": "痛いときは良い方の手で手首を支えて行う"
+        },
+        {
+          "id": "frozenSupineFlexP02",
+          "value": "腰が反らないようにする"
+        },
+        {
+          "id": "frozenSupineFlexP03",
+          "value": "痛くない範囲で動かす"
+        }
+      ]
+    },
+    {
+      "id": "frozenTowelWipe01",
+      "order": 2,
+      "title": "テーブルタオル拭き",
+      "imageSource": "sample_sitting_08",
+      "description": "机の上にタオルを置いて手を乗せ、体を前に傾けながら腕を遠くへ滑らせて戻します。",
+      "dosages": {
+        "reps": "15",
+        "sets": "2",
+        "frequency": "1日3回"
+      },
+      "precautions": [
+        {
+          "id": "frozenTowelWipeP01",
+          "value": "肩をすくめずに力を抜いて滑らせる"
+        },
+        {
+          "id": "frozenTowelWipeP02",
+          "value": "最初は小さく、徐々に大きく"
+        },
+        {
+          "id": "frozenTowelWipeP03",
+          "value": "痛みが出たら中止"
+        }
+      ]
+    },
+    {
+      "id": "frozenBar01",
+      "order": 3,
+      "title": "棒体操（肩挙げ）",
+      "imageSource": "sample_sitting_09",
+      "description": "棒やタオルを両手で持ち、良い方の手の力も借りながら両腕を前〜上へゆっくり持ち上げます。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日3回"
+      },
+      "precautions": [
+        {
+          "id": "frozenBarP01",
+          "value": "背筋をまっすぐにする"
+        },
+        {
+          "id": "frozenBarP02",
+          "value": "痛くない範囲で動かす"
+        },
+        {
+          "id": "frozenBarP03",
+          "value": "反動をつけずに、ゆっくり動かす"
+        }
+      ]
+    },
+    {
+      "id": "frozenWallSlide01",
+      "order": 4,
+      "title": "壁スライド体操",
+      "imageSource": "sample_standing_10",
+      "description": "壁に向かって立ち、両手を壁に当てたまま指先をゆっくり上へ滑らせて下ろします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "frozenWallSlideP01",
+          "value": "肩がすくまないように意識する"
+        },
+        {
+          "id": "frozenWallSlideP02",
+          "value": "腰を反らさない"
+        },
+        {
+          "id": "frozenWallSlideP03",
+          "value": "痛くない範囲で動かす"
+        }
+      ]
+    },
+    {
+      "id": "frozenShoulderRolls01",
+      "order": 5,
+      "title": "肩回し体操",
+      "imageSource": "sample_sitting_18",
+      "description": "椅子に座って両手を肩に添え、肘で円を描くように前回し・後ろ回しをゆっくり行います。",
+      "dosages": {
+        "reps": "10",
+        "sets": "前後各2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "frozenShoulderRollsP01",
+          "value": "肩甲骨を動かすイメージで回す"
+        },
+        {
+          "id": "frozenShoulderRollsP02",
+          "value": "痛みがある時期は小さく動かす"
+        },
+        {
+          "id": "frozenShoulderRollsP03",
+          "value": "無理をしない"
+        }
+      ]
+    }
+  ]
+}

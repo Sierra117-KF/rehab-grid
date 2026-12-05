@@ -1,8 +1,8 @@
 /**
  * サムネイルグリッドコンポーネント
  *
- * 画像ライブラリのサムネイル一覧をグリッドレイアウトで表示
- * HoverCard（デスクトップ）とプレースホルダーを含む
+ * 画像ライブラリをサムネイルのグリッド、または運動名の一覧で表示
+ * HoverCard（デスクトップ。一覧表示でもホバーで画像を確認できる）とプレースホルダーを含む
  */
 
 import {
@@ -21,6 +21,8 @@ import {
 import { ImagePlus } from "lucide-react";
 import Image from "next/image";
 
+import { ImageListRow } from "./ImageListRow";
+import type { ImageLibraryViewMode } from "./ImageViewModeToggle";
 import { ThumbnailCard } from "./ThumbnailCard";
 
 /**
@@ -29,6 +31,8 @@ import { ThumbnailCard } from "./ThumbnailCard";
 type ThumbnailGridProps = {
   /** 画像リスト */
   images: UnifiedImageRecord[] | undefined;
+  /** 表示方法（サムネイル / 運動名の一覧） */
+  viewMode: ImageLibraryViewMode;
   /** サムネイルURLマップ */
   thumbnailUrls: Map<string, string>;
   /** まとめて削除モードかどうか */
@@ -60,6 +64,7 @@ type ThumbnailGridProps = {
  */
 export function ThumbnailGrid({
   images,
+  viewMode,
   thumbnailUrls,
   isBulkDeleteMode,
   selectedImageIds,
@@ -74,6 +79,7 @@ export function ThumbnailGrid({
   onDelete,
 }: ThumbnailGridProps) {
   const imageCount = images?.length ?? 0;
+  const isListView = viewMode === "list";
 
   /**
    * サムネイルカードのクリックハンドラ
@@ -105,8 +111,22 @@ export function ThumbnailGrid({
           image.isSample && image.path !== undefined ? image.path : thumbnailUrl;
         const displayName = getDisplayFileName(image.fileName);
 
-        // サムネイルカード
-        const thumbnailCard = (
+        // 一覧表示の行 / サムネイルカード
+        const itemElement = isListView ? (
+          <ImageListRow
+            image={image}
+            displayName={displayName}
+            isBulkDeleteMode={isBulkDeleteMode}
+            isSelected={isSelected}
+            isUsedInOtherProjects={otherProjectImageIds.has(image.id)}
+            isMobile={isMobile}
+            draggingImageId={draggingImageId}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            onClick={handleCardClick}
+            onDelete={onDelete}
+          />
+        ) : (
           <ThumbnailCard
             image={image}
             thumbnailUrl={thumbnailUrl}
@@ -125,14 +145,14 @@ export function ThumbnailGrid({
 
         // モバイル: HoverCardを使用しない（passive event listenerエラー回避）
         if (isMobile) {
-          return <div key={image.id}>{thumbnailCard}</div>;
+          return <div key={image.id}>{itemElement}</div>;
         }
 
         // デスクトップ: HoverCardでラップ
         return (
           <HoverCard key={image.id} openDelay={200}>
             <HoverCardTrigger asChild>
-              <div>{thumbnailCard}</div>
+              <div>{itemElement}</div>
             </HoverCardTrigger>
             <HoverCardContent
               side="right"
@@ -157,7 +177,7 @@ export function ThumbnailGrid({
                     <ImagePlus className="size-8 text-muted-foreground/30" />
                   </div>
                 )}
-                <p className="truncate text-center text-sm text-muted-foreground">
+                <p className="break-words text-center text-sm leading-snug text-muted-foreground">
                   {displayName}
                 </p>
               </div>
@@ -168,7 +188,8 @@ export function ThumbnailGrid({
     }
 
     // フィルター適用時で該当画像がない場合: 何も表示しない（メッセージは別途表示）
-    if (isFiltered) {
+    // 一覧表示ではプレースホルダー（正方形の枠）を出さない
+    if (isFiltered || isListView) {
       return null;
     }
 
@@ -193,10 +214,15 @@ export function ThumbnailGrid({
   };
 
   return (
-    <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
-      {/* 画像サムネイル一覧（モバイル: 2列、デスクトップ: 3列） */}
+    <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
+      {/* 一覧表示: 1列 / サムネイル表示: モバイル 2列、デスクトップ 3列 */}
       <div
-        className={cn("grid gap-2", isMobile ? "grid-cols-2" : "grid-cols-3")}
+        role={isListView ? "list" : undefined}
+        className={cn(
+          isListView
+            ? cn("flex flex-col", isMobile ? "gap-0.5" : "gap-px")
+            : cn("grid gap-2", isMobile ? "grid-cols-2" : "grid-cols-3")
+        )}
       >
         {renderThumbnails()}
       </div>

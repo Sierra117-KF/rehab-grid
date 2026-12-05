@@ -60,7 +60,7 @@ export function ImageDropzone({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       className={cn(
-        "group relative flex min-h-[80px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-3 py-2",
+        "group relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed px-3 py-2",
         "transition-colors",
         isDragOver
           ? "border-primary-active bg-primary-active/30"

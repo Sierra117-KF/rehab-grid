@@ -12,7 +12,7 @@
 | **状態管理** | Zustand によるグローバルストア（エディタ・モーダル） |
 | **検証・サニタイズ** | Zod スキーマ + DOMPurify による安全性確保 |
 | **マルチメディア処理** | 画像圧縮、PDF 生成（Web Worker）、PowerPoint（`.pptx`）生成、ZIP 操作 |
-| **定数・テンプレート管理** | 8 個の自主トレテンプレートと 140 以上のメッセージ定数 |
+| **定数・テンプレート管理** | 14 個の自主トレテンプレートと 140 以上のメッセージ定数 |
 
 ---
 
@@ -343,7 +343,7 @@ console.log(isSampleImage("sample_standing_01")); // true
 
 ### templates/ - テンプレート管理
 
-8 個のプリセットテンプレートのメタデータを管理。
+14 個のプリセットテンプレートのメタデータを管理。
 
 ```typescript
 import { TEMPLATES } from "@rehab-grid/core";
@@ -351,8 +351,8 @@ import { TEMPLATES } from "@rehab-grid/core";
 // TEMPLATES の構造
 type TemplateMetadata = {
   id: string;          // "low-back-pain"
-  name: string;        // "腰痛体操"
-  description: string; // "主に腰椎屈曲傾向の患者さん向けの自主トレ"
+  name: string;        // "腰痛体操（丸腰タイプ）"
+  description: string; // "腰が丸まりやすい方（屈曲型）向けの自主トレ"
   cardCount: number;   // 6
   path: string;        // "low-back-pain"
 };
@@ -361,13 +361,19 @@ type TemplateMetadata = {
 | テンプレート ID | 名前 | カード数 |
 |----------------|------|---------|
 | `in-bed-for-stroke` | 【脳卒中】ベッド上の自主トレ | 6 |
-| `seated-in-a-chair-for-stroke` | 【脳卒中】座位の自主トレ | 5 |
+| `seated-in-a-chair-for-stroke` | 【脳卒中】座位の自主トレ | 6 |
 | `upper-extremity-for-stroke` | 【脳卒中】上肢の自主トレ | 6 |
-| `swallowing` | 嚥下体操 | 5 |
+| `swallowing` | 嚥下体操 | 6 |
 | `full-body-workout` | 全身の自主トレ | 6 |
+| `full-body-stretching` | 全身のストレッチ | 6 |
+| `fall-prevention-locomo` | 転倒予防・ロコトレ自主トレ | 6 |
 | `after-lower-limb-orthopedic-surgery` | 下肢の整形外科術後の自主トレ | 8 |
-| `low-back-pain` | 腰痛体操 | 6 |
+| `knee-osteoarthritis` | 変形性膝関節症の自主トレ | 6 |
+| `low-back-pain` | 腰痛体操（丸腰タイプ） | 6 |
+| `low-back-pain-lordosis` | 腰痛体操（反り腰・狭窄症向け） | 6 |
 | `shoulder-stiffness` | 肩こり体操 | 6 |
+| `frozen-shoulder` | 五十肩・肩関節の自主トレ | 6 |
+| `respiratory-rehab` | 呼吸リハビリ・息切れ予防体操 | 6 |
 
 ---
 

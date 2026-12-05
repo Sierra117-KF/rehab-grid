@@ -40,7 +40,7 @@ export function ImageSearchInput({
         onChange={(e) => {
           onValueChange(e.target.value);
         }}
-        className="pl-9 pr-8"
+        className="h-8 pl-9 pr-8"
       />
       {value !== "" && (
         <button

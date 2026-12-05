@@ -469,7 +469,7 @@ export function TrainingPage() {
       {/* 左サイドバー（デスクトップのみ） */}
       <aside className="hidden desktop:flex w-60 flex-col border-r border-border/40 bg-background">
         {/* 画像ライブラリ */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto px-4 py-3">
           <ImageLibraryPanel
             onAddCard={handleAddCard}
             canAddCard={canAddCard}

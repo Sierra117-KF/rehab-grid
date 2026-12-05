@@ -47,8 +47,10 @@ import { BulkDeleteControls } from "./BulkDeleteControls";
 import { CategoryFilter } from "./CategoryFilter";
 import { ImageDropzone } from "./ImageDropzone";
 import { ImageSearchInput } from "./ImageSearchInput";
+import { ImageViewModeToggle } from "./ImageViewModeToggle";
 import { MobileImageButtons } from "./MobileImageButtons";
 import { ThumbnailGrid } from "./ThumbnailGrid";
+import { useImageLibraryViewMode } from "./useImageLibraryViewMode";
 
 /**
  * 画像ライブラリパネルの Props
@@ -90,6 +92,7 @@ export function ImageLibraryPanel({
   const [filterValue, setFilterValue] = useState(DEFAULT_IMAGE_FILTER);
   const [previousFilter, setPreviousFilter] = useState(DEFAULT_IMAGE_FILTER);
   const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useImageLibraryViewMode();
 
   // Hooks
   const { uploadImages, isUploading, error, clearError } = useImageUpload();
@@ -460,21 +463,34 @@ export function ImageLibraryPanel({
 
   // ========== Render ==========
 
+  // フィルター + 表示切り替え（同じ行に並べて縦の高さを節約する）
+  const filterRow = (
+    <div className="flex items-center gap-1.5">
+      <CategoryFilter
+        value={filterValue}
+        onValueChange={handleFilterChange}
+        disabled={isBulkDeleteMode}
+      />
+      <ImageViewModeToggle value={viewMode} onValueChange={setViewMode} />
+    </div>
+  );
+
   return (
     <div className="flex h-full flex-col">
       {/* 警告ラベル（デスクトップ・モバイル両対応） */}
-      <p className="text-xs text-amber-600 font-medium shrink-0 mb-4 flex items-center justify-center gap-1">
+      <p className="text-xs text-amber-600 font-medium shrink-0 mb-3 flex items-center justify-center gap-1">
         <AlertTriangle className="size-3.5" />
         {IMAGE_UPLOAD_WARNING}
       </p>
 
       {/* 固定エリア（上部ボタン類） */}
-      <div className="shrink-0 space-y-4">
+      <div className="shrink-0 space-y-3">
         {/* カード追加ボタン（デスクトップのみ表示） */}
         {!isMobile && (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Button
               variant="outline"
+              size="sm"
               className="w-full gap-2 bg-white"
               onClick={handleAddCardClick}
               disabled={!canAddCard}
@@ -485,6 +501,7 @@ export function ImageLibraryPanel({
             {onOpenExerciseCards ? (
               <Button
                 variant="outline"
+                size="sm"
                 className="w-full gap-2 bg-white"
                 onClick={onOpenExerciseCards}
               >
@@ -525,11 +542,7 @@ export function ImageLibraryPanel({
               onPasteClick={() => void handlePasteFromClipboard()}
               isUploading={isUploading}
             />
-            <CategoryFilter
-              value={filterValue}
-              onValueChange={handleFilterChange}
-              disabled={isBulkDeleteMode}
-            />
+            {filterRow}
             <ImageSearchInput
               value={searchQuery}
               onValueChange={handleSearchQueryChange}
@@ -538,11 +551,7 @@ export function ImageLibraryPanel({
         ) : (
           <>
             {/* デスクトップ: フィルター → 検索 → ドロップゾーン の順 */}
-            <CategoryFilter
-              value={filterValue}
-              onValueChange={handleFilterChange}
-              disabled={isBulkDeleteMode}
-            />
+            {filterRow}
             <ImageSearchInput
               value={searchQuery}
               onValueChange={handleSearchQueryChange}
@@ -570,6 +579,7 @@ export function ImageLibraryPanel({
       {/* サムネイルグリッド */}
       <ThumbnailGrid
         images={filteredImages}
+        viewMode={viewMode}
         thumbnailUrls={allThumbnailUrls}
         isBulkDeleteMode={isBulkDeleteMode}
         selectedImageIds={selectedImageIds}

@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "version": "1.7.0",
+    "createdAt": "2026-12-03T15:00:00.000Z",
+    "updatedAt": "2026-12-03T15:00:00.000Z",
+    "title": "転倒予防・ロコトレ自主トレ",
+    "projectType": "training"
+  },
+  "settings": {
+    "layoutType": "slide",
+    "themeColor": "#3b82f6",
+    "showCardNumbers": true
+  },
+  "items": [
+    {
+      "id": "locomoSquat01",
+      "order": 0,
+      "title": "スクワット",
+      "imageSource": "sample_standing_05",
+      "description": "テーブルに両手を添え、足を肩幅に開いて立ち、お尻を後ろに引くようにゆっくり膝を曲げ伸ばしします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "locomoSquatP01",
+          "value": "膝がつま先より前に出すぎないよう注意"
+        },
+        {
+          "id": "locomoSquatP02",
+          "value": "息を止めずに、ゆっくり呼吸する"
+        },
+        {
+          "id": "locomoSquatP03",
+          "value": "膝に痛みが出たら浅めに行う"
+        }
+      ]
+    },
+    {
+      "id": "locomoSingleLeg01",
+      "order": 1,
+      "title": "片脚立ち（支持あり）",
+      "imageSource": "sample_standing_11",
+      "description": "テーブルに手を添えてまっすぐ立ち、床から少しだけ片足を浮かせてバランスを保ちます。",
+      "dosages": {
+        "reps": "30秒",
+        "sets": "左右各2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "locomoSingleLegP01",
+          "value": "必ず安定したテーブルに手を添えて行う"
+        },
+        {
+          "id": "locomoSingleLegP02",
+          "value": "姿勢が傾かないよう背筋を伸ばす"
+        },
+        {
+          "id": "locomoSingleLegP03",
+          "value": "ふらついたらすぐに足をつく"
+        }
+      ]
+    },
+    {
+      "id": "locomoCalfRaise01",
+      "order": 2,
+      "title": "かかと上げ（カーフレイズ）",
+      "imageSource": "sample_standing_06",
+      "description": "テーブルに手を添えて立ち、両足のかかとを高く持ち上げて背伸びし、ゆっくり下ろします。",
+      "dosages": {
+        "reps": "15",
+        "sets": "3",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "locomoCalfRaiseP01",
+          "value": "反動をつけずに、ゆっくり動かす"
+        },
+        {
+          "id": "locomoCalfRaiseP02",
+          "value": "体が前に倒れないようにする"
+        },
+        {
+          "id": "locomoCalfRaiseP03",
+          "value": "こむら返りが起きそうになったら中止"
+        }
+      ]
+    },
+    {
+      "id": "locomoMarching01",
+      "order": 3,
+      "title": "立位もも上げ",
+      "imageSource": "sample_standing_12",
+      "description": "横のテーブルに片手を添えて立ち、太ももが床と平行に近づくように片脚ずつ交互に持ち上げます。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "locomoMarchingP01",
+          "value": "体が後ろへ仰け反らないようにする"
+        },
+        {
+          "id": "locomoMarchingP02",
+          "value": "支える脚の膝がふらつかないよう注意"
+        },
+        {
+          "id": "locomoMarchingP03",
+          "value": "反動をつけずに、ゆっくり動かす"
+        }
+      ]
+    },
+    {
+      "id": "locomoHipAbd01",
+      "order": 4,
+      "title": "横足上げ（中殿筋）",
+      "imageSource": "sample_standing_13",
+      "description": "横のテーブルに片手を添えて立ち、膝を伸ばしたまま片脚を真横へゆっくり開いて戻します。",
+      "dosages": {
+        "reps": "10",
+        "sets": "左右各2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "locomoHipAbdP01",
+          "value": "体が横に傾かないよう背筋を伸ばす"
+        },
+        {
+          "id": "locomoHipAbdP02",
+          "value": "つま先は正面に向けたまま行う"
+        },
+        {
+          "id": "locomoHipAbdP03",
+          "value": "痛くない範囲で動かす"
+        }
+      ]
+    },
+    {
+      "id": "locomoToeRaise01",
+      "order": 5,
+      "title": "つま先上げ（つまずき予防）",
+      "imageSource": "sample_standing_16",
+      "description": "テーブルに手を添えて立ち、かかとを床につけたまま両足のつま先をしっかり持ち上げて下ろします。",
+      "dosages": {
+        "reps": "15",
+        "sets": "2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "locomoToeRaiseP01",
+          "value": "お尻が後ろへ突き出ないようにする"
+        },
+        {
+          "id": "locomoToeRaiseP02",
+          "value": "後ろへ倒れないようテーブルを支えにする"
+        },
+        {
+          "id": "locomoToeRaiseP03",
+          "value": "すねの前側を意識して動かす"
+        }
+      ]
+    }
+  ]
+}

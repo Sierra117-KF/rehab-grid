@@ -39,7 +39,8 @@ export function CategoryFilter({
 }: CategoryFilterProps) {
   return (
     <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-      <SelectTrigger className="w-full">
+      {/* 表示切り替えと同じ行に並べるため、内側の余白を詰めて「取り込み画像」が収まるようにする */}
+      <SelectTrigger size="sm" className="w-full min-w-0 flex-1 gap-1.5 px-2">
         <Filter className="size-4 shrink-0 text-muted-foreground" />
         <SelectValue placeholder={IMAGE_LIBRARY_CATEGORY_PLACEHOLDER} />
       </SelectTrigger>

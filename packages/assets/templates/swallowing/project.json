@@ -1,123 +1,158 @@
 {
   "meta": {
-    "version": "0.1.0",
+    "version": "1.7.0",
     "createdAt": "2026-01-18T07:20:02.134Z",
-    "updatedAt": "2026-01-18T07:31:52.124Z",
+    "updatedAt": "2026-12-03T15:00:00.000Z",
     "title": "嚥下体操",
     "projectType": "training"
   },
   "settings": {
-    "layoutType": "grid1",
-    "themeColor": "#3b82f6"
+    "layoutType": "slide",
+    "themeColor": "#3b82f6",
+    "showCardNumbers": true
   },
   "items": [
     {
-      "id": "3Mt8o8ZJVo6TevRMoRdyT",
+      "id": "swallowDeepBreath01",
       "order": 0,
-      "title": "唇の体操",
-      "imageSource": "sample_sitting_10",
-      "description": "口を小さくすぼめて「う」の形にします。次に、口を大きく横に開いて「い」の形にします。",
+      "title": "深呼吸（バンザイ呼吸）",
+      "imageSource": "sample_sitting_19",
+      "description": "椅子に座って背筋を伸ばし、鼻から大きく息を吸いながら両腕を上げ、口からゆっくり吐きながら下ろします。",
       "dosages": {
-        "reps": "２０",
-        "sets": "× １",
-        "frequency": "１日５回"
+        "reps": "5",
+        "sets": "1",
+        "frequency": "毎食前"
+      },
+      "precautions": [
+        {
+          "id": "swallowDeepBreathP01",
+          "value": "ゆっくり大きく呼吸する"
+        },
+        {
+          "id": "swallowDeepBreathP02",
+          "value": "肩に力を入れすぎない"
+        },
+        {
+          "id": "swallowDeepBreathP03",
+          "value": "めまいがしたら休む"
+        }
+      ]
+    },
+    {
+      "id": "swallowNeck01",
+      "order": 1,
+      "title": "首の前後運動",
+      "imageSource": "sample_sitting_14",
+      "description": "ゆっくり下を向いて顎を胸に近づけ、次に無理のない範囲で上を見上げます。",
+      "dosages": {
+        "reps": "5",
+        "sets": "1",
+        "frequency": "毎食前"
+      },
+      "precautions": [
+        {
+          "id": "swallowNeckP01",
+          "value": "痛みやしびれが出たら中止"
+        },
+        {
+          "id": "swallowNeckP02",
+          "value": "勢いをつけず、ゆっくり動かす"
+        },
+        {
+          "id": "swallowNeckP03",
+          "value": "めまいがしたら休む"
+        }
+      ]
+    },
+    {
+      "id": "swallowShrug01",
+      "order": 2,
+      "title": "肩すくめ運動",
+      "imageSource": "sample_sitting_17",
+      "description": "両肩を耳に近づけるようにぎゅっとすくめ、息を吐きながらストンと力を抜いて下ろします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "1",
+        "frequency": "毎食前"
+      },
+      "precautions": [
+        {
+          "id": "swallowShrugP01",
+          "value": "下ろすときにしっかり脱力する"
+        },
+        {
+          "id": "swallowShrugP02",
+          "value": "痛くない範囲で動かす"
+        },
+        {
+          "id": "swallowShrugP03",
+          "value": "背筋をまっすぐにする"
+        }
+      ]
+    },
+    {
+      "id": "3Mt8o8ZJVo6TevRMoRdyT",
+      "order": 3,
+      "title": "唇の体操（う・い）",
+      "imageSource": "sample_sitting_10",
+      "description": "口を小さくすぼめて「う」の形にし、次に口角を横に大きく引いて「い」の形にします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "1",
+        "frequency": "毎食前"
       },
       "precautions": [
         {
           "id": "glum2N8PQGM1dSKkOcjJW",
-          "value": "鏡を見ながら練習する"
+          "value": "鏡を見ながら大きく動かす"
+        },
+        {
+          "id": "swallowLipP02",
+          "value": "呼吸を止めないようにする"
         }
       ]
     },
     {
       "id": "B55NdgLy0PmAHer5mRoC2",
-      "order": 1,
-      "title": "舌の体操１",
+      "order": 4,
+      "title": "舌の体操1（突き出し）",
       "imageSource": "sample_sitting_11",
-      "description": "口を閉じた状態から、舌を「べー」と大きく下に突き出します。",
-      "precautions": [
-        {
-          "id": "IhcAA4q3cNhYt4pojX3yd",
-          "value": "鏡を見ながら練習する"
-        }
-      ],
+      "description": "口を大きく開け、舌を「べー」と前方・下方向へ大きく突き出して戻します。",
       "dosages": {
-        "reps": "１０",
-        "sets": "× １",
-        "frequency": "１日５回"
-      }
-    },
-    {
-      "id": "4-ksyvjXrxAFqRBiV0Wzw",
-      "order": 2,
-      "title": "舌の体操２",
-      "imageSource": "sample_sitting_12",
-      "description": "舌を右・左へ大きく動かします。次に舌を上に向けて大きく動かします。",
-      "dosages": {
-        "reps": "１０",
-        "sets": "× １",
-        "frequency": "１日５回"
+        "reps": "10",
+        "sets": "1",
+        "frequency": "毎食前"
       },
       "precautions": [
         {
-          "id": "Pe7QljBRpULJm14OUuA5I",
-          "value": "鏡を見ながら練習する"
+          "id": "IhcAA4q3cNhYt4pojX3yd",
+          "value": "鏡を見ながらしっかり突き出す"
+        },
+        {
+          "id": "swallowTongue1P02",
+          "value": "疲れたら少し休む"
         }
       ]
     },
     {
-      "id": "XZr5EAbIfL_M_IgYw9ITr",
-      "order": 3,
-      "title": "上体起こし体操",
-      "imageSource": "sample_lying_07",
-      "description": "両足の膝を立てて、手を太ももに当てます。頭と肩を持ち上げて、手を膝まで伸ばします。",
-      "precautions": [
-        {
-          "id": "OmvcpzhNfGK7Cyw3UUGOH",
-          "value": "ゆっくり呼吸する"
-        },
-        {
-          "id": "q65bnBJ_idpY_Oal0odsw",
-          "value": "お腹に力を入れる"
-        },
-        {
-          "id": "MMFpoZwhRWAENmI9xWmxe",
-          "value": "めまいがしたら休む"
-        },
-        {
-          "id": "SJyA0tZ11yev4w64ZIVQ9",
-          "value": "顎をしっかり引く"
-        },
-        {
-          "id": "TDkFaSZqkmwGq_ClNe0ML",
-          "value": "反動をつけずに、ゆっくり動かす"
-        }
-      ],
+      "id": "4-ksyvjXrxAFqRBiV0Wzw",
+      "order": 5,
+      "title": "舌の体操2（左右・上下）",
+      "imageSource": "sample_sitting_12",
+      "description": "口の端をなめるように舌を左右へ大きく動かし、次に上唇へ届かせるように上へ動かします。",
       "dosages": {
-        "reps": "疲れるまで",
-        "sets": "× ３",
-        "frequency": "１日３回"
-      }
-    },
-    {
-      "id": "jdyv2JLazcxe-qvV09Y5g",
-      "order": 4,
-      "title": "立ち上がり練習",
-      "imageSource": "sample_standing_01",
-      "description": "テーブル等に手をついて、椅子から立ち上がります。",
-      "dosages": {
-        "reps": "１０",
-        "sets": "× ３",
-        "frequency": "朝・昼・晩"
+        "reps": "10",
+        "sets": "1",
+        "frequency": "毎食前"
       },
       "precautions": [
         {
-          "id": "au87w7dtgsQpFMLMuY4Vd",
-          "value": "ゆっくり座る"
+          "id": "Pe7QljBRpULJm14OUuA5I",
+          "value": "鏡を見ながらゆっくり大きく動かす"
         },
         {
-          "id": "JLPl6sC_rkgpVeNtTqZZc",
-          "value": "めまいがしたら休む"
+          "id": "swallowTongue2P02",
+          "value": "無理をしない"
         }
       ]
     }

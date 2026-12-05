@@ -1,26 +1,26 @@
 {
   "meta": {
-    "version": "0.1.0",
+    "version": "1.7.0",
     "createdAt": "2026-01-18T08:21:01.015Z",
-    "updatedAt": "2026-01-18T08:32:10.657Z",
+    "updatedAt": "2026-12-03T15:00:00.000Z",
     "title": "【脳卒中】上肢の自主トレ",
     "projectType": "training"
   },
   "settings": {
-    "layoutType": "grid3",
+    "layoutType": "grid2",
     "themeColor": "#3b82f6"
   },
   "items": [
     {
       "id": "Wr7YJEEaCulKqWcGgBuPz",
       "order": 0,
-      "title": "両手伸ばし体操",
+      "title": "両手伸ばし（仰向け）",
       "imageSource": "sample_lying_12",
-      "description": "両手を胸の前で組みます。両手の力を一緒に使って、手を天井に向かって伸ばします",
+      "description": "仰向けで胸の前に両手を組み、肘を伸ばしながら両手を天井方向へ突き出します。",
       "dosages": {
-        "reps": "１０",
-        "sets": "× ３",
-        "frequency": "１日５回"
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日3回"
       },
       "precautions": [
         {
@@ -28,89 +28,51 @@
           "value": "痛くない範囲で動かす"
         },
         {
-          "id": "7YrBSoIfa1X3yUaNvRlJg",
-          "value": "痛みが出たら中止"
-        },
-        {
-          "id": "EktI7fgO3IoDK6L3-WO4U",
-          "value": "最初は小さく、徐々に大きく"
-        },
-        {
-          "id": "J8iy61buzw09QyDCFWlNB",
-          "value": "無理をしない"
-        },
-        {
           "id": "OXWcavMQENapuz96xrv0z",
-          "value": "力を入れたまま５秒キープ"
+          "value": "伸ばした位置で5秒キープ"
+        },
+        {
+          "id": "7YrBSoIfa1X3yUaNvRlJg",
+          "value": "肩に痛みが出たら中止"
         }
       ]
     },
     {
       "id": "11bKLvV4Me967JJTm6z3p",
       "order": 1,
-      "title": "手を持ち上げる体操",
+      "title": "麻痺側の手挙げ練習",
       "imageSource": "sample_sitting_04",
-      "description": "麻痺している手を持ち上げます。難しい場合は反対の手で支えてください。",
+      "description": "椅子に座り、良い方の手で支えながら麻痺側の手をゆっくり持ち上げて下ろします。",
       "dosages": {
-        "reps": "１０",
-        "sets": "× ３",
-        "frequency": "１日5回"
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日3回"
       },
       "precautions": [
         {
           "id": "sc1WMFEzJVxsZW1y2WRLe",
-          "value": "顔より上には手を上げない"
-        },
-        {
-          "id": "UGsiiBECcD1264UPoJdBB",
-          "value": "痛くない範囲で動かす"
+          "value": "顔より高く上げすぎない"
         },
         {
           "id": "JAnLcFevwl5aapyL7tk_5",
           "value": "反動をつけずに、ゆっくり動かす"
-        }
-      ]
-    },
-    {
-      "id": "Isfl6a44h-MBC1UHZ7TDn",
-      "order": 2,
-      "title": "肩関節外旋トレーニング",
-      "imageSource": "sample_sitting_05",
-      "description": "椅子に腰かけて背筋を伸ばします。脇を締めたまま手のひらを上に向けて、両方の手の平を外側へ動かします。",
-      "dosages": {
-        "reps": "１０",
-        "sets": "× ３",
-        "frequency": "１日５回"
-      },
-      "precautions": [
+        },
         {
-          "id": "nW1wH4vVhu8jCwRnznyz7",
+          "id": "UGsiiBECcD1264UPoJdBB",
           "value": "痛くない範囲で動かす"
-        },
-        {
-          "id": "0pR1XdVesNr4cQVwLJtoH",
-          "value": "痛みが出たら中止"
-        },
-        {
-          "id": "6mIAjNVAhm0gM0iT-WyqK",
-          "value": "最初は小さく、徐々に大きく"
-        },
-        {
-          "id": "G5vsOf3dgXOv-gqHol465",
-          "value": "背筋をまっすぐにする"
         }
       ]
     },
     {
       "id": "1cwq-7lpe00gfzAHTOGLY",
-      "order": 3,
-      "title": "棒体操",
+      "order": 2,
+      "title": "棒体操（両手挙げ）",
       "imageSource": "sample_sitting_09",
-      "description": "棒（杖）を両手で掴んで上へ持ち上げます",
+      "description": "棒や杖を両手で握り、良い方の手で引き上げるように両腕をゆっくり持ち上げます。",
       "dosages": {
-        "reps": "１０",
-        "sets": "× ３",
-        "frequency": "１日５回"
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日3回"
       },
       "precautions": [
         {
@@ -123,29 +85,29 @@
         },
         {
           "id": "WzhwnVt248LY4D-c1LuB8",
-          "value": "めまいがしたら休む"
+          "value": "肩をすくめないようにする"
         }
       ]
     },
     {
       "id": "VyZ7PPKypAqRdoAVOq0eP",
-      "order": 4,
-      "title": "タオル拭き体操",
+      "order": 3,
+      "title": "テーブルタオル拭き",
       "imageSource": "sample_sitting_08",
-      "description": "机の上にタオルやハンカチを置いて、麻痺している手を乗せます。机の上を拭くように動かします。",
+      "description": "机の上にタオルを置いて麻痺側の手を乗せ、肘を伸ばしながら前後・左右へ滑らせます。",
       "dosages": {
-        "reps": "２０",
-        "sets": "× ３",
-        "frequency": "１日５回"
+        "reps": "20",
+        "sets": "3",
+        "frequency": "1日3回"
       },
       "precautions": [
         {
-          "id": "NDCazfSFtpiHnFueffIUj",
-          "value": "痛くない範囲で動かす"
-        },
-        {
           "id": "dz6y-5Sp7zQdnlJmK2IaM",
           "value": "最初は小さく、徐々に大きく"
+        },
+        {
+          "id": "NDCazfSFtpiHnFueffIUj",
+          "value": "痛くない範囲で動かす"
         },
         {
           "id": "oIARic6YR5FacZy6R6vVP",
@@ -154,36 +116,54 @@
       ]
     },
     {
-      "id": "x9DKfZGZDC8HeRPG6KGW3",
-      "order": 5,
-      "title": "壁バンザイ体操",
-      "imageSource": "sample_standing_10",
-      "description": "壁に向かって、少し離れて立ちます。両手を壁に当てて、壁に手を当てながら上に上げて、ゆっくり下ろします。",
+      "id": "upperStrokeWrist01",
+      "order": 4,
+      "title": "手首の曲げ伸ばし",
+      "imageSource": "sample_sitting_27",
+      "description": "机の上に前腕を乗せ、手首を手の甲側・手のひら側へゆっくり曲げ伸ばしします。",
       "dosages": {
-        "reps": "１０",
-        "sets": "× ３",
-        "frequency": "１日５回"
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日3回"
       },
       "precautions": [
         {
-          "id": "nGBuXdXLxMuQmDR_n_D_U",
-          "value": "手を壁に向かって突き出すように上げる"
+          "id": "upperStrokeWristP01",
+          "value": "難しいときは良い方の手で支えて動かす"
         },
         {
-          "id": "cf0j_SUtkMVeDw0vXAPNL",
-          "value": "背筋をまっすぐにする"
-        },
-        {
-          "id": "D-IN3q4SC5RZdsGdaVvsK",
+          "id": "upperStrokeWristP02",
           "value": "痛くない範囲で動かす"
         },
         {
-          "id": "omh6O-ZPgDSI0z1FalUZW",
-          "value": "めまいがしたら休む"
+          "id": "upperStrokeWristP03",
+          "value": "ゆっくり呼吸する"
+        }
+      ]
+    },
+    {
+      "id": "upperStrokeHand01",
+      "order": 5,
+      "title": "手指のグーパー運動",
+      "imageSource": "sample_sitting_26",
+      "description": "胸の前で指をしっかり握って「グー」にし、次に指を大きく開いて「パー」にします。",
+      "dosages": {
+        "reps": "20",
+        "sets": "3",
+        "frequency": "1日3回"
+      },
+      "precautions": [
+        {
+          "id": "upperStrokeHandP01",
+          "value": "力を入れすぎず、ゆっくり開閉する"
         },
         {
-          "id": "OlJmBr61fKZHnMMQsDlST",
-          "value": "最初は小さく、徐々に大きく"
+          "id": "upperStrokeHandP02",
+          "value": "指が開きにくいときは反対の手で助ける"
+        },
+        {
+          "id": "upperStrokeHandP03",
+          "value": "無理をしない"
         }
       ]
     }

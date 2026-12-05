@@ -496,6 +496,18 @@ export const IMAGE_LIBRARY_SEARCH_PLACEHOLDER = "運動名で検索";
 /** 画像検索のクリアボタンのラベル */
 export const IMAGE_LIBRARY_SEARCH_CLEAR = "検索をクリア";
 
+/** 画像ライブラリの表示切り替え（グループ）のラベル */
+export const IMAGE_LIBRARY_VIEW_MODE_LABEL = "画像ライブラリの表示方法";
+
+/** 画像ライブラリをサムネイルで表示するボタンのラベル */
+export const IMAGE_LIBRARY_VIEW_GRID = "サムネイルで表示";
+
+/** 画像ライブラリを運動名の一覧で表示するボタンのラベル */
+export const IMAGE_LIBRARY_VIEW_LIST = "運動名の一覧で表示";
+
+/** 一覧表示で取り込み画像に付けるラベル */
+export const IMAGE_LIBRARY_IMPORTED_LABEL = "取込";
+
 // 画像削除ダイアログ関連
 /** 単一画像削除ダイアログのタイトル */
 export const IMAGE_DELETE_TITLE = "画像を削除";

@@ -67,6 +67,28 @@ export type ImageFilterCategory = {
 /** 「取り込み画像」フィルターの値 */
 export const IMPORTED_IMAGE_FILTER = "imported";
 
+/** 画像ライブラリの表示方法（grid / list）を保持する localStorage のキー */
+export const IMAGE_LIBRARY_VIEW_MODE_STORAGE_KEY =
+  "rehab-grid-image-library-view-mode";
+
+/**
+ * 姿勢カテゴリの定義
+ *
+ * @remarks
+ * フィルター選択肢・表示名の接頭辞除去・一覧表示の姿勢ラベルで共有する（単一の信頼源）
+ */
+export const IMAGE_POSTURE_CATEGORIES = [
+  { value: "standing", prefix: "standing_", label: "立位" },
+  { value: "sitting", prefix: "sitting_", label: "座位" },
+  { value: "lying", prefix: "lying_", label: "臥位" },
+] as const;
+
+/** 姿勢カテゴリの要素型 */
+export type ImagePostureCategory = (typeof IMAGE_POSTURE_CATEGORIES)[number];
+
+/** 姿勢カテゴリの値（"standing" | "sitting" | "lying"） */
+export type ImagePostureCategoryValue = ImagePostureCategory["value"];
+
 /**
  * 画像フィルターカテゴリ一覧
  *
@@ -85,9 +107,7 @@ export const IMAGE_FILTER_CATEGORIES: readonly ImageFilterCategory[] = [
     label: "取り込み画像",
     isUserImported: true,
   },
-  { value: "standing", prefix: "standing_", label: "立位" },
-  { value: "sitting", prefix: "sitting_", label: "座位" },
-  { value: "lying", prefix: "lying_", label: "臥位" },
+  ...IMAGE_POSTURE_CATEGORIES,
 ];
 
 /** デフォルトのフィルター値 */
@@ -100,11 +120,8 @@ export const DEFAULT_IMAGE_FILTER = "all";
  * ホバープレビューやその他のUI表示時に、
  * ファイル名からこれらの接頭辞を除去して読みやすくする
  */
-export const IMAGE_DISPLAY_NAME_PREFIXES = [
-  "standing_",
-  "sitting_",
-  "lying_",
-] as const;
+export const IMAGE_DISPLAY_NAME_PREFIXES: readonly string[] =
+  IMAGE_POSTURE_CATEGORIES.map((category) => category.prefix);
 
 /**
  * 画像表示名から除去する番号パターン

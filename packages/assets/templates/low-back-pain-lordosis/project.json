@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "version": "1.7.0",
+    "createdAt": "2026-12-03T15:00:00.000Z",
+    "updatedAt": "2026-12-03T15:00:00.000Z",
+    "title": "腰痛体操（反り腰・狭窄症向け）",
+    "projectType": "training"
+  },
+  "settings": {
+    "layoutType": "grid2",
+    "themeColor": "#3b82f6"
+  },
+  "items": [
+    {
+      "id": "lordosisKneeChest01",
+      "order": 0,
+      "title": "両膝抱えストレッチ",
+      "imageSource": "sample_lying_23",
+      "description": "仰向けで両膝を両手で抱え、息を吐きながらゆっくり胸の方へ引き寄せて腰の後ろを伸ばします。",
+      "dosages": {
+        "reps": "20秒",
+        "sets": "3",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "lordosisKneeChestP01",
+          "value": "息を止めずに、ゆっくり呼吸する"
+        },
+        {
+          "id": "lordosisKneeChestP02",
+          "value": "腰や脚にしびれが強まる場合は中止"
+        },
+        {
+          "id": "lordosisKneeChestP03",
+          "value": "反動をつけずに気持ちよく伸ばす"
+        }
+      ]
+    },
+    {
+      "id": "lordosisBracing01",
+      "order": 1,
+      "title": "お腹の引き締め",
+      "imageSource": "sample_lying_08",
+      "description": "仰向けで両膝を立て、息を吐きながら腰と床の隙間を埋めるようにお腹を薄く引き締めます。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "lordosisBracingP01",
+          "value": "力を入れたまま5秒キープ"
+        },
+        {
+          "id": "lordosisBracingP02",
+          "value": "呼吸は止めず浅く続ける"
+        },
+        {
+          "id": "lordosisBracingP03",
+          "value": "肩や首に力を入れない"
+        }
+      ]
+    },
+    {
+      "id": "lordosisHipUp01",
+      "order": 2,
+      "title": "お尻上げ（ブリッジ）",
+      "imageSource": "sample_lying_01",
+      "description": "仰向けで両膝を立て、お腹に力を入れたままお尻をゆっくり持ち上げて下ろします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "lordosisHipUpP01",
+          "value": "腰を反らしすぎない（肩から膝が一直線まで）"
+        },
+        {
+          "id": "lordosisHipUpP02",
+          "value": "お腹とお尻に力を入れる"
+        },
+        {
+          "id": "lordosisHipUpP03",
+          "value": "痛くない範囲で動かす"
+        }
+      ]
+    },
+    {
+      "id": "lordosisGluteStretch01",
+      "order": 3,
+      "title": "お尻ストレッチ",
+      "imageSource": "sample_lying_27",
+      "description": "仰向けで片足首を反対の太ももに乗せて膝を立て、お尻の外側を気持ちよく伸ばします。",
+      "dosages": {
+        "reps": "20秒",
+        "sets": "左右各2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "lordosisGluteStretchP01",
+          "value": "ゆっくり呼吸しながら伸ばす"
+        },
+        {
+          "id": "lordosisGluteStretchP02",
+          "value": "股関節や膝に痛みが出たら中止"
+        },
+        {
+          "id": "lordosisGluteStretchP03",
+          "value": "伸ばす強さは痛気持ちいい範囲で"
+        }
+      ]
+    },
+    {
+      "id": "lordosisCat01",
+      "order": 4,
+      "title": "キャットエクササイズ",
+      "imageSource": "sample_lying_15",
+      "description": "四つ這いになり、息を吐きながらおへそを覗き込むように背中を大きく丸めて戻します。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "lordosisCatP01",
+          "value": "戻すときに腰を反らしすぎない"
+        },
+        {
+          "id": "lordosisCatP02",
+          "value": "呼吸に合わせてゆっくり動かす"
+        },
+        {
+          "id": "lordosisCatP03",
+          "value": "手首や膝が痛いときはタオルを敷く"
+        }
+      ]
+    },
+    {
+      "id": "lordosisPelvicTilt01",
+      "order": 5,
+      "title": "骨盤の前後傾（椅子）",
+      "imageSource": "sample_sitting_24",
+      "description": "椅子に座って両手を骨盤に当て、骨盤を後ろへ倒して腰を丸め、次に元のまっすぐな姿勢へ戻します。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日数回"
+      },
+      "precautions": [
+        {
+          "id": "lordosisPelvicTiltP01",
+          "value": "腰を強く反らしすぎない"
+        },
+        {
+          "id": "lordosisPelvicTiltP02",
+          "value": "肩が上下に動かないよう骨盤だけ動かす"
+        },
+        {
+          "id": "lordosisPelvicTiltP03",
+          "value": "座り仕事の合間にも効果的"
+        }
+      ]
+    }
+  ]
+}
