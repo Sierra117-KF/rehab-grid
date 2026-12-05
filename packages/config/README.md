@@ -14,9 +14,10 @@
 
 | エクスポートパス                | ファイル                     | 用途               |
 | ------------------------------- | ---------------------------- | ------------------ |
-| `@rehab-grid/config/eslint`     | `eslint/base.mjs`            | ESLint共有設定     |
-| `@rehab-grid/config/typescript` | `typescript/base.json`       | TypeScript基本設定 |
-| `@rehab-grid/config/postcss`    | `postcss/postcss.config.mjs` | PostCSS設定        |
+| `@rehab-grid/config/eslint`      | `eslint/base.mjs`            | ESLint共有設定（packages/\*）       |
+| `@rehab-grid/config/eslint/next` | `eslint/next.mjs`            | ESLint共有設定 + Next.js（apps/\*） |
+| `@rehab-grid/config/typescript`  | `typescript/base.json`       | TypeScript基本設定                  |
+| `@rehab-grid/config/postcss`     | `postcss/postcss.config.mjs` | PostCSS設定                         |
 
 ---
 
@@ -50,17 +51,16 @@ dependencies:
 
 ### 設定セクション構成
 
-`eslint/base.mjs`は以下の13セクションで構成されています：
+`eslint/base.mjs`は以下の12セクションで構成されています：
 
 | #    | セクション名          | 概要                                         |
 | ---- | --------------------- | -------------------------------------------- |
 | 1    | global-ignores        | 除外パターン（.next, node_modules等）        |
-| 2    | ベース設定            | JS推奨 + Next.js Core Web Vitals             |
+| 2    | ベース設定            | JS推奨                                       |
 | 3    | TypeScript Strict     | strictTypeChecked + stylisticTypeChecked     |
 | 4    | global-settings       | グローバル変数、parserOptions                |
 | 5    | plugins-setup         | 共通プラグイン登録（react, react-hooks含む） |
 | 6    | main-rules            | プロジェクト共通ルール                       |
-| 6.1  | nextjs-app-rules      | Next.js専用ルール（apps/\*\*のみ）           |
 | 7    | jsdoc-rules           | JSDoc/TSDoc要件                              |
 | 8    | javascript-overrides  | JSファイルの型チェック無効化                 |
 | 9    | type-definition-files | .d.ts用設定                                  |
@@ -69,6 +69,10 @@ dependencies:
 | 11   | test-environment      | テストファイル用設定                         |
 | 12   | browser-mode-tests    | ブラウザテスト専用設定                       |
 | 13   | Prettier              | eslint-config-prettier                       |
+
+`eslint/next.mjs`（Next.jsアプリ用）は、`eslint-config-next`（core-web-vitals / typescript）を先頭に、`base.mjs`の全セクションを続け、最後に`nextjs-app-rules`（`@next/next/*`の一部をerrorに引き上げ）を足したものです。重なる設定はbase側が優先されます。
+
+`files`で`apps/**`に絞る方式は使えません。`files`は各パッケージの`eslint.config.mjs`からの相対パスで評価されるため、アプリ側から見て一致しないからです。そのため、Next.js / jsx-a11y のルールはエントリを分けてアプリにだけ掛けています。
 
 ### 主要ルール詳細
 
@@ -132,10 +136,11 @@ curly: ["error", "all"]         // ブロック文必須
 
 ### 各パッケージでの使用方法
 
-各パッケージでは`eslint.config.mjs`を作成し、`tsconfigRootDir`のみを設定します：
+各パッケージでは`eslint.config.mjs`を作成し、`tsconfigRootDir`のみを設定します。
+Next.jsアプリ（`apps/*`）では、`baseConfig`の代わりに`import { nextAppConfig } from "@rehab-grid/config/eslint/next"`を使い、同じ形で`nextAppConfig.map(...)`します：
 
 ```javascript
-// packages/*/eslint.config.mjs または apps/*/eslint.config.mjs
+// packages/*/eslint.config.mjs
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
