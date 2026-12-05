@@ -7,6 +7,24 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-05
+
+### Added
+
+- サンプル画像を 40 枚追加し、合計 42 枚から 82 枚（臥位 30 枚・座位 28 枚・立位 24 枚）へ拡充。クアドセッティング・ヒールスライド・クラムシェル・腹式呼吸・口すぼめ呼吸・首や肩の体操・片脚立位・振り子運動・壁もたれスクワットなど臨床頻出の運動を網羅し、一覧用の軽量サムネイル（`thumbs/`、82 枚合計 約 179KB）を再生成した
+- 公式プリセットテンプレートを 6 種類新規追加し、合計 8 種類から 14 種類へ拡充。新規追加は「全身のストレッチ」「転倒予防・ロコトレ自主トレ（スライド型）」「変形性膝関節症の自主トレ」「腰痛体操（反り腰・狭窄症向け）」「五十肩・肩関節の自主トレ」「呼吸リハビリ・息切れ予防体操（スライド型）」
+- 画像ライブラリに「サムネイル表示」と「運動名の一覧表示」を切り替えるトグルボタン（`ImageViewModeToggle`）と行コンポーネント（`ImageListRow`）を追加。表示設定は `localStorage` に永続化し、一覧表示でも姿勢ラベル付き表示・検索・ドラッグ＆ドロップ配置・削除に対応した
+
+### Changed
+
+- 既存の公式プリセットテンプレート 8 種類を主力レイアウト（`grid1` / `grid2` / `slide`）へ最適化し、新サンプル画像の反映と説明文・用量・注意点のブラッシュアップを実施（嚥下体操はスライド型・6 枚構成へ刷新し、「腰痛体操」は「腰痛体操（丸腰タイプ）」に明確化）
+- サンプル画像一覧（`SAMPLE_IMAGES`）の並び順を姿勢内の部位・ジャンル別に整理（既存 42 枚の ID は後方互換性のため維持）し、既存の「スクワット」を後方に椅子を置いた安全なフォームの画像へ差し替えた
+- 画像ライブラリの左サイドパネル上部（ボタン・検索欄・余白）をスリム化して一覧の表示領域を拡大。あわせて、サムネイルのフェードイン遅延に上限（`MAX_ANIMATION_STAGGER_INDEX = 15`）を設けて 82 枚表示時でも下部カードがすぐ表示されるように改善した
+
+### Fixed
+
+- 依存パッケージのセキュリティ脆弱性（`dompurify`・`cross-spawn`・`minimatch`・`ws`）を修正版へ更新して解消（`dompurify` 3.5.1 の型定義変更にあわせ `sanitizeText` の null 処理を補強）
+
 ## [1.6.0] - 2026-11-29
 
 ### Added
@@ -175,7 +193,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.3.3...v1.4.0
