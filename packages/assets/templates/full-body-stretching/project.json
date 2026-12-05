@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "version": "1.7.0",
+    "createdAt": "2026-12-03T17:00:00.000Z",
+    "updatedAt": "2026-12-03T17:00:00.000Z",
+    "title": "全身のストレッチ",
+    "projectType": "training"
+  },
+  "settings": {
+    "layoutType": "grid2",
+    "themeColor": "#3b82f6",
+    "dosageLabels": {
+      "reps": "秒数",
+      "sets": "セット",
+      "frequency": "頻度"
+    }
+  },
+  "items": [
+    {
+      "id": "stretchKneeChest01",
+      "order": 0,
+      "title": "両膝抱えストレッチ",
+      "imageSource": "sample_lying_23",
+      "description": "仰向けで両膝を両手で抱え、息を吐きながらゆっくり胸の方へ引き寄せて腰の後ろを伸ばします。",
+      "dosages": {
+        "reps": "20",
+        "sets": "2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "stretchKneeChestP01",
+          "value": "息を止めずに、ゆっくり呼吸する"
+        },
+        {
+          "id": "stretchKneeChestP02",
+          "value": "反動をつけずに気持ちよく伸ばす"
+        },
+        {
+          "id": "stretchKneeChestP03",
+          "value": "痛みやしびれが出たら中止"
+        }
+      ]
+    },
+    {
+      "id": "stretchGlute01",
+      "order": 1,
+      "title": "お尻ストレッチ",
+      "imageSource": "sample_lying_27",
+      "description": "仰向けで片足首を反対の太ももに乗せて膝を立て、お尻の外側を気持ちよく伸ばします。",
+      "dosages": {
+        "reps": "20",
+        "sets": "左右各2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "stretchGluteP01",
+          "value": "ゆっくり呼吸しながら伸ばす"
+        },
+        {
+          "id": "stretchGluteP02",
+          "value": "股関節や膝に痛みが出たら中止"
+        },
+        {
+          "id": "stretchGluteP03",
+          "value": "痛気持ちいい範囲で止める"
+        }
+      ]
+    },
+    {
+      "id": "stretchChestOpen01",
+      "order": 2,
+      "title": "胸開きストレッチ",
+      "imageSource": "sample_sitting_28",
+      "description": "椅子に座って両手を後ろへ引き、肩甲骨を寄せながら胸の前を大きく開いて伸ばします。",
+      "dosages": {
+        "reps": "20",
+        "sets": "2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "stretchChestOpenP01",
+          "value": "腰を反らしすぎない"
+        },
+        {
+          "id": "stretchChestOpenP02",
+          "value": "顎を軽く引いて正面を向く"
+        },
+        {
+          "id": "stretchChestOpenP03",
+          "value": "ゆっくり深い呼吸を続ける"
+        }
+      ]
+    },
+    {
+      "id": "stretchHamstring01",
+      "order": 3,
+      "title": "太もも裏ストレッチ",
+      "imageSource": "sample_sitting_02",
+      "description": "椅子に浅く座って片方の膝を伸ばし、背筋を保ったまま上体を前に傾けて太もも裏を伸ばします。",
+      "dosages": {
+        "reps": "30",
+        "sets": "左右各2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "stretchHamstringP01",
+          "value": "腰を丸めず、股関節から前に倒す"
+        },
+        {
+          "id": "stretchHamstringP02",
+          "value": "伸ばす方の膝はまっすぐ保つ"
+        },
+        {
+          "id": "stretchHamstringP03",
+          "value": "反動をつけずにゆっくり伸ばす"
+        }
+      ]
+    },
+    {
+      "id": "stretchQuad01",
+      "order": 4,
+      "title": "太もも前ストレッチ",
+      "imageSource": "sample_standing_23",
+      "description": "テーブルに片手を添えて立ち、反対の手で足首を持ってかかとをお尻へ近づけ太もも前を伸ばします。",
+      "dosages": {
+        "reps": "20",
+        "sets": "左右各2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "stretchQuadP01",
+          "value": "腰が反らないようお腹に力を入れる"
+        },
+        {
+          "id": "stretchQuadP02",
+          "value": "必ず安定したテーブルに手を添える"
+        },
+        {
+          "id": "stretchQuadP03",
+          "value": "膝に痛みが出たら中止"
+        }
+      ]
+    },
+    {
+      "id": "stretchCalf01",
+      "order": 5,
+      "title": "ふくらはぎストレッチ",
+      "imageSource": "sample_standing_07",
+      "description": "テーブルに両手を添えて足を前後に開き、後ろ足のかかとをつけたまま体重を前にかけます。",
+      "dosages": {
+        "reps": "30",
+        "sets": "左右各2",
+        "frequency": "朝・晩"
+      },
+      "precautions": [
+        {
+          "id": "stretchCalfP01",
+          "value": "後ろ足のかかとは床につけ、膝を伸ばす"
+        },
+        {
+          "id": "stretchCalfP02",
+          "value": "体はまっすぐ起こしておく"
+        },
+        {
+          "id": "stretchCalfP03",
+          "value": "反動をつけずにゆっくり伸ばす"
+        }
+      ]
+    }
+  ]
+}

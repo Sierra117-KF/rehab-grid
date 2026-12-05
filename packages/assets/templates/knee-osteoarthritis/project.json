@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "version": "1.7.0",
+    "createdAt": "2026-12-03T15:00:00.000Z",
+    "updatedAt": "2026-12-03T15:00:00.000Z",
+    "title": "変形性膝関節症の自主トレ",
+    "projectType": "training"
+  },
+  "settings": {
+    "layoutType": "grid2",
+    "themeColor": "#3b82f6"
+  },
+  "items": [
+    {
+      "id": "kneeOaQuadSet01",
+      "order": 0,
+      "title": "クアドセッティング",
+      "imageSource": "sample_lying_21",
+      "description": "仰向けで膝の下に丸めたタオルを入れ、膝の裏でタオルを床へぎゅっと押しつぶします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "kneeOaQuadSetP01",
+          "value": "力を入れたまま5秒キープ"
+        },
+        {
+          "id": "kneeOaQuadSetP02",
+          "value": "太ももの前に力が入るのを確認する"
+        },
+        {
+          "id": "kneeOaQuadSetP03",
+          "value": "膝に強い痛みが出たら中止"
+        }
+      ]
+    },
+    {
+      "id": "kneeOaSlr01",
+      "order": 1,
+      "title": "足上げ運動（SLR）",
+      "imageSource": "sample_lying_02",
+      "description": "反対側の膝を立て、運動する脚は膝を伸ばしたまま床から30〜45°持ち上げてゆっくり下ろします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "kneeOaSlrP01",
+          "value": "膝が曲がらないように保つ"
+        },
+        {
+          "id": "kneeOaSlrP02",
+          "value": "反動をつけずに、ゆっくり動かす"
+        },
+        {
+          "id": "kneeOaSlrP03",
+          "value": "片方が終われば反対側も行う"
+        }
+      ]
+    },
+    {
+      "id": "kneeOaHipAdd01",
+      "order": 2,
+      "title": "膝挟み運動",
+      "imageSource": "sample_lying_30",
+      "description": "仰向けで両膝を立ててクッションを挟み、両膝を内側へ寄せてクッションをぎゅっと潰します。",
+      "dosages": {
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "kneeOaHipAddP01",
+          "value": "力を入れたまま5秒キープ"
+        },
+        {
+          "id": "kneeOaHipAddP02",
+          "value": "息を止めずに、ゆっくり呼吸する"
+        },
+        {
+          "id": "kneeOaHipAddP03",
+          "value": "腰が浮かないようにする"
+        }
+      ]
+    },
+    {
+      "id": "kneeOaSeatedExt01",
+      "order": 3,
+      "title": "座って膝伸ばし",
+      "imageSource": "sample_sitting_13",
+      "description": "椅子に座って背筋を伸ばし、片方の膝をまっすぐ伸ばして止め、ゆっくり下ろします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "3",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "kneeOaSeatedExtP01",
+          "value": "伸ばした位置で3〜5秒キープ"
+        },
+        {
+          "id": "kneeOaSeatedExtP02",
+          "value": "後ろへ仰け反らない"
+        },
+        {
+          "id": "kneeOaSeatedExtP03",
+          "value": "痛くない範囲で動かす"
+        }
+      ]
+    },
+    {
+      "id": "kneeOaHamStretch01",
+      "order": 4,
+      "title": "太もも裏ストレッチ",
+      "imageSource": "sample_sitting_02",
+      "description": "椅子に浅く座って片方の膝を伸ばし、背筋を伸ばしたまま上体を前に傾けて太もも裏を伸ばします。",
+      "dosages": {
+        "reps": "30秒",
+        "sets": "左右各2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "kneeOaHamStretchP01",
+          "value": "腰を丸めず、股関節から前に倒す"
+        },
+        {
+          "id": "kneeOaHamStretchP02",
+          "value": "反動をつけずに気持ちよく伸ばす"
+        },
+        {
+          "id": "kneeOaHamStretchP03",
+          "value": "痛みが出たら無理をしない"
+        }
+      ]
+    },
+    {
+      "id": "kneeOaWallSquat01",
+      "order": 5,
+      "title": "壁もたれスクワット",
+      "imageSource": "sample_standing_24",
+      "description": "壁に背中ともも裏側をもたれかけ、足を少し前に出して、壁を滑り下りるように浅く膝を曲げ伸ばしします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "kneeOaWallSquatP01",
+          "value": "膝を深く曲げすぎない（痛くない角度まで）"
+        },
+        {
+          "id": "kneeOaWallSquatP02",
+          "value": "膝が内側に入らないようにする"
+        },
+        {
+          "id": "kneeOaWallSquatP03",
+          "value": "滑りにくい床・靴で行う"
+        }
+      ]
+    }
+  ]
+}

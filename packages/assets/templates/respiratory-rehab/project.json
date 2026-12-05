@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "version": "1.7.0",
+    "createdAt": "2026-12-03T15:00:00.000Z",
+    "updatedAt": "2026-12-03T15:00:00.000Z",
+    "title": "呼吸リハビリ・息切れ予防体操",
+    "projectType": "training"
+  },
+  "settings": {
+    "layoutType": "slide",
+    "themeColor": "#3b82f6",
+    "showCardNumbers": true
+  },
+  "items": [
+    {
+      "id": "respDiaphragm01",
+      "order": 0,
+      "title": "腹式呼吸（仰向け）",
+      "imageSource": "sample_lying_29",
+      "description": "仰向けで両膝を立て、胸とお腹に手を当てます。鼻から吸ってお腹を膨らませ、口からゆっくり吐きます。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "respDiaphragmP01",
+          "value": "吸う時間の2倍ほどかけて長く吐く"
+        },
+        {
+          "id": "respDiaphragmP02",
+          "value": "胸の手があまり動かないようにする"
+        },
+        {
+          "id": "respDiaphragmP03",
+          "value": "めまいや息苦しさが出たら休む"
+        }
+      ]
+    },
+    {
+      "id": "respPursedLip01",
+      "order": 1,
+      "title": "口すぼめ呼吸",
+      "imageSource": "sample_sitting_20",
+      "description": "鼻から静かに息を吸い、ろうそくの火を揺らすように口をすぼめて細く長く息を吐き出します。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日数回"
+      },
+      "precautions": [
+        {
+          "id": "respPursedLipP01",
+          "value": "強く吹きすぎず、やさしく長く吐く"
+        },
+        {
+          "id": "respPursedLipP02",
+          "value": "肩の力を抜いてリラックスする"
+        },
+        {
+          "id": "respPursedLipP03",
+          "value": "息切れを感じたときにも活用する"
+        }
+      ]
+    },
+    {
+      "id": "respDeepBreath01",
+      "order": 2,
+      "title": "深呼吸（バンザイ呼吸）",
+      "imageSource": "sample_sitting_19",
+      "description": "椅子に座り、鼻から大きく息を吸いながら両腕を頭の上へ上げ、口からゆっくり吐きながら下ろします。",
+      "dosages": {
+        "reps": "5",
+        "sets": "2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "respDeepBreathP01",
+          "value": "腕を上げるときに肩をすくめない"
+        },
+        {
+          "id": "respDeepBreathP02",
+          "value": "痛くない範囲で動かす"
+        },
+        {
+          "id": "respDeepBreathP03",
+          "value": "息切れやめまいがしたら休む"
+        }
+      ]
+    },
+    {
+      "id": "respShrug01",
+      "order": 3,
+      "title": "肩すくめリラックス",
+      "imageSource": "sample_sitting_17",
+      "description": "息を吸いながら両肩をぎゅっとすくめ、息を吐きながらストンと力を抜いて肩を落とします。",
+      "dosages": {
+        "reps": "10",
+        "sets": "2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "respShrugP01",
+          "value": "息を吐くときにしっかり脱力する"
+        },
+        {
+          "id": "respShrugP02",
+          "value": "呼吸のリズムに合わせて行う"
+        },
+        {
+          "id": "respShrugP03",
+          "value": "背筋をまっすぐにする"
+        }
+      ]
+    },
+    {
+      "id": "respSideBend01",
+      "order": 4,
+      "title": "体側伸ばし（胸郭ストレッチ）",
+      "imageSource": "sample_sitting_22",
+      "description": "椅子に座って片腕を上げ、息を吐きながら反対側へ体を傾けてわき腹と肋骨の間を伸ばします。",
+      "dosages": {
+        "reps": "5",
+        "sets": "左右各2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "respSideBendP01",
+          "value": "お尻が椅子から浮かないようにする"
+        },
+        {
+          "id": "respSideBendP02",
+          "value": "息を止めずに、ゆっくり呼吸する"
+        },
+        {
+          "id": "respSideBendP03",
+          "value": "痛くない範囲で気持ちよく伸ばす"
+        }
+      ]
+    },
+    {
+      "id": "respOpenBook01",
+      "order": 5,
+      "title": "胸郭開き（オープンブック）",
+      "imageSource": "sample_lying_28",
+      "description": "横向きで両膝を曲げ、上側の腕を息を吐きながら反対側へ大きく開いて胸を広げます。",
+      "dosages": {
+        "reps": "5",
+        "sets": "左右各2",
+        "frequency": "1日2回"
+      },
+      "precautions": [
+        {
+          "id": "respOpenBookP01",
+          "value": "両膝が床から離れないように保つ"
+        },
+        {
+          "id": "respOpenBookP02",
+          "value": "目線で開く方の手を追う"
+        },
+        {
+          "id": "respOpenBookP03",
+          "value": "痛みが出たら無理をしない"
+        }
+      ]
+    }
+  ]
+}

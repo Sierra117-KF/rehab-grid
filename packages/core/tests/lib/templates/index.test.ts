@@ -1,5 +1,25 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import {
+  getSampleImagePath,
+  isSampleImage,
+  MAX_ITEM_COUNT,
+  MAX_PRECAUTIONS_COUNT,
+  TEXT_LIMITS,
+} from "@rehab-grid/core/lib/constants";
+import { projectFileSchema } from "@rehab-grid/core/lib/schemas";
 import { getTemplateById, TEMPLATES } from "@rehab-grid/core/lib/templates";
 import { describe, expect, it } from "vitest";
+
+/** テンプレートの相対パスを packages/assets 内の project.json パスに変換する */
+const toTemplateJsonPath = (templatePath: string) =>
+  resolve(
+    import.meta.dirname,
+    "../../../../assets/templates",
+    templatePath,
+    "project.json"
+  );
 
 describe("lib/templates", () => {
   describe("TEMPLATES", () => {
@@ -85,6 +105,55 @@ describe("lib/templates", () => {
         const result = getTemplateById(template.id);
 
         expect(result).toEqual(template);
+      }
+    );
+  });
+
+  describe("TEMPLATES と project.json 実ファイルの整合性", () => {
+    it.each(TEMPLATES)(
+      "テンプレート '$id' の project.json が存在しスキーマとメタデータに一致する",
+      (template) => {
+        const jsonPath = toTemplateJsonPath(template.path);
+        expect(existsSync(jsonPath), `missing: ${jsonPath}`).toBeTruthy();
+
+        const raw: unknown = JSON.parse(readFileSync(jsonPath, "utf8"));
+        const project = projectFileSchema.parse(raw);
+        expect(project.meta.title).toBe(template.name);
+        expect(project.meta.title.length).toBeLessThanOrEqual(
+          TEXT_LIMITS.projectTitle
+        );
+        expect(project.items).toHaveLength(template.cardCount);
+        expect(project.items.length).toBeLessThanOrEqual(MAX_ITEM_COUNT);
+
+        // 主力レイアウト（grid1 / grid2 / slide）のみで構成されていること
+        expect(["grid1", "grid2", "slide"]).toContain(
+          project.settings.layoutType
+        );
+
+        project.items.forEach((item, index) => {
+          expect(item.order).toBe(index);
+          expect(isSampleImage(item.imageSource)).toBeTruthy();
+          expect(getSampleImagePath(item.imageSource)).toBeDefined();
+          expect(item.title.length).toBeGreaterThan(0);
+          expect(item.title.length).toBeLessThanOrEqual(TEXT_LIMITS.title);
+          expect(item.description.length).toBeLessThanOrEqual(
+            TEXT_LIMITS.description
+          );
+
+          expect((item.precautions ?? []).length).toBeLessThanOrEqual(
+            MAX_PRECAUTIONS_COUNT
+          );
+
+          // 用量は下ラベル（「回数」「セット」「頻度」）と単位が重複しない非空文字列であること
+          expect(item.dosages?.reps.length).toBeGreaterThan(0);
+          expect(item.dosages?.sets.length).toBeGreaterThan(0);
+          expect(item.dosages?.frequency.length).toBeGreaterThan(0);
+          expect(item.dosages?.reps).not.toMatch(/回$/);
+          expect(item.dosages?.sets).not.toMatch(/セット$/);
+        });
+
+        // 切り詰め（スキーマの slice）が起きていないことを raw JSON と比較して検証
+        expect(project).toEqual(raw);
       }
     );
   });
