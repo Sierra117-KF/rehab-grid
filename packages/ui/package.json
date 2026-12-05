@@ -31,7 +31,7 @@
     "clsx": "2.1.1",
     "dexie-react-hooks": "4.4.0",
     "lucide-react": "0.563.0",
-    "nanoid": "5.1.16",
+    "nanoid": "6.0.2",
     "sonner": "2.0.7",
     "tailwind-merge": "3.7.3"
   },
