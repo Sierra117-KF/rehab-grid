@@ -36,8 +36,10 @@ import DOMPurify from "dompurify";
  * ```
  */
 export function sanitizeText(value: string): string {
-  return DOMPurify.sanitize(value, {
-    ALLOWED_TAGS: [],
-    RETURN_DOM_FRAGMENT: true,
-  }).textContent;
+  return (
+    DOMPurify.sanitize(value, {
+      ALLOWED_TAGS: [],
+      RETURN_DOM_FRAGMENT: true,
+    })?.textContent ?? ""
+  );
 }
