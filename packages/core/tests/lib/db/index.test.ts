@@ -38,7 +38,7 @@ const {
   mockImagesGet,
   mockImagesDelete,
   mockImagesBulkGet,
-  mockStores,
+  registeredSchemas,
   mockUserTemplatesPut,
   mockUserTemplatesGet,
   mockUserTemplatesDelete,
@@ -68,7 +68,9 @@ const {
   mockImagesGet: vi.fn(),
   mockImagesDelete: vi.fn(),
   mockImagesBulkGet: vi.fn(),
-  mockStores: vi.fn(),
+  // stores() はファイルインポート時に呼ばれるため、テスト前に呼び出し履歴を消す
+  // clearMocks（Vitest 5 の既定）の影響を受けないよう、モックではなく配列に記録する
+  registeredSchemas: [] as Record<string, string>[],
 }));
 
 /**
@@ -90,7 +92,7 @@ vi.mock("dexie", () => {
     version(_v: number) {
       return {
         stores: (schema: Record<string, string>) => {
-          mockStores(schema);
+          registeredSchemas.push(schema);
 
           // stores はアロー関数なので、this は MockDexie インスタンスを指す
           this.projects = {
@@ -222,21 +224,22 @@ describe("lib/db", () => {
 
   describe("Schema Initialization", () => {
     it("正しいスキーマでデータベースが初期化されていること", () => {
-      // db インスタンス作成時（ファイルインポート時）にコンストラクタが走るため、
-      // mockStores が呼び出されているはず
-      expect(mockStores).toHaveBeenCalledWith({
-        projects: "id, title, updatedAt",
-        images: "id, createdAt",
-      });
-      // version 2 で既存テーブルを残したままマイライブラリのテーブルを追加する
-      // （呼び出し履歴は afterEach で消えるため、同じテストで確かめる）
-      expect(mockStores).toHaveBeenCalledWith({
-        projects: "id, title, updatedAt",
-        images: "id, createdAt",
-        userTemplates: "id, name, updatedAt",
-        exerciseCards: "id, title, updatedAt",
-        customSnippets: "id, createdAt",
-      });
+      // db インスタンス作成時（ファイルインポート時）にコンストラクタが走り、
+      // version 1 → 2 の順にスキーマが登録されているはず
+      // （version 2 で既存テーブルを残したままマイライブラリのテーブルを追加する）
+      expect(registeredSchemas).toEqual([
+        {
+          projects: "id, title, updatedAt",
+          images: "id, createdAt",
+        },
+        {
+          projects: "id, title, updatedAt",
+          images: "id, createdAt",
+          userTemplates: "id, name, updatedAt",
+          exerciseCards: "id, title, updatedAt",
+          customSnippets: "id, createdAt",
+        },
+      ]);
     });
   });
 
