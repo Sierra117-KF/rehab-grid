@@ -6,7 +6,7 @@
  *
  * @see tests/setup.browser.ts - ブラウザ環境用セットアップ
  */
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 
 import { afterEach, vi } from "vitest";
 
