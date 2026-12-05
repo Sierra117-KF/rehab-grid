@@ -168,7 +168,7 @@ form-action 'self';
 | 状態管理・データ・検証 | Zustand 5、Dexie 4（IndexedDB）、Zod 4、DOMPurify |
 | UI コンポーネント・操作 | shadcn/ui + Radix UI、Lucide React、@dnd-kit、Sonner |
 | PDF・PowerPoint・画像・ZIP 処理 | @react-pdf/renderer 4（Web Worker）、PptxGenJS 4、browser-image-compression、JSZip |
-| テスト・品質管理 | Vitest 4、Testing Library（jsdom）、Vitest Browser（Playwright）、ESLint 9（strictTypeChecked） |
+| テスト・品質管理 | Vitest 4、Testing Library（jsdom）、Vitest Browser（Playwright）、ESLint 10（strictTypeChecked） |
 
 ### アーキテクチャ概要
 

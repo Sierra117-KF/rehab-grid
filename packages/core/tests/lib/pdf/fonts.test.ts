@@ -84,7 +84,7 @@ function readWoffCodePoints(woffPath: string): Set<number> {
         );
 
         for (let cp = startCode; cp <= endCode; cp++) {
-          let glyphId = 0;
+          let glyphId: number;
           if (idRangeOffset === 0) {
             glyphId = (cp + idDelta) & 0xffff;
           } else {
