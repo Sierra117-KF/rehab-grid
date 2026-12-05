@@ -20,7 +20,7 @@
     "@rehab-grid/core": "workspace:*",
     "@rehab-grid/ui": "workspace:*",
     "lucide-react": "0.563.0",
-    "sonner": "2.0.7"
+    "sonner": "2.0.8"
   },
   "peerDependencies": {
     "react": "19.2.7",
