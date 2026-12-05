@@ -260,7 +260,7 @@ node scripts/generate-sample-thumbnails.mjs
 
 **出力（Git管理対象）**:
 
-- `packages/assets/images/samples/thumbs/*.webp`（42 枚で合計 約 97KB。元画像は合計 約 1.06MB）
+- `packages/assets/images/samples/thumbs/*.webp`（82 枚で合計 約 179KB。元画像は合計 約 1.85MB）
 
 **注意事項**:
 

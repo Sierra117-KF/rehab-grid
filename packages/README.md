@@ -48,9 +48,9 @@ assets/
 ├── icons/              # アプリアイコン
 │   └── logo.png
 ├── images/
-│   └── samples/        # サンプル画像（42枚：立位10 / 座位12 / 臥位20）
-│       └── thumbs/     # 一覧用の軽量サムネイル（42枚）
-└── templates/          # プリセットテンプレート（8種類）
+│   └── samples/        # サンプル画像（82枚：立位24 / 座位28 / 臥位30）
+│       └── thumbs/     # 一覧用の軽量サムネイル（82枚）
+└── templates/          # プリセットテンプレート（14種類）
     ├── low-back-pain/
     ├── shoulder-stiffness/
     ├── swallowing/
