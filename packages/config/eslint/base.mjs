@@ -2,7 +2,9 @@
  * @rehab-grid/config - 共有ESLint設定
  *
  * このファイルは既存のeslint.config.jsの規約を一切緩めずに移植したものです。
- * 各パッケージ（packages/*, apps/*）でこの設定を継承して使用します。
+ * packages/* はこの設定を継承して使用します。
+ * Next.js アプリ（apps/*）は、これに Next.js / A11y のルールを足した
+ * `@rehab-grid/config/eslint/next`（next.mjs）を使用します。
  *
  * React/React Hooksプラグインは標準で含まれているため、
  * 各パッケージではtsconfigRootDirの設定のみが必要です。
@@ -36,8 +38,6 @@ import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 import eslintConfigPrettier from "eslint-config-prettier";
-import nextConfig from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
 import vitest from "@vitest/eslint-plugin";
 import testingLibrary from "eslint-plugin-testing-library";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
@@ -47,16 +47,6 @@ import globals from "globals";
 import importPlugin from "eslint-plugin-import";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
-
-const NEXT_APP_FILES = ["apps/**"];
-const nextConfigs = nextConfig.map((config) => ({
-  ...config,
-  files: NEXT_APP_FILES,
-}));
-const nextTypeConfigs = nextTs.map((config) => ({
-  ...config,
-  files: NEXT_APP_FILES,
-}));
 
 export default defineConfig(
   // ========================================================
@@ -89,11 +79,10 @@ export default defineConfig(
   },
 
   // ========================================================
-  // 2. ベース設定 (JS / Next.js / A11y)
+  // 2. ベース設定 (JS)
+  //    Next.js / A11y は next.mjs でアプリにだけ掛ける
   // ========================================================
   js.configs.recommended,
-  ...nextConfigs,
-  ...nextTypeConfigs,
 
   // ========================================================
   // 3. TypeScript Strict設定
@@ -416,19 +405,6 @@ export default defineConfig(
           allowBind: false,
         },
       ],
-    },
-  },
-  // ========================================================
-  // 6.1 Next.js専用ルール（アプリ配下のみ）
-  // ========================================================
-  {
-    name: "nextjs-app-rules",
-    files: NEXT_APP_FILES,
-    rules: {
-      "@next/next/no-html-link-for-pages": "error",
-      "@next/next/no-img-element": "error",
-      "@next/next/no-sync-scripts": "error",
-      "@next/next/no-css-tags": "error",
     },
   },
 

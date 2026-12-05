@@ -74,8 +74,11 @@ assets/
 ### エクスポート
 
 ```javascript
-// ESLint設定
+// ESLint設定（packages/*）
 import eslintConfig from "@rehab-grid/config/eslint";
+
+// ESLint設定（Next.jsアプリ: apps/*。Next.js / jsx-a11y ルール込み）
+import { nextAppConfig } from "@rehab-grid/config/eslint/next";
 
 // TypeScript設定（tsconfig.json の extends で使用）
 { "extends": "@rehab-grid/config/typescript" }
