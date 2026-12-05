@@ -44,6 +44,12 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unusedImports from "eslint-plugin-unused-imports";
 import jsdoc from "eslint-plugin-jsdoc";
 import globals from "globals";
+// eslint-config-next の設定自体はここでは使わない（next.mjs でアプリにだけ掛ける）。
+// import するのは、読み込み時に eslint-plugin-react / eslint-plugin-import のルールへ
+// ESLint 10 用の互換シム（fixupPluginRules）を当てさせるため。シムはプラグインの実体を
+// その場で書き換えるので、下で登録する react / import にも効く。これがないと
+// packages/* で import/no-default-export などが削除済みの context API を呼んでクラッシュする。
+import "eslint-config-next";
 import importPlugin from "eslint-plugin-import";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
