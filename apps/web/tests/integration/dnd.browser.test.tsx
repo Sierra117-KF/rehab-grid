@@ -124,21 +124,19 @@ vi.mock("@/hooks/useMediaQuery", () => ({
 }));
 
 // next/image のモック（ブラウザモード用）
+// next/image は CJS のため、ファクトリーの戻り値がそのまま module.exports になり、
+// default import はその全体を受け取る（Vite 8 の CJS interop）。よってコンポーネント関数を直接返す
 vi.mock("next/image", async () => {
   const { createElement } = await import("react");
-  const mod = {
-    default: (props: Record<string, unknown>) => {
-      const { src, alt, className, draggable } = props;
-      return createElement("img", {
-        src: src as string,
-        alt: alt as string,
-        className: className as string,
-        draggable: draggable as boolean,
-      });
-    },
+  return (props: Record<string, unknown>) => {
+    const { src, alt, className, draggable } = props;
+    return createElement("img", {
+      src: src as string,
+      alt: alt as string,
+      className: className as string,
+      draggable: draggable as boolean,
+    });
   };
-  (mod as Record<string, unknown>).__esModule = true;
-  return mod;
 });
 
 // ImageLibraryPanel をモック（D&Dテストではイベントをプログラム的にシミュレート）

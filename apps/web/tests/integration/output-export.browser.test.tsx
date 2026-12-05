@@ -189,38 +189,33 @@ vi.mock("@/utils/download", () => ({
 }));
 
 // next/image のモック（ブラウザモード用）
+// next/image・next/link は CJS のため、ファクトリーの戻り値がそのまま module.exports になり、
+// default import はその全体を受け取る（Vite 8 の CJS interop）。よってコンポーネント関数を直接返す
 vi.mock("next/image", async () => {
   const { createElement } = await import("react");
-  const mod = {
-    default: (props: Record<string, unknown>) => {
-      const { src, alt, className, draggable } = props;
-      return createElement("img", { src, alt, className, draggable });
-    },
+  return (props: Record<string, unknown>) => {
+    const { src, alt, className, draggable } = props;
+    return createElement("img", { src, alt, className, draggable });
   };
-  (mod as Record<string, unknown>).__esModule = true;
-  return mod;
 });
 
 // next/link のモック
 vi.mock("next/link", () => {
-  const mod = {
-    default: ({
-      children,
-      href,
-      ...props
-    }: {
-      children: React.ReactNode;
-      href: string;
-      className?: string;
-      title?: string;
-    }) => (
-      <a href={href} {...props}>
-        {children}
-      </a>
-    ),
-  };
-  (mod as Record<string, unknown>).__esModule = true;
-  return mod;
+  const Link = ({
+    children,
+    href,
+    ...props
+  }: {
+    children: React.ReactNode;
+    href: string;
+    className?: string;
+    title?: string;
+  }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  );
+  return Link;
 });
 
 async function renderHeader() {
