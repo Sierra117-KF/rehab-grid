@@ -133,22 +133,21 @@ export function createDbMock() {
  *
  * @remarks
  * 非同期でReactをインポートするため、vi.mock 内で使用します。
+ * next/image は CJS のため、ファクトリーの戻り値がそのまま module.exports になり、
+ * default import はその全体を受け取る（Vite 8 の CJS interop）。
+ * よって `{ default: ... }` ではなくコンポーネント関数を直接返す。
  */
 export async function createNextImageMock() {
   const { createElement } = await import("react");
-  const mod = {
-    default: (props: Record<string, unknown>) => {
-      const { src, alt, className, draggable } = props;
-      return createElement("img", {
-        src: src as string,
-        alt: alt as string,
-        className: className as string,
-        draggable: draggable as boolean,
-      });
-    },
+  return (props: Record<string, unknown>) => {
+    const { src, alt, className, draggable } = props;
+    return createElement("img", {
+      src: src as string,
+      alt: alt as string,
+      className: className as string,
+      draggable: draggable as boolean,
+    });
   };
-  (mod as Record<string, unknown>).__esModule = true;
-  return mod;
 }
 
 // ========== テストデータ生成ヘルパー ==========

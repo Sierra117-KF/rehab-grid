@@ -40,39 +40,33 @@ import {
 // ========== モック設定 ==========
 
 // next/image のモック（ブラウザモード用）
+// next/image・next/link は CJS のため、ファクトリーの戻り値がそのまま module.exports になり、
+// default import はその全体を受け取る（Vite 8 の CJS interop）。よってコンポーネント関数を直接返す
 vi.mock("next/image", async () => {
   const { createElement } = await import("react");
-  const mod = {
-    default: (props: Record<string, unknown>) => {
-      const { src, alt, className, draggable } = props;
-      return createElement("img", {
-        src: src as string,
-        alt: alt as string,
-        className: className as string,
-        draggable: draggable as boolean,
-      });
-    },
+  return (props: Record<string, unknown>) => {
+    const { src, alt, className, draggable } = props;
+    return createElement("img", {
+      src: src as string,
+      alt: alt as string,
+      className: className as string,
+      draggable: draggable as boolean,
+    });
   };
-  (mod as Record<string, unknown>).__esModule = true;
-  return mod;
 });
 
 // next/link のモック（process等のNode依存を避ける）
 vi.mock("next/link", async () => {
   const { createElement } = await import("react");
-  const mod = {
-    default: (props: Record<string, unknown>) => {
-      const { href, children, ...rest } = props as {
-        href?: unknown;
-        children?: ReactNode;
-      } & Record<string, unknown>;
+  return (props: Record<string, unknown>) => {
+    const { href, children, ...rest } = props as {
+      href?: unknown;
+      children?: ReactNode;
+    } & Record<string, unknown>;
 
-      const hrefString = typeof href === "string" ? href : "#";
-      return createElement("a", { href: hrefString, ...rest }, children);
-    },
+    const hrefString = typeof href === "string" ? href : "#";
+    return createElement("a", { href: hrefString, ...rest }, children);
   };
-  (mod as Record<string, unknown>).__esModule = true;
-  return mod;
 });
 
 // デスクトップUIに固定（ヘッダーの「デザイン設定」ボタンを確実に表示）
@@ -427,7 +421,9 @@ describe("デザイン設定（browser）", () => {
     await renderEditor();
 
     const summary = page.getByTitle(SHEET_SUMMARY_BUTTON_LABEL);
-    await expect.element(summary).toHaveTextContent("チェック表：なし");
+    await expect
+      .element(summary)
+      .toHaveTextContent("出力時のみヘッダー：氏名欄／チェック表：なし");
 
     await userEvent.click(summary);
 
@@ -457,6 +453,6 @@ describe("デザイン設定（browser）", () => {
     await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
     await expect
       .element(page.getByTitle(SHEET_SUMMARY_BUTTON_LABEL))
-      .toHaveTextContent("ヘッダー：日付欄・氏名欄／チェック表：1週間");
+      .toHaveTextContent("出力時のみヘッダー：日付欄・氏名欄／チェック表：1週間");
   });
 });
