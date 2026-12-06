@@ -73,7 +73,8 @@ export default defineConfig({
     name: "ui",
     globals: true,
     environment: "jsdom",
-    setupFiles: ["./tests/setup.jsdom.ts"],
+    // setup.animation-event.ts は react-dom より先に評価させるため先頭に置く
+    setupFiles: ["./tests/setup.animation-event.ts", "./tests/setup.jsdom.ts"],
     include: ["tests/**/*.test.{ts,tsx}"],
     exclude: ["**/*.browser.test.{ts,tsx}", "**/node_modules/**"],
   },

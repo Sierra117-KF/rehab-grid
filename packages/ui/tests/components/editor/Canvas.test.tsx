@@ -191,11 +191,13 @@ describe("Canvas", () => {
           return this.style.fontSize === "" ? 160 : 80;
         });
       const originalGetComputedStyle = window.getComputedStyle.bind(window);
+      // 計算済みスタイルは読み取り専用で、代入（setter 経由）は例外になる。
+      // インスタンスに独自プロパティを定義して、基準サイズだけを差し替える
       const getComputedStyleSpy = vi
         .spyOn(window, "getComputedStyle")
         .mockImplementation((el, pseudo) =>
-          Object.assign(originalGetComputedStyle(el, pseudo), {
-            fontSize: "24px",
+          Object.defineProperty(originalGetComputedStyle(el, pseudo), "fontSize", {
+            value: "24px",
           })
         );
 
@@ -802,7 +804,11 @@ describe("Canvas", () => {
       });
       const body = screen.getByTestId("slide-card-body");
       const { width, height } = getPdfSlideCardSize();
-      expect(body.style.aspectRatio).toBe(String(width / height));
+      // 直列化の表記（"1.65..." か "1.65528 / 1" か）は jsdom の版で変わるため、比の値で比べる
+      const [ratioWidth = Number.NaN, ratioHeight = 1] = body.style.aspectRatio
+        .split("/")
+        .map(Number);
+      expect(ratioWidth / ratioHeight).toBeCloseTo(width / height, 4);
 
       const left = within(screen.getByTestId("slide-left-column"));
       expect(left.getByRole("img", { name: "スクワット" })).toBeInTheDocument();
