@@ -273,8 +273,12 @@ describe("loadImageEditSource", () => {
   });
 
   it("サンプル画像は静的ファイルを取得し、表示名から接頭辞と番号を除く", async () => {
+    // jsdom の Blob は Node の Response に渡さない。jsdom 28 以降の Blob は arrayBuffer() を持つため
+    // Node 22 の undici が Blob とみなして stream() を呼ぶが、jsdom の Blob には stream() がない
     const fetchMock = vi.fn(async () =>
-      Promise.resolve(new Response(new Blob(["x"], { type: "image/webp" })))
+      Promise.resolve(
+        new Response("x", { headers: [["Content-Type", "image/webp"]] })
+      )
     );
     vi.stubGlobal("fetch", fetchMock);
 
