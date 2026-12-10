@@ -4,6 +4,7 @@
  * @remarks
  * 実ブラウザ（Vitest Browser Mode）上で、エディタヘッダーからのテンプレート適用フローを検証する。
  * - モーダル表示
+ * - 公式テンプレートの仕上がりサムネイル
  * - テンプレートカード選択
  * - 既存データがある場合の確認ビュー
  * - 適用後のストア状態とCanvas反映
@@ -14,6 +15,7 @@
 
 import {
   BUTTON_CANCEL,
+  createTemplatePreviewAlt,
   OPEN_AS_NEW_PROJECT_LABEL,
   TEMPLATE_BUTTON_LABEL,
   TEMPLATE_CONFIRM_DESCRIPTION,
@@ -303,6 +305,22 @@ describe("テンプレート選択機能（browser）", () => {
     await expect
       .element(page.getByRole("heading", { name: TEMPLATE_MODAL_TITLE }))
       .toBeInTheDocument();
+  });
+
+  it("公式テンプレートごとに仕上がりのサムネイル（preview.webp）が表示される", async () => {
+    await renderEditor();
+
+    await userEvent.click(getTemplateButton());
+
+    for (const template of TEMPLATES) {
+      await expect
+        .element(
+          page.getByRole("img", {
+            name: createTemplatePreviewAlt(template.name),
+          })
+        )
+        .toHaveAttribute("src", `/templates/${template.path}/preview.webp`);
+    }
   });
 
   it("既存データがある場合、テンプレートカード選択で確認ビューが表示される", async () => {

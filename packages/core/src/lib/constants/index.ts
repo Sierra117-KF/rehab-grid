@@ -441,6 +441,7 @@ export {
 
 // テンプレート定数
 export {
+  createTemplatePreviewAlt,
   createUserTemplateDeleteConfirmDescription,
   TEMPLATE_APPLY_SUCCESS,
   TEMPLATE_BASE_PATH,

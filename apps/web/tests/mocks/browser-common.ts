@@ -140,12 +140,14 @@ export function createDbMock() {
 export async function createNextImageMock() {
   const { createElement } = await import("react");
   return (props: Record<string, unknown>) => {
-    const { src, alt, className, draggable } = props;
+    const { src, alt, className, draggable, onError } = props;
     return createElement("img", {
       src: src as string,
       alt: alt as string,
       className: className as string,
       draggable: draggable as boolean,
+      // 読み込み失敗時のフォールバック表示（テンプレートのサムネイルなど）を動かすため転送する
+      onError: onError as (() => void) | undefined,
     });
   };
 }

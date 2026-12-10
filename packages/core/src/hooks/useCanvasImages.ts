@@ -7,7 +7,11 @@
  * キャンバス表示用のURL Mapを生成する
  */
 
-import { getSampleImagePath, isSampleImage } from "@rehab-grid/core/lib/constants";
+import {
+  getSampleImagePath,
+  getSampleThumbnailPath,
+  isSampleImage,
+} from "@rehab-grid/core/lib/constants";
 import { db } from "@rehab-grid/core/lib/db";
 import { type EditorItem } from "@rehab-grid/core/types";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -16,9 +20,18 @@ import { useMemo } from "react";
 import { useObjectUrls } from "./useObjectUrls";
 
 /**
+ * useCanvasImages のオプション
+ */
+export type UseCanvasImagesOptions = {
+  /** サンプル画像に一覧用の軽量サムネイルを使うか（小さく並べる表示向け。省略時は元画像） */
+  sampleThumbnails?: boolean;
+};
+
+/**
  * キャンバス表示用の画像URLを生成するフック
  *
  * @param items - エディタアイテムの配列
+ * @param options - オプション（サンプル画像のサムネイル利用など）
  * @returns 画像IDからURLへのMapオブジェクト（IndexedDB画像 + サンプル画像）
  *
  * @remarks
@@ -44,7 +57,10 @@ import { useObjectUrls } from "./useObjectUrls";
  * }
  * ```
  */
-export function useCanvasImages(items: EditorItem[]): Map<string, string> {
+export function useCanvasImages(
+  items: EditorItem[],
+  { sampleThumbnails = false }: UseCanvasImagesOptions = {}
+): Map<string, string> {
   // カードで使用されている画像IDを抽出（サンプル画像はIndexedDBから取得しない）
   const usedDbImageIds = useMemo(
     () =>
@@ -73,13 +89,16 @@ export function useCanvasImages(items: EditorItem[]): Map<string, string> {
       if (isSampleImage(item.imageSource)) {
         const path = getSampleImagePath(item.imageSource);
         if (path !== undefined) {
-          combined.set(item.imageSource, path);
+          combined.set(
+            item.imageSource,
+            sampleThumbnails ? getSampleThumbnailPath(path) : path
+          );
         }
       }
     }
 
     return combined;
-  }, [dbImageUrls, items]);
+  }, [dbImageUrls, items, sampleThumbnails]);
 
   return cardImageUrls;
 }

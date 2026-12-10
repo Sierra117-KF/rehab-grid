@@ -1,5 +1,9 @@
 import { useCanvasImages } from "@rehab-grid/core/hooks/useCanvasImages";
-import { getSampleImagePath, SAMPLE_IMAGES } from "@rehab-grid/core/lib/constants";
+import {
+  getSampleImagePath,
+  getSampleThumbnailPath,
+  SAMPLE_IMAGES,
+} from "@rehab-grid/core/lib/constants";
 import { type EditorItem } from "@rehab-grid/core/types";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -110,6 +114,40 @@ describe("useCanvasImages", () => {
       expect(result.current.get(sampleId1)).toBe(getSampleImagePath(sampleId1));
       expect(result.current.get(sampleId2)).toBe(getSampleImagePath(sampleId2));
       expect(result.current.size).toBe(2);
+    });
+
+    it("sampleThumbnails: true のときは一覧用サムネイルのパスを使う", () => {
+      mockUseLiveQuery.mockReturnValue([]);
+      mockUseObjectUrls.mockReturnValue(new Map<string, string>());
+
+      const items = [
+        createTestItem({ id: "1", imageSource: TEST_SAMPLE_IMAGE_1.id }),
+      ];
+
+      const { result } = renderHook(() =>
+        useCanvasImages(items, { sampleThumbnails: true })
+      );
+
+      expect(result.current.get(TEST_SAMPLE_IMAGE_1.id)).toBe(
+        getSampleThumbnailPath(TEST_SAMPLE_IMAGE_1.path)
+      );
+    });
+
+    it("sampleThumbnails: true でも DB画像は Object URL のまま", () => {
+      const dbImageId = "db-image-123";
+      const objectUrl = "blob:http://localhost/image-123";
+      mockUseLiveQuery.mockReturnValue([{ id: dbImageId, blob: new Blob() }]);
+      mockUseObjectUrls.mockReturnValue(
+        new Map<string, string>([[dbImageId, objectUrl]])
+      );
+
+      const items = [createTestItem({ id: "1", imageSource: dbImageId })];
+
+      const { result } = renderHook(() =>
+        useCanvasImages(items, { sampleThumbnails: true })
+      );
+
+      expect(result.current.get(dbImageId)).toBe(objectUrl);
     });
 
     it("存在しないサンプル画像IDはMapに追加されない", () => {

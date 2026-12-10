@@ -9,17 +9,19 @@ import {
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import { projectFileSchema } from "@rehab-grid/core/lib/schemas";
-import { getTemplateById, TEMPLATES } from "@rehab-grid/core/lib/templates";
+import {
+  getTemplateById,
+  getTemplatePreviewPath,
+  TEMPLATES,
+} from "@rehab-grid/core/lib/templates";
 import { describe, expect, it } from "vitest";
+
+/** packages/assets のルート */
+const ASSETS_DIR = resolve(import.meta.dirname, "../../../../assets");
 
 /** テンプレートの相対パスを packages/assets 内の project.json パスに変換する */
 const toTemplateJsonPath = (templatePath: string) =>
-  resolve(
-    import.meta.dirname,
-    "../../../../assets/templates",
-    templatePath,
-    "project.json"
-  );
+  resolve(ASSETS_DIR, "templates", templatePath, "project.json");
 
 describe("lib/templates", () => {
   describe("TEMPLATES", () => {
@@ -105,6 +107,32 @@ describe("lib/templates", () => {
         const result = getTemplateById(template.id);
 
         expect(result).toEqual(template);
+      }
+    );
+  });
+
+  describe("getTemplatePreviewPath", () => {
+    it("テンプレートのフォルダー直下の preview.webp を指す", () => {
+      expect(
+        getTemplatePreviewPath({
+          id: "low-back-pain",
+          name: "腰痛体操",
+          description: "",
+          cardCount: 6,
+          path: "low-back-pain",
+        })
+      ).toBe("/templates/low-back-pain/preview.webp");
+    });
+
+    // テンプレートを追加して scripts/generate-template-previews.mjs の実行を忘れると落ちる
+    it.each(TEMPLATES)(
+      "テンプレート '$id' の仕上がりサムネイルが存在する",
+      (template) => {
+        const filePath = resolve(
+          ASSETS_DIR,
+          `.${getTemplatePreviewPath(template)}`
+        );
+        expect(existsSync(filePath), `missing: ${filePath}`).toBeTruthy();
       }
     );
   });

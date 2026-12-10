@@ -4,6 +4,7 @@
  * 利用可能なテンプレート一覧を管理する
  */
 
+import { TEMPLATE_BASE_PATH } from "@rehab-grid/core/lib/constants";
 import { type TemplateMetadata } from "@rehab-grid/core/types";
 
 /**
@@ -122,4 +123,23 @@ export const TEMPLATES: TemplateMetadata[] = [
  */
 export function getTemplateById(id: string): TemplateMetadata | undefined {
   return TEMPLATES.find((template) => template.id === id);
+}
+
+/**
+ * 公式テンプレートの仕上がりサムネイルのパスを求める
+ *
+ * @remarks
+ * サムネイルは `scripts/generate-template-previews.mjs` が実際のキャンバスを撮影して
+ * `packages/assets/templates/{path}/preview.webp` に書き出す（生成物はコミット済み）
+ *
+ * @param template - テンプレートメタデータ
+ * @returns サムネイルの静的ファイルパス
+ *
+ * @example
+ * ```ts
+ * getTemplatePreviewPath(template) // "/templates/low-back-pain/preview.webp"
+ * ```
+ */
+export function getTemplatePreviewPath(template: TemplateMetadata): string {
+  return `${TEMPLATE_BASE_PATH}/${template.path}/preview.webp`;
 }
