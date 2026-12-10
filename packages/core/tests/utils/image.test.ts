@@ -386,7 +386,7 @@ describe("compressImage", () => {
       expect.objectContaining({
         maxSizeMB: 1,
         maxWidthOrHeight: 1200,
-        useWebWorker: true,
+        useWebWorker: false,
         initialQuality: 0.8,
       })
     );
