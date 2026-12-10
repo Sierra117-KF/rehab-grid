@@ -515,6 +515,42 @@ describe("ImageLibraryPanel", () => {
     });
   });
 
+  describe("並び順", () => {
+    // useLiveQuery は createdAt の降順（新しい順）で返すため、モックもその順で渡す
+    const importedImages = [
+      createTestImage({ id: "img-new", fileName: "newer_photo" }),
+      createTestImage({ id: "img-old", fileName: "older_photo" }),
+    ];
+
+    it("サムネイル表示では取り込み画像（新しい順）がサンプル画像より先に並ぶ", () => {
+      setupImageLibraryPanel({}, { images: importedImages });
+
+      const images = screen.getAllByRole("img");
+      expect(images).toHaveLength(SAMPLE_IMAGES.length + 2);
+      expect(images[0]).toHaveAttribute("alt", "newer_photo");
+      expect(images[1]).toHaveAttribute("alt", "older_photo");
+      expect(images[2]).toHaveAttribute(
+        "src",
+        "/images/samples/thumbs/lying_01_hip-up.webp"
+      );
+    });
+
+    it("運動名の一覧表示でも取り込み画像（新しい順）がサンプル画像より先に並ぶ", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images: importedImages });
+
+      await user.click(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
+      );
+
+      const rows = screen.getAllByRole("listitem");
+      expect(rows).toHaveLength(SAMPLE_IMAGES.length + 2);
+      expect(rows[0]).toHaveTextContent("newer_photo");
+      expect(rows[1]).toHaveTextContent("older_photo");
+      expect(rows[2]).not.toHaveTextContent(IMAGE_LIBRARY_IMPORTED_LABEL);
+    });
+  });
+
   describe("モバイルモード", () => {
     it("isMobile=true の場合、カード追加ボタンが表示されない", () => {
       setupImageLibraryPanel({ isMobile: true, canAddCard: true });

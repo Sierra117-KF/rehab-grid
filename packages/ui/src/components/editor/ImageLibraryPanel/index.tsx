@@ -148,7 +148,8 @@ export function ImageLibraryPanel({
     }));
   }, []);
 
-  // 統合画像リスト（サンプル画像を先頭に、取り込み画像は後ろに）
+  // 統合画像リスト（取り込み画像を新しい順で先頭に、サンプル画像は後ろに）
+  // 自分で取り込んだ写真を、サンプル画像の下までスクロールせずに見つけられるようにする
   const allImages: UnifiedImageRecord[] = useMemo(() => {
     const dbImages = images ?? [];
     const dbImageRecords: UnifiedImageRecord[] = dbImages.map((img) => ({
@@ -156,7 +157,7 @@ export function ImageLibraryPanel({
       fileName: img.fileName ?? "",
       isSample: false,
     }));
-    return [...sampleImageRecords, ...dbImageRecords];
+    return [...dbImageRecords, ...sampleImageRecords];
   }, [images, sampleImageRecords]);
 
   // 選択中のカテゴリからprefixを取得

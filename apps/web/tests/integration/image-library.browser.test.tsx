@@ -2,7 +2,7 @@
  * 画像ライブラリ 結合テスト（ブラウザモード）
  *
  * 実際の ImageLibraryPanel をエディタページに組み込んだ状態で、
- * キーワード検索と、デスクトップでのサムネイルのクリックを実ブラウザ環境で検証する
+ * 並び順・キーワード検索・デスクトップでのサムネイルのクリックを実ブラウザ環境で検証する
  *
  * @remarks
  * training-page.browser.test.tsx は ImageLibraryPanel をスタブにモックしているため、
@@ -11,9 +11,12 @@
 import type { SampleImage } from "@rehab-grid/core/lib/constants";
 import {
   IMAGE_LIBRARY_SEARCH_LABEL,
+  IMAGE_LIBRARY_VIEW_LIST,
+  IMAGE_LIBRARY_VIEW_MODE_STORAGE_KEY,
   SAMPLE_IMAGES,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import { getDisplayFileName } from "@rehab-grid/core/utils/image";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -146,6 +149,30 @@ async function clickThumbnail(altText: string) {
   await userEvent.click(card);
 }
 
+/** 要素の並び（DOM 順）で a が b より前にあるか */
+function isBefore(a: Element, b: Element): boolean {
+  return (
+    (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  );
+}
+
+/**
+ * 画像ライブラリの取り込み画像の一覧クエリにだけ、指定した画像を返す
+ *
+ * @remarks
+ * ページ内のほかの useLiveQuery（テンプレート一覧など）には空配列を返す。
+ * 取り込み画像の一覧は `db.images.orderBy("createdAt")` を使うクエリで見分ける
+ */
+function mockImportedImages(images: { id: string; fileName: string }[]) {
+  const records = images.map((img, index) => ({
+    ...img,
+    blob: new Blob(["test"], { type: "image/png" }),
+    createdAt: new Date(2026, 0, images.length - index),
+  }));
+  mockUseLiveQuery.mockImplementation(((query: unknown) =>
+    String(query).includes("orderBy") ? records : []) as () => unknown[]);
+}
+
 const squat = getSampleImage("standing_05_スクワット");
 const calfStretch = getSampleImage("standing_07_カーフストレッチ");
 const hamStretch = getSampleImage("sitting_02_ハムストレッチ");
@@ -154,10 +181,53 @@ describe("画像ライブラリ（エディタページ結合）", () => {
   beforeEach(() => {
     useEditorStore.setState(getInitialEditorState());
     mockUseLiveQuery.mockReturnValue([]);
+    // 表示方法（サムネイル / 一覧）は localStorage に残るため、テストごとに既定へ戻す
+    window.localStorage.removeItem(IMAGE_LIBRARY_VIEW_MODE_STORAGE_KEY);
   });
 
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  describe("並び順", () => {
+    // useLiveQuery は createdAt の降順（新しい順）で返すため、その順で渡す
+    const importedImages = [
+      { id: "img-new", fileName: "newer_photo" },
+      { id: "img-old", fileName: "older_photo" },
+    ];
+    const firstSample = getSampleImage("lying_01_ヒップアップ");
+
+    it("サムネイル表示では取り込み画像（新しい順）がサンプル画像より先に並ぶ", async () => {
+      mockImportedImages(importedImages);
+      await renderPage();
+
+      const newer = page.getByAltText("newer_photo");
+      await expect.element(newer).toBeInTheDocument();
+      const older = page.getByAltText("older_photo").element();
+      const sample = page.getByAltText(firstSample.fileName).element();
+
+      expect(isBefore(newer.element(), older)).toBeTruthy();
+      expect(isBefore(older, sample)).toBeTruthy();
+    });
+
+    it("運動名の一覧表示でも取り込み画像（新しい順）がサンプル画像より先に並ぶ", async () => {
+      mockImportedImages(importedImages);
+      await renderPage();
+
+      await userEvent.click(
+        page.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
+      );
+
+      const newer = page.getByText("newer_photo", { exact: true });
+      await expect.element(newer).toBeInTheDocument();
+      const older = page.getByText("older_photo", { exact: true }).element();
+      const sample = page
+        .getByText(getDisplayFileName(firstSample.fileName), { exact: true })
+        .element();
+
+      expect(isBefore(newer.element(), older)).toBeTruthy();
+      expect(isBefore(older, sample)).toBeTruthy();
+    });
   });
 
   describe("キーワード検索", () => {
