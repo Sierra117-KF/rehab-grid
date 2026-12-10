@@ -20,6 +20,7 @@ import {
 import {
   ANIMATION_STAGGER_DELAY,
   BUTTON_ADD_CARD,
+  CANVAS_DROP_FILES_TO_ADD_CARDS,
   createPageBreakLabel,
   DOSAGE_DIVIDER_OPACITY,
   IMAGE_DRAG_TYPE,
@@ -76,6 +77,17 @@ function PageBreakDivider({ page }: { page: number }) {
     </div>
   );
 }
+
+/** OS（エクスプローラーなど）からファイルをドラッグしているときの dataTransfer.types の値 */
+const FILES_DRAG_TYPE = "Files";
+
+/**
+ * キャンバスへドラッグしているものの種類
+ *
+ * - image: 画像ライブラリの画像
+ * - files: OS からの写真のファイル
+ */
+type CanvasDragKind = "image" | "files";
 
 /**
  * カードの色を持つ CSS 変数の名前（既定値は globals.css。SortableCard がユーティリティやインライン style で参照する）
@@ -207,6 +219,15 @@ export type CanvasProps = {
   imageUrls?: Map<string, string>;
   /** 画像付きで新規カードを追加するコールバック（キャンバス空きエリアへのドロップ用） */
   onAddCardWithImage?: (imageId: string) => void;
+  /**
+   * OS からファイルがドロップされたときのコールバック（写真を取り込み、1 枚につき 1 枚のカードを作る）
+   *
+   * @remarks
+   * カードの上に落としたときも、キャンバスに落としたのと同じく呼ぶ。
+   * 上限に達していても呼ぶ（画像ライブラリへの取り込みと上限の案内は呼び出し側で行う）。
+   * 省略時はファイルのドロップを受け付けない
+   */
+  onFilesDrop?: (files: File[]) => void;
   /** カード追加が可能かどうか（最大数チェック用） */
   canAddCard?: boolean;
   /** カードの複製ボタン（デスクトップのホバーアクション）が押されたときのコールバック */
@@ -260,6 +281,7 @@ export function Canvas({
   onImageDrop,
   imageUrls,
   onAddCardWithImage,
+  onFilesDrop,
   canAddCard = true,
   onItemDuplicate,
   onImageAreaClick,
@@ -267,7 +289,9 @@ export function Canvas({
   isMobile = false,
 }: CanvasProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [isCanvasDragOver, setIsCanvasDragOver] = useState(false);
+  const [canvasDragKind, setCanvasDragKind] = useState<CanvasDragKind | null>(
+    null
+  );
 
   // ドラッグセンサーの設定
   const sensors = useSensors(
@@ -404,13 +428,20 @@ export function Canvas({
    */
   const handleCanvasDragOver = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
-      if (e.dataTransfer.types.includes(IMAGE_DRAG_TYPE)) {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "copy";
-        setIsCanvasDragOver(true);
+      const { types } = e.dataTransfer;
+      let kind: CanvasDragKind | null = null;
+      if (types.includes(IMAGE_DRAG_TYPE)) {
+        kind = "image";
+      } else if (onFilesDrop !== undefined && types.includes(FILES_DRAG_TYPE)) {
+        kind = "files";
       }
+      if (kind === null) return;
+
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      setCanvasDragKind(kind);
     },
-    []
+    [onFilesDrop]
   );
 
   /**
@@ -422,7 +453,7 @@ export function Canvas({
       if (e.currentTarget.contains(e.relatedTarget as Node)) {
         return;
       }
-      setIsCanvasDragOver(false);
+      setCanvasDragKind(null);
     },
     []
   );
@@ -433,7 +464,14 @@ export function Canvas({
   const handleCanvasDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
       e.preventDefault();
-      setIsCanvasDragOver(false);
+      setCanvasDragKind(null);
+
+      // OS からのファイルは、上限に達していても渡す（画像ライブラリには取り込み、上限を案内するため）
+      const { files } = e.dataTransfer;
+      if (files.length > 0) {
+        onFilesDrop?.(Array.from(files));
+        return;
+      }
 
       // 最大数に達している場合はカード追加をスキップ
       if (!canAddCard) return;
@@ -443,14 +481,14 @@ export function Canvas({
         onAddCardWithImage(imageId);
       }
     },
-    [onAddCardWithImage, canAddCard]
+    [onAddCardWithImage, onFilesDrop, canAddCard]
   );
 
   /**
    * キャンバスのドラッグオーバー状態をリセット（カード内ドロップ時用）
    */
   const handleCanvasDragEnd = useCallback(() => {
-    setIsCanvasDragOver(false);
+    setCanvasDragKind(null);
   }, []);
 
   return (
@@ -470,9 +508,18 @@ export function Canvas({
         <div className="absolute -bottom-20 -left-20 size-60 rounded-full bg-accent-secondary/5 blur-[80px]" />
       </div>
 
-      {/* ドラッグオーバー時の視覚効果 */}
-      {isCanvasDragOver ? (
-        <div className="pointer-events-none absolute inset-2 z-50 rounded-xl border-2 border-dashed border-primary-active bg-primary-active/20 transition-all" />
+      {/* ドラッグオーバー時の視覚効果（子要素への出入りで dragleave がちらつかないよう、文字ごとポインターを通す） */}
+      {canvasDragKind !== null ? (
+        <div
+          data-testid="canvas-drag-overlay"
+          className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-xl border-2 border-dashed border-primary-active bg-primary-active/20 transition-all"
+        >
+          {canvasDragKind === "files" ? (
+            <span className="rounded-full bg-white/95 px-5 py-2 text-sm font-semibold text-primary shadow-md">
+              {CANVAS_DROP_FILES_TO_ADD_CARDS}
+            </span>
+          ) : null}
+        </div>
       ) : null}
 
       {/* グリッドコンテナ（テーマカラーは CSS 変数の上書きで子孫のカードに効かせる） */}

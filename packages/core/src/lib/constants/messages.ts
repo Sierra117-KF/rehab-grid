@@ -402,6 +402,9 @@ export const HOME_LINK_TOOLTIP = "トップページへ戻る";
 /** カードへの画像ドロップ時のプレースホルダー */
 export const CANVAS_DROP_HERE = "ここにドロップ";
 
+/** キャンバスへ写真のファイルをドラッグしているときの案内 */
+export const CANVAS_DROP_FILES_TO_ADD_CARDS = "ドロップしてカードを追加";
+
 /** カード追加ボタンのラベル */
 export const BUTTON_ADD_CARD = "カードを追加";
 

@@ -287,6 +287,8 @@ export function SortableCard({
    */
   const handleImageDragLeave = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
+      // 画像ライブラリからのドラッグ以外（OS のファイルなど）はキャンバスに任せる
+      if (!e.dataTransfer.types.includes(IMAGE_DRAG_TYPE)) return;
       // カード内の子要素間を移動しただけの場合は何もしない（ちらつき防止）
       if (e.currentTarget.contains(e.relatedTarget as Node)) {
         return;
@@ -300,9 +302,14 @@ export function SortableCard({
 
   /**
    * 画像ドロップ時の処理
+   *
+   * @remarks
+   * 画像ライブラリからのドラッグだけを受け止める。OS のファイルは止めずにキャンバスへ伝え、
+   * カードの画像は差し替えずに末尾へカードを追加させる（複数枚のときの意味があいまいになるため）
    */
   const handleImageDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
+      if (!e.dataTransfer.types.includes(IMAGE_DRAG_TYPE)) return;
       e.preventDefault();
       e.stopPropagation();
       setIsImageDragOver(false);

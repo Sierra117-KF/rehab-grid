@@ -26,6 +26,7 @@ import {
 import { useEditorShortcuts } from "@rehab-grid/core/hooks/useEditorShortcuts";
 import { useIsMobile } from "@rehab-grid/core/hooks/useMediaQuery";
 import { usePasteImage } from "@rehab-grid/core/hooks/usePasteImage";
+import { usePreventFileDropNavigation } from "@rehab-grid/core/hooks/usePreventFileDropNavigation";
 import {
   EXERCISE_CARD_SAVE_SUCCESS_MESSAGE,
   IMAGE_EDIT_FAILED_MESSAGE,
@@ -267,6 +268,9 @@ export function TrainingPage() {
   // Undo / Redo のキーボードショートカット
   useEditorShortcuts();
 
+  // キャンバス・ドロップゾーン以外に写真を落としたとき、ページが画像に置き換わらないようにする
+  usePreventFileDropNavigation();
+
   /**
    * 画像がカードにドロップされたときの処理
    */
@@ -288,7 +292,7 @@ export function TrainingPage() {
   );
 
   /**
-   * 写真を取り込み、1 枚につき 1 枚のカードを作る（空のキャンバスのファイル選択・カメラ）
+   * 写真を取り込み、1 枚につき 1 枚のカードを作る（キャンバスへのドロップ・空のキャンバスのファイル選択・カメラ）
    */
   const handleFilesToCards = useCallback(
     async (files: File[]) => {
@@ -613,6 +617,7 @@ export function TrainingPage() {
           onImageDrop={handleImageDrop}
           imageUrls={cardImageUrls}
           onAddCardWithImage={handleAddCardWithImage}
+          onFilesDrop={handleFilesSelected}
           canAddCard={canAddCard}
           onItemDuplicate={handleItemDuplicate}
           onImageAreaClick={handleMobileImageAreaClick}

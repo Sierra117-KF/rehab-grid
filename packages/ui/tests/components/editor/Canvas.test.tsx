@@ -1,8 +1,10 @@
 import {
   BUTTON_ADD_CARD,
+  CANVAS_DROP_FILES_TO_ADD_CARDS,
   DUPLICATE_TOOLTIP,
   EDITOR_TEXT_STYLE_LARGE,
   EDITOR_TEXT_STYLE_SINGLE_COLUMN,
+  IMAGE_DRAG_TYPE,
   INLINE_EDIT_TITLE_LABEL,
   LABELS,
   LAYOUT_COLUMNS,
@@ -14,7 +16,7 @@ import { getPdfSlideCardSize } from "@rehab-grid/core/lib/pdf/metrics";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import { type EditorItem } from "@rehab-grid/core/types";
 import { Canvas, type CanvasProps } from "@rehab-grid/ui/components/editor/Canvas";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -68,6 +70,30 @@ function createDefaultProps(): CanvasProps {
 }
 
 /**
+ * OS からファイルをドラッグしているときの dataTransfer（jsdom には DataTransfer が無いため、使う項目だけ持たせる）
+ */
+function createFilesDataTransfer(files: File[]) {
+  return { types: ["Files"], files, dropEffect: "none", getData: () => "" };
+}
+
+/**
+ * 画像ライブラリの画像をドラッグしているときの dataTransfer
+ */
+function createImageDataTransfer(imageId: string) {
+  return {
+    types: [IMAGE_DRAG_TYPE],
+    files: [],
+    dropEffect: "none",
+    getData: (type: string) => (type === IMAGE_DRAG_TYPE ? imageId : ""),
+  };
+}
+
+/** キャンバスの要素 */
+function getCanvasRegion() {
+  return screen.getByRole("region", { name: "キャンバス" });
+}
+
+/**
  * Canvas のセットアップヘルパー
  *
  * テストごとに props を組み立てる重複を減らし、Arrange/Act/Assert を明確にする。
@@ -109,6 +135,114 @@ describe("Canvas", () => {
 
       expect(onAction).toHaveBeenCalledTimes(1);
       expect(props.onItemSelect).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("ドロップ", () => {
+    const photo = new File(["dummy"], "photo.png", { type: "image/png" });
+
+    it("ファイルをドラッグすると「ドロップしてカードを追加」を重ね、落とすと onFilesDrop に渡す", () => {
+      const onFilesDrop = vi.fn();
+      setupCanvas({ items: [createTestItem()], onFilesDrop });
+      const dataTransfer = createFilesDataTransfer([photo]);
+
+      fireEvent.dragOver(getCanvasRegion(), { dataTransfer });
+      expect(screen.getByText(CANVAS_DROP_FILES_TO_ADD_CARDS)).toBeInTheDocument();
+      expect(dataTransfer.dropEffect).toBe("copy");
+
+      fireEvent.drop(getCanvasRegion(), { dataTransfer });
+      expect(onFilesDrop).toHaveBeenCalledWith([photo]);
+      expect(screen.queryByTestId("canvas-drag-overlay")).not.toBeInTheDocument();
+    });
+
+    it("空のキャンバスでもファイルを受け付ける", () => {
+      const onFilesDrop = vi.fn();
+      setupCanvas({ onFilesDrop, emptyState: <p>{EMPTY_STATE_TEXT}</p> });
+
+      fireEvent.drop(screen.getByText(EMPTY_STATE_TEXT), {
+        dataTransfer: createFilesDataTransfer([photo]),
+      });
+
+      expect(onFilesDrop).toHaveBeenCalledWith([photo]);
+    });
+
+    it("上限に達していてもファイルは onFilesDrop に渡す（ライブラリへの取り込みと案内のため）", () => {
+      const onFilesDrop = vi.fn();
+      const props = setupCanvas({
+        items: [createTestItem()],
+        onFilesDrop,
+        canAddCard: false,
+      });
+
+      fireEvent.drop(getCanvasRegion(), {
+        dataTransfer: createFilesDataTransfer([photo]),
+      });
+
+      expect(onFilesDrop).toHaveBeenCalledWith([photo]);
+      expect(props.onAddCardWithImage).not.toHaveBeenCalled();
+    });
+
+    it("カードの上に落としたファイルはカードの画像を差し替えず、キャンバスに届く", () => {
+      const onFilesDrop = vi.fn();
+      const props = setupCanvas({
+        items: [createTestItem({ id: "item-1" })],
+        onFilesDrop,
+      });
+      const dataTransfer = createFilesDataTransfer([photo]);
+
+      fireEvent.dragOver(screen.getByTestId("card-item-1"), { dataTransfer });
+      expect(screen.getByText(CANVAS_DROP_FILES_TO_ADD_CARDS)).toBeInTheDocument();
+      fireEvent.drop(screen.getByTestId("card-item-1"), { dataTransfer });
+
+      expect(onFilesDrop).toHaveBeenCalledWith([photo]);
+      expect(props.onImageDrop).not.toHaveBeenCalled();
+    });
+
+    it("onFilesDrop を渡さないときはファイルのドラッグを受け付けない", () => {
+      setupCanvas({ items: [createTestItem()] });
+      const dataTransfer = createFilesDataTransfer([photo]);
+
+      fireEvent.dragOver(getCanvasRegion(), { dataTransfer });
+
+      expect(screen.queryByTestId("canvas-drag-overlay")).not.toBeInTheDocument();
+      expect(dataTransfer.dropEffect).toBe("none");
+    });
+
+    it("画像ライブラリの画像は今までどおり onAddCardWithImage でカードを作り、文字は重ねない", () => {
+      const onFilesDrop = vi.fn();
+      const props = setupCanvas({ items: [createTestItem()], onFilesDrop });
+      const dataTransfer = createImageDataTransfer("img-1");
+
+      fireEvent.dragOver(getCanvasRegion(), { dataTransfer });
+      expect(screen.getByTestId("canvas-drag-overlay")).toBeInTheDocument();
+      expect(
+        screen.queryByText(CANVAS_DROP_FILES_TO_ADD_CARDS)
+      ).not.toBeInTheDocument();
+
+      fireEvent.drop(getCanvasRegion(), { dataTransfer });
+      expect(props.onAddCardWithImage).toHaveBeenCalledWith("img-1");
+      expect(onFilesDrop).not.toHaveBeenCalled();
+    });
+
+    it("上限に達しているときは画像ライブラリの画像でカードを作らない", () => {
+      const props = setupCanvas({ items: [createTestItem()], canAddCard: false });
+
+      fireEvent.drop(getCanvasRegion(), {
+        dataTransfer: createImageDataTransfer("img-1"),
+      });
+
+      expect(props.onAddCardWithImage).not.toHaveBeenCalled();
+    });
+
+    it("画像ライブラリの画像をカードに落とすと、そのカードの画像を差し替える", () => {
+      const props = setupCanvas({ items: [createTestItem({ id: "item-1" })] });
+
+      fireEvent.drop(screen.getByTestId("card-item-1"), {
+        dataTransfer: createImageDataTransfer("img-1"),
+      });
+
+      expect(props.onImageDrop).toHaveBeenCalledWith("item-1", "img-1");
+      expect(props.onAddCardWithImage).not.toHaveBeenCalled();
     });
   });
 

@@ -16,6 +16,9 @@
  * @see tests/unit/utils/editor.test.ts - 並び替えロジックの単体テスト
  */
 import {
+  CANVAS_DROP_FILES_TO_ADD_CARDS,
+  createCardsFromImagesMessage,
+  createCardsSkippedAtLimitMessage,
   DUPLICATE_TOOLTIP,
   IMAGE_DRAG_TYPE,
   INLINE_EDIT_TITLE_LABEL,
@@ -23,6 +26,7 @@ import {
   SAMPLE_IMAGES,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import {
   afterEach,
   beforeEach,
@@ -49,13 +53,20 @@ let confirmSpy: MockInstance | undefined;
 
 // モック関数の定義（vi.hoisted で巻き上げ）
 // 注意: vi.hoisted 内では外部モジュールからインポートした関数を使用できない
-const { mockUseLiveQuery } = vi.hoisted(() => ({
+const { mockUseLiveQuery, mockProcessAndSaveImage } = vi.hoisted(() => ({
   mockUseLiveQuery: vi.fn(() => []),
+  mockProcessAndSaveImage: vi.fn(),
 }));
 
 // Dexie のモック
 vi.mock("dexie-react-hooks", () => ({
   useLiveQuery: mockUseLiveQuery,
+}));
+
+// 画像圧縮だけモック（Web Worker の圧縮に依存しないため。filterImageFiles などは本物のまま）
+vi.mock("@rehab-grid/core/utils/image", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  processAndSaveImage: mockProcessAndSaveImage,
 }));
 
 // IndexedDB (Dexie) のモック
@@ -228,6 +239,48 @@ function getCanvas() {
   return page.getByRole("region", { name: "キャンバス" });
 }
 
+/**
+ * テスト用の写真ファイルを作る
+ *
+ * @param count - 枚数
+ */
+function createPhotoFiles(count: number) {
+  return Array.from(
+    { length: count },
+    (_, i) => new File(["x"], `photo${String(i)}.png`, { type: "image/png" })
+  );
+}
+
+/**
+ * OS（エクスプローラーなど）からファイルを落とす操作を再現する
+ *
+ * @remarks
+ * スクリプトで作った DataTransfer は実際のドラッグ中ではないため、Chromium は dropEffect の
+ * 代入を無視する（常に "none"）。dropEffect の検証は jsdom の単体テストで行い、ここでは見ない
+ *
+ * @param target - 落とす先の要素
+ * @param files - 落とすファイル
+ * @returns dispatch した dragover / drop イベント
+ */
+function dropFiles(target: Element, files: File[]) {
+  const dataTransfer = new DataTransfer();
+  for (const file of files) dataTransfer.items.add(file);
+
+  const dragOver = new DragEvent("dragover", {
+    bubbles: true,
+    cancelable: true,
+    dataTransfer,
+  });
+  const drop = new DragEvent("drop", {
+    bubbles: true,
+    cancelable: true,
+    dataTransfer,
+  });
+  target.dispatchEvent(dragOver);
+  target.dispatchEvent(drop);
+  return { dragOver, drop };
+}
+
 // ========== テストスイート ==========
 
 describe("D&D機能", () => {
@@ -237,6 +290,16 @@ describe("D&D機能", () => {
 
     // useLiveQuery のモックをリセット
     mockUseLiveQuery.mockReturnValue([]);
+
+    // 写真の取り込みは 1 枚ごとに別の画像 ID で成功させる
+    let uploadCount = 0;
+    mockProcessAndSaveImage.mockImplementation(async () => {
+      uploadCount += 1;
+      return Promise.resolve({
+        success: true,
+        imageId: `dropped-img-${String(uploadCount)}`,
+      });
+    });
 
     // スレッドブロッキングダイアログのモック
     alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
@@ -384,6 +447,97 @@ describe("D&D機能", () => {
       await expect
         .element(page.getByRole("listitem"))
         .toHaveLength(MAX_ITEM_COUNT);
+    });
+  });
+
+  describe("OS からキャンバスへの写真のドロップ", () => {
+    /** トースト表示用の Toaster（本番はルートレイアウトに置かれる）と一緒に描画する */
+    async function renderPageWithToaster() {
+      await render(
+        <>
+          <TrainingEditorPage />
+          <Toaster />
+        </>
+      );
+    }
+
+    it("空のキャンバスに写真を落とすと 1 枚につき 1 枚のカードができる", async () => {
+      await renderPageWithToaster();
+
+      dropFiles(getCanvas().element(), createPhotoFiles(3));
+
+      await expect
+        .poll(() => useEditorStore.getState().items.map((i) => i.imageSource))
+        .toEqual(["dropped-img-1", "dropped-img-2", "dropped-img-3"]);
+      await expect
+        .element(page.getByText(createCardsFromImagesMessage(3)))
+        .toBeInTheDocument();
+    });
+
+    it("カードの上に落としてもカードの画像は差し替えず、末尾にカードが並ぶ", async () => {
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [createTestItem({ id: "item-1", imageSource: "original-img" })],
+      });
+      await renderPageWithToaster();
+
+      dropFiles(page.getByTestId("card-item-1").element(), createPhotoFiles(1));
+
+      await expect
+        .poll(() => useEditorStore.getState().items.map((i) => i.imageSource))
+        .toEqual(["original-img", "dropped-img-1"]);
+    });
+
+    it("上限のときはカードを作らず、画像ライブラリにだけ追加したと案内する", async () => {
+      const maxItems = Array.from({ length: MAX_ITEM_COUNT }, (_, i) =>
+        createTestItem({ id: `item-${String(i)}`, order: i })
+      );
+      useEditorStore.setState({ ...getInitialEditorState(), items: maxItems });
+      await renderPageWithToaster();
+
+      dropFiles(getCanvas().element(), createPhotoFiles(2));
+
+      await expect
+        .element(page.getByText(createCardsSkippedAtLimitMessage(2)))
+        .toBeInTheDocument();
+      // 画像ライブラリへの取り込みは行う
+      expect(mockProcessAndSaveImage).toHaveBeenCalledTimes(2);
+      expect(useEditorStore.getState().items).toHaveLength(MAX_ITEM_COUNT);
+      expect(useEditorStore.getState().past).toHaveLength(0);
+    });
+
+    it("ドラッグ中は「ドロップしてカードを追加」を重ねて表示する", async () => {
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [createTestItem({ id: "item-1" })],
+      });
+      await renderPageWithToaster();
+
+      const dataTransfer = new DataTransfer();
+      for (const file of createPhotoFiles(1)) dataTransfer.items.add(file);
+      getCanvas()
+        .element()
+        .dispatchEvent(
+          new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer })
+        );
+
+      await expect
+        .element(page.getByText(CANVAS_DROP_FILES_TO_ADD_CARDS))
+        .toBeInTheDocument();
+    });
+
+    it("キャンバスの外に落としたファイルは、ブラウザーが開かないよう既定の動作を止める", async () => {
+      await renderPageWithToaster();
+
+      const { dragOver, drop } = dropFiles(
+        page.getByRole("region", { name: "画像ライブラリ" }).element(),
+        createPhotoFiles(1)
+      );
+
+      expect(dragOver.defaultPrevented).toBeTruthy();
+      expect(drop.defaultPrevented).toBeTruthy();
+      expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
+      expect(useEditorStore.getState().items).toHaveLength(0);
     });
   });
 
