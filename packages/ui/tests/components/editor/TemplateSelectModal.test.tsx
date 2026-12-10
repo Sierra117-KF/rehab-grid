@@ -690,6 +690,28 @@ describe("TemplateSelectModal", () => {
           .filter((el) => el.tagName === "IMG");
         expect(images).toHaveLength(3);
       });
+
+      it("読み込みに失敗したセルは壊れた画像を出さず空枠に戻る", async () => {
+        const user = userEvent.setup();
+        setupModal();
+        await openUserTab(user);
+
+        const imagesBefore = screen
+          .getAllByRole("presentation", { hidden: true })
+          .filter((el) => el.tagName === "IMG");
+        expect(imagesBefore).toHaveLength(3);
+
+        // 1 枚目の読み込み失敗をシミュレート
+        fireEvent.error(imagesBefore[0]!);
+
+        const imagesAfter = screen
+          .getAllByRole("presentation", { hidden: true })
+          .filter((el) => el.tagName === "IMG");
+        expect(imagesAfter.map((img) => img.getAttribute("src"))).toEqual([
+          "/thumb-2.webp",
+          "/thumb-4.webp",
+        ]);
+      });
     });
   });
 });

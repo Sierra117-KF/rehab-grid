@@ -4,10 +4,47 @@ import { useCanvasImages } from "@rehab-grid/core/hooks/useCanvasImages";
 import { cn } from "@rehab-grid/core/lib/utils";
 import { type EditorItem } from "@rehab-grid/core/types";
 import Image from "next/image";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 /** サムネイルに並べるカードの枚数（2×2） */
 const THUMBNAIL_CELL_COUNT = 4;
+
+/**
+ * 2×2 サムネイルの 1 セル
+ *
+ * @remarks
+ * サンプル画像は左右 2 コマの横長構図が多いため、切り抜かれずに全体がわかるよう `object-contain` を使う。
+ * オフラインで未キャッシュの画像など読み込みに失敗したときは空枠に戻し、壊れた画像アイコンを出さない
+ */
+function ThumbnailCell({ url }: { url: string | undefined }) {
+  // 読み込みに失敗した URL（URL が変われば自然に再挑戦する）
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showImage = url !== undefined && failedUrl !== url;
+
+  return (
+    <span
+      className={cn(
+        "relative overflow-hidden rounded-xs",
+        showImage ? "bg-white" : "bg-muted/60",
+      )}
+    >
+      {showImage ? (
+        <Image
+          src={url}
+          alt=""
+          fill
+          sizes="32px"
+          className="object-contain"
+          unoptimized
+          draggable={false}
+          onError={() => {
+            setFailedUrl(url);
+          }}
+        />
+      ) : null}
+    </span>
+  );
+}
 
 /**
  * UserTemplateThumbnail の Props
@@ -41,7 +78,7 @@ export function UserTemplateThumbnail({
     <div
       aria-hidden="true"
       className={cn(
-        "grid size-12 shrink-0 grid-cols-2 gap-0.5 overflow-hidden rounded-lg border border-border/60 bg-white p-0.5",
+        "grid size-12 shrink-0 grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-lg border border-border/60 bg-white p-0.5",
         className,
       )}
     >
@@ -50,22 +87,10 @@ export function UserTemplateThumbnail({
         const url =
           item === undefined ? undefined : imageUrls.get(item.imageSource);
         return (
-          <span
+          <ThumbnailCell
             key={item?.id ?? `empty-${String(index)}`}
-            className="relative overflow-hidden rounded-xs bg-muted/60"
-          >
-            {url !== undefined ? (
-              <Image
-                src={url}
-                alt=""
-                fill
-                sizes="32px"
-                className="object-cover"
-                unoptimized
-                draggable={false}
-              />
-            ) : null}
-          </span>
+            url={url}
+          />
         );
       })}
     </div>

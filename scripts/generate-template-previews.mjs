@@ -66,7 +66,21 @@ async function listTemplates() {
     );
     templates.push({ path: entry.name, name: json.meta.title });
   }
-  return templates;
+  return templates.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/**
+ * グリッドの上端から 4:3 の撮影範囲（clip）を計算する
+ */
+async function getGridClip(grid) {
+  const box = await grid.boundingBox();
+  if (box === null) throw new Error("キャンバスのグリッドが見つかりません");
+  return {
+    x: box.x,
+    y: box.y,
+    width: box.width,
+    height: Math.min(box.height, Math.round((box.width * 3) / 4)),
+  };
 }
 
 /**
@@ -102,18 +116,10 @@ async function captureTemplate(browser, template) {
     // カードのホバー表示（複製ボタンなど）が写らないよう、マウスを画面の隅へ逃がす
     await page.mouse.move(0, 0);
 
-    const box = await grid.boundingBox();
-    if (box === null) throw new Error("キャンバスのグリッドが見つかりません");
-    const clip = {
-      x: box.x,
-      y: box.y,
-      width: box.width,
-      height: Math.min(box.height, Math.round((box.width * 3) / 4)),
-    };
-
     // フォントと、撮影範囲にかかるカードの画像が読み込まれるまで待つ
     // （カードの画像は遅延読み込みのため、画面外の画像は読み込まれない）
     await page.evaluate(() => document.fonts.ready);
+    const estimatedClip = await getGridClip(grid);
     await page.waitForFunction((bottom) => {
       const images = [
         ...document.querySelectorAll('[data-testid="canvas-grid"] img'),
@@ -122,8 +128,10 @@ async function captureTemplate(browser, template) {
         images.length > 0 &&
         images.every((img) => img.complete && img.naturalWidth > 0)
       );
-    }, clip.y + clip.height);
+    }, estimatedClip.y + estimatedClip.height);
 
+    // 画像読み込み後にレイアウトが動いた場合もずれないよう、撮影直前に座標を取り直す
+    const clip = await getGridClip(grid);
     return await page.screenshot({ animations: "disabled", clip });
   } finally {
     await context.close();

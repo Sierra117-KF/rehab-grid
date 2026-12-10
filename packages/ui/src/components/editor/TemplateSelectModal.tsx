@@ -422,8 +422,10 @@ function ConfirmationView({
               className="size-16"
             />
           )}
-          <div>
-            <p className="font-semibold">{selectedTemplate.name}</p>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold wrap-break-word">
+              {selectedTemplate.name}
+            </p>
             <p className="text-sm text-muted-foreground">
               {selectedTemplate.cardCount}
               {TEMPLATE_CARD_COUNT_LABEL}
@@ -651,7 +653,7 @@ export function TemplateSelectModal({
                 ))}
               </div>
 
-              <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto pr-1">
+              <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-1">
                 {activeTab === "official" ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     {TEMPLATES.map((template) => (
