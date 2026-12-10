@@ -127,7 +127,9 @@ export async function compressImage(file: File): Promise<Blob> {
   const options = {
     maxSizeMB: MAX_COMPRESSED_SIZE_MB,
     maxWidthOrHeight: MAX_WIDTH_OR_HEIGHT,
-    useWebWorker: true,
+    // Worker を使うとライブラリは自身を libURL（既定は jsDelivr の CDN）から importScripts しようとし、
+    // CSP に遮断されてメインスレッドの圧縮へ切り替わる。外部を読みにいかないよう最初からメインスレッドで圧縮する
+    useWebWorker: false,
     fileType: useWebP ? "image/webp" : "image/jpeg",
     initialQuality: COMPRESSION_QUALITY,
   };
