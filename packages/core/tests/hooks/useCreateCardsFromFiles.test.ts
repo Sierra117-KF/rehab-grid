@@ -226,4 +226,76 @@ describe("useCreateCardsFromFiles", () => {
       stale: true,
     });
   });
+
+  it("全件取り込みに失敗したら、指導箋が切り替わっていても stale にせず failedCount のみ返す", async () => {
+    mockUploadImages.mockImplementationOnce(async () => {
+      mockStoreState.projectId = "project-b";
+      return Promise.resolve([]);
+    });
+    const { result } = renderHook(() => useCreateCardsFromFiles());
+
+    let created;
+    await act(async () => {
+      created = await result.current.createCardsFromFiles([
+        createTestFile("broken-1.jpg"),
+        createTestFile("broken-2.jpg"),
+      ]);
+    });
+
+    expect(mockAddNewItemsWithImages).not.toHaveBeenCalled();
+    expect(created).toStrictEqual({
+      addedCount: 0,
+      skippedCount: 0,
+      failedCount: 2,
+      ignoredCount: 0,
+      stale: false,
+    });
+  });
+
+  it("一部成功・一部失敗・一部無視の途中で指導箋が切り替わっても各件数を保持する", async () => {
+    mockUploadImages.mockImplementationOnce(async () => {
+      mockStoreState.projectId = "project-b";
+      return Promise.resolve(["id-a.jpg"]);
+    });
+    const { result } = renderHook(() => useCreateCardsFromFiles());
+
+    let created;
+    await act(async () => {
+      created = await result.current.createCardsFromFiles([
+        createTestFile("a.jpg"),
+        createTestFile("broken.jpg"),
+        createTestFile("memo.pdf", "application/pdf"),
+      ]);
+    });
+
+    expect(mockAddNewItemsWithImages).not.toHaveBeenCalled();
+    expect(created).toStrictEqual({
+      addedCount: 0,
+      skippedCount: 0,
+      failedCount: 1,
+      ignoredCount: 1,
+      stale: true,
+    });
+  });
+
+  it("取り込み処理が例外で終わってもロックが解除され、次の呼び出しを受け付ける", async () => {
+    mockUploadImages.mockRejectedValueOnce(new Error("DB error"));
+    const { result } = renderHook(() => useCreateCardsFromFiles());
+
+    await act(async () => {
+      await expect(
+        result.current.createCardsFromFiles([createTestFile("a.jpg")])
+      ).rejects.toThrow("DB error");
+    });
+
+    let created;
+    await act(async () => {
+      created = await result.current.createCardsFromFiles([
+        createTestFile("b.jpg"),
+      ]);
+    });
+
+    expect(mockUploadImages).toHaveBeenCalledTimes(2);
+    expect(created).toMatchObject({ addedCount: 1, stale: false });
+  });
 });

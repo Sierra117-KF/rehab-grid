@@ -37,8 +37,14 @@ vi.mock("sonner", () => ({
   toast: { success: mockToastSuccess, error: mockToastError },
 }));
 
-const OFFICIAL_RESULT = { meta: { title: "公式" }, items: [], settings: {} };
-const USER_RESULT = { meta: { title: "マイ" }, items: [], settings: {} };
+const OFFICIAL_RESULT = {
+  project: { meta: { title: "公式" }, items: [], settings: {} },
+  images: new Map(),
+};
+const USER_RESULT = {
+  project: { meta: { title: "マイ" }, items: [], settings: {} },
+  images: new Map(),
+};
 
 describe("applyTemplate", () => {
   beforeEach(() => {

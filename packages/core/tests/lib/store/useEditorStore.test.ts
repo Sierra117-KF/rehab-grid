@@ -453,9 +453,9 @@ describe("useEditorStore", () => {
         "img-2",
         "img-3",
       ]);
-      expect(items.every((item) => item.title === DEFAULT_ITEM_TITLE)).toBeTruthy(
-        
-      );
+      expect(
+        items.every((item) => item.title === DEFAULT_ITEM_TITLE)
+      ).toBeTruthy();
     });
 
     it("order は既存の枚数から連番になる", () => {

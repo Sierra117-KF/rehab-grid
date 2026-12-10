@@ -1,3 +1,5 @@
+"use client";
+
 import {
   TEMPLATE_APPLY_SUCCESS,
   TEMPLATE_LOAD_ERROR,

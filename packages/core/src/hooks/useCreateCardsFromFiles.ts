@@ -70,7 +70,7 @@ export function useCreateCardsFromFiles(): UseCreateCardsFromFilesReturn {
     async (files: FileList | File[]): Promise<CreateCardsResult> => {
       const fileArray = Array.from(files);
       if (fileArray.length === 0 || isProcessingRef.current) {
-        return EMPTY_RESULT;
+        return { ...EMPTY_RESULT };
       }
 
       isProcessingRef.current = true;
@@ -85,6 +85,10 @@ export function useCreateCardsFromFiles(): UseCreateCardsFromFilesReturn {
         const projectIdAtStart = useEditorStore.getState().projectId;
         const imageIds = await uploadImages(imageFiles);
         const failedCount = imageFiles.length - imageIds.length;
+        // 1 枚も保存できなかったときは、ライブラリにも入っていないため stale 扱いにもせず終了する
+        if (imageIds.length === 0) {
+          return { ...EMPTY_RESULT, failedCount, ignoredCount };
+        }
 
         const { projectId, addNewItemsWithImages } = useEditorStore.getState();
         if (projectId !== projectIdAtStart) {
