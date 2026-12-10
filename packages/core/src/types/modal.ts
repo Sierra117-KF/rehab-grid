@@ -76,6 +76,17 @@ export type ModalState = {
    * @param open - 開くなら true
    */
   setExerciseCardLibraryOpen: (open: boolean) => void;
+  /** テンプレート選択モーダルの開閉状態 */
+  isTemplateSelectOpen: boolean;
+  /**
+   * テンプレート選択モーダルの開閉を設定
+   *
+   * @remarks
+   * ヘッダーのボタンに加え、空のキャンバスの「すべて見る」からも開くため、ストアで持つ
+   *
+   * @param open - 開くなら true
+   */
+  setTemplateSelectOpen: (open: boolean) => void;
 };
 
 /**

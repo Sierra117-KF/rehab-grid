@@ -21,6 +21,7 @@ import {
   TEMPLATE_MODAL_TITLE,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { TEMPLATES } from "@rehab-grid/core/lib/templates";
 import type { ImportResult, ProjectFile, TemplateMetadata } from "@rehab-grid/core/types";
 import { EditorHeader } from "@rehab-grid/ui/components/editor/EditorHeader";
@@ -278,6 +279,8 @@ describe("テンプレート選択機能（browser）", () => {
   beforeEach(() => {
     // ストアを初期状態にリセット（テスト独立性）
     useEditorStore.setState(getInitialEditorState());
+    // モーダルの開閉はストアで持つため、前のテストで開いたままにならないよう閉じておく
+    useModalStore.setState({ isTemplateSelectOpen: false });
 
     vi.clearAllMocks();
 
@@ -287,6 +290,7 @@ describe("テンプレート選択機能（browser）", () => {
 
   afterEach(() => {
     useEditorStore.setState(getInitialEditorState());
+    useModalStore.setState({ isTemplateSelectOpen: false });
     vi.clearAllMocks();
   });
 

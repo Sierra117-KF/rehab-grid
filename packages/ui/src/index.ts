@@ -11,6 +11,7 @@
 // ========================================
 // editor コンポーネント
 // ========================================
+export { applyTemplate } from "./components/editor/applyTemplate";
 export { Canvas } from "./components/editor/Canvas";
 export { DesignSettingsDialog } from "./components/editor/DesignSettingsDialog";
 export { EditorHeader } from "./components/editor/EditorHeader";

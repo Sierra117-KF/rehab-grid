@@ -4,6 +4,8 @@
  * エラーメッセージ、通知メッセージなどを定義
  */
 
+import { MAX_ITEM_COUNT } from "./editor";
+
 /** 不明なエラー時のデフォルトメッセージ */
 export const UNKNOWN_ERROR_MESSAGE = "不明なエラーが発生しました";
 
@@ -424,6 +426,100 @@ export const BUTTON_DELETE = "削除";
  */
 export function createMaxItemCountReachedMessage(maxCount: number): string {
   return `カードは最大${String(maxCount)}枚までです`;
+}
+
+// 空のキャンバス（最初の 1 枚までの入口）
+/** 空のキャンバス - 見出し */
+export const EMPTY_STATE_TITLE = "自主トレ指導箋をつくりましょう";
+
+/** 空のキャンバス - 「写真から始める」の見出し */
+export const EMPTY_STATE_PHOTO_HEADING = "写真から始める";
+
+/** 空のキャンバス - 写真のドロップの案内（デスクトップ） */
+export const EMPTY_STATE_PHOTO_DROP_HINT =
+  "写真をここにドロップ（まとめて入れてもOK）";
+
+/** 空のキャンバス - 写真を選ぶボタン */
+export const EMPTY_STATE_PHOTO_SELECT_LABEL = "写真を選ぶ";
+
+/** 空のキャンバス - カメラで撮影するボタン（モバイル） */
+export const EMPTY_STATE_PHOTO_CAMERA_LABEL = "カメラで撮影";
+
+/** 空のキャンバス - 写真からカードを作る仕組みの説明 */
+export const EMPTY_STATE_PHOTO_DESCRIPTION = `1枚の写真から1枚のカードを作ります（最大${String(MAX_ITEM_COUNT)}枚）`;
+
+/** 空のキャンバス - 貼り付けの案内（デスクトップ） */
+export const EMPTY_STATE_PASTE_HINT =
+  "Ctrl+V（Mac は ⌘+V）で貼り付けることもできます";
+
+/** 空のキャンバス - 「テンプレートから始める」の見出し */
+export const EMPTY_STATE_TEMPLATE_HEADING = "テンプレートから始める";
+
+/**
+ * 空のキャンバス - テンプレートをすべて見るボタンのラベルを生成
+ *
+ * @param count - 公式テンプレートの件数
+ * @returns 表示用ラベル
+ */
+export function createEmptyStateShowAllTemplatesLabel(count: number): string {
+  return `すべて見る（${String(count)}）`;
+}
+
+/** 空のキャンバス - 白紙から始める案内 */
+export const EMPTY_STATE_BLANK_LABEL = "白紙から始める";
+
+// 写真からカードを作る（ドロップ・ファイル選択・カメラ）
+/**
+ * 写真からカードを作ったときのメッセージを生成
+ *
+ * @param addedCount - 作ったカードの枚数
+ * @param skippedCount - 上限のため画像ライブラリにだけ追加した枚数
+ * @returns 表示用メッセージ
+ */
+export function createCardsFromImagesMessage(
+  addedCount: number,
+  skippedCount = 0
+): string {
+  const base = `写真から${String(addedCount)}枚のカードを作りました`;
+  return skippedCount > 0
+    ? `${base}（上限${String(MAX_ITEM_COUNT)}枚のため、${String(skippedCount)}枚は画像ライブラリにだけ追加しました）`
+    : base;
+}
+
+/**
+ * カードが上限に達していて、写真を画像ライブラリにだけ追加したときのメッセージを生成
+ *
+ * @param skippedCount - 画像ライブラリにだけ追加した枚数
+ * @returns 表示用メッセージ
+ */
+export function createCardsSkippedAtLimitMessage(skippedCount: number): string {
+  return `カードは上限（${String(MAX_ITEM_COUNT)}枚）のため、${String(skippedCount)}枚は画像ライブラリにだけ追加しました`;
+}
+
+/** 写真の取り込み中に別の指導箋へ切り替わったときのメッセージ */
+export const CREATE_CARDS_STALE_MESSAGE =
+  "処理中に別の指導箋へ切り替わったため、写真は画像ライブラリにだけ追加しました";
+
+/**
+ * 取り込めなかった画像があったときのメッセージを生成
+ *
+ * @param failedCount - 取り込めなかった画像の枚数
+ * @returns 表示用メッセージ
+ */
+export function createImagesFailedMessage(failedCount: number): string {
+  return `${String(failedCount)}枚の画像を取り込めませんでした`;
+}
+
+/**
+ * 画像ではないファイルを無視したときのメッセージを生成
+ *
+ * @param ignoredCount - 無視したファイルの件数
+ * @returns 表示用メッセージ
+ */
+export function createNonImageFilesIgnoredMessage(
+  ignoredCount: number
+): string {
+  return `画像ではない${String(ignoredCount)}件のファイルは取り込みませんでした`;
 }
 
 // 画像ライブラリパネル関連

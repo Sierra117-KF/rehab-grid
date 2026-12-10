@@ -16,6 +16,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const INITIAL_STATE = {
   isSecurityDisclaimerOpen: false,
   isDesignSettingsOpen: false,
+  isTemplateSelectOpen: false,
 };
 
 describe("useModalStore", () => {
@@ -45,6 +46,19 @@ describe("useModalStore", () => {
 
       setDesignSettingsOpen(false);
       expect(useModalStore.getState().isDesignSettingsOpen).toBeFalsy();
+    });
+  });
+
+  describe("setTemplateSelectOpen", () => {
+    it("テンプレート選択モーダルは閉じた状態で始まり、開閉できる", () => {
+      const { setTemplateSelectOpen } = useModalStore.getState();
+      expect(useModalStore.getState().isTemplateSelectOpen).toBeFalsy();
+
+      setTemplateSelectOpen(true);
+      expect(useModalStore.getState().isTemplateSelectOpen).toBeTruthy();
+
+      setTemplateSelectOpen(false);
+      expect(useModalStore.getState().isTemplateSelectOpen).toBeFalsy();
     });
   });
 

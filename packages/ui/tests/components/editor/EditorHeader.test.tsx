@@ -52,7 +52,7 @@ import {
   type OutputMenuProps,
 } from "@rehab-grid/ui/components/editor/EditorHeader/OutputMenu";
 import { ProjectInfo } from "@rehab-grid/ui/components/editor/EditorHeader/ProjectInfo";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -191,38 +191,32 @@ vi.mock("sonner", () => ({
 /**
  * Zustand ストアのモック
  */
-vi.mock("@/lib/store/useEditorStore", () => ({
-  useEditorStore: (
-    selector: (
-      state: typeof mockStoreState & {
-        openImportResult: typeof mockOpenImportResult;
-        restoreBackup: typeof mockRestoreBackup;
-        deleteProject: typeof mockDeleteProject;
-        updateSettings: typeof mockUpdateSettings;
-        setProjectTitle: typeof mockSetProjectTitle;
-        undo: typeof mockUndo;
-        redo: typeof mockRedo;
-      }
-    ) => unknown
-  ) => {
-    const fullState = {
-      ...mockStoreState,
-      openImportResult: mockOpenImportResult,
-      restoreBackup: mockRestoreBackup,
-      deleteProject: mockDeleteProject,
-      updateSettings: mockUpdateSettings,
-      setProjectTitle: mockSetProjectTitle,
-      undo: mockUndo,
-      redo: mockRedo,
-    };
-    return selector(fullState);
-  },
-  stateToProjectFile: (state: typeof mockStoreState) => ({
-    meta: state.meta,
-    settings: state.settings,
-    items: state.items,
-  }),
-}));
+vi.mock("@/lib/store/useEditorStore", () => {
+  const getFullState = () => ({
+    ...mockStoreState,
+    openImportResult: mockOpenImportResult,
+    restoreBackup: mockRestoreBackup,
+    deleteProject: mockDeleteProject,
+    updateSettings: mockUpdateSettings,
+    setProjectTitle: mockSetProjectTitle,
+    undo: mockUndo,
+    redo: mockRedo,
+  });
+  // applyTemplate はコンポーネントの外から useEditorStore.getState() で読むため、getState も用意する
+  const useEditorStore = Object.assign(
+    (selector: (state: ReturnType<typeof getFullState>) => unknown) =>
+      selector(getFullState()),
+    { getState: getFullState }
+  );
+  return {
+    useEditorStore,
+    stateToProjectFile: (state: typeof mockStoreState) => ({
+      meta: state.meta,
+      settings: state.settings,
+      items: state.items,
+    }),
+  };
+});
 
 /**
  * usePdfWorker フックのモック
@@ -497,7 +491,10 @@ function createTestItem(overrides: Partial<EditorItem> = {}): EditorItem {
 beforeEach(() => {
   // ストア状態をリセット（ダイアログの開閉は実ストアで持つため、こちらも閉じておく）
   mockStoreState = createDefaultMockStoreState();
-  useModalStore.setState({ isDesignSettingsOpen: false });
+  useModalStore.setState({
+    isDesignSettingsOpen: false,
+    isTemplateSelectOpen: false,
+  });
   // 全モック関数をクリア
   vi.clearAllMocks();
 });
@@ -1104,6 +1101,20 @@ describe("EditorHeader", () => {
       await user.click(
         screen.getByRole("button", { name: new RegExp(TEMPLATE_BUTTON_LABEL) })
       );
+
+      expect(screen.getByTestId("template-select-modal")).toBeInTheDocument();
+      expect(useModalStore.getState().isTemplateSelectOpen).toBeTruthy();
+    });
+
+    it("ヘッダーの外からストア経由でモーダルを開ける", () => {
+      render(<EditorHeader />);
+      expect(
+        screen.queryByTestId("template-select-modal")
+      ).not.toBeInTheDocument();
+
+      act(() => {
+        useModalStore.getState().setTemplateSelectOpen(true);
+      });
 
       expect(screen.getByTestId("template-select-modal")).toBeInTheDocument();
     });
