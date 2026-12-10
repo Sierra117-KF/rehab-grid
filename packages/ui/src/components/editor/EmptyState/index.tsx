@@ -57,20 +57,20 @@ export function EditorEmptyState({
     <div
       data-testid="editor-empty-state"
       className={cn(
-        "mx-auto flex w-full max-w-3xl flex-col",
+        "@container mx-auto flex w-full max-w-3xl flex-col",
         isMobile ? "gap-6 pb-4" : "gap-7 py-4"
       )}
     >
       <header className="animate-fade-up text-center">
         <h2
           className={cn(
-            "font-black tracking-tight text-foreground",
-            isMobile ? "text-xl" : "text-3xl"
+            "text-balance font-black tracking-tight text-foreground",
+            isMobile ? "text-xl" : "text-2xl @xl:text-3xl"
           )}
         >
           {EMPTY_STATE_TITLE}
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-balance text-sm text-muted-foreground">
           {EMPTY_STATE_DESCRIPTION}
         </p>
       </header>
@@ -111,7 +111,7 @@ export function EditorEmptyState({
         <Button
           variant="outline"
           size="sm"
-          className="gap-1.5 bg-background"
+          className="gap-1.5 bg-card"
           onClick={onAddBlankCard}
           disabled={isBusy}
         >

@@ -10,6 +10,9 @@ import {
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
   BUTTON_ADD_CARD,
   createApplyToAllSuccessMessage,
+  createCardsFromImagesMessage,
+  createImagesFailedMessage,
+  createNonImageFilesIgnoredMessage,
   DELETE_CONFIRM_TITLE,
   DELETE_SUCCESS_MESSAGE,
   DUPLICATE_BUTTON_LABEL,
@@ -47,13 +50,20 @@ let confirmSpy: MockInstance | undefined;
 
 // モック関数の定義（vi.hoisted で巻き上げ）
 // 注意: vi.hoisted 内では外部モジュールからインポートした関数を使用できない
-const { mockUseLiveQuery } = vi.hoisted(() => ({
+const { mockUseLiveQuery, mockProcessAndSaveImage } = vi.hoisted(() => ({
   mockUseLiveQuery: vi.fn(() => []),
+  mockProcessAndSaveImage: vi.fn(),
 }));
 
 // Dexie のモック
 vi.mock("dexie-react-hooks", () => ({
   useLiveQuery: mockUseLiveQuery,
+}));
+
+// 画像圧縮だけモック（filterImageFiles などは本物のまま）
+vi.mock("@rehab-grid/core/utils/image", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  processAndSaveImage: mockProcessAndSaveImage,
 }));
 
 // IndexedDB (Dexie) のモック
@@ -184,6 +194,16 @@ describe("TrainingEditorPage", () => {
     // useLiveQuery のモックをリセット
     mockUseLiveQuery.mockReturnValue([]);
 
+    // processAndSaveImage のデフォルト動作: 連番 ID で成功
+    let uploadedSeq = 0;
+    mockProcessAndSaveImage.mockImplementation(async () => {
+      uploadedSeq += 1;
+      return Promise.resolve({
+        success: true,
+        imageId: `uploaded-img-${String(uploadedSeq)}`,
+      });
+    });
+
     // スレッドブロッキングダイアログのモック
     alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
     confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -268,7 +288,7 @@ describe("TrainingEditorPage", () => {
       await expect.element(page.getByText("新しい運動")).toBeInTheDocument();
     });
 
-    it("空のキャンバスの「カードを追加」（白紙から始める）で新規カードが作成される", async () => {
+    it("空のキャンバスの「カードを追加」（白紙から始める）で新規カードが作成され、自動選択状態になる", async () => {
       await renderPage();
 
       await userEvent.click(
@@ -279,7 +299,88 @@ describe("TrainingEditorPage", () => {
         .element(page.getByText(EMPTY_STATE_TITLE))
         .not.toBeInTheDocument();
       await expect.element(page.getByText("新しい運動")).toBeInTheDocument();
-      expect(useEditorStore.getState().items).toHaveLength(1);
+      const { items, selectedItemId } = useEditorStore.getState();
+      expect(items).toHaveLength(1);
+      // クリックのバブリングで新規カードの選択が外れていないこと
+      expect(selectedItemId).toBe(items[0]?.id);
+      await expect.element(page.getByLabelText("運動名")).toBeInTheDocument();
+    });
+
+    it("空のキャンバスの「写真から始める」で複数枚選ぶとカードが並び、「元に戻す」で空に戻る", async () => {
+      await render(
+        <>
+          <TrainingEditorPage />
+          <Toaster />
+        </>
+      );
+
+      const input = page.getByTestId("empty-state-file-input");
+      const files = [
+        new File(["a"], "photo1.png", { type: "image/png" }),
+        new File(["b"], "photo2.jpg", { type: "image/jpeg" }),
+      ];
+      await userEvent.upload(input, files);
+
+      await expect
+        .poll(() => useEditorStore.getState().items.length)
+        .toBe(2);
+      const { items, selectedItemId } = useEditorStore.getState();
+      expect(selectedItemId).toBe(items[0]?.id);
+      await expect.element(page.getByLabelText("運動名")).toBeInTheDocument();
+      await expect
+        .element(page.getByText(createCardsFromImagesMessage(2)))
+        .toBeInTheDocument();
+
+      // トーストの「元に戻す」1 回で全カードが消えて空の状態に戻る
+      await userEvent.click(page.getByRole("button", { name: UNDO_LABEL }));
+      await expect
+        .element(page.getByText(EMPTY_STATE_TITLE))
+        .toBeInTheDocument();
+      expect(useEditorStore.getState().items).toHaveLength(0);
+    });
+
+    it("空のキャンバスで上限を超える写真や画像以外・失敗が混ざった場合、それぞれの案内トーストが出る", async () => {
+      let callCount = 0;
+      mockProcessAndSaveImage.mockImplementation(async () => {
+        callCount += 1;
+        // 1 枚目だけ失敗、残り 11 枚は成功（10 枚がカード化、1 枚がライブラリのみ）
+        if (callCount === 1) {
+          return Promise.resolve({ success: false, error: "壊れた画像" });
+        }
+        return Promise.resolve({
+          success: true,
+          imageId: `uploaded-img-${String(callCount)}`,
+        });
+      });
+
+      await render(
+        <>
+          <TrainingEditorPage />
+          <Toaster />
+        </>
+      );
+
+      const files = [
+        ...Array.from(
+          { length: MAX_ITEM_COUNT + 2 },
+          (_, i) => new File(["x"], `p${String(i)}.png`, { type: "image/png" })
+        ),
+        new File(["doc"], "memo.pdf", { type: "application/pdf" }),
+      ];
+      await userEvent.upload(page.getByTestId("empty-state-file-input"), files);
+
+      await expect
+        .poll(() => useEditorStore.getState().items.length)
+        .toBe(MAX_ITEM_COUNT);
+      await expect
+        .element(page.getByText(createCardsFromImagesMessage(MAX_ITEM_COUNT, 1)))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByText(createImagesFailedMessage(1)))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByText(createNonImageFilesIgnoredMessage(1)))
+        .toBeInTheDocument();
     });
 
     it("新規カードが自動的に選択状態になる", async () => {

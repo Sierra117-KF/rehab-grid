@@ -93,6 +93,23 @@ describe("Canvas", () => {
       expect(screen.queryByTestId("canvas-grid")).not.toBeInTheDocument();
       expect(screen.getByTestId("canvas-scroll")).toBeEmptyDOMElement();
     });
+
+    it("空のキャンバス内のボタンを押しても onItemSelect(null) が呼ばれない", async () => {
+      const user = userEvent.setup();
+      const onAction = vi.fn();
+      const props = setupCanvas({
+        emptyState: (
+          <button type="button" onClick={onAction}>
+            {BUTTON_ADD_CARD}
+          </button>
+        ),
+      });
+
+      await user.click(screen.getByRole("button", { name: BUTTON_ADD_CARD }));
+
+      expect(onAction).toHaveBeenCalledTimes(1);
+      expect(props.onItemSelect).not.toHaveBeenCalled();
+    });
   });
 
   describe("カード表示", () => {
@@ -1091,7 +1108,7 @@ describe("Canvas", () => {
       expect(addButtons).toHaveLength(1);
     });
 
-    it("グリッド下部のカード追加ボタンクリックで onAddCard が呼ばれる", async () => {
+    it("グリッド下部のカード追加ボタンクリックで onAddCard が呼ばれ、選択解除は起きない", async () => {
       const user = userEvent.setup();
       const props = setupCanvas({
         items: [createTestItem()],
@@ -1102,6 +1119,7 @@ describe("Canvas", () => {
       await user.click(addButton);
 
       expect(props.onAddCard).toHaveBeenCalledTimes(1);
+      expect(props.onItemSelect).not.toHaveBeenCalled();
     });
 
     it("isMobile=true かつ画像がある場合、タップオーバーレイのメッセージは表示されない", () => {

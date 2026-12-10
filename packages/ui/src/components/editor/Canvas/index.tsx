@@ -323,17 +323,26 @@ export function Canvas({
 
   /**
    * キャンバス背景クリックで選択解除
+   *
+   * @remarks
+   * カードが無いとき（空の状態の「カードを追加」など）は選択解除を走らせない。
+   * 追加直後のクリックがバブリングして新規カードの自動選択を外してしまうのを防ぐ
    */
   const handleCanvasClick = useCallback(() => {
+    if (items.length === 0) return;
     onItemSelect?.(null);
-  }, [onItemSelect]);
+  }, [items.length, onItemSelect]);
 
   /**
    * カード追加クリック時の処理
    */
-  const handleAddCardClick = useCallback(() => {
-    onAddCard?.();
-  }, [onAddCard]);
+  const handleAddCardClick = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      onAddCard?.();
+    },
+    [onAddCard]
+  );
 
   /**
    * アイテム選択時の処理

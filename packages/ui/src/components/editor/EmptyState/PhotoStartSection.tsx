@@ -77,9 +77,12 @@ export function PhotoStartSection({
 
   const selectButton = (
     <Button
-      variant={isMobile ? "outline" : "default"}
+      variant="default"
       size={isMobile ? "default" : "lg"}
-      className={cn("gap-2", isMobile ? "flex-1 bg-background" : "px-6 shadow-md shadow-primary/20")}
+      className={cn(
+        "gap-2 shadow-md shadow-primary/20",
+        isMobile ? "flex-1" : "px-6"
+      )}
       onClick={() => fileInputRef.current?.click()}
       disabled={disabled}
     >
@@ -130,7 +133,7 @@ export function PhotoStartSection({
           {isMobile ? (
             <Button
               variant="outline"
-              className="flex-1 gap-2 bg-background"
+              className="flex-1 gap-2 bg-card"
               onClick={() => cameraInputRef.current?.click()}
               disabled={disabled}
             >
@@ -152,13 +155,13 @@ export function PhotoStartSection({
         ) : null}
 
         <div className="mt-4 space-y-1 text-xs text-muted-foreground">
-          <p>{EMPTY_STATE_PHOTO_DESCRIPTION}</p>
+          <p className="text-balance">{EMPTY_STATE_PHOTO_DESCRIPTION}</p>
           {!isMobile ? <p>{EMPTY_STATE_PASTE_HINT}</p> : null}
         </div>
 
         {/* 写真を取り込む操作のすぐそばに、患者様の写真は使えないことを出す */}
         <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
-          <AlertTriangle className="size-3.5" />
+          <AlertTriangle className="size-3.5 shrink-0" />
           {IMAGE_UPLOAD_WARNING}
         </p>
       </div>
@@ -168,6 +171,7 @@ export function PhotoStartSection({
         type="file"
         multiple
         accept={IMAGE_ACCEPT_TYPES}
+        disabled={disabled}
         className="hidden"
         // ボタンから開くための隠し入力なので、Tab の移動先にしない
         tabIndex={-1}
@@ -180,6 +184,7 @@ export function PhotoStartSection({
           type="file"
           accept="image/*"
           capture="environment"
+          disabled={disabled}
           className="hidden"
           tabIndex={-1}
           data-testid="empty-state-camera-input"

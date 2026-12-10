@@ -278,12 +278,13 @@ describe("EditorEmptyState", () => {
   });
 
   describe("処理中の相互排他", () => {
-    it("写真の取り込み中はすべての操作ボタンを無効にし、取り込み中と知らせる", () => {
+    it("写真の取り込み中はすべての操作ボタンと隠し入力を無効にし、取り込み中と知らせる", () => {
       setup({ isUploading: true });
 
       getAllActionButtons().forEach((button) => {
         expect(button).toBeDisabled();
       });
+      expect(getFileInput()).toBeDisabled();
       expect(screen.getByRole("status")).toHaveTextContent(
         IMAGE_LIBRARY_UPLOADING
       );
