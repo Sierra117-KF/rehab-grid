@@ -116,6 +116,22 @@ export const TEMPLATES: TemplateMetadata[] = [
 ];
 
 /**
+ * 空のキャンバスに出すおすすめのテンプレートの ID（表示順）
+ *
+ * @remarks
+ * 整形（腰・膝・肩）・脳血管・高齢者を広くカバーし、スライド型も 1 件入れる。
+ * すべて {@link TEMPLATES} に存在することをテストで確かめている
+ */
+export const FEATURED_TEMPLATE_IDS = [
+  "low-back-pain",
+  "knee-osteoarthritis",
+  "fall-prevention-locomo",
+  "shoulder-stiffness",
+  "seated-in-a-chair-for-stroke",
+  "full-body-stretching",
+] as const;
+
+/**
  * テンプレートIDからメタデータを取得
  *
  * @param id - テンプレートID

@@ -9,12 +9,13 @@ import {
   APPLY_PRECAUTIONS_ALL_AT_LIMIT_MESSAGE,
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
   BUTTON_ADD_CARD,
-  CANVAS_EMPTY_DESCRIPTION,
-  CANVAS_EMPTY_TITLE,
   createApplyToAllSuccessMessage,
   DELETE_CONFIRM_TITLE,
   DELETE_SUCCESS_MESSAGE,
   DUPLICATE_BUTTON_LABEL,
+  EMPTY_STATE_PHOTO_HEADING,
+  EMPTY_STATE_TEMPLATE_HEADING,
+  EMPTY_STATE_TITLE,
   MAX_ITEM_COUNT,
   UNDO_LABEL,
   UNDO_STALE_MESSAGE,
@@ -164,6 +165,10 @@ function getImageLibraryAddButton() {
     .getByRole("button", { name: BUTTON_ADD_CARD });
 }
 
+function getCanvas() {
+  return page.getByRole("region", { name: "キャンバス" });
+}
+
 function getCardByTitle(title: string) {
   return page
     .getByRole("listitem")
@@ -191,14 +196,43 @@ describe("TrainingEditorPage", () => {
   });
 
   describe("初期表示", () => {
-    it("空状態で EmptyState が表示される", async () => {
+    it("空の状態に「写真から始める」「テンプレートから始める」「白紙から始める」が並ぶ", async () => {
       await renderPage();
 
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
       await expect
-        .element(page.getByText(CANVAS_EMPTY_DESCRIPTION))
+        .element(
+          page.getByRole("heading", { name: EMPTY_STATE_PHOTO_HEADING })
+        )
+        .toBeInTheDocument();
+      await expect
+        .element(
+          page.getByRole("heading", { name: EMPTY_STATE_TEMPLATE_HEADING })
+        )
+        .toBeInTheDocument();
+      await expect
+        .element(getCanvas().getByRole("button", { name: BUTTON_ADD_CARD }))
+        .toBeInTheDocument();
+    });
+
+    it("DB の初期読み込みが終わるまでは空の状態を出さない", async () => {
+      useEditorStore.setState(getInitialEditorState({ isLoaded: false }));
+
+      await renderPage();
+
+      await expect
+        .element(page.getByRole("region", { name: "キャンバス" }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByText(EMPTY_STATE_TITLE))
+        .not.toBeInTheDocument();
+
+      // 読み込みが終わったら出す
+      useEditorStore.setState({ isLoaded: true });
+      await expect
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
     });
 
@@ -216,22 +250,36 @@ describe("TrainingEditorPage", () => {
     it("「カードを追加」ボタンで新規カードが作成される", async () => {
       await renderPage();
 
-      // 初期状態では EmptyState が表示されている
+      // 初期状態では空の状態が表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // カードを追加（ImageLibraryPanel内のボタンを使用）
       const addButton = getImageLibraryAddButton();
       await userEvent.click(addButton);
 
-      // EmptyState が消える
+      // 空の状態が消える
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .not.toBeInTheDocument();
 
       // カードが表示される（デフォルトタイトル「新しい運動」）
       await expect.element(page.getByText("新しい運動")).toBeInTheDocument();
+    });
+
+    it("空のキャンバスの「カードを追加」（白紙から始める）で新規カードが作成される", async () => {
+      await renderPage();
+
+      await userEvent.click(
+        getCanvas().getByRole("button", { name: BUTTON_ADD_CARD })
+      );
+
+      await expect
+        .element(page.getByText(EMPTY_STATE_TITLE))
+        .not.toBeInTheDocument();
+      await expect.element(page.getByText("新しい運動")).toBeInTheDocument();
+      expect(useEditorStore.getState().items).toHaveLength(1);
     });
 
     it("新規カードが自動的に選択状態になる", async () => {
@@ -422,9 +470,9 @@ describe("TrainingEditorPage", () => {
       const confirmButton = page.getByRole("button", { name: "削除" });
       await userEvent.click(confirmButton);
 
-      // カードが削除される（EmptyState が表示される）
+      // カードが削除される（空の状態が表示される）
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // PropertyPanel には「カードを選択」が表示される
@@ -504,7 +552,7 @@ describe("TrainingEditorPage", () => {
 
       await deleteSelectedCard();
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       await userEvent.keyboard("{Control>}z{/Control}");
@@ -514,7 +562,7 @@ describe("TrainingEditorPage", () => {
 
       await userEvent.keyboard("{Control>}{Shift>}Z{/Shift}{/Control}");
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
     });
 

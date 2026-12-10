@@ -3,8 +3,13 @@
 import {
   APPLY_PRECAUTIONS_ALL_AT_LIMIT_MESSAGE,
   APPLY_TO_ALL_NO_TARGET_MESSAGE,
+  CREATE_CARDS_STALE_MESSAGE,
   createApplyToAllSuccessMessage,
+  createCardsFromImagesMessage,
+  createCardsSkippedAtLimitMessage,
+  createImagesFailedMessage,
   createMaxItemCountReachedMessage,
+  createNonImageFilesIgnoredMessage,
   DELETE_SUCCESS_MESSAGE,
   type Dosages,
   MAX_ITEM_COUNT,
@@ -14,6 +19,10 @@ import {
   useModalStore,
 } from "@rehab-grid/core";
 import { useCanvasImages } from "@rehab-grid/core/hooks/useCanvasImages";
+import {
+  type CreateCardsResult,
+  useCreateCardsFromFiles,
+} from "@rehab-grid/core/hooks/useCreateCardsFromFiles";
 import { useEditorShortcuts } from "@rehab-grid/core/hooks/useEditorShortcuts";
 import { useIsMobile } from "@rehab-grid/core/hooks/useMediaQuery";
 import { usePasteImage } from "@rehab-grid/core/hooks/usePasteImage";
@@ -34,7 +43,9 @@ import {
   saveEditedImage,
 } from "@rehab-grid/core/utils/imageEdit";
 import {
+  applyTemplate,
   Canvas,
+  EditorEmptyState,
   ExerciseCardLibraryModal,
   ImageEditModal,
   type ImageEditResult,
@@ -42,7 +53,7 @@ import {
   MobileSidebar,
   PropertyPanel,
 } from "@rehab-grid/ui";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 /**
@@ -112,6 +123,34 @@ function showUndoableToast(message: string) {
 }
 
 /**
+ * 写真からカードを作った結果をトーストで知らせる
+ *
+ * @remarks
+ * カードを作ったときだけ履歴が積まれるため、「元に戻す」付きにするのはそのときだけ。
+ * 取り込めなかった画像・画像以外のファイルは、別のトーストで知らせる
+ *
+ * @param result - useCreateCardsFromFiles の結果
+ */
+function notifyCreateCardsResult(result: CreateCardsResult) {
+  const { addedCount, skippedCount, failedCount, ignoredCount, stale } = result;
+
+  if (stale) {
+    toast.info(CREATE_CARDS_STALE_MESSAGE);
+  } else if (addedCount > 0) {
+    showUndoableToast(createCardsFromImagesMessage(addedCount, skippedCount));
+  } else if (skippedCount > 0) {
+    toast.info(createCardsSkippedAtLimitMessage(skippedCount));
+  }
+
+  if (failedCount > 0) {
+    toast.error(createImagesFailedMessage(failedCount));
+  }
+  if (ignoredCount > 0) {
+    toast.info(createNonImageFilesIgnoredMessage(ignoredCount));
+  }
+}
+
+/**
  * 自主トレーニング指導箋エディタページ
  *
  * 3カラム構成のエディタUI:
@@ -124,6 +163,7 @@ export function TrainingPage() {
   const isMobile = useIsMobile();
 
   // Zustand ストアから状態とアクションを取得
+  const isLoaded = useEditorStore((state) => state.isLoaded);
   const items = useEditorStore((state) => state.items);
   const settings = useEditorStore((state) => state.settings);
   const selectedItemId = useEditorStore((state) => state.selectedItemId);
@@ -147,6 +187,9 @@ export function TrainingPage() {
   const setExerciseCardLibraryOpen = useModalStore(
     (state) => state.setExerciseCardLibraryOpen
   );
+  const setTemplateSelectOpen = useModalStore(
+    (state) => state.setTemplateSelectOpen
+  );
 
   // モバイルUI用ステート
   const mobileImageLibraryOpen = useEditorStore(
@@ -169,6 +212,14 @@ export function TrainingPage() {
   const [isImageProcessing, setIsImageProcessing] = useState(false);
   const [imageEditTarget, setImageEditTarget] =
     useState<ImageEditTarget | null>(null);
+
+  // 空のキャンバスの入口（写真・テンプレート）用ステート
+  const { createCardsFromFiles, isUploading } = useCreateCardsFromFiles();
+  const [applyingTemplateId, setApplyingTemplateId] = useState<string | null>(
+    null
+  );
+  // state は再描画まで反映されないため、同じフレーム内の二重押しは ref で防ぐ
+  const isApplyingTemplateRef = useRef(false);
 
   // キャンバス表示用の画像URLを生成（IndexedDB + サンプル画像）
   const cardImageUrls = useCanvasImages(items);
@@ -235,6 +286,45 @@ export function TrainingPage() {
     },
     [tryAddCard]
   );
+
+  /**
+   * 写真を取り込み、1 枚につき 1 枚のカードを作る（空のキャンバスのファイル選択・カメラ）
+   */
+  const handleFilesToCards = useCallback(
+    async (files: File[]) => {
+      notifyCreateCardsResult(await createCardsFromFiles(files));
+    },
+    [createCardsFromFiles]
+  );
+
+  /**
+   * 空のキャンバスのおすすめテンプレートを適用する
+   *
+   * @remarks
+   * 空のときだけ出る入口なので、確認なしで今の指導箋に上書きする
+   * （テンプレート選択モーダルも、空のときは確認なしで上書きしている）
+   */
+  const handleEmptyStateTemplateSelect = useCallback(
+    async (templateId: string) => {
+      if (isApplyingTemplateRef.current) return;
+      isApplyingTemplateRef.current = true;
+      setApplyingTemplateId(templateId);
+      try {
+        await applyTemplate(templateId, "overwrite", "official");
+      } finally {
+        isApplyingTemplateRef.current = false;
+        setApplyingTemplateId(null);
+      }
+    },
+    []
+  );
+
+  /**
+   * 空のキャンバスの「すべて見る」でテンプレート選択モーダルを開く
+   */
+  const handleOpenAllTemplates = useCallback(() => {
+    setTemplateSelectOpen(true);
+  }, [setTemplateSelectOpen]);
 
   /**
    * キャンバス上部の要約から、デザイン設定ダイアログをヘッダー・チェック表のセクションで開く
@@ -409,6 +499,12 @@ export function TrainingPage() {
   const handleSaveAsExerciseCardClick = (item: EditorItem) => {
     void handleSaveAsExerciseCard(item);
   };
+  const handleFilesSelected = (files: File[]) => {
+    void handleFilesToCards(files);
+  };
+  const handleEmptyStateTemplateClick = (templateId: string) => {
+    void handleEmptyStateTemplateSelect(templateId);
+  };
 
   // 反映先となる他のカードがあるときだけ「全カードに反映」を出す
   const canApplyToAll = items.length > 1;
@@ -464,6 +560,21 @@ export function TrainingPage() {
     [mobileImageLibraryTargetItemId, updateItem, setMobileImageLibraryOpen]
   );
 
+  // DB の初期読み込みが終わるまでは描かない（既存の指導箋があるユーザーに、
+  // 一瞬だけ入口とテンプレートの画像の読み込みがちらつくのを防ぐ）
+  const emptyState = isLoaded ? (
+    <EditorEmptyState
+      onFilesSelected={handleFilesSelected}
+      isUploading={isUploading}
+      onTemplateSelect={handleEmptyStateTemplateClick}
+      onOpenAllTemplates={handleOpenAllTemplates}
+      onAddBlankCard={handleAddCard}
+      applyingTemplateId={applyingTemplateId}
+      // useIsMobile はハイドレーション中に undefined を返す
+      isMobile={isMobile ?? false}
+    />
+  ) : undefined;
+
   return (
     <div className="flex h-full">
       {/* 左サイドバー（デスクトップのみ） */}
@@ -498,6 +609,7 @@ export function TrainingPage() {
           selectedItemId={selectedItemId}
           onItemSelect={handleItemSelect}
           onAddCard={handleAddCard}
+          emptyState={emptyState}
           onImageDrop={handleImageDrop}
           imageUrls={cardImageUrls}
           onAddCardWithImage={handleAddCardWithImage}

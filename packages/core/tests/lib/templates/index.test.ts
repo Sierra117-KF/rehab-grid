@@ -10,6 +10,7 @@ import {
 } from "@rehab-grid/core/lib/constants";
 import { projectFileSchema } from "@rehab-grid/core/lib/schemas";
 import {
+  FEATURED_TEMPLATE_IDS,
   getTemplateById,
   getTemplatePreviewPath,
   TEMPLATES,
@@ -107,6 +108,22 @@ describe("lib/templates", () => {
         const result = getTemplateById(template.id);
 
         expect(result).toEqual(template);
+      }
+    );
+  });
+
+  describe("FEATURED_TEMPLATE_IDS", () => {
+    it("6 件で重複がない", () => {
+      expect(FEATURED_TEMPLATE_IDS).toHaveLength(6);
+      expect(new Set(FEATURED_TEMPLATE_IDS).size).toBe(
+        FEATURED_TEMPLATE_IDS.length
+      );
+    });
+
+    it.each(FEATURED_TEMPLATE_IDS)(
+      "おすすめのテンプレート '%s' が TEMPLATES に存在する",
+      (id) => {
+        expect(getTemplateById(id)).toBeDefined();
       }
     );
   });

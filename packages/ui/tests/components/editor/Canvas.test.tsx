@@ -1,7 +1,5 @@
 import {
   BUTTON_ADD_CARD,
-  CANVAS_EMPTY_DESCRIPTION,
-  CANVAS_EMPTY_TITLE,
   DUPLICATE_TOOLTIP,
   EDITOR_TEXT_STYLE_LARGE,
   EDITOR_TEXT_STYLE_SINGLE_COLUMN,
@@ -29,6 +27,9 @@ vi.mock("next/image", async () => {
   const { mockNextImage } = await import("@/tests/mocks/next-image");
   return mockNextImage;
 });
+
+/** emptyState に渡すテスト用の文言 */
+const EMPTY_STATE_TEXT = "空の状態のテスト表示";
 
 /**
  * テスト用のEditorItemを生成
@@ -79,28 +80,18 @@ function setupCanvas(overrides: Partial<CanvasProps> = {}): CanvasProps {
 
 describe("Canvas", () => {
   describe("空状態", () => {
-    it("items が空のとき EmptyState が表示される", () => {
+    it("items が空のとき emptyState を描く", () => {
+      setupCanvas({ emptyState: <p>{EMPTY_STATE_TEXT}</p> });
+
+      expect(screen.getByText(EMPTY_STATE_TEXT)).toBeInTheDocument();
+      expect(screen.queryByTestId("canvas-grid")).not.toBeInTheDocument();
+    });
+
+    it("emptyState を省略したときは何も描かない", () => {
       setupCanvas();
 
-      expect(screen.getByText(CANVAS_EMPTY_TITLE)).toBeInTheDocument();
-      expect(screen.getByText(CANVAS_EMPTY_DESCRIPTION)).toBeInTheDocument();
-    });
-
-    it("「カードを追加」ボタンクリックで onAddCard が呼ばれる", async () => {
-      const user = userEvent.setup();
-      const props = setupCanvas();
-
-      const addButton = screen.getByRole("button", { name: BUTTON_ADD_CARD });
-      await user.click(addButton);
-
-      expect(props.onAddCard).toHaveBeenCalledTimes(1);
-    });
-
-    it("canAddCard=false のとき追加ボタンが無効になる", () => {
-      setupCanvas({ canAddCard: false });
-
-      const addButton = screen.getByRole("button", { name: BUTTON_ADD_CARD });
-      expect(addButton).toBeDisabled();
+      expect(screen.queryByTestId("canvas-grid")).not.toBeInTheDocument();
+      expect(screen.getByTestId("canvas-scroll")).toBeEmptyDOMElement();
     });
   });
 
@@ -109,7 +100,7 @@ describe("Canvas", () => {
       setupCanvas({ items: [createTestItem({ title: "スクワット" })] });
 
       expect(screen.getByText("スクワット")).toBeInTheDocument();
-      expect(screen.queryByText(CANVAS_EMPTY_TITLE)).not.toBeInTheDocument();
+      expect(screen.queryByText(EMPTY_STATE_TEXT)).not.toBeInTheDocument();
     });
 
     it("複数のアイテムがすべて表示される", () => {

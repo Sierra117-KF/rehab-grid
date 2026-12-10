@@ -402,13 +402,6 @@ export const HOME_LINK_TOOLTIP = "トップページへ戻る";
 /** カードへの画像ドロップ時のプレースホルダー */
 export const CANVAS_DROP_HERE = "ここにドロップ";
 
-/** 空のキャンバス - タイトル */
-export const CANVAS_EMPTY_TITLE = "カードがありません";
-
-/** 空のキャンバス - 説明 */
-export const CANVAS_EMPTY_DESCRIPTION =
-  "左の画像ライブラリから画像をドラッグするか、下の「カードを追加」ボタンで新しいカードを作成してください";
-
 /** カード追加ボタンのラベル */
 export const BUTTON_ADD_CARD = "カードを追加";
 
@@ -431,6 +424,10 @@ export function createMaxItemCountReachedMessage(maxCount: number): string {
 // 空のキャンバス（最初の 1 枚までの入口）
 /** 空のキャンバス - 見出し */
 export const EMPTY_STATE_TITLE = "自主トレ指導箋をつくりましょう";
+
+/** 空のキャンバス - 見出しの下の説明 */
+export const EMPTY_STATE_DESCRIPTION =
+  "お手持ちの写真か、テンプレートから始められます";
 
 /** 空のキャンバス - 「写真から始める」の見出し */
 export const EMPTY_STATE_PHOTO_HEADING = "写真から始める";
@@ -467,6 +464,9 @@ export function createEmptyStateShowAllTemplatesLabel(count: number): string {
 
 /** 空のキャンバス - 白紙から始める案内 */
 export const EMPTY_STATE_BLANK_LABEL = "白紙から始める";
+
+/** 空のキャンバス - 「写真から始める」と「テンプレートから始める」の区切り */
+export const EMPTY_STATE_OR_LABEL = "または";
 
 // 写真からカードを作る（ドロップ・ファイル選択・カメラ）
 /**

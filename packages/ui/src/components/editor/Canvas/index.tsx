@@ -47,7 +47,6 @@ import { ImagePlus } from "lucide-react";
 import { Fragment, useCallback, useState } from "react";
 
 import { type InlineEditUpdates } from "./cardTypes";
-import { EmptyState } from "./EmptyState";
 import { PageEstimateBadge } from "./PageEstimateBadge";
 import { SheetSummary } from "./SheetSummary";
 import { SortableCard } from "./SortableCard";
@@ -192,8 +191,16 @@ export type CanvasProps = {
   selectedItemId?: string | null;
   /** アイテムが選択されたときのコールバック */
   onItemSelect?: (itemId: string | null) => void;
-  /** カード追加ボタンが押されたときのコールバック */
+  /** カード追加ボタンが押されたときのコールバック（モバイルのグリッド末尾のボタン） */
   onAddCard?: () => void;
+  /**
+   * カードが 1 枚も無いときに描く内容
+   *
+   * @remarks
+   * Canvas はストアを読まないため、写真・テンプレートの入口は呼び出し側で組み立てて渡す。
+   * 省略時は何も描かない（DB の初期読み込み中のちらつきを防ぐため、呼び出し側があえて省くこともある）
+   */
+  emptyState?: React.ReactNode;
   /** 画像がカードにドロップされたときのコールバック */
   onImageDrop?: (itemId: string, imageId: string) => void;
   /** 画像IDからサムネイルURLへのマッピング */
@@ -249,6 +256,7 @@ export function Canvas({
   selectedItemId,
   onItemSelect,
   onAddCard,
+  emptyState,
   onImageDrop,
   imageUrls,
   onAddCardWithImage,
@@ -478,7 +486,7 @@ export function Canvas({
         ) : null}
 
         {items.length === 0 ? (
-          <EmptyState onAddCard={handleAddCardClick} canAddCard={canAddCard} />
+          emptyState
         ) : (
           <DndContext
             sensors={sensors}
