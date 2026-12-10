@@ -6,7 +6,7 @@
 
 | カテゴリ             | ライブラリ/ツール                                               |
 | -------------------- | --------------------------------------------------------------- |
-| テストフレームワーク | Vitest v4                                                       |
+| テストフレームワーク | Vitest v5                                                       |
 | DOMテスト環境        | jsdom                                                           |
 | ブラウザテスト       | Playwright (via @vitest/browser-playwright)                     |
 | コンポーネントテスト | @testing-library/react                                          |
@@ -37,6 +37,7 @@ rehab-grid/
 │   └── ui/
 │       ├── vitest.config.ts              # ui パッケージ設定
 │       └── tests/
+│           ├── setup.animation-event.ts  # AnimationEvent 定義（react-dom より先に評価）
 │           ├── setup.jsdom.ts            # jsdom 環境用セットアップ
 │           ├── tsconfig.json             # テスト用 TypeScript 設定
 │           ├── mocks/
@@ -232,16 +233,28 @@ await userEvent.fill(page.getByLabelText("名前"), "山田太郎");
 
 ---
 
-## Vitest v4 の注意点
+## Vitest v5 の注意点
 
 ### テストオプションの位置
 
 ```typescript
-// v4: オプションはコールバックの前
+// オプションはコールバックの前（v4 以降）
 test("example", { retry: 2, timeout: 5000 }, () => {
   /* ... */
 });
 ```
+
+### clearMocks が既定で有効
+
+v5 では各テストの前にモックの呼び出し履歴が消えます。ファイル読み込み時に一度だけ呼ばれる処理（Dexie の `stores()` など）を `toHaveBeenCalledWith` で確かめることはできません。`vi.hoisted` で用意した配列に記録して検証します（`packages/core/tests/lib/db/index.test.ts` を参照）。
+
+### CJS モジュールのモック（Browser モード）
+
+`next/image` などの CJS モジュールでは、`vi.mock` のファクトリーの戻り値がそのまま `module.exports` になり、default import はその全体を受け取ります（Vite 8 の CJS interop）。`{ default: ... }` で包まず、コンポーネント関数を直接返します（`createNextImageMock()` を参照）。
+
+### jest-dom の読み込み
+
+jsdom 環境（core / ui / desktop）のセットアップと `tsconfig.test.json` の `types` には `@testing-library/jest-dom/vitest` を指定します。
 
 ### vi.hoisted によるモック関数の巻き上げ
 
@@ -254,7 +267,7 @@ vi.mock("@/lib/module", () => ({ exportedFn: mockFn }));
 ### コンストラクタのモック
 
 ```typescript
-// v4 ではアロー関数ではなく class を使用
+// アロー関数ではなく class を使用（v4 以降）
 vi.spyOn(cart, "Apples").mockImplementation(
   class MockApples {
     getApples() {

@@ -4,7 +4,7 @@
 
 リハビリテーションセラピスト向けの「自主トレーニング指導箋」作成ツール。**完全クライアントサイド動作**（外部送信ゼロ）が製品の存在理由であり、院内規定に抵触せず導入できることが最大の価値。
 
-pnpm workspace + Turborepo のモノレポ。Next.js 16（`output: 'export'`）/ React 19 / TypeScript 5 / Tailwind 4、Desktop 版は Tauri 2。
+pnpm workspace + Turborepo のモノレポ。Next.js 16（`output: 'export'`）/ React 19 / TypeScript 6 / Tailwind 4、Desktop 版は Tauri 2。
 
 ## 譲れない制約
 

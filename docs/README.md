@@ -25,7 +25,7 @@
 - 技術スタック（Vitest v5, jsdom, Playwright）
 - jsdom環境とBrowserモードの使い分け
 - コマンド一覧とパッケージ別実行方法
-- テスト作成ガイドラインとVitestの注意点
+- テスト作成ガイドラインとVitest v5の注意点
 
 ---
 
