@@ -81,10 +81,10 @@ apps/web/
 | -------------- | ------------------- | ---------- |
 | フレームワーク | Next.js             | 16.4.6     |
 | UI             | React               | 19.2.7     |
-| 言語           | TypeScript          | 5.9.x      |
+| 言語           | TypeScript          | 6.0.x      |
 | スタイル       | Tailwind CSS        | 4.3.x      |
 | アイコン       | lucide-react        | 0.563.0    |
-| テスト         | Vitest + Playwright | 4.1.x      |
+| テスト         | Vitest + Playwright | 5.1.x      |
 
 ### 内部パッケージ依存
 

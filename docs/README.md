@@ -22,10 +22,10 @@
 
 **テストガイド** - モノレポ構成でのテスト環境と実行方法。
 
-- 技術スタック（Vitest v4, jsdom, Playwright）
+- 技術スタック（Vitest v5, jsdom, Playwright）
 - jsdom環境とBrowserモードの使い分け
 - コマンド一覧とパッケージ別実行方法
-- テスト作成ガイドラインとVitest v4の注意点
+- テスト作成ガイドラインとVitestの注意点
 
 ---
 

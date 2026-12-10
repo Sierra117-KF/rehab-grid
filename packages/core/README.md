@@ -624,19 +624,19 @@ if (data) downloadBlob(await generatePptx(data), generatePptxFilename(meta.title
 
 | ライブラリ | バージョン | 用途 |
 |-----------|-----------|------|
-| zustand | 5.0.14 | グローバル状態管理 |
-| dexie | 4.4.4 | IndexedDB ラッパー |
+| zustand | 5.1.0 | グローバル状態管理 |
+| dexie | 4.4.7 | IndexedDB ラッパー |
 | dexie-react-hooks | 4.4.0 | Dexie の React フック |
 | zod | 4.6.7 | スキーマバリデーション |
-| @react-pdf/renderer | 4.5.1 | PDF 生成 |
-| @tauri-apps/api | 2.11.1 | Tauri ランタイム検出・連携 |
+| @react-pdf/renderer | 4.9.2 | PDF 生成 |
+| @tauri-apps/api | 2.13.0 | Tauri ランタイム検出・連携 |
 | browser-image-compression | 2.0.2 | 画像圧縮 |
-| jszip | 3.10.1 | ZIP 生成・展開 |
+| jszip | 3.10.2 | ZIP 生成・展開 |
 | pptxgenjs | 4.0.1 | PowerPoint（.pptx）生成（動的 import） |
-| dompurify | 3.4.17 | XSS 対策 |
-| nanoid | 5.1.16 | 一意 ID 生成 |
+| dompurify | 3.5.1 | XSS 対策 |
+| nanoid | 6.0.2 | 一意 ID 生成 |
 | lucide-react | 0.563.0 | アイコン |
-| tailwind-merge | 3.6.0 | Tailwind クラス結合 |
+| tailwind-merge | 3.7.3 | Tailwind クラス結合 |
 | clsx | 2.1.1 | 条件付きクラス結合 |
 
 ---

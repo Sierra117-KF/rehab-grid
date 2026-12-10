@@ -382,7 +382,7 @@ node scripts/create-template-image-mapping.mjs
 
 **エラー: TextDecoder/EUC-JP error**
 
-- Node.js のバージョンを確認してください（推奨: Node.js 18以上）
+- Node.js のバージョンを確認してください（推奨: Node.js 22以上）
 - `full-icu` パッケージをインストールするか、最新の Node.js を使用してください
 
 ### `generate-pwa-icons.mjs` でエラーが発生する場合

@@ -318,7 +318,7 @@ packages/assets/
 ├── @tauri-apps/plugin-opener  # 外部リンクを開く
 ├── next                  # Next.js 16.x
 ├── react / react-dom     # React 19.x
-└── typescript            # TypeScript 5.x
+└── typescript            # TypeScript 6.x
 ```
 
 ### Rust（Cargo.toml）

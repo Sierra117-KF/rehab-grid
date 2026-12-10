@@ -211,7 +211,6 @@ export default baseConfig.map((config) => {
 {
   "extends": "@rehab-grid/config/typescript",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -302,7 +301,7 @@ pnpm test:coverage     # カバレッジ付き
 {
   "peerDependencies": {
     "eslint": "10",
-    "typescript": "5"
+    "typescript": "6"
   }
 }
 ```
@@ -314,7 +313,7 @@ pnpm test:coverage     # カバレッジ付き
   "devDependencies": {
     "@rehab-grid/config": "workspace:*",
     "eslint": "10",
-    "typescript": "5"
+    "typescript": "6"
   }
 }
 ```
