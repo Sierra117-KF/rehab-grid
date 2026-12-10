@@ -17,6 +17,7 @@
  */
 import {
   CANVAS_DROP_FILES_TO_ADD_CARDS,
+  CANVAS_DROP_FILES_TO_LIBRARY,
   createCardsFromImagesMessage,
   createCardsSkippedAtLimitMessage,
   DUPLICATE_TOOLTIP,
@@ -488,12 +489,27 @@ describe("D&D機能", () => {
         .toEqual(["original-img", "dropped-img-1"]);
     });
 
-    it("上限のときはカードを作らず、画像ライブラリにだけ追加したと案内する", async () => {
+    it("上限のときはライブラリ追加の案内を出し、カードを作らず画像ライブラリにだけ追加する", async () => {
       const maxItems = Array.from({ length: MAX_ITEM_COUNT }, (_, i) =>
         createTestItem({ id: `item-${String(i)}`, order: i })
       );
       useEditorStore.setState({ ...getInitialEditorState(), items: maxItems });
       await renderPageWithToaster();
+
+      const dragOverTransfer = new DataTransfer();
+      for (const file of createPhotoFiles(2)) dragOverTransfer.items.add(file);
+      getCanvas()
+        .element()
+        .dispatchEvent(
+          new DragEvent("dragover", {
+            bubbles: true,
+            cancelable: true,
+            dataTransfer: dragOverTransfer,
+          })
+        );
+      await expect
+        .element(page.getByText(CANVAS_DROP_FILES_TO_LIBRARY))
+        .toBeInTheDocument();
 
       dropFiles(getCanvas().element(), createPhotoFiles(2));
 
@@ -538,6 +554,30 @@ describe("D&D機能", () => {
       expect(drop.defaultPrevented).toBeTruthy();
       expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
       expect(useEditorStore.getState().items).toHaveLength(0);
+    });
+    it("インライン編集の入力欄へのテキストドロップは既定の動作を止めない", async () => {
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [createTestItem({ id: "item-1", title: "運動A" })],
+        selectedItemId: "item-1",
+      });
+      await renderPageWithToaster();
+
+      const card = page.getByTestId("card-item-1");
+      await userEvent.dblClick(card.getByText("運動A"));
+      const input = page.getByLabelText(INLINE_EDIT_TITLE_LABEL);
+      await expect.element(input).toBeVisible();
+
+      const dataTransfer = new DataTransfer();
+      dataTransfer.setData("text/plain", "スクワット");
+      const drop = new DragEvent("drop", {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer,
+      });
+      input.element().dispatchEvent(drop);
+
+      expect(drop.defaultPrevented).toBeFalsy();
     });
   });
 

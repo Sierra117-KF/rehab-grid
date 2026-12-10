@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 画像の取り込み（アップロード・ドロップ・貼り付け）時に、画像圧縮ライブラリ（`browser-image-compression`）の Web Worker が外部 CDN（jsDelivr）を読みにいって CSP 違反ログが出ていた問題を修正し、外部へアクセスせずメインスレッドで圧縮するようにした
+
 ## [1.7.0] - 2026-12-05
 
 ### Added

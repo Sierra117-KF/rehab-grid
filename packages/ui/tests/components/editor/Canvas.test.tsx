@@ -1,6 +1,7 @@
 import {
   BUTTON_ADD_CARD,
   CANVAS_DROP_FILES_TO_ADD_CARDS,
+  CANVAS_DROP_FILES_TO_LIBRARY,
   DUPLICATE_TOOLTIP,
   EDITOR_TEXT_STYLE_LARGE,
   EDITOR_TEXT_STYLE_SINGLE_COLUMN,
@@ -166,17 +167,22 @@ describe("Canvas", () => {
       expect(onFilesDrop).toHaveBeenCalledWith([photo]);
     });
 
-    it("上限に達していてもファイルは onFilesDrop に渡す（ライブラリへの取り込みと案内のため）", () => {
+    it("上限に達していてもファイルはライブラリ追加の案内を出し、onFilesDrop に渡す", () => {
       const onFilesDrop = vi.fn();
       const props = setupCanvas({
         items: [createTestItem()],
         onFilesDrop,
         canAddCard: false,
       });
+      const dataTransfer = createFilesDataTransfer([photo]);
 
-      fireEvent.drop(getCanvasRegion(), {
-        dataTransfer: createFilesDataTransfer([photo]),
-      });
+      fireEvent.dragOver(getCanvasRegion(), { dataTransfer });
+      expect(screen.getByText(CANVAS_DROP_FILES_TO_LIBRARY)).toBeInTheDocument();
+      expect(
+        screen.queryByText(CANVAS_DROP_FILES_TO_ADD_CARDS)
+      ).not.toBeInTheDocument();
+
+      fireEvent.drop(getCanvasRegion(), { dataTransfer });
 
       expect(onFilesDrop).toHaveBeenCalledWith([photo]);
       expect(props.onAddCardWithImage).not.toHaveBeenCalled();
@@ -224,14 +230,30 @@ describe("Canvas", () => {
       expect(onFilesDrop).not.toHaveBeenCalled();
     });
 
-    it("上限に達しているときは画像ライブラリの画像でカードを作らない", () => {
+    it("上限に達しているときは画像ライブラリの画像を空きエリアで受け付けない", () => {
       const props = setupCanvas({ items: [createTestItem()], canAddCard: false });
+      const dataTransfer = createImageDataTransfer("img-1");
 
-      fireEvent.drop(getCanvasRegion(), {
-        dataTransfer: createImageDataTransfer("img-1"),
-      });
+      fireEvent.dragOver(getCanvasRegion(), { dataTransfer });
+      expect(screen.queryByTestId("canvas-drag-overlay")).not.toBeInTheDocument();
+      expect(dataTransfer.dropEffect).toBe("none");
 
+      fireEvent.drop(getCanvasRegion(), { dataTransfer });
       expect(props.onAddCardWithImage).not.toHaveBeenCalled();
+    });
+
+    it("テキストなど無関係なドロップでは既定の動作を止めない", () => {
+      setupCanvas({ items: [createTestItem()], onFilesDrop: vi.fn() });
+      const dataTransfer = {
+        types: ["text/plain"],
+        files: [],
+        dropEffect: "none",
+        getData: (type: string) => (type === "text/plain" ? "スクワット" : ""),
+      };
+
+      const notPrevented = fireEvent.drop(getCanvasRegion(), { dataTransfer });
+
+      expect(notPrevented).toBeTruthy();
     });
 
     it("画像ライブラリの画像をカードに落とすと、そのカードの画像を差し替える", () => {

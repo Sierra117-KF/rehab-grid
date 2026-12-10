@@ -296,6 +296,8 @@ export function TrainingPage() {
    */
   const handleFilesToCards = useCallback(
     async (files: File[]) => {
+      // テンプレート適用と競合しないよう、適用中のドロップは無視する
+      if (isApplyingTemplateRef.current) return;
       notifyCreateCardsResult(await createCardsFromFiles(files));
     },
     [createCardsFromFiles]
@@ -503,9 +505,12 @@ export function TrainingPage() {
   const handleSaveAsExerciseCardClick = (item: EditorItem) => {
     void handleSaveAsExerciseCard(item);
   };
-  const handleFilesSelected = (files: File[]) => {
-    void handleFilesToCards(files);
-  };
+  const handleFilesSelected = useCallback(
+    (files: File[]) => {
+      void handleFilesToCards(files);
+    },
+    [handleFilesToCards]
+  );
   const handleEmptyStateTemplateClick = (templateId: string) => {
     void handleEmptyStateTemplateSelect(templateId);
   };
@@ -617,7 +622,9 @@ export function TrainingPage() {
           onImageDrop={handleImageDrop}
           imageUrls={cardImageUrls}
           onAddCardWithImage={handleAddCardWithImage}
-          onFilesDrop={handleFilesSelected}
+          onFilesDrop={
+            applyingTemplateId === null ? handleFilesSelected : undefined
+          }
           canAddCard={canAddCard}
           onItemDuplicate={handleItemDuplicate}
           onImageAreaClick={handleMobileImageAreaClick}

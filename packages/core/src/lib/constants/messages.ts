@@ -405,6 +405,10 @@ export const CANVAS_DROP_HERE = "ここにドロップ";
 /** キャンバスへ写真のファイルをドラッグしているときの案内 */
 export const CANVAS_DROP_FILES_TO_ADD_CARDS = "ドロップしてカードを追加";
 
+/** カードが上限に達しているときにキャンバスへ写真のファイルをドラッグしているときの案内 */
+export const CANVAS_DROP_FILES_TO_LIBRARY =
+  "ドロップして画像ライブラリに追加（カード上限）";
+
 /** カード追加ボタンのラベル */
 export const BUTTON_ADD_CARD = "カードを追加";
 

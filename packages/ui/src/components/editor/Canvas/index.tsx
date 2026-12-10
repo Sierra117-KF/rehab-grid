@@ -21,6 +21,7 @@ import {
   ANIMATION_STAGGER_DELAY,
   BUTTON_ADD_CARD,
   CANVAS_DROP_FILES_TO_ADD_CARDS,
+  CANVAS_DROP_FILES_TO_LIBRARY,
   createPageBreakLabel,
   DOSAGE_DIVIDER_OPACITY,
   IMAGE_DRAG_TYPE,
@@ -430,7 +431,11 @@ export function Canvas({
     (e: React.DragEvent<HTMLDivElement>) => {
       const { types } = e.dataTransfer;
       let kind: CanvasDragKind | null = null;
-      if (types.includes(IMAGE_DRAG_TYPE)) {
+      if (
+        canAddCard &&
+        onAddCardWithImage !== undefined &&
+        types.includes(IMAGE_DRAG_TYPE)
+      ) {
         kind = "image";
       } else if (onFilesDrop !== undefined && types.includes(FILES_DRAG_TYPE)) {
         kind = "files";
@@ -441,7 +446,7 @@ export function Canvas({
       e.dataTransfer.dropEffect = "copy";
       setCanvasDragKind(kind);
     },
-    [onFilesDrop]
+    [canAddCard, onAddCardWithImage, onFilesDrop]
   );
 
   /**
@@ -460,25 +465,30 @@ export function Canvas({
 
   /**
    * キャンバスへのドロップ時の処理（新規カード作成）
+   *
+   * @remarks
+   * 受け付ける対象（OS ファイルまたは画像ライブラリの画像）のときだけ preventDefault する。
+   * 無条件で止めると、カード上のインライン編集 input へのテキストドロップまで妨げてしまうため
    */
   const handleCanvasDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
-      e.preventDefault();
       setCanvasDragKind(null);
 
       // OS からのファイルは、上限に達していても渡す（画像ライブラリには取り込み、上限を案内するため）
       const { files } = e.dataTransfer;
-      if (files.length > 0) {
-        onFilesDrop?.(Array.from(files));
+      if (onFilesDrop !== undefined && files.length > 0) {
+        e.preventDefault();
+        onFilesDrop(Array.from(files));
         return;
       }
 
-      // 最大数に達している場合はカード追加をスキップ
-      if (!canAddCard) return;
-
       const imageId = e.dataTransfer.getData(IMAGE_DRAG_TYPE);
-      if (imageId && onAddCardWithImage) {
-        onAddCardWithImage(imageId);
+      if (imageId) {
+        e.preventDefault();
+        // 最大数に達している場合はカード追加をスキップ
+        if (canAddCard && onAddCardWithImage) {
+          onAddCardWithImage(imageId);
+        }
       }
     },
     [onAddCardWithImage, onFilesDrop, canAddCard]
@@ -516,7 +526,9 @@ export function Canvas({
         >
           {canvasDragKind === "files" ? (
             <span className="rounded-full bg-white/95 px-5 py-2 text-sm font-semibold text-primary shadow-md">
-              {CANVAS_DROP_FILES_TO_ADD_CARDS}
+              {canAddCard
+                ? CANVAS_DROP_FILES_TO_ADD_CARDS
+                : CANVAS_DROP_FILES_TO_LIBRARY}
             </span>
           ) : null}
         </div>
