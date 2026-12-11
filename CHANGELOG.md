@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-11
+
 ### Added
 
 - 空のキャンバスに「写真から始める」「テンプレートから始める」「白紙から始める」の入口（`EditorEmptyState`）を追加。デスクトップでは点線ドロップ枠・ファイル選択・`Ctrl+V` 案内、モバイルではカメラ撮影・写真選択の 2 ボタンと横スクロールのおすすめテンプレート（6 件）を表示し、患者様の写真の使用禁止警告（`IMAGE_UPLOAD_WARNING`）も写真入口の近くに配置した
@@ -208,7 +210,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.4.0...v1.5.0
