@@ -25,7 +25,6 @@ packages/ui/
 │   │   │   │   ├── CardImage.tsx
 │   │   │   │   ├── CardPrecautions.tsx
 │   │   │   │   ├── CardTitle.tsx
-│   │   │   │   ├── EmptyState.tsx
 │   │   │   │   ├── InlineEditInput.tsx
 │   │   │   │   ├── PageEstimateBadge.tsx
 │   │   │   │   ├── SheetSummary.tsx
@@ -40,16 +39,27 @@ packages/ui/
 │   │   │   │   ├── MobileEditorMenu.tsx
 │   │   │   │   ├── OutputMenu.tsx
 │   │   │   │   └── ProjectInfo.tsx
+│   │   │   ├── EmptyState/         # 空のキャンバスの入口UI
+│   │   │   │   ├── index.tsx
+│   │   │   │   ├── PhotoStartSection.tsx
+│   │   │   │   └── TemplateStartSection.tsx
 │   │   │   ├── ImageLibraryPanel/  # 画像ライブラリ
 │   │   │   │   ├── index.tsx
 │   │   │   │   ├── BulkDeleteControls.tsx
 │   │   │   │   ├── CategoryFilter.tsx
+│   │   │   │   ├── ImageDeleteButton.tsx
 │   │   │   │   ├── ImageDropzone.tsx
+│   │   │   │   ├── ImageListRow.tsx
 │   │   │   │   ├── ImageSearchInput.tsx
+│   │   │   │   ├── ImageViewModeToggle.tsx
 │   │   │   │   ├── MobileImageButtons.tsx
 │   │   │   │   ├── ThumbnailCard.tsx
 │   │   │   │   ├── ThumbnailGrid.tsx
-│   │   │   │   └── UsedInOtherProjectsWarning.tsx
+│   │   │   │   ├── UsedInOtherProjectsWarning.tsx
+│   │   │   │   └── useImageLibraryViewMode.ts
+│   │   │   ├── applyTemplate.ts    # テンプレート適用＋トースト通知の共通処理
+│   │   │   ├── BackupExportDialog.tsx
+│   │   │   ├── BackupRestoreDialog.tsx
 │   │   │   ├── DesignSettingsDialog.tsx
 │   │   │   ├── DosageLabelSettings.tsx
 │   │   │   ├── ExerciseCardLibraryModal.tsx
@@ -61,8 +71,10 @@ packages/ui/
 │   │   │   ├── ProjectListModal.tsx
 │   │   │   ├── PropertyPanel.tsx
 │   │   │   ├── SheetSettings.tsx
+│   │   │   ├── TemplatePreviewImage.tsx
 │   │   │   ├── TemplateSelectModal.tsx
-│   │   │   └── ThemeColorSelector.tsx
+│   │   │   ├── ThemeColorSelector.tsx
+│   │   │   └── UserTemplateThumbnail.tsx
 │   │   ├── layout/                 # レイアウトUI
 │   │   │   ├── DisclaimerModalProvider.tsx
 │   │   │   ├── FAQ.tsx
@@ -100,7 +112,7 @@ packages/ui/
 │       └── globals.css             # Tailwind CSS v4 グローバルスタイル
 ├── tests/                          # テストファイル
 │   └── components/
-│       ├── editor/                 # エディタコンポーネントテスト（12ファイル）
+│       ├── editor/                 # エディタコンポーネントテスト（15ファイル）
 │       ├── layout/                 # レイアウトコンポーネントテスト（10ファイル）
 │       └── wrapped/                # ラッパーコンポーネントテスト（1ファイル）
 ├── package.json
@@ -144,9 +156,10 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 
 | コンポーネント | 説明 | サブコンポーネント |
 |--------------|------|------------------|
-| `Canvas` | @dnd-kit統合ドラッグ&ドロップグリッド（インライン編集・A4収容ガイド・用量自動縮小対応） | `AutoFitText`, `CardDosages`, `CardImage`, `CardPrecautions`, `CardTitle`, `EmptyState`, `InlineEditInput`, `PageEstimateBadge`, `SheetSummary`, `SlideCardBody`, `SortableCard`, `VerticalCardBody` |
+| `Canvas` | @dnd-kit統合ドラッグ&ドロップグリッド（インライン編集・A4収容ガイド・用量自動縮小・画像ファイル直接ドロップ・`emptyState`スロット対応） | `AutoFitText`, `CardDosages`, `CardImage`, `CardPrecautions`, `CardTitle`, `InlineEditInput`, `PageEstimateBadge`, `SheetSummary`, `SlideCardBody`, `SortableCard`, `VerticalCardBody` |
+| `EditorEmptyState` | 空のキャンバスの入口（「写真から始める」「おすすめテンプレートから始める」「白紙から始める」） | `PhotoStartSection`, `TemplateStartSection` |
 | `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー | `ExportMenu`, `ImportConfirmDialog`, `OutputMenu`, `ProjectInfo`, `MobileEditorMenu` |
-| `ImageLibraryPanel` | 画像アップロード・管理・検索・一括削除（他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDropzone`, `ImageSearchInput`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |
+| `ImageLibraryPanel` | 画像アップロード・管理・検索・表示切替（サムネイル/一覧）・一括削除（取り込み画像を先頭に表示、他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDeleteButton`, `ImageDropzone`, `ImageListRow`, `ImageSearchInput`, `ImageViewModeToggle`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |
 | `DesignSettingsDialog` | デザイン設定（レイアウト（1〜4列・スライド）・用紙の向き・プリセット・テーマカラー・印刷の色・文字サイズ・カード番号・用量ラベル・ヘッダーと実施チェック表）。開閉と初期セクションは `useModalStore` | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `DosageLabelSettings`, `SheetSettings` |
 | `ImageEditModal` | カード画像の編集（左右反転・90°回転・5:3 トリミング・矢印/丸/四角の注釈） | - |
 | `PdfPreviewModal` | PDFプレビュー表示 | - |
@@ -154,7 +167,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | `PrecautionSnippetDialog` | 注意点スニペット挿入（先頭の「マイ定型文」は登録・削除できる） | - |
 | `ProjectListModal` | マイ指導箋（保存した指導箋の一覧・タイトル検索・切り替え・新規作成・複製・削除） | - |
 | `PropertyPanel` | 選択カードの編集パネル | - |
-| `TemplateSelectModal` | 公式テンプレート／マイテンプレートのタブで選択（新しい指導箋で開く／上書きを選択）。マイテンプレートの保存・削除 | - |
+| `TemplateSelectModal` | 公式テンプレート（仕上がりサムネイル付き2列グリッド）／マイテンプレート（2×2サムネイル）のタブで選択（新しい指導箋で開く／上書きを選択）。開閉は `useModalStore`、適用は `applyTemplate` を使用 | `TemplatePreviewImage`, `UserTemplateThumbnail` |
 
 #### Canvas
 
@@ -333,16 +346,19 @@ import { Button, Dialog, Input } from "@rehab-grid/ui";
 
 - **テストランナー**: Vitest
 - **環境**: jsdom
-- **テストファイル数**: 23
+- **テストファイル数**: 26
 
 ### テストファイル配置
 
 ```
 tests/
 └── components/
-    ├── editor/          # 12ファイル
+    ├── editor/          # 15ファイル
+    │   ├── applyTemplate.test.ts
+    │   ├── BackupDialogs.test.tsx
     │   ├── Canvas.test.tsx
     │   ├── DesignSettingsDialog.test.tsx
+    │   ├── EditorEmptyState.test.tsx
     │   ├── EditorHeader.test.tsx
     │   ├── ExerciseCardLibraryModal.test.tsx
     │   ├── ImageEditModal.test.tsx
