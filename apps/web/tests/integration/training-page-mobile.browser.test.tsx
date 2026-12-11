@@ -6,7 +6,10 @@
  */
 import {
   BUTTON_ADD_CARD,
-  CANVAS_EMPTY_TITLE,
+  EMPTY_STATE_PASTE_HINT,
+  EMPTY_STATE_PHOTO_CAMERA_LABEL,
+  EMPTY_STATE_PHOTO_SELECT_LABEL,
+  EMPTY_STATE_TITLE,
   MAX_ITEM_COUNT,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
@@ -245,17 +248,39 @@ describe("TrainingEditorPage（モバイルUI）", () => {
   });
 
   describe("初期表示", () => {
-    it("空状態で EmptyState が表示され「カードを追加」ボタンがある", async () => {
+    it("空の状態が表示され「カードを追加」ボタンがある", async () => {
       await renderPage();
 
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
-      // EmptyState内の「カードを追加」ボタンがある（キャンバス領域内）
+      // 空のキャンバスの「カードを追加」ボタンがある（キャンバス領域内）
       await expect
         .element(getCanvas().getByRole("button", { name: BUTTON_ADD_CARD }))
         .toBeInTheDocument();
+    });
+
+    it("空の状態の「写真から始める」はカメラとギャラリーの 2 ボタンで、貼り付けの案内は出さない", async () => {
+      await renderPage();
+
+      await expect
+        .element(
+          getCanvas().getByRole("button", {
+            name: EMPTY_STATE_PHOTO_CAMERA_LABEL,
+          })
+        )
+        .toBeInTheDocument();
+      await expect
+        .element(
+          getCanvas().getByRole("button", {
+            name: EMPTY_STATE_PHOTO_SELECT_LABEL,
+          })
+        )
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByText(EMPTY_STATE_PASTE_HINT))
+        .not.toBeInTheDocument();
     });
 
     it("カードがある場合、設定アイコン（歯車）が表示される", async () => {
@@ -495,12 +520,12 @@ describe("TrainingEditorPage（モバイルUI）", () => {
   });
 
   describe("モバイルカード追加フロー", () => {
-    it("EmptyState内の「カードを追加」ボタンで新規カードが作成される", async () => {
+    it("空のキャンバスの「カードを追加」ボタンで新規カードが作成される", async () => {
       await renderPage();
 
-      // 初期状態では EmptyState が表示されている
+      // 初期状態では空の状態が表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // 「カードを追加」ボタンをクリック（キャンバス内のボタン）
@@ -509,9 +534,9 @@ describe("TrainingEditorPage（モバイルUI）", () => {
       });
       await userEvent.click(addButton);
 
-      // EmptyState が消える
+      // 空の状態が消える
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .not.toBeInTheDocument();
 
       // カードが表示される（デフォルトタイトル「新しい運動」）

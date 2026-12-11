@@ -11,9 +11,11 @@
 // ========================================
 // editor コンポーネント
 // ========================================
+export { applyTemplate } from "./components/editor/applyTemplate";
 export { Canvas } from "./components/editor/Canvas";
 export { DesignSettingsDialog } from "./components/editor/DesignSettingsDialog";
 export { EditorHeader } from "./components/editor/EditorHeader";
+export { EditorEmptyState } from "./components/editor/EmptyState";
 export { ExerciseCardLibraryModal } from "./components/editor/ExerciseCardLibraryModal";
 export type { ImageEditResult } from "./components/editor/ImageEditModal";
 export { ImageEditModal } from "./components/editor/ImageEditModal";

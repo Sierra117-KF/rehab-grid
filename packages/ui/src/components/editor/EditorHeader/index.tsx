@@ -34,9 +34,7 @@ import {
   PROJECT_LIST_LABEL,
   PROJECT_LIST_TOOLTIP,
   REDO_TOOLTIP,
-  TEMPLATE_APPLY_SUCCESS,
   TEMPLATE_BUTTON_LABEL,
-  TEMPLATE_LOAD_ERROR,
   UNDO_TOOLTIP,
   UNKNOWN_ERROR_MESSAGE,
   USER_TEMPLATE_SAVE_SUCCESS_MESSAGE,
@@ -55,7 +53,6 @@ import {
   type ImportOpenMode,
   type ImportResult,
   type ParsedBackup,
-  type TemplateSource,
 } from "@rehab-grid/core/types";
 import {
   collectCurrentBackupCounts,
@@ -75,10 +72,7 @@ import {
   generatePptxFilename,
   preparePptxGenerationData,
 } from "@rehab-grid/core/utils/pptx";
-import {
-  loadTemplate,
-  loadUserTemplate,
-} from "@rehab-grid/core/utils/template";
+import { applyTemplate } from "@rehab-grid/ui/components/editor/applyTemplate";
 import { BackupExportDialog } from "@rehab-grid/ui/components/editor/BackupExportDialog";
 import { BackupRestoreDialog } from "@rehab-grid/ui/components/editor/BackupRestoreDialog";
 import { DesignSettingsDialog } from "@rehab-grid/ui/components/editor/DesignSettingsDialog";
@@ -180,9 +174,6 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   const [showPreview, setShowPreview] = useState(false);
   const [previewPdfBlob, setPreviewPdfBlob] = useState<Blob | null>(null);
 
-  // テンプレート関連の状態
-  const [showTemplateModal, setShowTemplateModal] = useState(false);
-
   // 指導箋一覧（マイ指導箋）の開閉
   const [showProjectList, setShowProjectList] = useState(false);
 
@@ -201,6 +192,13 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   );
   const setExerciseCardLibraryOpen = useModalStore(
     (state) => state.setExerciseCardLibraryOpen
+  );
+  // テンプレート選択モーダルの開閉（空のキャンバスからも開けるようストアで管理）
+  const isTemplateSelectOpen = useModalStore(
+    (state) => state.isTemplateSelectOpen
+  );
+  const setTemplateSelectOpen = useModalStore(
+    (state) => state.setTemplateSelectOpen
   );
 
   // モバイルメニュー関連の状態
@@ -545,39 +543,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   }, []);
 
   /**
-   * テンプレート選択モーダルの開閉
-   */
-  const handleTemplateModalOpenChange = useCallback((open: boolean) => {
-    setShowTemplateModal(open);
-  }, []);
-
-  /**
    * テンプレートボタンクリック
    */
   const handleTemplateButtonClick = useCallback(() => {
-    setShowTemplateModal(true);
-  }, []);
-
-  /**
-   * テンプレート選択時の処理（公式テンプレート・マイテンプレート）
-   */
-  const handleTemplateSelect = useCallback(
-    async (templateId: string, mode: ImportOpenMode, source: TemplateSource) => {
-      try {
-        const result =
-          source === "user"
-            ? await loadUserTemplate(templateId)
-            : await loadTemplate(templateId);
-        await openImportResult(result, mode);
-        toast.success(TEMPLATE_APPLY_SUCCESS);
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : TEMPLATE_LOAD_ERROR;
-        toast.error(message);
-      }
-    },
-    [openImportResult],
-  );
+    setTemplateSelectOpen(true);
+  }, [setTemplateSelectOpen]);
 
   /**
    * 編集中の指導箋をマイテンプレートとして保存する
@@ -952,9 +922,9 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
       {/* テンプレート選択モーダル */}
       <TemplateSelectModal
-        open={showTemplateModal}
-        onOpenChange={handleTemplateModalOpenChange}
-        onSelect={handleTemplateSelect}
+        open={isTemplateSelectOpen}
+        onOpenChange={setTemplateSelectOpen}
+        onSelect={applyTemplate}
         requireConfirmation={items.length > 0}
         currentTitle={meta.title}
         canSaveCurrent={items.length > 0}

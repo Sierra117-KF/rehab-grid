@@ -8,6 +8,7 @@
 import {
   ACTIVE_PROJECT_ID_STORAGE_KEY,
   AUTOSAVE_DELAY,
+  DEFAULT_ITEM_TITLE,
   HISTORY_LIMIT,
   HISTORY_MERGE_WINDOW_MS,
   MAX_ITEM_COUNT,
@@ -129,10 +130,20 @@ type HistoryMergeOptions = {
  * addNewItem のオプション
  */
 type AddNewItemOptions = {
-  /** カードのタイトル（デフォルト: 「新しい運動」） */
+  /** カードのタイトル（デフォルト: DEFAULT_ITEM_TITLE） */
   title?: string;
   /** カードに設定する画像ID */
   imageSource?: string;
+};
+
+/**
+ * addNewItemsWithImages の結果
+ */
+export type AddItemsResult = {
+  /** 追加したカードの枚数 */
+  addedCount: number;
+  /** 上限（MAX_ITEM_COUNT）のため追加しなかった画像の枚数 */
+  skippedCount: number;
 };
 
 /**
@@ -217,6 +228,14 @@ type EditorActions = {
   addItem: (item: EditorItem) => string | null;
   /** 新しいアイテムを作成して追加（ID自動生成、選択状態も設定） */
   addNewItem: (options?: AddNewItemOptions) => string | null;
+  /**
+   * 画像ごとに新しいカードを作って末尾に追加する（1 件の履歴）
+   *
+   * @remarks
+   * 上限を超える分は追加しない。1 枚も追加できないときは履歴を積まない。
+   * 追加した最初のカードを選択する
+   */
+  addNewItemsWithImages: (imageIds: string[]) => AddItemsResult;
   /** アイテムを更新 */
   updateItem: (
     id: string,
@@ -803,7 +822,7 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         return newItem.id;
       },
 
-      addNewItem: ({ title = "新しい運動", imageSource = "" } = {}) => {
+      addNewItem: ({ title = DEFAULT_ITEM_TITLE, imageSource = "" } = {}) => {
         // UI以外の経路（貼り付け等）でも最大数を超えないよう、ストア側で保証する
         const { items } = get();
         if (items.length >= MAX_ITEM_COUNT) {
@@ -820,6 +839,29 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         };
         commit({ items: [...items, newItem], selectedItemId: newItem.id });
         return newItem.id;
+      },
+
+      addNewItemsWithImages: (imageIds) => {
+        const { items } = get();
+        const available = Math.max(0, MAX_ITEM_COUNT - items.length);
+        const newItems: EditorItem[] = imageIds
+          .slice(0, available)
+          .map((imageSource, index) => ({
+            id: nanoid(),
+            order: items.length + index,
+            title: DEFAULT_ITEM_TITLE,
+            imageSource,
+            description: "",
+          }));
+        const skippedCount = imageIds.length - newItems.length;
+
+        const [firstItem] = newItems;
+        // 1 枚も追加できないときは、空振りの履歴を積まない
+        if (firstItem === undefined) return { addedCount: 0, skippedCount };
+
+        // 複数枚でも「元に戻す」1 回で戻せるよう、1 回の commit で追加する
+        commit({ items: [...items, ...newItems], selectedItemId: firstItem.id });
+        return { addedCount: newItems.length, skippedCount };
       },
 
       updateItem: (id, updates, options) => {

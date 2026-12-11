@@ -16,6 +16,8 @@ type MockImageProps = {
   alt: string;
   className?: string;
   draggable?: boolean;
+  /** 読み込み失敗時のハンドラ（フォールバック表示のテストで `error` イベントを発火させる） */
+  onError?: () => void;
 };
 
 /**
@@ -29,11 +31,12 @@ type MockImageProps = {
  * ```
  */
 export const mockNextImage = {
-  default: ({ src, alt, className, draggable }: MockImageProps) =>
+  default: ({ src, alt, className, draggable, onError }: MockImageProps) =>
     createElement("img", {
       src,
       alt,
       className,
       draggable,
+      onError,
     }),
 };

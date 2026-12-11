@@ -6,7 +6,7 @@
  */
 import {
   BUTTON_ADD_CARD,
-  CANVAS_EMPTY_TITLE,
+  EMPTY_STATE_TITLE,
   MAX_ITEM_COUNT,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
@@ -208,9 +208,9 @@ describe("クリップボード画像貼り付け", () => {
     it("画像をペーストすると新規カードが作成される", async () => {
       await renderPage();
 
-      // 初期状態では EmptyState が表示されている
+      // 初期状態では空の状態が表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // 画像をペースト
@@ -222,9 +222,9 @@ describe("クリップボード画像貼り付け", () => {
         expect(mockProcessAndSaveImage).toHaveBeenCalledTimes(1);
       });
 
-      // EmptyState が消える
+      // 空の状態が消える
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .not.toBeInTheDocument();
 
       // カードが表示される（デフォルトタイトル「新しい運動」）
@@ -286,9 +286,9 @@ describe("クリップボード画像貼り付け", () => {
 
       await renderPage();
 
-      // 初期状態では EmptyState が表示されている
+      // 初期状態では空の状態が表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // 画像をペースト
@@ -303,9 +303,9 @@ describe("クリップボード画像貼り付け", () => {
       // 状態変化がないことを確認するための待機
       await waitForNoStateChange();
 
-      // EmptyState がまだ表示されている（カードは作成されない）
+      // 空の状態がまだ表示されている（カードは作成されない）
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // ストアの状態を確認
@@ -350,9 +350,9 @@ describe("クリップボード画像貼り付け", () => {
     it("テキストをペーストしてもカードは作成されない", async () => {
       await renderPage();
 
-      // 初期状態では EmptyState が表示されている
+      // 初期状態では空の状態が表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // テキストをペースト
@@ -364,18 +364,18 @@ describe("クリップボード画像貼り付け", () => {
       // processAndSaveImage は呼ばれない
       expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
 
-      // EmptyState がまだ表示されている
+      // 空の状態がまだ表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
     });
 
     it("clipboardData が空の場合は何も起きない", async () => {
       await renderPage();
 
-      // 初期状態では EmptyState が表示されている
+      // 初期状態では空の状態が表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // 空の clipboardData をペースト
@@ -387,9 +387,9 @@ describe("クリップボード画像貼り付け", () => {
       // processAndSaveImage は呼ばれない
       expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
 
-      // EmptyState がまだ表示されている
+      // 空の状態がまだ表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
     });
   });

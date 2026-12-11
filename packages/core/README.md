@@ -86,15 +86,17 @@ import type { EditorItem, ProjectFile } from "@rehab-grid/core/types";
 packages/core/
 ├── src/
 │   ├── index.ts            # バレルエクスポート
-│   ├── hooks/              # カスタムフック（8個）
+│   ├── hooks/              # カスタムフック（10個）
 │   │   ├── useCanvasImages.ts
+│   │   ├── useCreateCardsFromFiles.ts
 │   │   ├── useEditorShortcuts.ts
 │   │   ├── useHasEditorHistory.ts
 │   │   ├── useImageUpload.ts
 │   │   ├── useMediaQuery.ts
 │   │   ├── useObjectUrls.ts
 │   │   ├── usePasteImage.ts
-│   │   └── usePdfWorker.ts
+│   │   ├── usePdfWorker.ts
+│   │   └── usePreventFileDropNavigation.ts
 │   ├── lib/
 │   │   ├── changelog/      # 更新履歴エントリ
 │   │   ├── constants/      # 定数定義（14モジュール）
@@ -125,7 +127,8 @@ packages/core/
 
 | フック名 | 用途 | 主な戻り値 |
 |---------|------|-----------|
-| `useCanvasImages` | IndexedDB + サンプル画像の URL 統合 | `Map<string, string>` (id → URL) |
+| `useCanvasImages` | IndexedDB + サンプル画像の URL 統合（`{ sampleThumbnails }` オプション対応） | `Map<string, string>` (id → URL) |
+| `useCreateCardsFromFiles` | 複数画像ファイルの取り込み＋カード一括追加（再入防止・stale 検知付き） | `{ createCardsFromFiles, isUploading }` |
 | `useEditorShortcuts` | Undo / Redo のキーボードショートカット（Ctrl/Cmd+Z 等） | `void` |
 | `useHasEditorHistory` | LocalStorage からエディタ使用履歴を判定 | `boolean` |
 | `useImageUpload` | ファイル選択による画像アップロード | `{ openFilePicker, isUploading }` |
@@ -133,6 +136,7 @@ packages/core/
 | `useObjectUrls` | Blob → Object URL 変換・メモリ管理 | `Map<string, string>` |
 | `usePasteImage` | クリップボード貼り付け（Ctrl+V） | `void`（自動保存） |
 | `usePdfWorker` | Web Worker による非同期 PDF 生成 | `{ generatePdf, state, blob }` |
+| `usePreventFileDropNavigation` | 未処理領域へのファイルドロップによるページ遷移を防止 | `void` |
 
 ### 使用例
 
@@ -241,6 +245,7 @@ const {
 
   // アクション（変更系は履歴に記録される）
   addNewItem, // addNewItem({ title?, imageSource? })
+  addNewItemsWithImages, // 画像 ID 配列からカードをまとめて末尾に追加（1 件の履歴。{ addedCount, skippedCount } を返す）
   addItem, // 保存したカード（マイ運動）の ID を振り直して末尾に追加し選択（上限時は null）
   updateItem, // updateItem(id, updates, { mergeKey? }) 同じキーの連続入力は 1 件にまとまる
   deleteItem,
@@ -280,6 +285,8 @@ const {
   setDesignSettingsOpen, // (open, section?) — キャンバスの要約からは setDesignSettingsOpen(true, "sheet")
   isExerciseCardLibraryOpen, // マイ運動モーダル（左サイドバー・モバイルメニューから開く）
   setExerciseCardLibraryOpen,
+  isTemplateSelectOpen, // テンプレート選択モーダル（ヘッダー・空のキャンバスの「すべて見る」から開く）
+  setTemplateSelectOpen,
 } = useModalStore();
 ```
 
@@ -343,7 +350,7 @@ console.log(isSampleImage("sample_standing_01")); // true
 
 ### templates/ - テンプレート管理
 
-14 個のプリセットテンプレートのメタデータを管理。
+14 個のプリセットテンプレートのメタデータ、空のキャンバスに表示するおすすめテンプレート ID 一覧（`FEATURED_TEMPLATE_IDS`、6 件）、仕上がりサムネイルのパス取得関数（`getTemplatePreviewPath`）を管理。
 
 ```typescript
 import { TEMPLATES } from "@rehab-grid/core";
@@ -649,12 +656,14 @@ if (data) downloadBlob(await generatePptx(data), generatePptxFilename(meta.title
 tests/
 ├── hooks/
 │   ├── useCanvasImages.test.ts
+│   ├── useCreateCardsFromFiles.test.ts
 │   ├── useEditorShortcuts.test.ts
 │   ├── useImageUpload.test.ts
 │   ├── useMediaQuery.test.ts
 │   ├── useObjectUrls.test.ts
 │   ├── usePasteImage.test.ts
-│   └── usePdfWorker.test.ts
+│   ├── usePdfWorker.test.ts
+│   └── usePreventFileDropNavigation.test.ts
 ├── lib/
 │   ├── changelog/
 │   │   └── index.test.ts

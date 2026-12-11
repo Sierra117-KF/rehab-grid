@@ -9,12 +9,16 @@ import {
   APPLY_PRECAUTIONS_ALL_AT_LIMIT_MESSAGE,
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
   BUTTON_ADD_CARD,
-  CANVAS_EMPTY_DESCRIPTION,
-  CANVAS_EMPTY_TITLE,
   createApplyToAllSuccessMessage,
+  createCardsFromImagesMessage,
+  createImagesFailedMessage,
+  createNonImageFilesIgnoredMessage,
   DELETE_CONFIRM_TITLE,
   DELETE_SUCCESS_MESSAGE,
   DUPLICATE_BUTTON_LABEL,
+  EMPTY_STATE_PHOTO_HEADING,
+  EMPTY_STATE_TEMPLATE_HEADING,
+  EMPTY_STATE_TITLE,
   MAX_ITEM_COUNT,
   UNDO_LABEL,
   UNDO_STALE_MESSAGE,
@@ -46,13 +50,20 @@ let confirmSpy: MockInstance | undefined;
 
 // モック関数の定義（vi.hoisted で巻き上げ）
 // 注意: vi.hoisted 内では外部モジュールからインポートした関数を使用できない
-const { mockUseLiveQuery } = vi.hoisted(() => ({
+const { mockUseLiveQuery, mockProcessAndSaveImage } = vi.hoisted(() => ({
   mockUseLiveQuery: vi.fn(() => []),
+  mockProcessAndSaveImage: vi.fn(),
 }));
 
 // Dexie のモック
 vi.mock("dexie-react-hooks", () => ({
   useLiveQuery: mockUseLiveQuery,
+}));
+
+// 画像圧縮だけモック（filterImageFiles などは本物のまま）
+vi.mock("@rehab-grid/core/utils/image", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  processAndSaveImage: mockProcessAndSaveImage,
 }));
 
 // IndexedDB (Dexie) のモック
@@ -164,6 +175,10 @@ function getImageLibraryAddButton() {
     .getByRole("button", { name: BUTTON_ADD_CARD });
 }
 
+function getCanvas() {
+  return page.getByRole("region", { name: "キャンバス" });
+}
+
 function getCardByTitle(title: string) {
   return page
     .getByRole("listitem")
@@ -179,6 +194,16 @@ describe("TrainingEditorPage", () => {
     // useLiveQuery のモックをリセット
     mockUseLiveQuery.mockReturnValue([]);
 
+    // processAndSaveImage のデフォルト動作: 連番 ID で成功
+    let uploadedSeq = 0;
+    mockProcessAndSaveImage.mockImplementation(async () => {
+      uploadedSeq += 1;
+      return Promise.resolve({
+        success: true,
+        imageId: `uploaded-img-${String(uploadedSeq)}`,
+      });
+    });
+
     // スレッドブロッキングダイアログのモック
     alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
     confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -191,14 +216,43 @@ describe("TrainingEditorPage", () => {
   });
 
   describe("初期表示", () => {
-    it("空状態で EmptyState が表示される", async () => {
+    it("空の状態に「写真から始める」「テンプレートから始める」「白紙から始める」が並ぶ", async () => {
       await renderPage();
 
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
       await expect
-        .element(page.getByText(CANVAS_EMPTY_DESCRIPTION))
+        .element(
+          page.getByRole("heading", { name: EMPTY_STATE_PHOTO_HEADING })
+        )
+        .toBeInTheDocument();
+      await expect
+        .element(
+          page.getByRole("heading", { name: EMPTY_STATE_TEMPLATE_HEADING })
+        )
+        .toBeInTheDocument();
+      await expect
+        .element(getCanvas().getByRole("button", { name: BUTTON_ADD_CARD }))
+        .toBeInTheDocument();
+    });
+
+    it("DB の初期読み込みが終わるまでは空の状態を出さない", async () => {
+      useEditorStore.setState(getInitialEditorState({ isLoaded: false }));
+
+      await renderPage();
+
+      await expect
+        .element(page.getByRole("region", { name: "キャンバス" }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByText(EMPTY_STATE_TITLE))
+        .not.toBeInTheDocument();
+
+      // 読み込みが終わったら出す
+      useEditorStore.setState({ isLoaded: true });
+      await expect
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
     });
 
@@ -216,22 +270,117 @@ describe("TrainingEditorPage", () => {
     it("「カードを追加」ボタンで新規カードが作成される", async () => {
       await renderPage();
 
-      // 初期状態では EmptyState が表示されている
+      // 初期状態では空の状態が表示されている
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // カードを追加（ImageLibraryPanel内のボタンを使用）
       const addButton = getImageLibraryAddButton();
       await userEvent.click(addButton);
 
-      // EmptyState が消える
+      // 空の状態が消える
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .not.toBeInTheDocument();
 
       // カードが表示される（デフォルトタイトル「新しい運動」）
       await expect.element(page.getByText("新しい運動")).toBeInTheDocument();
+    });
+
+    it("空のキャンバスの「カードを追加」（白紙から始める）で新規カードが作成され、自動選択状態になる", async () => {
+      await renderPage();
+
+      await userEvent.click(
+        getCanvas().getByRole("button", { name: BUTTON_ADD_CARD })
+      );
+
+      await expect
+        .element(page.getByText(EMPTY_STATE_TITLE))
+        .not.toBeInTheDocument();
+      await expect.element(page.getByText("新しい運動")).toBeInTheDocument();
+      const { items, selectedItemId } = useEditorStore.getState();
+      expect(items).toHaveLength(1);
+      // クリックのバブリングで新規カードの選択が外れていないこと
+      expect(selectedItemId).toBe(items[0]?.id);
+      await expect.element(page.getByLabelText("運動名")).toBeInTheDocument();
+    });
+
+    it("空のキャンバスの「写真から始める」で複数枚選ぶとカードが並び、「元に戻す」で空に戻る", async () => {
+      await render(
+        <>
+          <TrainingEditorPage />
+          <Toaster />
+        </>
+      );
+
+      const input = page.getByTestId("empty-state-file-input");
+      const files = [
+        new File(["a"], "photo1.png", { type: "image/png" }),
+        new File(["b"], "photo2.jpg", { type: "image/jpeg" }),
+      ];
+      await userEvent.upload(input, files);
+
+      await expect
+        .poll(() => useEditorStore.getState().items.length)
+        .toBe(2);
+      const { items, selectedItemId } = useEditorStore.getState();
+      expect(selectedItemId).toBe(items[0]?.id);
+      await expect.element(page.getByLabelText("運動名")).toBeInTheDocument();
+      await expect
+        .element(page.getByText(createCardsFromImagesMessage(2)))
+        .toBeInTheDocument();
+
+      // トーストの「元に戻す」1 回で全カードが消えて空の状態に戻る
+      await userEvent.click(page.getByRole("button", { name: UNDO_LABEL }));
+      await expect
+        .element(page.getByText(EMPTY_STATE_TITLE))
+        .toBeInTheDocument();
+      expect(useEditorStore.getState().items).toHaveLength(0);
+    });
+
+    it("空のキャンバスで上限を超える写真や画像以外・失敗が混ざった場合、それぞれの案内トーストが出る", async () => {
+      let callCount = 0;
+      mockProcessAndSaveImage.mockImplementation(async () => {
+        callCount += 1;
+        // 1 枚目だけ失敗、残り 11 枚は成功（10 枚がカード化、1 枚がライブラリのみ）
+        if (callCount === 1) {
+          return Promise.resolve({ success: false, error: "壊れた画像" });
+        }
+        return Promise.resolve({
+          success: true,
+          imageId: `uploaded-img-${String(callCount)}`,
+        });
+      });
+
+      await render(
+        <>
+          <TrainingEditorPage />
+          <Toaster />
+        </>
+      );
+
+      const files = [
+        ...Array.from(
+          { length: MAX_ITEM_COUNT + 2 },
+          (_, i) => new File(["x"], `p${String(i)}.png`, { type: "image/png" })
+        ),
+        new File(["doc"], "memo.pdf", { type: "application/pdf" }),
+      ];
+      await userEvent.upload(page.getByTestId("empty-state-file-input"), files);
+
+      await expect
+        .poll(() => useEditorStore.getState().items.length)
+        .toBe(MAX_ITEM_COUNT);
+      await expect
+        .element(page.getByText(createCardsFromImagesMessage(MAX_ITEM_COUNT, 1)))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByText(createImagesFailedMessage(1)))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByText(createNonImageFilesIgnoredMessage(1)))
+        .toBeInTheDocument();
     });
 
     it("新規カードが自動的に選択状態になる", async () => {
@@ -422,9 +571,9 @@ describe("TrainingEditorPage", () => {
       const confirmButton = page.getByRole("button", { name: "削除" });
       await userEvent.click(confirmButton);
 
-      // カードが削除される（EmptyState が表示される）
+      // カードが削除される（空の状態が表示される）
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       // PropertyPanel には「カードを選択」が表示される
@@ -504,7 +653,7 @@ describe("TrainingEditorPage", () => {
 
       await deleteSelectedCard();
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
 
       await userEvent.keyboard("{Control>}z{/Control}");
@@ -514,7 +663,7 @@ describe("TrainingEditorPage", () => {
 
       await userEvent.keyboard("{Control>}{Shift>}Z{/Shift}{/Control}");
       await expect
-        .element(page.getByText(CANVAS_EMPTY_TITLE))
+        .element(page.getByText(EMPTY_STATE_TITLE))
         .toBeInTheDocument();
     });
 

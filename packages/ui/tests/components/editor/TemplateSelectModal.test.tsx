@@ -1,6 +1,7 @@
 import {
   BUTTON_CANCEL,
   BUTTON_DELETE,
+  createTemplatePreviewAlt,
   OPEN_AS_NEW_PROJECT_LABEL,
   OVERWRITE_CURRENT_PROJECT_LABEL,
   TEMPLATE_CARD_COUNT_LABEL,
@@ -16,22 +17,24 @@ import {
   USER_TEMPLATE_SAVE_EMPTY_HINT,
   USER_TEMPLATE_SAVE_LABEL,
 } from "@rehab-grid/core/lib/constants";
-import type { UserTemplateRecord } from "@rehab-grid/core/types";
+import type { EditorItem, UserTemplateRecord } from "@rehab-grid/core/types";
 import {
   TemplateSelectModal,
   type TemplateSelectModalProps,
 } from "@rehab-grid/ui/components/editor/TemplateSelectModal";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockUseLiveQuery,
+  mockUseCanvasImages,
   mockDeleteUserTemplate,
   mockToastSuccess,
   mockToastError,
 } = vi.hoisted(() => ({
   mockUseLiveQuery: vi.fn(),
+  mockUseCanvasImages: vi.fn(),
   mockDeleteUserTemplate: vi.fn(),
   mockToastSuccess: vi.fn(),
   mockToastError: vi.fn(),
@@ -40,6 +43,16 @@ const {
 vi.mock("dexie-react-hooks", () => ({
   useLiveQuery: mockUseLiveQuery,
 }));
+
+// マイテンプレートのサムネイルの画像URL（useLiveQuery は一律モックのため、フックごと差し替える）
+vi.mock("@/hooks/useCanvasImages", () => ({
+  useCanvasImages: mockUseCanvasImages,
+}));
+
+vi.mock("next/image", async () => {
+  const { mockNextImage } = await import("@/tests/mocks/next-image");
+  return mockNextImage;
+});
 
 vi.mock("@/lib/db", () => ({
   listUserTemplates: vi.fn(),
@@ -107,6 +120,8 @@ vi.mock("@/lib/templates", () => ({
   TEMPLATES: MOCK_TEMPLATES,
   getTemplateById: (id: string) =>
     MOCK_TEMPLATES.find((t) => t.id === id) ?? null,
+  getTemplatePreviewPath: (template: { path: string }) =>
+    `/templates/${template.path}/preview.webp`,
 }));
 
 /** テストで使用するテンプレート（モックデータの最初の項目） */
@@ -165,6 +180,7 @@ describe("TemplateSelectModal", () => {
     vi.clearAllMocks();
     // 既定ではマイテンプレートなし
     mockUseLiveQuery.mockReturnValue([]);
+    mockUseCanvasImages.mockReturnValue(new Map());
     mockDeleteUserTemplate.mockResolvedValue(undefined);
   });
 
@@ -202,6 +218,54 @@ describe("TemplateSelectModal", () => {
         const cardCountText = `${template.cardCount}${TEMPLATE_CARD_COUNT_LABEL}`;
         expect(screen.getByText(cardCountText)).toBeInTheDocument();
       }
+    });
+  });
+
+  describe("仕上がりのサムネイル", () => {
+    it("各公式テンプレートに preview.webp のサムネイルが表示される", () => {
+      setupModal();
+
+      for (const template of MOCK_TEMPLATES) {
+        expect(
+          screen.getByRole("img", {
+            name: createTemplatePreviewAlt(template.name),
+          }),
+        ).toHaveAttribute("src", `/templates/${template.path}/preview.webp`);
+      }
+    });
+
+    it("読み込みに失敗したサムネイルはアイコン表示に切り替わる", () => {
+      setupModal();
+      const alt = createTemplatePreviewAlt(TEST_TEMPLATE.name);
+
+      fireEvent.error(screen.getByRole("img", { name: alt }));
+
+      expect(screen.queryByRole("img", { name: alt })).not.toBeInTheDocument();
+      // 失敗していない他のテンプレートのサムネイルはそのまま
+      expect(
+        screen.getByRole("img", {
+          name: createTemplatePreviewAlt(MOCK_TEMPLATES[1].name),
+        }),
+      ).toBeInTheDocument();
+      // カード自体は選べる
+      expect(
+        screen.getByRole("button", { name: new RegExp(TEST_TEMPLATE.name) }),
+      ).toBeEnabled();
+    });
+
+    it("確認画面にも選んだ公式テンプレートのサムネイルが表示される", async () => {
+      const user = userEvent.setup();
+      setupModal({ requireConfirmation: true });
+
+      await user.click(
+        screen.getByRole("button", { name: new RegExp(TEST_TEMPLATE.name) }),
+      );
+
+      expect(
+        screen.getByRole("img", {
+          name: createTemplatePreviewAlt(TEST_TEMPLATE.name),
+        }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -561,6 +625,92 @@ describe("TemplateSelectModal", () => {
         expect(mockToastSuccess).toHaveBeenCalledWith(
           USER_TEMPLATE_DELETE_SUCCESS_MESSAGE,
         );
+      });
+    });
+
+    describe("2×2 のサムネイル", () => {
+      /** 5 枚のカード（画像なしを 1 枚含む）を持つマイテンプレート */
+      const items: EditorItem[] = ["img-1", "img-2", "", "img-4", "img-5"].map(
+        (imageSource, order) => ({
+          id: `item-${String(order)}`,
+          order,
+          title: `運動${String(order)}`,
+          imageSource,
+          description: "",
+        }),
+      );
+      const templateWithImages: UserTemplateRecord = {
+        ...USER_TEMPLATE,
+        data: { ...USER_TEMPLATE.data, items },
+      };
+
+      beforeEach(() => {
+        mockUseLiveQuery.mockReturnValue([templateWithImages]);
+        mockUseCanvasImages.mockReturnValue(
+          new Map([
+            ["img-1", "/thumb-1.webp"],
+            ["img-2", "/thumb-2.webp"],
+            ["img-4", "/thumb-4.webp"],
+            ["img-5", "/thumb-5.webp"],
+          ]),
+        );
+      });
+
+      it("最初の 4 枚のカード画像を一覧用サムネイルで並べ、画像の無いカードは空枠にする", async () => {
+        const user = userEvent.setup();
+        setupModal();
+        await openUserTab(user);
+
+        expect(mockUseCanvasImages).toHaveBeenCalledWith(items.slice(0, 4), {
+          sampleThumbnails: true,
+        });
+        // サムネイルは装飾なので aria-hidden（hidden 込みで数える）
+        const images = screen
+          .getAllByRole("presentation", { hidden: true })
+          .filter((el) => el.tagName === "IMG");
+        expect(images.map((img) => img.getAttribute("src"))).toEqual([
+          "/thumb-1.webp",
+          "/thumb-2.webp",
+          "/thumb-4.webp",
+        ]);
+      });
+
+      it("確認画面にもマイテンプレートのサムネイルが表示される", async () => {
+        const user = userEvent.setup();
+        setupModal({ requireConfirmation: true });
+        await openUserTab(user);
+
+        await user.click(
+          screen.getByRole("button", { name: /膝の自主トレ.*カード/ }),
+        );
+
+        expect(screen.getByText(TEMPLATE_CONFIRM_TITLE)).toBeInTheDocument();
+        const images = screen
+          .getAllByRole("presentation", { hidden: true })
+          .filter((el) => el.tagName === "IMG");
+        expect(images).toHaveLength(3);
+      });
+
+      it("読み込みに失敗したセルは壊れた画像を出さず空枠に戻る", async () => {
+        const user = userEvent.setup();
+        setupModal();
+        await openUserTab(user);
+
+        const imagesBefore = screen
+          .getAllByRole("presentation", { hidden: true })
+          .filter((el) => el.tagName === "IMG");
+        expect(imagesBefore).toHaveLength(3);
+
+        // 1 枚目の読み込み失敗をシミュレート
+        fireEvent.error(imagesBefore[0]!);
+
+        const imagesAfter = screen
+          .getAllByRole("presentation", { hidden: true })
+          .filter((el) => el.tagName === "IMG");
+        expect(imagesAfter.map((img) => img.getAttribute("src"))).toEqual([
+          "/thumb-2.webp",
+          "/thumb-4.webp",
+        ]);
       });
     });
   });

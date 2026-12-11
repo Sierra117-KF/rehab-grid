@@ -4,6 +4,7 @@
  * @remarks
  * 実ブラウザ（Vitest Browser Mode）上で、エディタヘッダーからのテンプレート適用フローを検証する。
  * - モーダル表示
+ * - 公式テンプレートの仕上がりサムネイル
  * - テンプレートカード選択
  * - 既存データがある場合の確認ビュー
  * - 適用後のストア状態とCanvas反映
@@ -14,16 +15,26 @@
 
 import {
   BUTTON_CANCEL,
+  createEmptyStateShowAllTemplatesLabel,
+  createTemplatePreviewAlt,
+  EMPTY_STATE_TITLE,
   OPEN_AS_NEW_PROJECT_LABEL,
+  TEMPLATE_APPLY_SUCCESS,
   TEMPLATE_BUTTON_LABEL,
   TEMPLATE_CONFIRM_DESCRIPTION,
   TEMPLATE_CONFIRM_TITLE,
   TEMPLATE_MODAL_TITLE,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
-import { TEMPLATES } from "@rehab-grid/core/lib/templates";
+import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
+import {
+  FEATURED_TEMPLATE_IDS,
+  getTemplateById,
+  TEMPLATES,
+} from "@rehab-grid/core/lib/templates";
 import type { ImportResult, ProjectFile, TemplateMetadata } from "@rehab-grid/core/types";
 import { EditorHeader } from "@rehab-grid/ui/components/editor/EditorHeader";
+import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -54,6 +65,15 @@ function getRequiredFirstTemplate(): TemplateMetadata {
 }
 
 const TEST_TEMPLATE = getRequiredFirstTemplate();
+
+/** 空のキャンバスに出るおすすめのテンプレート（先頭） */
+const FEATURED_TEMPLATE = (() => {
+  const template = getTemplateById(FEATURED_TEMPLATE_IDS[0]);
+  if (template === undefined) {
+    throw new Error("おすすめのテンプレートが TEMPLATES にありません。");
+  }
+  return template;
+})();
 
 // モック関数の定義（vi.hoisted で巻き上げ）
 // 注意: vi.hoisted 内では外部モジュールからインポートした関数を使用できない
@@ -256,6 +276,7 @@ async function renderEditor() {
     <>
       <EditorHeader />
       <TrainingEditorPage />
+      <Toaster />
     </>
   );
 }
@@ -274,10 +295,23 @@ function getTemplateCardButton() {
   return page.getByRole("button", { name: new RegExp(TEST_TEMPLATE.name) });
 }
 
+/**
+ * 空のキャンバスのおすすめテンプレートのボタンを取得
+ */
+function getEmptyStateTemplateButton(template: TemplateMetadata) {
+  // ボタン名にはサムネイルの alt も入るため、表示されている名前で絞る
+  return page
+    .getByTestId("editor-empty-state")
+    .getByRole("button")
+    .filter({ hasText: template.name });
+}
+
 describe("テンプレート選択機能（browser）", () => {
   beforeEach(() => {
     // ストアを初期状態にリセット（テスト独立性）
     useEditorStore.setState(getInitialEditorState());
+    // モーダルの開閉はストアで持つため、前のテストで開いたままにならないよう閉じておく
+    useModalStore.setState({ isTemplateSelectOpen: false });
 
     vi.clearAllMocks();
 
@@ -287,6 +321,7 @@ describe("テンプレート選択機能（browser）", () => {
 
   afterEach(() => {
     useEditorStore.setState(getInitialEditorState());
+    useModalStore.setState({ isTemplateSelectOpen: false });
     vi.clearAllMocks();
   });
 
@@ -299,6 +334,24 @@ describe("テンプレート選択機能（browser）", () => {
     await expect
       .element(page.getByRole("heading", { name: TEMPLATE_MODAL_TITLE }))
       .toBeInTheDocument();
+  });
+
+  it("公式テンプレートごとに仕上がりのサムネイル（preview.webp）が表示される", async () => {
+    await renderEditor();
+
+    await userEvent.click(getTemplateButton());
+
+    // 空のキャンバスのおすすめにも同じサムネイルがあるため、モーダル内に絞る
+    const dialog = page.getByRole("dialog");
+    for (const template of TEMPLATES) {
+      await expect
+        .element(
+          dialog.getByRole("img", {
+            name: createTemplatePreviewAlt(template.name),
+          })
+        )
+        .toHaveAttribute("src", `/templates/${template.path}/preview.webp`);
+    }
   });
 
   it("既存データがある場合、テンプレートカード選択で確認ビューが表示される", async () => {
@@ -403,6 +456,40 @@ describe("テンプレート選択機能（browser）", () => {
 
     await expect.element(page.getByText("上体起こし")).toBeInTheDocument();
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("空のキャンバスのおすすめテンプレートを押すと、確認なしで適用されカードが並ぶ", async () => {
+    await renderEditor();
+
+    await userEvent.click(getEmptyStateTemplateButton(FEATURED_TEMPLATE));
+
+    await expect
+      .poll(() => useEditorStore.getState().items.length, { timeout: 5000 })
+      .toBe(4);
+    expect(mockLoadTemplate).toHaveBeenCalledWith(FEATURED_TEMPLATE.id);
+    await expect.element(page.getByText("上体起こし")).toBeInTheDocument();
+    await expect
+      .element(page.getByText(EMPTY_STATE_TITLE))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByText(TEMPLATE_APPLY_SUCCESS))
+      .toBeInTheDocument();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("空のキャンバスの「すべて見る」でテンプレート選択モーダルが開く", async () => {
+    await renderEditor();
+
+    await userEvent.click(
+      page.getByRole("button", {
+        name: createEmptyStateShowAllTemplatesLabel(TEMPLATES.length),
+      })
+    );
+
+    await expect
+      .element(page.getByRole("heading", { name: TEMPLATE_MODAL_TITLE }))
+      .toBeInTheDocument();
+    expect(useModalStore.getState().isTemplateSelectOpen).toBeTruthy();
   });
 
   it("モーダルをCloseで閉じた場合、ストアは変化しない（適用されない）", async () => {

@@ -4,6 +4,7 @@
  * 利用可能なテンプレート一覧を管理する
  */
 
+import { TEMPLATE_BASE_PATH } from "@rehab-grid/core/lib/constants";
 import { type TemplateMetadata } from "@rehab-grid/core/types";
 
 /**
@@ -115,6 +116,22 @@ export const TEMPLATES: TemplateMetadata[] = [
 ];
 
 /**
+ * 空のキャンバスに出すおすすめのテンプレートの ID（表示順）
+ *
+ * @remarks
+ * 整形（腰・膝・肩）・脳血管・高齢者を広くカバーし、スライド型も 1 件入れる。
+ * すべて {@link TEMPLATES} に存在することをテストで確かめている
+ */
+export const FEATURED_TEMPLATE_IDS = [
+  "low-back-pain",
+  "knee-osteoarthritis",
+  "fall-prevention-locomo",
+  "shoulder-stiffness",
+  "seated-in-a-chair-for-stroke",
+  "full-body-stretching",
+] as const;
+
+/**
  * テンプレートIDからメタデータを取得
  *
  * @param id - テンプレートID
@@ -122,4 +139,23 @@ export const TEMPLATES: TemplateMetadata[] = [
  */
 export function getTemplateById(id: string): TemplateMetadata | undefined {
   return TEMPLATES.find((template) => template.id === id);
+}
+
+/**
+ * 公式テンプレートの仕上がりサムネイルのパスを求める
+ *
+ * @remarks
+ * サムネイルは `scripts/generate-template-previews.mjs` が実際のキャンバスを撮影して
+ * `packages/assets/templates/{path}/preview.webp` に書き出す（生成物はコミット済み）
+ *
+ * @param template - テンプレートメタデータ
+ * @returns サムネイルの静的ファイルパス
+ *
+ * @example
+ * ```ts
+ * getTemplatePreviewPath(template) // "/templates/low-back-pain/preview.webp"
+ * ```
+ */
+export function getTemplatePreviewPath(template: TemplateMetadata): string {
+  return `${TEMPLATE_BASE_PATH}/${template.path}/preview.webp`;
 }

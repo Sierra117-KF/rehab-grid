@@ -4,13 +4,14 @@
 
 ## 概要
 
-このディレクトリのスクリプトは、以下の5つの目的で使用されます：
+このディレクトリのスクリプトは、以下の6つの目的で使用されます：
 
 1. **フォント最適化**: PDF出力機能で使用する日本語フォント（Noto Sans JP）のサブセット化
 2. **テンプレート画像マッピング**: テンプレート内の重複画像をサンプル画像への参照に置き換えるためのマッピング生成
 3. **PWAアイコン生成**: ロゴ画像から各種サイズのPWAアイコンを自動生成
 4. **OGP画像変換**: SNS共有用のOGP画像を最適なサイズ・形式に変換
 5. **サンプル画像サムネイル生成**: 画像ライブラリの一覧用に、サンプル画像の軽量サムネイルを生成
+6. **テンプレートの仕上がりサムネイル生成**: テンプレート選択画面に表示する公式テンプレートの仕上がりサムネイルを撮影・生成
 
 ## ディレクトリ構造
 
@@ -24,6 +25,7 @@ scripts/
 ├── generate-pwa-icons.mjs              # PWAアイコン生成
 ├── convert-ogp-image.mjs               # OGP画像変換
 ├── generate-sample-thumbnails.mjs      # サンプル画像の一覧用サムネイル生成
+├── generate-template-previews.mjs      # 公式テンプレートの仕上がりサムネイル生成
 └── output/
     └── template-image-mapping.json     # 生成されたマッピングファイル
 ```
@@ -270,7 +272,49 @@ node scripts/generate-sample-thumbnails.mjs
 
 ---
 
-### 7. `chars.txt`
+### 7. `generate-template-previews.mjs`
+
+**目的**: テンプレート選択の画面に出す「仕上がりのサムネイル」を、公式テンプレートごとに生成します。実際のキャンバスを撮影するので、フォントも含めて画面と同じ見た目になります。
+
+**処理内容**:
+
+1. `packages/assets/templates/*/project.json` からテンプレートの一覧（フォルダー名と `meta.title`）を読む
+2. テンプレートごとに新しいブラウザーコンテキスト（IndexedDB が空・同意ダイアログなし）で `/training` を 1440×1000 で開く
+3. ヘッダーの「テンプレート」→ モーダル内のテンプレートを押して適用する
+4. フォントと撮影範囲にかかるカード画像の読み込みを待ち、カードのグリッドの上端から 4:3 の範囲を撮影する
+5. 幅 480px・WebP（品質 70）にして `preview.webp` として書き出す
+
+**前提条件**:
+
+- 開発サーバー（`pnpm dev:web`）が起動していること
+- `playwright`（Chromium）と `sharp`（ルートの devDependencies）
+
+**使用方法**:
+
+```bash
+node scripts/generate-template-previews.mjs
+# 開発サーバーが別のポートのとき
+node scripts/generate-template-previews.mjs --base-url http://localhost:3001
+```
+
+**入力**:
+
+- `packages/assets/templates/*/project.json`
+
+**出力（Git管理対象）**:
+
+- `packages/assets/templates/*/preview.webp`（14 枚で合計 約 146KB。1 枚 30KB 以下が目安）
+
+**注意事項**:
+
+- 生成物はリポジトリにコミットします（ビルドや CI で Playwright を不要にするため）
+- テンプレートを追加・変更したら必ず再実行してください。全テンプレートにサムネイルがあることは `packages/core/tests/lib/templates/index.test.ts` で確認しています
+- 書き出し先は `packages/assets/` だけです。起動中の開発サーバーに反映するには `pnpm --filter @rehab-grid/web copy-assets` を実行するか、開発サーバーを再起動してください
+- 開発サーバーの Service Worker が古いチャンクを返して画面がおかしいときは、ブラウザー側で Service Worker の登録を解除してから再実行してください
+
+---
+
+### 8. `chars.txt`
 
 **目的**: フォントサブセット化に使用する文字リストファイルです。
 
@@ -346,6 +390,11 @@ node scripts/generate-sample-thumbnails.mjs
 ```bash
 node scripts/create-template-image-mapping.mjs
 ```
+
+### テンプレートの追加・変更
+
+1. `packages/assets/templates/<path>/project.json` を配置し、`TEMPLATES`（`packages/core/src/lib/templates/index.ts`）を更新
+2. 開発サーバーを起動して `node scripts/generate-template-previews.mjs` を実行し、`preview.webp` もコミット
 
 ---
 

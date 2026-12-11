@@ -1,6 +1,7 @@
 import {
   ACTIVE_PROJECT_ID_STORAGE_KEY,
   AUTOSAVE_DELAY,
+  DEFAULT_ITEM_TITLE,
   HISTORY_LIMIT,
   HISTORY_MERGE_WINDOW_MS,
   MAX_ITEM_COUNT,
@@ -426,6 +427,115 @@ describe("useEditorStore", () => {
 
       expect(id).toBeNull();
       expect(useEditorStore.getState().items).toHaveLength(MAX_ITEM_COUNT);
+    });
+  });
+
+  describe("addNewItemsWithImages", () => {
+    /** MAX_ITEM_COUNT までの残り枚数を指定して既存カードを並べる */
+    const setItemsLeaving = (remaining: number) => {
+      const count = MAX_ITEM_COUNT - remaining;
+      useEditorStore.setState({
+        items: Array.from({ length: count }, (_, i) =>
+          createTestItem({ id: `item-${i}`, order: i })
+        ),
+      });
+    };
+
+    it("画像ごとにカードを作り、末尾に追加する", () => {
+      const result = useEditorStore
+        .getState()
+        .addNewItemsWithImages(["img-1", "img-2", "img-3"]);
+
+      expect(result).toStrictEqual({ addedCount: 3, skippedCount: 0 });
+      const { items } = useEditorStore.getState();
+      expect(items.map((item) => item.imageSource)).toStrictEqual([
+        "img-1",
+        "img-2",
+        "img-3",
+      ]);
+      expect(
+        items.every((item) => item.title === DEFAULT_ITEM_TITLE)
+      ).toBeTruthy();
+    });
+
+    it("order は既存の枚数から連番になる", () => {
+      useEditorStore.setState({
+        items: [
+          createTestItem({ id: "1", order: 0 }),
+          createTestItem({ id: "2", order: 1 }),
+        ],
+      });
+
+      useEditorStore.getState().addNewItemsWithImages(["img-1", "img-2"]);
+
+      expect(useEditorStore.getState().items.map((item) => item.order)).toStrictEqual([
+        0, 1, 2, 3,
+      ]);
+    });
+
+    it("追加した最初のカードを選択する", () => {
+      useEditorStore.setState({ items: [createTestItem({ id: "existing" })] });
+
+      useEditorStore.getState().addNewItemsWithImages(["img-1", "img-2"]);
+
+      const { items, selectedItemId } = useEditorStore.getState();
+      expect(selectedItemId).toBe(items[1]?.id);
+    });
+
+    it("上限ちょうどまで追加できる", () => {
+      setItemsLeaving(2);
+
+      const result = useEditorStore
+        .getState()
+        .addNewItemsWithImages(["img-1", "img-2"]);
+
+      expect(result).toStrictEqual({ addedCount: 2, skippedCount: 0 });
+      expect(useEditorStore.getState().items).toHaveLength(MAX_ITEM_COUNT);
+    });
+
+    it("上限を超える分は追加せず、skippedCount に数える", () => {
+      setItemsLeaving(1);
+
+      const result = useEditorStore
+        .getState()
+        .addNewItemsWithImages(["img-1", "img-2", "img-3"]);
+
+      expect(result).toStrictEqual({ addedCount: 1, skippedCount: 2 });
+      const { items } = useEditorStore.getState();
+      expect(items).toHaveLength(MAX_ITEM_COUNT);
+      expect(items.at(-1)?.imageSource).toBe("img-1");
+    });
+
+    it("空きがないときは何も追加せず、履歴も積まない", () => {
+      setItemsLeaving(0);
+
+      const result = useEditorStore
+        .getState()
+        .addNewItemsWithImages(["img-1", "img-2"]);
+
+      expect(result).toStrictEqual({ addedCount: 0, skippedCount: 2 });
+      expect(useEditorStore.getState().items).toHaveLength(MAX_ITEM_COUNT);
+      expect(useEditorStore.getState().past).toHaveLength(0);
+    });
+
+    it("空配列のときは何もしない", () => {
+      const result = useEditorStore.getState().addNewItemsWithImages([]);
+
+      expect(result).toStrictEqual({ addedCount: 0, skippedCount: 0 });
+      expect(useEditorStore.getState().items).toHaveLength(0);
+      expect(useEditorStore.getState().past).toHaveLength(0);
+    });
+
+    it("1 件の履歴になり、1 回の undo で全部消える", () => {
+      useEditorStore
+        .getState()
+        .addNewItemsWithImages(["img-1", "img-2", "img-3"]);
+
+      expect(useEditorStore.getState().past).toHaveLength(1);
+
+      useEditorStore.getState().undo();
+
+      expect(useEditorStore.getState().items).toHaveLength(0);
     });
   });
 

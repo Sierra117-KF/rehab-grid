@@ -65,4 +65,7 @@ export const useModalStore = create<ModalState>((set, get) => ({
   isExerciseCardLibraryOpen: false,
   setExerciseCardLibraryOpen: (open) =>
     set({ isExerciseCardLibraryOpen: open }),
+
+  isTemplateSelectOpen: false,
+  setTemplateSelectOpen: (open) => set({ isTemplateSelectOpen: open }),
 }));
