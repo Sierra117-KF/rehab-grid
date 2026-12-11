@@ -20,6 +20,7 @@ import { entryV140 } from "./v1.4.0";
 import { entryV150 } from "./v1.5.0";
 import { entryV160 } from "./v1.6.0";
 import { entryV170 } from "./v1.7.0";
+import { entryV180 } from "./v1.8.0";
 
 /**
  * すべての更新エントリ（古い順）
@@ -42,4 +43,5 @@ export const entries: ChangelogEntry[] = [
   entryV150,
   entryV160,
   entryV170,
+  entryV180,
 ];
