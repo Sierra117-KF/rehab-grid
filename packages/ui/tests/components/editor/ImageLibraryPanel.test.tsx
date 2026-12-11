@@ -547,6 +547,7 @@ describe("ImageLibraryPanel", () => {
       expect(rows).toHaveLength(SAMPLE_IMAGES.length + 2);
       expect(rows[0]).toHaveTextContent("newer_photo");
       expect(rows[1]).toHaveTextContent("older_photo");
+      expect(rows[2]).toHaveTextContent("ヒップアップ");
       expect(rows[2]).not.toHaveTextContent(IMAGE_LIBRARY_IMPORTED_LABEL);
     });
   });

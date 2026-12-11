@@ -187,6 +187,8 @@ describe("画像ライブラリ（エディタページ結合）", () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+    // テスト終了時に他テストファイルへ表示方法が残らないよう後始末する
+    window.localStorage.removeItem(IMAGE_LIBRARY_VIEW_MODE_STORAGE_KEY);
   });
 
   describe("並び順", () => {
