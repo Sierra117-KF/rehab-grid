@@ -7,6 +7,18 @@
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-13
+
+### Changed
+
+- 運動カードの文字入力時のパフォーマンスを大幅に改善。`useCanvasImages` で使用中の取り込み画像 ID をプリミティブ文字列キーで安定化して毎文字の IndexedDB 再クエリと Object URL 再生成（画像のちらつき）を解消し、`EditorHeader` のストア購読絞り込み・`Canvas`／`SortableCard` の dnd-kit コンテキスト安定化と `React.memo` 化・`ImageLibraryPanel` の `React.memo` 化により、文字入力時の不要な再描画を抑えた
+- 指導箋インポート時の画像保存処理（`applyImportResult`）を逐次 `put` からガード付き一括保存（`bulkPut`）へ変更し、PowerPoint 出力の右列レイアウト計算（`computePptxRightColumnLayout`）で先頭倍率を二重計算していた無駄を解消した
+- 内部コードとテストの保守性・実行速度を改善。`packages/core` のバレルエクスポート整理と未使用定数・未使用 CSS の削除、純粋ロジックテストの Node 環境化・セットアップ軽量化・ZIP 爆弾テストの局所高速化・Browser テストの `resetDb()` 安定化を行った
+
+### Fixed
+
+- PDF 生成ワーカー管理フック（`usePdfWorker`）で生成成功時に `rejectRef` の参照が解放されていなかった問題と、オートセーブの待機中・失敗時に履歴（`past` / `future`）を含むストア全体の参照を保持していた問題を修正した
+
 ## [1.8.0] - 2026-12-11
 
 ### Added
@@ -210,7 +222,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.5.0...v1.6.0
