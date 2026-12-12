@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import { type PptxImageAsset } from "@rehab-grid/core/types";
 import {

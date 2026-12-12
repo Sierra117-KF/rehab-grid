@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { debounce } from "@rehab-grid/core/utils/debounce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { mixWithWhite } from "@rehab-grid/core/utils/color";
 import { describe, expect, it } from "vitest";
 

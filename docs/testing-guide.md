@@ -25,10 +25,8 @@ rehab-grid/
 │   ├── core/
 │   │   ├── vitest.config.ts              # core パッケージ設定
 │   │   └── tests/
-│   │       ├── setup.jsdom.ts            # jsdom 環境用セットアップ
+│   │       ├── setup.jsdom.ts            # テスト共通セットアップ（jsdom 用 Polyfill 等）
 │   │       ├── tsconfig.json             # テスト用 TypeScript 設定
-│   │       ├── mocks/
-│   │       │   └── dnd-kit.tsx           # dnd-kit モック
 │   │       ├── hooks/                    # カスタムフックテスト
 │   │       ├── lib/                      # ライブラリ関数テスト
 │   │       ├── utils/                    # ユーティリティ関数テスト
@@ -146,7 +144,7 @@ pnpm test --project=desktop
 
 モックファイルは各パッケージの `tests/mocks/` ディレクトリに配置されています。
 
-### dnd-kit.tsx（`packages/core`, `packages/ui`）
+### dnd-kit.tsx（`packages/ui`）
 
 jsdom 環境で dnd-kit を使用するコンポーネントをテストするためのモック。
 
@@ -254,7 +252,7 @@ v5 では各テストの前にモックの呼び出し履歴が消えます。�
 
 ### jest-dom の読み込み
 
-jsdom 環境（core / ui / desktop）のセットアップと `tsconfig.test.json` の `types` には `@testing-library/jest-dom/vitest` を指定します。
+UI コンポーネントをテストする jsdom 環境（ui / desktop）のセットアップと `tsconfig.test.json` の `types` には `@testing-library/jest-dom/vitest` を指定します。
 
 ### vi.hoisted によるモック関数の巻き上げ
 

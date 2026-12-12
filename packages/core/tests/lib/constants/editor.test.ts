@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * lib/constants/editor.ts のテスト
  */

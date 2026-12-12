@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * lib/pdf/layout.ts のユニットテスト
  *

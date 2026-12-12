@@ -3,6 +3,7 @@
  *
  * プロジェクトのエクスポート・インポート機能をテスト
  */
+import type * as Constants from "@rehab-grid/core/lib/constants";
 import {
   APP_VERSION,
   IMPORT_ERROR_CORRUPTED_ZIP,
@@ -13,7 +14,6 @@ import {
   IMPORT_ERROR_VALIDATION,
   MAX_IMPORT_JSON_SIZE,
   MAX_IMPORT_ZIP_SIZE,
-  MAX_ZIP_EXTRACTED_SIZE,
 } from "@rehab-grid/core/lib/constants";
 import { type ProjectFile } from "@rehab-grid/core/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -1007,17 +1007,29 @@ describe("export.ts", () => {
         );
       });
 
-      it(
-        "展開後に上限を超える単一の画像でエラーを投げる",
-        // 100MB 超のデータを圧縮して ZIP を生成するため時間がかかる
-        { timeout: 60_000 },
-        async () => {
+      it("展開後に上限を超える単一の画像でエラーを投げる", async () => {
+        // pako の既定出力チャンク（16KB）の数倍以上の上限に局所差し替えし、
+        // 複数チャンク蓄積後に上限超過で中断される実展開経路を高速に検証する
+        const testMaxExtractedSize = 256 * 1024;
+        vi.resetModules();
+        vi.doMock(
+          "@rehab-grid/core/lib/constants",
+          async (importOriginal) => ({
+            ...(await importOriginal<typeof Constants>()),
+            MAX_ZIP_EXTRACTED_SIZE: testMaxExtractedSize,
+          })
+        );
+
+        try {
+          const { importProject: importProjectWithLimit } = await import(
+            "@rehab-grid/core/utils/export"
+          );
           const JSZip = (await import("jszip")).default;
           const zip = new JSZip();
           zip.file("project.json", createValidProjectJSON());
           zip.file(
             "images/img_001.webp",
-            new Uint8Array(MAX_ZIP_EXTRACTED_SIZE + 1)
+            new Uint8Array(testMaxExtractedSize + 1)
           );
 
           const zipBlob = await zip.generateAsync({
@@ -1029,13 +1041,16 @@ describe("export.ts", () => {
           });
 
           expect(file.size).toBeLessThan(MAX_IMPORT_ZIP_SIZE);
-          await expect(importProject(file)).rejects.toThrow(
+          await expect(importProjectWithLimit(file)).rejects.toThrow(
             IMPORT_ERROR_EXTRACTED_TOO_LARGE
           );
           // 画像の検証に進む前に中断される
           expect(mockIsValidImageBlob).not.toHaveBeenCalled();
+        } finally {
+          vi.doUnmock("@rehab-grid/core/lib/constants");
+          vi.resetModules();
         }
-      );
+      });
     });
   });
 });

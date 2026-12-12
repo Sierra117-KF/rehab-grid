@@ -77,12 +77,14 @@ async function createLegacyDb(records: {
  * DBを空状態にリセットする
  *
  * @remarks
- * `db` はモジュール単位のシングルトンなので、テスト間の独立性を担保するために毎回削除する。
+ * `db` はモジュール単位のシングルトンなので、テスト間の独立性を担保するために全テーブルをクリアする。
+ * マイグレーションテスト等で閉じた状態のまま後続テストに入った場合に備え、閉鎖時は再オープンする。
  */
 async function resetDb(): Promise<void> {
-  db.close();
-  await db.delete();
-  await db.open();
+  if (!db.isOpen()) {
+    await db.open();
+  }
+  await Promise.all(db.tables.map(async (t) => t.clear()));
 }
 
 /**

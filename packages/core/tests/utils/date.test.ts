@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { formatJapaneseDate, getDateString } from "@rehab-grid/core/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

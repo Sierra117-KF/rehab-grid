@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { APP_VERSION } from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { DEFAULT_THEME_COLOR } from "@rehab-grid/core/lib/constants";
 import {
   isLayoutType,
