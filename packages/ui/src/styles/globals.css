@@ -80,13 +80,6 @@
   --input: #a1a1aa;
   --ring: #ea580c;
 
-  /* チャート色（将来拡張用） */
-  --chart-1: #ea580c;
-  --chart-2: #7c3aed;
-  --chart-3: #0891b2;
-  --chart-4: #059669;
-  --chart-5: #e11d48;
-
   /* 角丸 */
   --radius: 0.75rem;
 }
@@ -187,18 +180,6 @@ input[data-slot="input"].input-orange:focus-visible {
 }
 
 /* ========================================
- * ブランド名強調スタイル
- * ======================================== */
-
-/* リハぐりブランド名強調 */
-.brand-name {
-  font-size: 1.375rem; /* text-xl相当 (22px) */
-  font-weight: 700; /* font-bold */
-  color: var(--primary); /* テーマカラー（orange-600）に統一 */
-  letter-spacing: 0.025em; /* tracking-wide */
-}
-
-/* ========================================
  * アニメーションユーティリティ
  * ======================================== */
 
@@ -225,10 +206,6 @@ input[data-slot="input"].input-orange:focus-visible {
   animation-delay: 0.4s;
 }
 
-.animate-fade-up-delay-5 {
-  animation-delay: 0.5s;
-}
-
 @keyframes fadeUp {
   to {
     opacity: 1;
@@ -248,15 +225,6 @@ input[data-slot="input"].input-orange:focus-visible {
 .scroll-animate.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-/* スクロールアニメーション遅延 */
-.scroll-animate-delay-1 {
-  transition-delay: 0.1s;
-}
-
-.scroll-animate-delay-2 {
-  transition-delay: 0.2s;
 }
 
 /* フェードイン */
@@ -321,37 +289,6 @@ input[data-slot="input"].input-orange:focus-visible {
   }
   to {
     transform: translateX(calc(100% + 0.75rem));
-  }
-}
-
-/* スライドダウン・アップ（ドロップダウンメニュー用） */
-.animate-slide-down {
-  animation: slideDown 0.2s ease-out forwards;
-}
-
-.animate-slide-up {
-  animation: slideUp 0.2s ease-out forwards;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-10px);
   }
 }
 
