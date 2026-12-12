@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * lib/pptx/layout.ts のユニットテスト
  */

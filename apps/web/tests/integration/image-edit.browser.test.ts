@@ -87,9 +87,10 @@ async function readImage(blob: Blob) {
 
 describe("画像編集（実 Canvas）", { concurrent: false }, () => {
   beforeEach(async () => {
-    db.close();
-    await db.delete();
-    await db.open();
+    if (!db.isOpen()) {
+      await db.open();
+    }
+    await Promise.all(db.tables.map(async (t) => t.clear()));
   });
 
   it("全体を左右反転して保存すると、元画像を残して「_編集」の名前で保存する", async () => {

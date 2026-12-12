@@ -10,9 +10,6 @@ export const APP_NAME = "リハぐり";
 /** アプリ名（英語） */
 export const APP_NAME_EN = "REHAB_GRID";
 
-/** アプリアイコン（絵文字） */
-export const APP_ICON = "📋";
-
 /** アプリのバージョン（プロジェクトメタデータ用） */
 export const APP_VERSION = "1.8.0";
 

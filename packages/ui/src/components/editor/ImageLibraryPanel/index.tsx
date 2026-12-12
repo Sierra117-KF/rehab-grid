@@ -40,7 +40,7 @@ import { matchesSearchQuery } from "@rehab-grid/core/utils/search";
 import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 import { useLiveQuery } from "dexie-react-hooks";
 import { AlertCircle, AlertTriangle, Bookmark, Plus } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { BulkDeleteControls } from "./BulkDeleteControls";
@@ -71,7 +71,7 @@ type ImageLibraryPanelProps = {
 /**
  * 画像ライブラリパネルコンポーネント
  */
-export function ImageLibraryPanel({
+export const ImageLibraryPanel = memo(function ImageLibraryPanelImpl({
   onAddCard,
   canAddCard = true,
   onOpenExerciseCards,
@@ -610,4 +610,5 @@ export function ImageLibraryPanel({
       />
     </div>
   );
-}
+});
+ImageLibraryPanel.displayName = "ImageLibraryPanel";

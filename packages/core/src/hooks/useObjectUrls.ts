@@ -14,7 +14,7 @@
  */
 
 import { type BlobRecord } from "@rehab-grid/core/types";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 
 /**
  * BlobレコードからObject URLのマップを生成・管理するフック
@@ -41,9 +41,6 @@ import { useEffect, useMemo, useRef } from "react";
 export function useObjectUrls(
   records: BlobRecord[] | undefined
 ): Map<string, string> {
-  // 前回のURLマップを保持するref（クリーンアップ用）
-  const prevUrlMapRef = useRef<Map<string, string>>(new Map());
-
   // レコードからURLマップを生成（毎回新しいURLを作成）
   const urlMap = useMemo(() => {
     const newMap = new Map<string, string>();
@@ -62,34 +59,11 @@ export function useObjectUrls(
   // URLの解放のみを行う（生成ではなくクリーンアップのみ）
   // useEffect例外: リソース解放はシステム制御として許可されている
   useEffect(() => {
-    const currentMap = urlMap;
-    const prevMap = prevUrlMapRef.current;
-    const currentIds = new Set(currentMap.keys());
-
-    // 前回のマップにあって今回のマップにないURLを解放
-    for (const [id, url] of prevMap) {
-      if (!currentIds.has(id)) {
-        URL.revokeObjectURL(url);
-      }
-    }
-
-    // 再利用されなかった前回のURLを解放（新しいURLが生成された場合）
-    for (const [id, url] of prevMap) {
-      const currentUrl = currentMap.get(id);
-      if (currentUrl !== undefined && currentUrl !== url) {
-        URL.revokeObjectURL(url);
-      }
-    }
-
-    // 現在のマップをrefに保存
-    prevUrlMapRef.current = new Map(currentMap);
-
-    // クリーンアップ: コンポーネントのアンマウント時に全URLを解放
+    // クリーンアップ: urlMap の差し替え時およびアンマウント時に全URLを解放
     return () => {
-      for (const url of prevUrlMapRef.current.values()) {
+      for (const url of urlMap.values()) {
         URL.revokeObjectURL(url);
       }
-      prevUrlMapRef.current = new Map();
     };
   }, [urlMap]);
 

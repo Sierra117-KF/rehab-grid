@@ -329,7 +329,7 @@ function projectToState(data: ProjectFile) {
 }
 
 /**
- * 状態から履歴用のスナップショットを取り出す
+ * 状態から保存・履歴用のスナップショットを取り出す
  */
 function toSnapshot(state: EditorSnapshot): EditorSnapshot {
   return {
@@ -1068,7 +1068,7 @@ useEditorStore.subscribe(
     if (state.isLoaded && !state.isSwitchingProject) {
       // 保存先はこの時点のプロジェクトID（実行時に読むと切り替え先へ書き込む恐れがある）
       failedSave = null;
-      debouncedSave(state.projectId, state);
+      debouncedSave(state.projectId, toSnapshot(state));
     }
   },
   { equalityFn: shallow }

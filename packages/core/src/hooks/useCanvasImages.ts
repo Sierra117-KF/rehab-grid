@@ -61,21 +61,26 @@ export function useCanvasImages(
   items: EditorItem[],
   { sampleThumbnails = false }: UseCanvasImagesOptions = {}
 ): Map<string, string> {
-  // カードで使用されている画像IDを抽出（サンプル画像はIndexedDBから取得しない）
-  const usedDbImageIds = useMemo(
-    () =>
+  // カードで使用されているDB画像IDをプリミティブキー化（サンプル画像・空文字を除外し、重複排除・ソート）
+  // テキスト入力等で items 配列参照が変わっても、使用中DB画像IDの集合が不変なら useLiveQuery を再実行しない
+  const dbIdsKey = [
+    ...new Set(
       items
         .map((item) => item.imageSource)
-        .filter(Boolean)
-        .filter((id) => !isSampleImage(id)),
-    [items]
-  );
+        .filter((id) => id !== "" && !isSampleImage(id))
+    ),
+  ]
+    .sort()
+    .join("\n");
 
   // カードで使用されている画像を取得（IndexedDBから、リアクティブ）
   const usedImages = useLiveQuery(async () => {
-    if (usedDbImageIds.length === 0) return [];
-    return db.images.where("id").anyOf(usedDbImageIds).toArray();
-  }, [usedDbImageIds]);
+    if (dbIdsKey === "") {
+      return [];
+    }
+    const ids = dbIdsKey.split("\n");
+    return db.images.where("id").anyOf(ids).toArray();
+  }, [dbIdsKey]);
 
   // 画像IDからURLへのマッピングを生成（メモリリーク防止フック使用）
   const dbImageUrls = useObjectUrls(usedImages);

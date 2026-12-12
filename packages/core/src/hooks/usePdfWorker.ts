@@ -70,6 +70,17 @@ export function usePdfWorker(): UsePdfWorkerReturn {
       { type: "module" }
     );
 
+    const handleError = (message: string) => {
+      setState({
+        isGenerating: false,
+        progress: 0,
+        error: message,
+      });
+      rejectRef.current?.(new Error(message));
+      resolveRef.current = null;
+      rejectRef.current = null;
+    };
+
     worker.onmessage = (event: MessageEvent<PdfWorkerResponse>) => {
       const response = event.data;
 
@@ -82,31 +93,17 @@ export function usePdfWorker(): UsePdfWorkerReturn {
           setState({ isGenerating: false, progress: 100, error: null });
           resolveRef.current?.(response.blob);
           resolveRef.current = null;
+          rejectRef.current = null;
           break;
 
         case "error":
-          setState({
-            isGenerating: false,
-            progress: 0,
-            error: response.message,
-          });
-          rejectRef.current?.(new Error(response.message));
-          resolveRef.current = null;
-          rejectRef.current = null;
+          handleError(response.message);
           break;
       }
     };
 
     worker.onerror = (error) => {
-      const errorMessage = error.message || WORKER_ERROR_MESSAGE;
-      setState({
-        isGenerating: false,
-        progress: 0,
-        error: errorMessage,
-      });
-      rejectRef.current?.(new Error(errorMessage));
-      resolveRef.current = null;
-      rejectRef.current = null;
+      handleError(error.message || WORKER_ERROR_MESSAGE);
     };
 
     workerRef.current = worker;

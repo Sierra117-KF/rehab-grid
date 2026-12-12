@@ -757,12 +757,12 @@ export function useNewHook(options: NewHookOptions): NewHookReturn {
 ### 型定義の追加
 
 1. 既存ファイルに追加、または `src/types/xxx.ts` に新規作成
-2. `src/types/index.ts` にエクスポートを追加
+2. 既存ファイルへの追加なら `src/types/index.ts` の編集は不要。新しいファイルを作った場合のみ `src/types/index.ts` に `export type * from "./xxx";` を 1 行追加
 
 ### 定数の追加
 
 1. `src/lib/constants/` 内の適切なファイルに追加
-2. `src/lib/constants/index.ts` にエクスポートを追加
+2. 既存ファイルへの追加なら `src/lib/constants/index.ts` の編集は不要。新しいファイルを作った場合のみ `src/lib/constants/index.ts` に `export * from "./xxx";` を 1 行追加
 
 ---
 

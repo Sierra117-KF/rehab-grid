@@ -9,9 +9,6 @@ import { MAX_ITEM_COUNT } from "./editor";
 /** 不明なエラー時のデフォルトメッセージ */
 export const UNKNOWN_ERROR_MESSAGE = "不明なエラーが発生しました";
 
-/** 画像処理失敗時のメッセージ */
-export const IMAGE_PROCESSING_ERROR_MESSAGE = "画像の処理に失敗しました";
-
 // 読み込み（インポート）関連メッセージ
 /** 読み込み成功メッセージ */
 export const IMPORT_SUCCESS_MESSAGE = "指導箋を読み込みました";
@@ -326,9 +323,6 @@ export const PDF_DOWNLOAD_LABEL = "ダウンロード";
 /** PDFプレビューモーダルのタイトル */
 export const PDF_PREVIEW_TITLE = "PDFプレビュー";
 
-/** PDFプレビュー拡大ボタンのツールチップ */
-export const PDF_PREVIEW_EXPAND_TOOLTIP = "拡大表示";
-
 /** PDFプレビューフルスクリーンボタンのツールチップ */
 export const PDF_PREVIEW_FULLSCREEN_TOOLTIP = "フルスクリーン";
 
@@ -551,14 +545,8 @@ export const IMAGE_LIBRARY_BULK_DELETE = "まとめて削除";
 /** まとめて削除終了ボタンのラベル */
 export const IMAGE_LIBRARY_BULK_DELETE_END = "まとめて削除を終わる";
 
-/** モバイル用 ギャラリーボタンのラベル */
-export const IMAGE_LIBRARY_GALLERY = "ギャラリー";
-
 /** モバイル用 ギャラリーボタンの短縮ラベル */
 export const IMAGE_LIBRARY_GALLERY_SHORT = "画像";
-
-/** 貼り付けボタンのラベル */
-export const IMAGE_LIBRARY_PASTE = "貼り付け";
 
 /** モバイル用 貼り付けボタンの短縮ラベル */
 export const IMAGE_LIBRARY_PASTE_SHORT = "貼付";
@@ -623,10 +611,10 @@ export const IMAGE_DELETE_DESCRIPTION =
 export const IMAGE_DELETE_SELECTED_TITLE = "選択した画像を削除";
 
 /** 表示中画像削除ダイアログのタイトル */
-export const IMAGE_DELETE_DISPLAYED_TITLE = "表示中の画像を削除";
+const IMAGE_DELETE_DISPLAYED_TITLE = "表示中の画像を削除";
 
 /** 全画像削除ダイアログのタイトル */
-export const IMAGE_DELETE_ALL_TITLE = "全ての画像を削除";
+const IMAGE_DELETE_ALL_TITLE = "全ての画像を削除";
 
 // 動的メッセージ生成関数
 

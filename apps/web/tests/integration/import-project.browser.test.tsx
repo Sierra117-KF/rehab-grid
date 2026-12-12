@@ -32,9 +32,10 @@ import { beforeEach, describe, expect, it } from "vitest";
  * DBを空状態にリセットする
  */
 async function resetDb(): Promise<void> {
-  db.close();
-  await db.delete();
-  await db.open();
+  if (!db.isOpen()) {
+    await db.open();
+  }
+  await Promise.all(db.tables.map(async (t) => t.clear()));
 }
 
 /**

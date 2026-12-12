@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { type ImageRecord } from "@rehab-grid/core/types";
 import {
   type Annotation,

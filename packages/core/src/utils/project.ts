@@ -110,13 +110,14 @@ export async function applyImportResult(
   // Dexieトランザクションで画像とプロジェクトをアトミックに保存
   // 途中で失敗した場合は全てロールバックされる
   await db.transaction("rw", [db.projects, db.images], async () => {
-    // 画像をIndexedDBに保存
-    for (const [id, blob] of images) {
-      await db.images.put({
+    // 画像をIndexedDBに一括保存（テンプレート適用など画像が空のケースでは呼ばない）
+    if (images.size > 0) {
+      const imageRecords: ImageRecord[] = Array.from(images, ([id, blob]) => ({
         id,
         blob,
         createdAt: now,
-      });
+      }));
+      await db.images.bulkPut(imageRecords);
     }
 
     // プロジェクトをIndexedDBに保存

@@ -46,7 +46,7 @@ import { mixWithWhite } from "@rehab-grid/core/utils/color";
 import { reorderEditorItems } from "@rehab-grid/core/utils/editor";
 import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 import { ImagePlus } from "lucide-react";
-import { Fragment, useCallback, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 
 import { type InlineEditUpdates } from "./cardTypes";
 import { PageEstimateBadge } from "./PageEstimateBadge";
@@ -81,6 +81,26 @@ function PageBreakDivider({ page }: { page: number }) {
 
 /** OS（エクスプローラーなど）からファイルをドラッグしているときの dataTransfer.types の値 */
 const FILES_DRAG_TYPE = "Files";
+
+/** ポインタードラッグ開始のしきい値（8px 移動でクリックと区別） */
+const POINTER_SENSOR_OPTIONS = {
+  activationConstraint: {
+    distance: 8,
+  },
+};
+
+/** モバイルのタッチドラッグ開始のしきい値（200ms 長押しで開始） */
+const TOUCH_SENSOR_OPTIONS = {
+  activationConstraint: {
+    delay: 200,
+    tolerance: 5,
+  },
+};
+
+/** キーボードでの並び替え時の座標計算設定 */
+const KEYBOARD_SENSOR_OPTIONS = {
+  coordinateGetter: sortableKeyboardCoordinates,
+};
 
 /**
  * キャンバスへドラッグしているものの種類
@@ -294,23 +314,18 @@ export function Canvas({
     null
   );
 
-  // ドラッグセンサーの設定
+  // ドラッグセンサーの設定（オプション参照を固定し、dnd-kit InternalContext の毎レンダー再生成を防ぐ）
   const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8, // 8px 移動後にドラッグ開始（クリックとの区別）
-      },
-    }),
-    // モバイル用: 長押しでドラッグ開始
-    useSensor(TouchSensor, {
-      activationConstraint: {
-        delay: 200, // 200ms 長押しでドラッグ開始
-        tolerance: 5, // 長押し中の許容移動量
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
+    useSensor(PointerSensor, POINTER_SENSOR_OPTIONS),
+    useSensor(TouchSensor, TOUCH_SENSOR_OPTIONS),
+    useSensor(KeyboardSensor, KEYBOARD_SENSOR_OPTIONS)
+  );
+
+  // カードの並び順が変わらない限り SortableContext.items の参照を固定し、非編集カードの再描画を防ぐ
+  const itemIdsKey = items.map((item) => item.id).join("\n");
+  const itemIds = useMemo(
+    () => (itemIdsKey === "" ? [] : itemIdsKey.split("\n")),
+    [itemIdsKey]
   );
 
   // グリッドの列数を取得（モバイルでは常に1列表示）
@@ -369,16 +384,6 @@ export function Canvas({
     [onAddCard]
   );
 
-  /**
-   * アイテム選択時の処理
-   */
-  const handleItemSelect = useCallback(
-    (itemId: string) => {
-      onItemSelect?.(itemId);
-    },
-    [onItemSelect]
-  );
-
   // テーマカラー・白黒モードをカードの色（CSS 変数）に反映する
   const themeStyle = getCardColorVariables(themeColor, printColorMode);
 
@@ -410,19 +415,6 @@ export function Canvas({
   // アクティブなアイテム（ドラッグ中のオーバーレイ用）
   const activeItem =
     activeId !== null ? items.find((item) => item.id === activeId) : null;
-
-  /**
-   * アイテムIDに対応する画像ドロップハンドラを生成
-   */
-  const handleImageDropFor = useCallback(
-    (itemId: string) => {
-      if (onImageDrop === undefined) return undefined;
-      return (imageId: string) => {
-        onImageDrop(itemId, imageId);
-      };
-    },
-    [onImageDrop]
-  );
 
   /**
    * キャンバスへのドラッグオーバー時の処理
@@ -563,7 +555,7 @@ export function Canvas({
             onDragEnd={handleDragEnd}
           >
             <SortableContext
-              items={items.map((item) => item.id)}
+              items={itemIds}
               strategy={rectSortingStrategy}
             >
               <div
@@ -588,20 +580,16 @@ export function Canvas({
                     <SortableCard
                       item={item}
                       isSelected={selectedItemId === item.id}
-                      onClick={() => handleItemSelect(item.id)}
+                      onClick={onItemSelect}
                       isDragging={activeId === item.id}
-                      onImageDrop={handleImageDropFor(item.id)}
+                      onImageDrop={onImageDrop}
                       imageUrl={
                         item.imageSource
                           ? imageUrls?.get(item.imageSource)
                           : undefined
                       }
                       onCanvasDragEnd={handleCanvasDragEnd}
-                      onDuplicate={
-                        onItemDuplicate
-                          ? () => onItemDuplicate(item.id)
-                          : undefined
-                      }
+                      onDuplicate={onItemDuplicate}
                       onImageAreaClick={onImageAreaClick}
                       onSettingsClick={onSettingsClick}
                       isMobile={isMobile}
@@ -611,11 +599,7 @@ export function Canvas({
                       cardNumber={showCardNumbers ? index + 1 : undefined}
                       dosageLabels={dosageLabels}
                       printColorMode={printColorMode}
-                      onInlineEdit={
-                        !isMobile && onItemInlineEdit
-                          ? (updates) => onItemInlineEdit(item.id, updates)
-                          : undefined
-                      }
+                      onInlineEdit={isMobile ? undefined : onItemInlineEdit}
                     />
                   </div>
                   </Fragment>
