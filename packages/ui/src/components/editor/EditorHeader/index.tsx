@@ -140,9 +140,9 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   // モバイル判定
   const isMobile = useIsMobile();
 
-  // Zustand ストアから状態を取得
-  const meta = useEditorStore((state) => state.meta);
-  const items = useEditorStore((state) => state.items);
+  // Zustand ストアから描画に必要な最小値のみ購読する（カード編集中の再描画を防ぐ）
+  const hasItems = useEditorStore((state) => state.items.length > 0);
+  const title = useEditorStore((state) => state.meta.title);
   const settings = useEditorStore((state) => state.settings);
   const openImportResult = useEditorStore((state) => state.openImportResult);
   const restoreBackup = useEditorStore((state) => state.restoreBackup);
@@ -216,27 +216,38 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
    * 軽量JSONとしてエクスポート
    */
   const handleExportJSON = useCallback(() => {
-    downloadProjectAsJSON(stateToProjectFile({ meta, settings, items }));
-  }, [meta, settings, items]);
+    const { meta, settings: currentSettings, items } = useEditorStore.getState();
+    downloadProjectAsJSON(
+      stateToProjectFile({ meta, settings: currentSettings, items })
+    );
+  }, []);
 
   /**
    * 完全バックアップ（ZIP）としてエクスポート
    */
   const handleExportZIP = useCallback(async () => {
     try {
-      await downloadProjectAsZIP(stateToProjectFile({ meta, settings, items }));
+      const {
+        meta,
+        settings: currentSettings,
+        items,
+      } = useEditorStore.getState();
+      await downloadProjectAsZIP(
+        stateToProjectFile({ meta, settings: currentSettings, items })
+      );
     } catch (error) {
       const message =
         error instanceof Error ? error.message : EXPORT_FAILED_MESSAGE;
       toast.error(message);
     }
-  }, [meta, settings, items]);
+  }, []);
 
   /**
    * PDFプレビュー
    */
   const handlePreviewPDF = useCallback(async () => {
     if (isRunningOutputRef.current || pdfState.isGenerating) return;
+    const { meta, settings: currentSettings, items } = useEditorStore.getState();
     if (items.length === 0) {
       toast.error(PDF_NO_CARDS_ERROR);
       return;
@@ -245,7 +256,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
     isRunningOutputRef.current = true;
     setIsRunningOutput(true);
     try {
-      const pdfData = await preparePdfGenerationData(items, meta, settings);
+      const pdfData = await preparePdfGenerationData(
+        items,
+        meta,
+        currentSettings
+      );
       if (!pdfData) return;
 
       toast.info(PDF_PREVIEW_GENERATING);
@@ -266,13 +281,14 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       isRunningOutputRef.current = false;
       setIsRunningOutput(false);
     }
-  }, [items, meta, settings, generatePdf, pdfState.isGenerating]);
+  }, [generatePdf, pdfState.isGenerating]);
 
   /**
    * PDFダウンロード
    */
   const handleDownloadPDF = useCallback(async () => {
     if (isRunningOutputRef.current || pdfState.isGenerating) return;
+    const { meta, settings: currentSettings, items } = useEditorStore.getState();
     if (items.length === 0) {
       toast.error(PDF_NO_CARDS_ERROR);
       return;
@@ -281,7 +297,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
     isRunningOutputRef.current = true;
     setIsRunningOutput(true);
     try {
-      const pdfData = await preparePdfGenerationData(items, meta, settings);
+      const pdfData = await preparePdfGenerationData(
+        items,
+        meta,
+        currentSettings
+      );
       if (!pdfData) return;
 
       toast.info(PDF_GENERATING_MESSAGE);
@@ -302,7 +322,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       isRunningOutputRef.current = false;
       setIsRunningOutput(false);
     }
-  }, [items, meta, settings, generatePdf, pdfState.isGenerating]);
+  }, [generatePdf, pdfState.isGenerating]);
 
   /**
    * PowerPoint（.pptx）ダウンロード
@@ -312,6 +332,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
    */
   const handleDownloadPptx = useCallback(async () => {
     if (isRunningOutputRef.current || pdfState.isGenerating) return;
+    const { meta, settings: currentSettings, items } = useEditorStore.getState();
     if (items.length === 0) {
       toast.error(PDF_NO_CARDS_ERROR);
       return;
@@ -320,7 +341,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
     isRunningOutputRef.current = true;
     setIsRunningOutput(true);
     try {
-      const pptxData = await preparePptxGenerationData(items, meta, settings);
+      const pptxData = await preparePptxGenerationData(
+        items,
+        meta,
+        currentSettings
+      );
       if (!pptxData) return;
 
       toast.info(PPTX_GENERATING_MESSAGE);
@@ -336,17 +361,17 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       isRunningOutputRef.current = false;
       setIsRunningOutput(false);
     }
-  }, [items, meta, settings, pdfState.isGenerating]);
+  }, [pdfState.isGenerating]);
 
   /**
    * プレビューモーダルからのダウンロード
    */
   const handleDownloadFromPreview = useCallback(() => {
     if (previewPdfBlob) {
-      downloadBlob(previewPdfBlob, generatePdfFilename(meta.title));
+      downloadBlob(previewPdfBlob, generatePdfFilename(title));
       toast.success(PDF_DOWNLOAD_SUCCESS);
     }
-  }, [previewPdfBlob, meta.title]);
+  }, [previewPdfBlob, title]);
 
   /**
    * プレビューモーダルを閉じる
@@ -492,7 +517,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
         // 単一指導箋：編集中のカードがあれば開き方を選ばせる
         // （空の指導箋はそのまま上書きする。空の指導箋を一覧に残さないため）
-        if (items.length > 0) {
+        if (useEditorStore.getState().items.length > 0) {
           setPendingImportResult(inspected.result);
           setShowConfirmDialog(true);
         } else {
@@ -508,7 +533,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         setIsImporting(false);
       }
     },
-    [items.length, openImportResult]
+    [openImportResult]
   );
 
   /**
@@ -552,22 +577,24 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   /**
    * 編集中の指導箋をマイテンプレートとして保存する
    */
-  const handleSaveAsUserTemplate = useCallback(
-    async (name: string) => {
-      try {
-        await saveUserTemplate(
-          name,
-          stateToProjectFile({ meta, settings, items }),
-        );
-        toast.success(USER_TEMPLATE_SAVE_SUCCESS_MESSAGE);
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : LIBRARY_SAVE_FAILED_MESSAGE;
-        toast.error(message);
-      }
-    },
-    [meta, settings, items],
-  );
+  const handleSaveAsUserTemplate = useCallback(async (name: string) => {
+    try {
+      const {
+        meta,
+        settings: currentSettings,
+        items,
+      } = useEditorStore.getState();
+      await saveUserTemplate(
+        name,
+        stateToProjectFile({ meta, settings: currentSettings, items })
+      );
+      toast.success(USER_TEMPLATE_SAVE_SUCCESS_MESSAGE);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : LIBRARY_SAVE_FAILED_MESSAGE;
+      toast.error(message);
+    }
+  }, []);
 
   /**
    * マイ運動モーダルを開く（モバイルのメニューから）
@@ -700,7 +727,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
                 onDownload={() => void handleDownloadPDF()}
                 onDownloadPptx={() => void handleDownloadPptx()}
                 isGenerating={isGeneratingOutput}
-                disabled={items.length === 0}
+                disabled={!hasItems}
                 isMobile
               />
             }
@@ -872,7 +899,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
                   onDownload={() => void handleDownloadPDF()}
                   onDownloadPptx={() => void handleDownloadPptx()}
                   isGenerating={isGeneratingOutput}
-                  disabled={items.length === 0}
+                  disabled={!hasItems}
                   isMobile={isMobile}
                 />
               </div>
@@ -925,9 +952,9 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         open={isTemplateSelectOpen}
         onOpenChange={setTemplateSelectOpen}
         onSelect={applyTemplate}
-        requireConfirmation={items.length > 0}
-        currentTitle={meta.title}
-        canSaveCurrent={items.length > 0}
+        requireConfirmation={hasItems}
+        currentTitle={title}
+        canSaveCurrent={hasItems}
         onSaveCurrent={handleSaveAsUserTemplate}
       />
 

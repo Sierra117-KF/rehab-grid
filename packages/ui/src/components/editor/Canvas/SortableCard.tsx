@@ -19,7 +19,7 @@ import type {
   TextScale,
 } from "@rehab-grid/core/types";
 import { Copy, GripVertical, Pencil } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 
 import {
   type CardBodyProps,
@@ -84,17 +84,17 @@ export type SortableCardProps = {
   /** 選択状態 */
   isSelected: boolean;
   /** クリック時のコールバック */
-  onClick: () => void;
+  onClick?: (itemId: string) => void;
   /** ドラッグ中かどうか */
   isDragging?: boolean;
   /** 画像がドロップされたときのコールバック */
-  onImageDrop?: (imageId: string) => void;
+  onImageDrop?: (itemId: string, imageId: string) => void;
   /** 画像のサムネイルURL */
   imageUrl?: string;
   /** キャンバスのドラッグオーバー状態をリセットするコールバック */
   onCanvasDragEnd?: () => void;
   /** 複製ボタン（デスクトップのホバーアクション）が押されたときのコールバック */
-  onDuplicate?: () => void;
+  onDuplicate?: (itemId: string) => void;
 
   // モバイル用プロパティ
   /** 画像領域がタップされたときのコールバック（モバイル用） */
@@ -127,7 +127,7 @@ export type SortableCardProps = {
    * @remarks
    * 指定したときだけ、選択中のカードのタイトル・用量の数値をダブルクリックで編集できる
    */
-  onInlineEdit?: (updates: InlineEditUpdates) => void;
+  onInlineEdit?: (itemId: string, updates: InlineEditUpdates) => void;
 };
 
 /**
@@ -137,7 +137,7 @@ export type SortableCardProps = {
  * ドラッグ・選択・画像のドロップ・操作ボタン・インライン編集の状態を受け持ち、中身の描画は
  * VerticalCardBody（スライドは SlideCardBody）に任せる
  */
-export function SortableCard({
+export const SortableCard = memo(function SortableCardImpl({
   item,
   isSelected,
   onClick,
@@ -177,10 +177,10 @@ export function SortableCard({
   const commitInlineEdit = (field: InlineEditField, value: string) => {
     setEditingField(null);
     if (field === "title") {
-      onInlineEdit?.({ title: value });
+      onInlineEdit?.(item.id, { title: value });
       return;
     }
-    onInlineEdit?.({
+    onInlineEdit?.(item.id, {
       dosages: {
         reps: item.dosages?.reps ?? "",
         sets: item.dosages?.sets ?? "",
@@ -318,10 +318,10 @@ export function SortableCard({
 
       const imageId = e.dataTransfer.getData(IMAGE_DRAG_TYPE);
       if (imageId && onImageDrop) {
-        onImageDrop(imageId);
+        onImageDrop(item.id, imageId);
       }
     },
-    [onImageDrop, onCanvasDragEnd]
+    [item.id, onImageDrop, onCanvasDragEnd]
   );
 
   // モバイル用: ドラッグハンドル（縦型は左上に重ねて常時表示）
@@ -393,7 +393,7 @@ export function SortableCard({
       )}
       onClick={(e) => {
         e.stopPropagation();
-        onClick();
+        onClick?.(item.id);
       }}
       onDragOver={handleImageDragOver}
       onDragLeave={handleImageDragLeave}
@@ -421,7 +421,10 @@ export function SortableCard({
       {/* デスクトップ用: ホバーアクション（ホバー・フォーカス時に右上へ表示） */}
       {!isMobile && onDuplicate ? (
         <div className="absolute right-2 top-2 z-20 flex gap-1.5">
-          <HoverActionButton label={DUPLICATE_TOOLTIP} onClick={onDuplicate}>
+          <HoverActionButton
+            label={DUPLICATE_TOOLTIP}
+            onClick={() => onDuplicate(item.id)}
+          >
             <Copy className="size-4" />
           </HoverActionButton>
         </div>
@@ -440,4 +443,5 @@ export function SortableCard({
       )}
     </div>
   );
-}
+});
+SortableCard.displayName = "SortableCard";
