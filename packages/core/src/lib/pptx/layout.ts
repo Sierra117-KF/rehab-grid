@@ -355,10 +355,14 @@ export function computePptxRightColumnLayout(
   // 大きい順に試し、収まらなければ下限の倍率のまま使う
   let scale: number = PPTX_RIGHT_COLUMN_SCALES[0];
   let result = estimate(scale);
-  for (const candidate of PPTX_RIGHT_COLUMN_SCALES) {
-    scale = candidate;
-    result = estimate(candidate);
-    if (result.totalHeight <= rightColumn.h) break;
+  if (result.totalHeight > rightColumn.h) {
+    for (const candidate of PPTX_RIGHT_COLUMN_SCALES.slice(1)) {
+      scale = candidate;
+      result = estimate(candidate);
+      if (result.totalHeight <= rightColumn.h) {
+        break;
+      }
+    }
   }
   const fits = result.totalHeight <= rightColumn.h;
   const sizes = fontSizesAt(scale);

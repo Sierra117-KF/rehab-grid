@@ -23,29 +23,33 @@ import {
  * @remarks
  * vi.hoisted でモック関数を定義し、vi.mock 内で参照できるようにする
  */
-const { mockProjectsPut, mockImagesPut, mockTransaction, mockCreateProjectRecord } =
-  vi.hoisted(() => ({
-    mockProjectsPut: vi.fn(),
-    mockImagesPut: vi.fn(),
-    mockTransaction: vi.fn(),
-    // 更新日時の付け直しは lib/db のテストで確認するため、ここでは渡された値を記録するだけ
-    mockCreateProjectRecord: vi.fn((id: string, data: unknown) => ({
-      id,
-      data,
-    })),
-  }));
+const {
+  mockProjectsPut,
+  mockImagesBulkPut,
+  mockTransaction,
+  mockCreateProjectRecord,
+} = vi.hoisted(() => ({
+  mockProjectsPut: vi.fn(),
+  mockImagesBulkPut: vi.fn(),
+  mockTransaction: vi.fn(),
+  // 更新日時の付け直しは lib/db のテストで確認するため、ここでは渡された値を記録するだけ
+  mockCreateProjectRecord: vi.fn((id: string, data: unknown) => ({
+    id,
+    data,
+  })),
+}));
 
 /**
  * lib/db モジュールのモック
  *
  * @remarks
- * applyImportResult が使用する db.transaction, db.projects.put, db.images.put, createProjectRecord をモック
+ * applyImportResult が使用する db.transaction, db.projects.put, db.images.bulkPut, createProjectRecord をモック
  */
 vi.mock("@/lib/db", () => ({
   db: {
     transaction: mockTransaction,
     projects: { put: mockProjectsPut },
-    images: { put: mockImagesPut },
+    images: { bulkPut: mockImagesBulkPut },
   },
   createProjectRecord: mockCreateProjectRecord,
 }));
@@ -157,18 +161,20 @@ describe("utils/project", () => {
         expect.any(Function)
       );
 
-      // 画像が保存されたこと
-      expect(mockImagesPut).toHaveBeenCalledTimes(2);
-      expect(mockImagesPut).toHaveBeenCalledWith({
-        id: "img-1",
-        blob: blob1,
-        createdAt: FIXED_DATE,
-      });
-      expect(mockImagesPut).toHaveBeenCalledWith({
-        id: "img-2",
-        blob: blob2,
-        createdAt: FIXED_DATE,
-      });
+      // 画像が一括保存されたこと
+      expect(mockImagesBulkPut).toHaveBeenCalledTimes(1);
+      expect(mockImagesBulkPut).toHaveBeenCalledWith([
+        {
+          id: "img-1",
+          blob: blob1,
+          createdAt: FIXED_DATE,
+        },
+        {
+          id: "img-2",
+          blob: blob2,
+          createdAt: FIXED_DATE,
+        },
+      ]);
 
       // プロジェクトが指定IDのレコードとして保存されたこと
       expect(mockCreateProjectRecord).toHaveBeenCalledWith(
@@ -189,7 +195,7 @@ describe("utils/project", () => {
       await applyImportResult(result, "project-1");
 
       // 画像の保存は呼ばれないこと
-      expect(mockImagesPut).not.toHaveBeenCalled();
+      expect(mockImagesBulkPut).not.toHaveBeenCalled();
 
       // プロジェクトは保存されること
       expect(mockProjectsPut).toHaveBeenCalledTimes(1);
@@ -219,14 +225,14 @@ describe("utils/project", () => {
 
       await applyImportResult(result, "project-1");
 
-      expect(mockImagesPut).toHaveBeenCalledTimes(5);
-      for (let i = 0; i < 5; i++) {
-        expect(mockImagesPut).toHaveBeenCalledWith({
+      expect(mockImagesBulkPut).toHaveBeenCalledTimes(1);
+      expect(mockImagesBulkPut).toHaveBeenCalledWith(
+        blobs.map((blob, i) => ({
           id: `img-${i}`,
-          blob: blobs[i],
+          blob,
           createdAt: FIXED_DATE,
-        });
-      }
+        }))
+      );
     });
   });
 });
