@@ -209,6 +209,57 @@ export const IMAGE_EDIT_FAILED_MESSAGE = "画像の編集に失敗しました";
 export const IMAGE_EDIT_STALE_MESSAGE =
   "処理中にカードの画像が変更されたため、編集結果は反映していません（編集した画像はライブラリに保存されています）";
 
+// 2分割で並べる関連メッセージ
+/** 2分割ボタンのラベル（モーダルのタイトルも兼ねる） */
+export const TWO_PANEL_LABEL = "2分割で並べる";
+
+/** 2分割ボタンのツールチップ */
+export const TWO_PANEL_TOOLTIP =
+  "取り込み画像2枚を左右に並べて、1枚のカード画像にまとめます";
+
+/** 2分割モーダルの説明 */
+export const TWO_PANEL_DESCRIPTION =
+  "作った画像は新しい画像として保存されます。矢印などの注釈は、保存後に「画像を編集」で描けます";
+
+/** 左コマのラベル */
+export const TWO_PANEL_LEFT_LABEL = "左";
+
+/** 右コマのラベル */
+export const TWO_PANEL_RIGHT_LABEL = "右";
+
+/** 未選択コマで画像を選ぶボタンのラベル */
+export const TWO_PANEL_SELECT_IMAGE_LABEL = "画像を選ぶ";
+
+/** 選択済みコマで画像を変更するボタンのラベル */
+export const TWO_PANEL_CHANGE_IMAGE_LABEL = "画像を変更";
+
+/** 左右のコマを入れ替えるボタンのラベル */
+export const TWO_PANEL_SWAP_LABEL = "左 ⇄ 右 入替";
+
+/** 空コマのプレビュー内に表示する案内文 */
+export const TWO_PANEL_EMPTY_SLOT_HINT = "クリックして画像を選択";
+
+/** コマ内の位置調整方法の案内 */
+export const TWO_PANEL_DRAG_HINT =
+  "画像をドラッグすると、コマの中で位置を動かせます";
+
+/** 左右のどちらかが未選択で保存できないときの案内 */
+export const TWO_PANEL_SAVE_REQUIRED_HINT =
+  "左右両方の画像を選ぶと保存できます";
+
+/** 左コマの画像ピッカーの見出し */
+export const TWO_PANEL_PICKER_TITLE_LEFT = "左の画像を選択";
+
+/** 右コマの画像ピッカーの見出し */
+export const TWO_PANEL_PICKER_TITLE_RIGHT = "右の画像を選択";
+
+/** 画像ピッカーから編集画面へ戻るボタンのラベル */
+export const TWO_PANEL_PICKER_BACK_LABEL = "戻る";
+
+/** 画像ピッカーに表示できる取り込み画像がないときのメッセージ */
+export const TWO_PANEL_PICKER_EMPTY_MESSAGE =
+  "取り込み画像がありません。左の画像ライブラリから写真を取り込んでください";
+
 // プロジェクト削除関連メッセージ
 /** プロジェクト削除ボタンのツールチップ */
 export const PROJECT_DELETE_TOOLTIP = "現在の指導箋を削除";

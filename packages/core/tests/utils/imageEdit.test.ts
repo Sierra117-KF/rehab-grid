@@ -141,6 +141,18 @@ describe("getCropRect", () => {
       { x: 0, y: 360, width: 600, height: 360 }
     );
   });
+
+  it("縦横比を指定するとその比率の枠を求める（横寄り・縦寄りの両方）", () => {
+    // 正方形（1.0 > 0.8）：高さ 1000 に対して幅 800 の枠を中央に置く
+    expect(
+      getCropRect(1000, 1000, { zoom: 1, centerX: 0.5, centerY: 0.5 }, 0.8)
+    ).toEqual({ x: 100, y: 0, width: 800, height: 1000 });
+
+    // 縦長（0.4 < 0.8）：幅 400 に対して高さ 500 の枠を中央に置く
+    expect(
+      getCropRect(400, 1000, { zoom: 1, centerX: 0.5, centerY: 0.5 }, 0.8)
+    ).toEqual({ x: 0, y: 250, width: 400, height: 500 });
+  });
 });
 
 describe("clampCrop", () => {
@@ -157,6 +169,16 @@ describe("clampCrop", () => {
     expect(clampCrop({ zoom: 1, centerX: 0.1, centerY: 0.9 }, 1200, 720)).toEqual(
       { zoom: 1, centerX: 0.5, centerY: 0.5 }
     );
+  });
+
+  it("縦横比を指定するとその枠の大きさに応じた範囲に中心を収める", () => {
+    // 1000x1000 に縦横比 0.8（幅 800、高さ 1000）：centerX は 0.4〜0.6、centerY は 0.5 固定
+    expect(
+      clampCrop({ zoom: 1, centerX: 0, centerY: 1 }, 1000, 1000, 0.8)
+    ).toEqual({ zoom: 1, centerX: 0.4, centerY: 0.5 });
+    expect(
+      clampCrop({ zoom: 1, centerX: 1, centerY: 0 }, 1000, 1000, 0.8)
+    ).toEqual({ zoom: 1, centerX: 0.6, centerY: 0.5 });
   });
 });
 
@@ -179,6 +201,18 @@ describe("panCrop", () => {
       centerX: 0.25,
       centerY: 0.75,
     });
+  });
+
+  it("縦横比を指定するとその枠の移動範囲内でドラッグ量を反映する", () => {
+    // 1000x1000 に縦横比 0.8・倍率 1：横のみ 0.4〜0.6 で動かせる
+    expect(
+      panCrop({ zoom: 1, centerX: 0.5, centerY: 0.5 }, 50, 0, 1000, 1000, 0.8)
+    ).toEqual({ zoom: 1, centerX: 0.45, centerY: 0.5 });
+
+    // 横は端（0.4）で止まり、縦は動かない（0.5 のまま）
+    expect(
+      panCrop({ zoom: 1, centerX: 0.5, centerY: 0.5 }, 500, 200, 1000, 1000, 0.8)
+    ).toEqual({ zoom: 1, centerX: 0.4, centerY: 0.5 });
   });
 });
 
