@@ -12,7 +12,8 @@ node_modules
 .pnpm-store
 
 # testing
-/coverage
+# カバレッジ出力（ルートの --project 実行はルート、各アプリの vitest 実行はそのアプリ配下に出る）
+coverage/
 # Vitest 5 の出力先（レポーター・添付ファイル・失敗時スクリーンショット）
 .vitest/
 
