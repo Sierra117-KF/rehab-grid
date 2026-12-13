@@ -3,6 +3,7 @@
 import {
   APPLY_PRECAUTIONS_ALL_AT_LIMIT_MESSAGE,
   APPLY_TO_ALL_NO_TARGET_MESSAGE,
+  buildItemUpdatesFromPreset,
   CREATE_CARDS_STALE_MESSAGE,
   createApplyToAllSuccessMessage,
   createCardsFromImagesMessage,
@@ -12,6 +13,9 @@ import {
   createNonImageFilesIgnoredMessage,
   DELETE_SUCCESS_MESSAGE,
   type Dosages,
+  getSampleExercisePreset,
+  isItemMatchingPreset,
+  isItemUnedited,
   MAX_ITEM_COUNT,
   UNDO_LABEL,
   UNDO_STALE_MESSAGE,
@@ -33,6 +37,11 @@ import {
   IMAGE_EDIT_LOAD_FAILED_MESSAGE,
   IMAGE_EDIT_STALE_MESSAGE,
   LIBRARY_SAVE_FAILED_MESSAGE,
+  SAMPLE_PRESET_ALREADY_APPLIED_MESSAGE,
+  SAMPLE_PRESET_APPLIED_MESSAGE,
+  SAMPLE_PRESET_APPLY_ACTION_LABEL,
+  SAMPLE_PRESET_APPLY_STALE_MESSAGE,
+  SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import { saveExerciseCard } from "@rehab-grid/core/lib/db";
 import { estimatePdfLayout } from "@rehab-grid/core/lib/pdf/layout";
@@ -152,6 +161,93 @@ function notifyCreateCardsResult(result: CreateCardsResult) {
 }
 
 /**
+ * 指定カードに、設定中のサンプル画像の標準運動名・説明・用量・注意点を反映する
+ *
+ * @remarks
+ * トーストのアクションボタンから数秒後に呼ばれることもあるため、
+ * `useEditorStore.getState()` から最新の状態を読み、カードが削除・別画像へ
+ * 変更されていないかを確認してから適用する。
+ * すでに標準内容と完全一致している場合は空振り履歴を積まずに案内のみ表示する。
+ *
+ * @param itemId - 反映先カードのID
+ * @param expectedImageId - 期待するサンプル画像ID（指定時は一致しない場合に適用を中止する）
+ */
+function applySamplePresetToItem(itemId: string, expectedImageId?: string) {
+  const { items, updateItem } = useEditorStore.getState();
+  const item = items.find((i) => i.id === itemId);
+  if (
+    item === undefined ||
+    (expectedImageId !== undefined && item.imageSource !== expectedImageId)
+  ) {
+    toast.info(SAMPLE_PRESET_APPLY_STALE_MESSAGE);
+    return;
+  }
+
+  const preset = getSampleExercisePreset(item.imageSource);
+  if (preset === undefined) return;
+
+  if (isItemMatchingPreset(item, preset)) {
+    toast.info(SAMPLE_PRESET_ALREADY_APPLIED_MESSAGE);
+    return;
+  }
+
+  updateItem(itemId, buildItemUpdatesFromPreset(preset));
+  showUndoableToast(SAMPLE_PRESET_APPLIED_MESSAGE);
+}
+
+/**
+ * 既存カードに画像を設定する（デスクトップのドロップ・モバイルの画像選択で共通）
+ *
+ * @remarks
+ * サンプル画像かつカードが未編集のときは、画像と標準の運動名・説明・用量・注意点を
+ * 1 件の履歴でまとめて反映する。すでに編集済みのカードでは既存テキストを上書きせず
+ * 画像だけ差し替え、任意で標準テキストを適用できるトーストを表示する。
+ *
+ * @param itemId - 対象カードのID
+ * @param imageId - 設定する画像のID
+ */
+function applyImageToItem(itemId: string, imageId: string) {
+  const { items, projectId, updateItem } = useEditorStore.getState();
+  const target = items.find((i) => i.id === itemId);
+  if (target === undefined) return;
+
+  const preset = getSampleExercisePreset(imageId);
+  if (preset === undefined) {
+    updateItem(itemId, { imageSource: imageId });
+    return;
+  }
+
+  if (isItemUnedited(target)) {
+    updateItem(itemId, {
+      imageSource: imageId,
+      ...buildItemUpdatesFromPreset(preset),
+    });
+    return;
+  }
+
+  // 同じサンプル画像の再適用では履歴もトーストも出さない
+  if (target.imageSource === imageId) return;
+
+  updateItem(itemId, { imageSource: imageId });
+
+  if (!isItemMatchingPreset(target, preset)) {
+    const capturedProjectId = projectId;
+    toast.success(SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE, {
+      action: {
+        label: SAMPLE_PRESET_APPLY_ACTION_LABEL,
+        onClick: () => {
+          if (useEditorStore.getState().projectId !== capturedProjectId) {
+            toast.info(SAMPLE_PRESET_APPLY_STALE_MESSAGE);
+            return;
+          }
+          applySamplePresetToItem(itemId, imageId);
+        },
+      },
+    });
+  }
+}
+
+/**
  * 自主トレーニング指導箋エディタページ
  *
  * 3カラム構成のエディタUI:
@@ -236,8 +332,15 @@ export function TrainingPage() {
    */
   const tryAddCard = useCallback(
     (imageId?: string) => {
-      // 画像付きの追加も 1 件の履歴になるよう、画像IDごと 1 回で追加する
-      const newItemId = addNewItem({ imageSource: imageId });
+      // 画像付きの追加も 1 件の履歴になるよう、画像ID・標準テキストごと 1 回で追加する
+      const preset =
+        imageId !== undefined ? getSampleExercisePreset(imageId) : undefined;
+      const presetFields =
+        preset !== undefined ? buildItemUpdatesFromPreset(preset) : undefined;
+      const newItemId = addNewItem({
+        imageSource: imageId,
+        ...presetFields,
+      });
       if (newItemId === null) {
         toast.info(createMaxItemCountReachedMessage(MAX_ITEM_COUNT));
       }
@@ -274,12 +377,9 @@ export function TrainingPage() {
   /**
    * 画像がカードにドロップされたときの処理
    */
-  const handleImageDrop = useCallback(
-    (itemId: string, imageId: string) => {
-      updateItem(itemId, { imageSource: imageId });
-    },
-    [updateItem]
-  );
+  const handleImageDrop = useCallback((itemId: string, imageId: string) => {
+    applyImageToItem(itemId, imageId);
+  }, []);
 
   /**
    * 画像付きで新規カードを追加（キャンバス空きエリアへのドロップ用）
@@ -562,11 +662,11 @@ export function TrainingPage() {
   const handleMobileImageSelect = useCallback(
     (imageId: string) => {
       if (mobileImageLibraryTargetItemId !== null) {
-        updateItem(mobileImageLibraryTargetItemId, { imageSource: imageId });
+        applyImageToItem(mobileImageLibraryTargetItemId, imageId);
       }
       setMobileImageLibraryOpen(false);
     },
-    [mobileImageLibraryTargetItemId, updateItem, setMobileImageLibraryOpen]
+    [mobileImageLibraryTargetItemId, setMobileImageLibraryOpen]
   );
 
   // DB の初期読み込みが終わるまでは描かない（既存の指導箋があるユーザーに、
