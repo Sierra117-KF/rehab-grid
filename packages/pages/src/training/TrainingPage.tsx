@@ -669,6 +669,13 @@ export function TrainingPage() {
     [mobileImageLibraryTargetItemId, setMobileImageLibraryOpen]
   );
 
+  /**
+   * 選択中カードにサンプル画像の標準テキスト・用量・注意点を読み込む
+   */
+  const handleApplySamplePreset = useCallback((itemId: string) => {
+    applySamplePresetToItem(itemId);
+  }, []);
+
   // DB の初期読み込みが終わるまでは描かない（既存の指導箋があるユーザーに、
   // 一瞬だけ入口とテンプレートの画像の読み込みがちらつくのを防ぐ）
   const emptyState = isLoaded ? (
@@ -748,6 +755,7 @@ export function TrainingPage() {
             canApplyToAll ? handleApplyPrecautionsToAll : undefined
           }
           onImageEdit={handleImageEditClick}
+          onApplySamplePreset={handleApplySamplePreset}
           isImageProcessing={isImageProcessing}
           dosageLabels={settings.dosageLabels}
         />
@@ -790,6 +798,7 @@ export function TrainingPage() {
             canApplyToAll ? handleApplyPrecautionsToAll : undefined
           }
           onImageEdit={handleImageEditClick}
+          onApplySamplePreset={handleApplySamplePreset}
           isImageProcessing={isImageProcessing}
           dosageLabels={settings.dosageLabels}
         />
