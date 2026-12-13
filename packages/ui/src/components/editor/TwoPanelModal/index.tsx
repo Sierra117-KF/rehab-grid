@@ -173,6 +173,8 @@ export function TwoPanelModal({
   const [pickerSide, setPickerSide] = useState<TwoPanelSide | null>(null);
   const [loadingSide, setLoadingSide] = useState<TwoPanelSide | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  // ポインターが乗っているコマ（カーソルの形を、空コマ・画像のあるコマ・余白で変えるため）
+  const [hoverSide, setHoverSide] = useState<TwoPanelSide | null>(null);
 
   // ドラッグ中に動かしているコマと直前のポインター位置（描画に関係しないので ref で持つ）
   const panOriginRef = useRef<{
@@ -267,11 +269,16 @@ export function TwoPanelModal({
   };
 
   /**
-   * プレビュー上でポインターを動かしたとき：該当コマの画像位置を動かす
+   * プレビュー上でポインターを動かしたとき：
+   * ドラッグ中なら該当コマの画像位置を動かし、そうでなければポインターが乗っているコマを記録する
    */
   const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const origin = panOriginRef.current;
-    if (origin === null) return;
+    if (origin === null) {
+      const view = getViewPosition(event);
+      setHoverSide(hitTestTwoPanel(view.x, view.y));
+      return;
+    }
 
     const canvasRect = event.currentTarget.getBoundingClientRect();
     if (canvasRect.width === 0) return;
@@ -368,14 +375,17 @@ export function TwoPanelModal({
                   aria-label="2分割のプレビュー"
                   className={cn(
                     "max-h-[55dvh] max-w-full touch-none select-none shadow-sm",
-                    hasAnySlot
-                      ? "cursor-grab active:cursor-grabbing"
-                      : "cursor-pointer"
+                    hoverSide === null
+                      ? "cursor-default"
+                      : slots[hoverSide] === null
+                        ? "cursor-pointer"
+                        : "cursor-grab active:cursor-grabbing"
                   )}
                   onPointerDown={handlePointerDown}
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerEnd}
                   onPointerCancel={handlePointerEnd}
+                  onPointerLeave={() => setHoverSide(null)}
                 />
               </div>
 

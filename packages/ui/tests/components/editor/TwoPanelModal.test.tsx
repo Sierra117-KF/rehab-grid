@@ -352,6 +352,27 @@ describe("TwoPanelModal", () => {
     expect(screen.getByText(TWO_PANEL_PICKER_TITLE_RIGHT)).toBeInTheDocument();
   });
 
+  it("カーソルの形がポインターの乗っているコマに合わせて変わる", () => {
+    setupModal();
+    const preview = mockPreviewRect();
+
+    // 画像のある左コマ
+    fireEvent.pointerMove(preview, { clientX: 150, clientY: 180 });
+    expect(preview).toHaveClass("cursor-grab");
+
+    // 空の右コマ
+    fireEvent.pointerMove(preview, { clientX: 450, clientY: 180 });
+    expect(preview).toHaveClass("cursor-pointer");
+
+    // 中央の隙間（論理座標 x=600）
+    fireEvent.pointerMove(preview, { clientX: 300, clientY: 180 });
+    expect(preview).toHaveClass("cursor-default");
+
+    fireEvent.pointerMove(preview, { clientX: 150, clientY: 180 });
+    fireEvent.pointerLeave(preview);
+    expect(preview).toHaveClass("cursor-default");
+  });
+
   it("入替で左右の内容が入れ替わる", async () => {
     const user = userEvent.setup();
     const leftSource = createImageSource("開始");
