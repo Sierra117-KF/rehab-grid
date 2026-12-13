@@ -11,4 +11,5 @@ export type { DesignSettingsSection, ModalState } from "./modal";
 export type * from "./pdf";
 export type * from "./pptx";
 export type * from "./project";
+export type * from "./samplePreset";
 export type * from "./template";

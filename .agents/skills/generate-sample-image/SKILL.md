@@ -112,14 +112,26 @@ node .agents/skills/generate-sample-image/scripts/convert-to-sample-webp.mjs "<�
   - `order`: 各カテゴリの連番 2 桁（例: `21`, `13`, `11`）
   - `slug`: 英小文字とハイフン（例: `knee-extension`, `single-leg-stance`）
 
-### Step 2: マニフェスト登録
-`packages/core/src/lib/constants/sampleImages.ts` の `SAMPLE_IMAGES` 配列（該当カテゴリ末尾）にエントリを追加する。
+### Step 2: マニフェスト・標準プリセット登録
+1. `packages/core/src/lib/constants/sampleImages.ts` の `SAMPLE_IMAGES` 配列（該当カテゴリ末尾）にエントリを追加する。
 
 ```ts
 {
   id: "sample_{position}_{order}",
   fileName: "{position}_{order}_{日本語表示名}",
   path: "/images/samples/{position}_{order}_{slug}.webp",
+},
+```
+
+2. `packages/core/src/lib/constants/samplePresets.ts` の `SAMPLE_EXERCISE_PRESETS` 配列にも、**`SAMPLE_IMAGES` と同じ位置**（並び順を完全一致させること）へ標準運動プリセットを追加する。
+
+```ts
+{
+  imageId: "sample_{position}_{order}",
+  title: "運動名（14文字以内）",
+  description: "患者向けの平易な手順説明（25〜50文字の敬体）",
+  dosages: { reps: "10", sets: "2", frequency: "1日2回" }, // 秒数保持系は "20秒" のように単位付き
+  precautions: ["注意点1（22文字以内）", "注意点2（22文字以内）"], // 2〜3件
 },
 ```
 
@@ -130,7 +142,7 @@ node scripts/generate-sample-thumbnails.mjs
 
 ### Step 4: 検証テスト実行
 ```bash
-pnpm --filter @rehab-grid/core test -- sampleImages
+pnpm test --project=core sampleImages samplePresets
 pnpm --filter @rehab-grid/core type-check
 pnpm lint
 ```

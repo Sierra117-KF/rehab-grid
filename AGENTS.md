@@ -38,7 +38,7 @@ pnpm test               # 全テスト（jsdom: core/ui/desktop、browser: web�
 pnpm type-check:test    # テストファイルを触ったときに追加で実行
 ```
 
-パッケージ単位は `pnpm --filter @rehab-grid/core test` のように指定する。コードを変更したら、関係するパッケージの `type-check` と `lint` は通してから完了とする。
+テストのパッケージ単位は `pnpm test --project=core`（`ui` / `web-browser` / `desktop`）のように指定し、末尾にファイル名を足すと絞り込める（例: `pnpm test --project=core useEditorStore`）。core / ui には `test` スクリプトがなく、`pnpm --filter … test` はテストを 1 件も実行しないまま成功扱いで終わるので使わない。`type-check` / `lint` は `pnpm --filter @rehab-grid/core type-check` のように指定する。コードを変更したら、関係するパッケージの `type-check` と `lint` は通してから完了とする。
 
 ## 規約
 

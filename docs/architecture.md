@@ -94,6 +94,7 @@ base-uri 'self';
 
 - 公式テンプレートは事前に Playwright で実際のキャンバスを撮影した仕上がりサムネイル（`packages/assets/templates/*/preview.webp`、生成は `scripts/generate-template-previews.mjs`）を `TemplatePreviewImage` で表示する（読み込み失敗時はアイコンへフォールバック）。マイテンプレートは先頭 4 枚の画像を 2×2 で並べた `UserTemplateThumbnail` を表示する
 - テンプレート選択モーダルの開閉状態は `useModalStore` で管理し、適用処理は `applyTemplate` に共通化している
+- サンプル画像を配置すると、`SAMPLE_EXERCISE_PRESETS`（全 82 枚）から標準の運動名・説明・用量・注意点を自動入力する。空きキャンバスへのドロップや未編集カード（前のサンプル画像の標準テキストのままのカードを含む。デスクトップ D&D・モバイル選択）では 1 件の履歴で自動反映し、編集済みカードでは既存テキストを保護して画像のみ差し替え、トーストのアクションボタンから任意で適用できる（stale ガード付き）。`PropertyPanel` の画像セクションからも「標準の運動名・説明を読み込む」ボタンでいつでも再読み込みでき、「元に戻す」付きトーストで復元できる
 
 ### 保存・復元
 

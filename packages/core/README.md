@@ -99,7 +99,7 @@ packages/core/
 │   │   └── usePreventFileDropNavigation.ts
 │   ├── lib/
 │   │   ├── changelog/      # 更新履歴エントリ
-│   │   ├── constants/      # 定数定義（14モジュール）
+│   │   ├── constants/      # 定数定義（15モジュール）
 │   │   ├── db/             # IndexedDB（Dexie）
 │   │   ├── pdf/            # PDF ドキュメント要素の組み立て（layout/metrics はメインスレッド共用）
 │   │   ├── pptx/           # PowerPoint（.pptx）スライドの組み立て（pptxgenjs は動的 import）
@@ -109,8 +109,8 @@ packages/core/
 │   │   ├── platform.ts     # プラットフォーム検出
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
-│   ├── types/              # 型定義（10モジュール）
-│   ├── utils/              # ユーティリティ関数（18モジュール）
+│   ├── types/              # 型定義（11モジュール）
+│   ├── utils/              # ユーティリティ関数（19モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -244,7 +244,7 @@ const {
   future, // Redo で進める状態
 
   // アクション（変更系は履歴に記録される）
-  addNewItem, // addNewItem({ title?, imageSource? })
+  addNewItem, // addNewItem({ title?, imageSource?, description?, dosages?, precautions? }) 1 件の履歴で追加し選択（上限時は null）
   addNewItemsWithImages, // 画像 ID 配列からカードをまとめて末尾に追加（1 件の履歴。{ addedCount, skippedCount } を返す）
   addItem, // 保存したカード（マイ運動）の ID を振り直して末尾に追加し選択（上限時は null）
   updateItem, // updateItem(id, updates, { mergeKey? }) 同じキーの連続入力は 1 件にまとまる
@@ -332,6 +332,7 @@ const safeText = sanitizeText(userInput);
 | `pptx.ts` | `PPTX_FONT_FAMILY`（游ゴシック）, `PPTX_LANG`, `PPTX_SLIDE_SIZE_A4_LANDSCAPE`, `PPTX_RIGHT_COLUMN_SCALES`, `PPTX_MIME_TYPE` |
 | `precautions.ts` | `PRECAUTION_SNIPPETS`, `PRECAUTION_SNIPPET_CATEGORIES` |
 | `sampleImages.ts` | `SAMPLE_IMAGES`, `getSampleImagePath()`, `getSampleThumbnailPath()`（一覧用サムネイル）, `isSampleImage()` |
+| `samplePresets.ts` | `SAMPLE_EXERCISE_PRESETS`, `getSampleExercisePreset()`（全 82 枚の標準運動名・説明・用量・注意点） |
 | `shared.ts` | `LAYOUT_COLUMNS`, `FONT_SIZES`, `LABELS`, `TEXT_LIMITS` |
 | `template.ts` | テンプレート読み込みパス・UI ラベル |
 
@@ -401,6 +402,7 @@ type TemplateMetadata = {
 | `pdf.ts` | `calculatePdfCardWidth()`, `truncateToLines()`, `preparePdfGenerationData()` | PDF レイアウト計算・生成データ準備 |
 | `pptx.ts` | `preparePptxGenerationData()`, `generatePptxFilename()` | PowerPoint 生成データ準備（画像を JPEG/PNG と寸法に変換）・ファイル名 |
 | `project.ts` | `applyImportResult()` | インポート／テンプレート結果を指定 ID で IndexedDB に保存（ストアへの反映は `openImportResult`） |
+| `samplePreset.ts` | `isItemUnedited()`, `isItemMatchingPreset()`, `buildItemUpdatesFromPreset()` | サンプル運動プリセットの未編集判定・一致判定・更新オブジェクト生成 |
 | `search.ts` | `normalizeSearchText()`, `matchesSearchQuery()` | 表記揺れを吸収したキーワード検索 |
 | `storage.ts` | `requestPersistentStorage()`, `readLocalStorage()`, `writeLocalStorage()` | ストレージ永続化の要求・例外を出さない localStorage 読み書き |
 | `template.ts` | `loadTemplate()` | テンプレート読み込み |
@@ -481,6 +483,7 @@ import type {
   ChangelogEntry,
   ModalState,
   NavLink,
+  SampleExercisePreset,
   TemplateMetadata,
 } from "@rehab-grid/core/types";
 ```
@@ -668,7 +671,8 @@ tests/
 │   ├── changelog/
 │   │   └── index.test.ts
 │   ├── constants/
-│   │   └── sampleImages.test.ts
+│   │   ├── sampleImages.test.ts
+│   │   └── samplePresets.test.ts
 │   ├── db/
 │   │   └── index.test.ts
 │   ├── pdf/
@@ -705,6 +709,7 @@ tests/
 │   ├── pdf.test.ts
 │   ├── pptx.test.ts
 │   ├── project.test.ts
+│   ├── samplePreset.test.ts
 │   ├── search.test.ts
 │   ├── storage.test.ts
 │   └── template.test.ts
@@ -715,14 +720,14 @@ tests/
 ### テスト実行
 
 ```bash
-# このパッケージのテストのみ
-pnpm --filter @rehab-grid/core test
+# このパッケージのテストのみ（ルートから実行。末尾にファイル名を足すと絞り込める）
+pnpm test --project=core
 
 # ウォッチモード
-pnpm --filter @rehab-grid/core test:watch
+pnpm test:watch --project=core
 
 # カバレッジ
-pnpm --filter @rehab-grid/core test:coverage
+pnpm test --project=core --coverage
 ```
 
 ---

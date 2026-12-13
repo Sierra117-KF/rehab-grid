@@ -283,8 +283,8 @@ pnpm test:browser       # Browser tests only (web / Playwright)
 pnpm test:watch         # Watch mode
 pnpm test:coverage      # Coverage report
 
-# Target a single package
-pnpm --filter @rehab-grid/core test
+# Target a single project (core / ui / web-browser / desktop; append a file name to narrow it down)
+pnpm test --project=core
 ```
 
 <details>

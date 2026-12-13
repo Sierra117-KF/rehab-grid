@@ -410,9 +410,9 @@ import { TrainingPage } from "@rehab-grid/pages/training";
 # 全テスト実行
 pnpm test
 
-# パッケージ別
-pnpm --filter @rehab-grid/core test
-pnpm --filter @rehab-grid/ui test
+# パッケージ別（core / ui には test スクリプトがないため、ルートの Vitest プロジェクト指定で実行する）
+pnpm test --project=core
+pnpm test --project=ui
 
 # jsdom環境のみ
 pnpm test:jsdom

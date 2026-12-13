@@ -1246,3 +1246,29 @@ export function createBackupRestoreSuccessMessage(
 
   return `${actionLabel}${detail}${skippedNote}`;
 }
+
+// サンプル運動プリセット関連メッセージ
+/** プロパティパネルの標準テキスト読み込みボタンのラベル */
+export const SAMPLE_PRESET_APPLY_BUTTON_LABEL = "標準の運動名・説明を読み込む";
+
+/** プロパティパネルの標準テキスト読み込みボタンのツールチップ */
+export const SAMPLE_PRESET_APPLY_TOOLTIP =
+  "このサンプル画像の標準的な運動名・説明・回数・注意点をカードに反映します";
+
+/** 編集済みカードの画像をサンプルに差し替えたときのトーストメッセージ */
+export const SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE = "画像を差し替えました";
+
+/** 編集済みカード差し替えトースト内のアクションボタンラベル */
+export const SAMPLE_PRESET_APPLY_ACTION_LABEL = "標準テキストを適用";
+
+/** 標準テキストをカードに反映したときの完了メッセージ */
+export const SAMPLE_PRESET_APPLIED_MESSAGE =
+  "標準の運動名・説明を読み込みました";
+
+/** カードの内容がすでに標準テキストと同じときの案内メッセージ */
+export const SAMPLE_PRESET_ALREADY_APPLIED_MESSAGE =
+  "すでに標準の運動名・説明と同じ内容です";
+
+/** トーストの「標準テキストを適用」を押したが、カードが削除・画像変更されていたときの案内 */
+export const SAMPLE_PRESET_APPLY_STALE_MESSAGE =
+  "カードの状態が変わったため適用できませんでした";

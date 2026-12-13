@@ -14,5 +14,6 @@ export * from "./pdf";
 export * from "./pptx";
 export * from "./precautions";
 export * from "./sampleImages";
+export * from "./samplePresets";
 export * from "./shared";
 export * from "./template";

@@ -8,6 +8,9 @@ import {
   EXERCISE_CARD_SAVE_LABEL,
   IMAGE_EDIT_LABEL,
   MAX_PRECAUTIONS_COUNT,
+  SAMPLE_IMAGES,
+  SAMPLE_PRESET_APPLY_BUTTON_LABEL,
+  SAMPLE_PRESET_APPLY_TOOLTIP,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import { type EditorItem } from "@rehab-grid/core/types";
@@ -695,6 +698,80 @@ describe("PropertyPanel", () => {
 
       expect(
         screen.queryByRole("button", { name: IMAGE_EDIT_LABEL })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("標準の運動名・説明を読み込む", () => {
+    const sampleImageId = SAMPLE_IMAGES[0]!.id;
+    const getApplyPresetButton = () =>
+      screen.getByRole("button", { name: SAMPLE_PRESET_APPLY_BUTTON_LABEL });
+
+    it("サンプル画像が設定されていてコールバックがあるときボタンが表示され、クリックでカードIDが渡される", async () => {
+      const user = userEvent.setup();
+      const onApplySamplePreset = vi.fn();
+      setupPropertyPanel({
+        selectedItem: createTestItem({
+          id: "sample-card-1",
+          imageSource: sampleImageId,
+        }),
+        onImageEdit: vi.fn(),
+        onApplySamplePreset,
+      });
+
+      const button = getApplyPresetButton();
+      expect(button).toHaveAttribute("title", SAMPLE_PRESET_APPLY_TOOLTIP);
+
+      await user.click(button);
+
+      expect(onApplySamplePreset).toHaveBeenCalledWith("sample-card-1");
+    });
+
+    it("onImageEdit を渡さず onApplySamplePreset だけ渡したときも画像セクションとボタンが表示される", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({ imageSource: sampleImageId }),
+        onApplySamplePreset: vi.fn(),
+      });
+
+      expect(screen.getByText("画像")).toBeInTheDocument();
+      expect(getApplyPresetButton()).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: IMAGE_EDIT_LABEL })
+      ).not.toBeInTheDocument();
+    });
+
+    it("取り込み画像のときはボタンを表示しない", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({ imageSource: "img-1" }),
+        onImageEdit: vi.fn(),
+        onApplySamplePreset: vi.fn(),
+      });
+
+      expect(
+        screen.queryByRole("button", { name: SAMPLE_PRESET_APPLY_BUTTON_LABEL })
+      ).not.toBeInTheDocument();
+    });
+
+    it("画像がないカードではボタンを表示しない", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({ imageSource: "" }),
+        onImageEdit: vi.fn(),
+        onApplySamplePreset: vi.fn(),
+      });
+
+      expect(
+        screen.queryByRole("button", { name: SAMPLE_PRESET_APPLY_BUTTON_LABEL })
+      ).not.toBeInTheDocument();
+    });
+
+    it("コールバックが未指定のときはボタンを表示しない", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({ imageSource: sampleImageId }),
+        onImageEdit: vi.fn(),
+      });
+
+      expect(
+        screen.queryByRole("button", { name: SAMPLE_PRESET_APPLY_BUTTON_LABEL })
       ).not.toBeInTheDocument();
     });
   });

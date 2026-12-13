@@ -1,0 +1,120 @@
+/**
+ * サンプル運動プリセット関連の純粋関数ユーティリティ
+ *
+ * 未編集カードの判定、プリセット内容との一致判定、
+ * カード更新オブジェクトの構築を行う
+ */
+
+import { DEFAULT_ITEM_TITLE } from "@rehab-grid/core/lib/constants";
+import {
+  type EditorItem,
+  type SampleExercisePreset,
+} from "@rehab-grid/core/types";
+import { nanoid } from "nanoid";
+
+/** プリセットの判定・反映対象となるカードのフィールド群 */
+type PresetTargetItem = Pick<
+  EditorItem,
+  "title" | "description" | "dosages" | "precautions"
+>;
+
+/**
+ * カードが未編集（テキスト・用量・注意点のいずれも入力されていない）かどうかを判定する
+ *
+ * @remarks
+ * タイトルが空白または既定値（`DEFAULT_ITEM_TITLE`）であり、説明・用量・注意点の
+ * いずれにも非空白の入力がない場合のみ `true` を返す。
+ *
+ * @param item - 判定対象のカード（必要フィールドのみ）
+ * @returns 未編集なら `true`
+ */
+export function isItemUnedited(item: PresetTargetItem): boolean {
+  const trimmedTitle = item.title.trim();
+  const isTitleUnedited =
+    trimmedTitle === "" || trimmedTitle === DEFAULT_ITEM_TITLE;
+  if (!isTitleUnedited) {
+    return false;
+  }
+
+  if (item.description.trim() !== "") {
+    return false;
+  }
+
+  const hasDosages =
+    item.dosages !== undefined &&
+    (item.dosages.reps.trim() !== "" ||
+      item.dosages.sets.trim() !== "" ||
+      item.dosages.frequency.trim() !== "");
+  if (hasDosages) {
+    return false;
+  }
+
+  if (
+    item.precautions?.some((precaution) => precaution.value.trim() !== "")
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * カードの内容が指定プリセットと値ベースで完全一致するかを判定する
+ *
+ * @remarks
+ * 注意点の ID は比較せず、文言（`value`）の並びと内容のみで一致を判定する。
+ * 適用前にこの関数で確認することで、同一内容の再適用による空振り Undo 履歴を防ぐ。
+ *
+ * @param item - 比較対象のカード（必要フィールドのみ）
+ * @param preset - 比較対象のサンプル運動プリセット
+ * @returns すべてのフィールド値が完全一致すれば `true`
+ */
+export function isItemMatchingPreset(
+  item: PresetTargetItem,
+  preset: SampleExercisePreset
+): boolean {
+  if (item.title !== preset.title || item.description !== preset.description) {
+    return false;
+  }
+
+  if (
+    item.dosages?.reps !== preset.dosages.reps ||
+    item.dosages.sets !== preset.dosages.sets ||
+    item.dosages.frequency !== preset.dosages.frequency
+  ) {
+    return false;
+  }
+
+  const itemPrecautions = item.precautions ?? [];
+  if (itemPrecautions.length !== preset.precautions.length) {
+    return false;
+  }
+
+  return itemPrecautions.every(
+    (precaution, index) => precaution.value === preset.precautions[index]
+  );
+}
+
+/**
+ * サンプル運動プリセットからカード更新用のフィールドオブジェクトを構築する
+ *
+ * @remarks
+ * プリセット定数との参照共有を防ぐため `dosages` は新しいオブジェクトへコピーし、
+ * `precautions` は呼び出しごとに `nanoid()` で一意な ID を採番する。
+ *
+ * @param preset - 反映元のサンプル運動プリセット
+ * @returns カードの作成・更新にそのまま渡せるフィールド一式
+ */
+export function buildItemUpdatesFromPreset(
+  preset: SampleExercisePreset
+): Required<PresetTargetItem> {
+  return {
+    title: preset.title,
+    description: preset.description,
+    dosages: { ...preset.dosages },
+    precautions: preset.precautions.map((value) => ({
+      id: nanoid(),
+      value,
+    })),
+  };
+}

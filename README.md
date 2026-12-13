@@ -283,8 +283,8 @@ pnpm test:browser       # ブラウザ環境のみ（web / Playwright）
 pnpm test:watch         # ウォッチモード
 pnpm test:coverage      # カバレッジ計測
 
-# パッケージ指定の例
-pnpm --filter @rehab-grid/core test
+# パッケージ指定の例（core / ui / web-browser / desktop。末尾にファイル名を足すと絞り込める）
+pnpm test --project=core
 ```
 
 <details>
