@@ -20,14 +20,24 @@ import {
   CANVAS_DROP_FILES_TO_LIBRARY,
   createCardsFromImagesMessage,
   createCardsSkippedAtLimitMessage,
+  DEFAULT_ITEM_TITLE,
   DUPLICATE_TOOLTIP,
+  getSampleExercisePreset,
   IMAGE_DRAG_TYPE,
   INLINE_EDIT_TITLE_LABEL,
   MAX_ITEM_COUNT,
   SAMPLE_IMAGES,
+  SAMPLE_PRESET_ALREADY_APPLIED_MESSAGE,
+  SAMPLE_PRESET_APPLIED_MESSAGE,
+  SAMPLE_PRESET_APPLY_ACTION_LABEL,
+  SAMPLE_PRESET_APPLY_BUTTON_LABEL,
+  SAMPLE_PRESET_APPLY_STALE_MESSAGE,
+  SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE,
+  UNDO_LABEL,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
+import { toast } from "sonner";
 import {
   afterEach,
   beforeEach,
@@ -199,7 +209,7 @@ vi.mock("@/components/editor/ImageLibraryPanel", async () => {
           },
           "カードを追加"
         ),
-        // ドラッグ可能なサムネイルボタン（最初のサンプル画像のみ）
+        // ドラッグ可能なサムネイルボタン（最初のサンプル画像）
         React.createElement(
           "button",
           {
@@ -211,6 +221,19 @@ vi.mock("@/components/editor/ImageLibraryPanel", async () => {
             ["data-image-id"]: sampleImageId,
           },
           "サンプル画像"
+        ),
+        // ドラッグ可能なサムネイルボタン（取り込み画像：プリセットなし）
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            draggable: true,
+            onDragStart: (e: React.DragEvent<HTMLButtonElement>) =>
+              handleDragStart(e, "imported-img-1"),
+            ["data-testid"]: "draggable-imported-thumbnail",
+            ["data-image-id"]: "imported-img-1",
+          },
+          "取り込み画像"
         )
       );
     },
@@ -224,6 +247,18 @@ vi.mock("@/components/editor/ImageLibraryPanel", async () => {
  */
 async function renderPage() {
   await render(<TrainingEditorPage />);
+}
+
+/**
+ * トースト表示用の Toaster（本番はルートレイアウトに置かれる）と一緒に描画する
+ */
+async function renderPageWithToaster() {
+  await render(
+    <>
+      <TrainingEditorPage />
+      <Toaster />
+    </>
+  );
 }
 
 /**
@@ -308,6 +343,8 @@ describe("D&D機能", () => {
   });
 
   afterEach(() => {
+    // テスト間でトーストが残らないようにクリア
+    toast.dismiss();
     // ストアをリセット
     useEditorStore.setState(getInitialEditorState());
 
@@ -451,16 +488,316 @@ describe("D&D機能", () => {
     });
   });
 
-  describe("OS からキャンバスへの写真のドロップ", () => {
-    /** トースト表示用の Toaster（本番はルートレイアウトに置かれる）と一緒に描画する */
-    async function renderPageWithToaster() {
-      await render(
-        <>
-          <TrainingEditorPage />
-          <Toaster />
-        </>
-      );
+  describe("サンプル画像の標準テキスト自動入力", () => {
+    const sampleImageId = SAMPLE_IMAGES[0]?.id ?? "";
+
+    function getRequiredPreset() {
+      const preset = getSampleExercisePreset(sampleImageId);
+      if (preset === undefined) {
+        throw new Error(`プリセットが見つかりません: ${sampleImageId}`);
+      }
+      return preset;
     }
+
+    it("空きキャンバスへサンプル画像をドロップすると標準テキスト・用量・注意点が自動入力され Ctrl+Z 1回で取り消せる", async () => {
+      const preset = getRequiredPreset();
+      await renderPage();
+
+      simulateDragAndDrop(
+        getDraggableThumbnail().element(),
+        getCanvas().element(),
+        IMAGE_DRAG_TYPE,
+        sampleImageId
+      );
+
+      await expect
+        .poll(() => useEditorStore.getState().items.length)
+        .toBe(1);
+
+      const createdItem = useEditorStore.getState().items[0];
+      expect(createdItem?.imageSource).toBe(sampleImageId);
+      expect(createdItem?.title).toBe(preset.title);
+      expect(createdItem?.description).toBe(preset.description);
+      expect(createdItem?.dosages).toEqual(preset.dosages);
+      expect(createdItem?.precautions?.map((p) => p.value)).toEqual(
+        preset.precautions
+      );
+      expect(useEditorStore.getState().past).toHaveLength(1);
+
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect
+        .poll(() => useEditorStore.getState().items.length)
+        .toBe(0);
+    });
+
+    it("未編集カードへサンプル画像をドロップすると画像と標準内容が一括反映され Ctrl+Z 1回で未編集状態へ戻る", async () => {
+      const preset = getRequiredPreset();
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            title: DEFAULT_ITEM_TITLE,
+            description: "",
+          }),
+        ],
+      });
+      await renderPage();
+
+      simulateDragAndDrop(
+        getDraggableThumbnail().element(),
+        page.getByTestId("card-item-1").element(),
+        IMAGE_DRAG_TYPE,
+        sampleImageId
+      );
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe(sampleImageId);
+
+      const updatedItem = useEditorStore.getState().items[0];
+      expect(updatedItem?.title).toBe(preset.title);
+      expect(updatedItem?.description).toBe(preset.description);
+      expect(updatedItem?.dosages).toEqual(preset.dosages);
+      expect(updatedItem?.precautions?.map((p) => p.value)).toEqual(
+        preset.precautions
+      );
+      expect(useEditorStore.getState().past).toHaveLength(1);
+
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe("");
+
+      const revertedItem = useEditorStore.getState().items[0];
+      expect(revertedItem?.title).toBe(DEFAULT_ITEM_TITLE);
+      expect(revertedItem?.description).toBe("");
+      expect(revertedItem?.dosages).toBeUndefined();
+      expect(revertedItem?.precautions).toBeUndefined();
+    });
+
+    it("編集済みカードへサンプル画像をドロップすると既存テキストを保持しトーストから任意適用・元に戻すができる", async () => {
+      const preset = getRequiredPreset();
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            title: "独自の運動",
+            description: "独自手順",
+          }),
+        ],
+      });
+      await renderPageWithToaster();
+
+      simulateDragAndDrop(
+        getDraggableThumbnail().element(),
+        page.getByTestId("card-item-1").element(),
+        IMAGE_DRAG_TYPE,
+        sampleImageId
+      );
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe(sampleImageId);
+      expect(useEditorStore.getState().items[0]?.title).toBe("独自の運動");
+      expect(useEditorStore.getState().items[0]?.description).toBe("独自手順");
+
+      await expect
+        .element(page.getByText(SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE))
+        .toBeInTheDocument();
+      const applyActionButton = page.getByRole("button", {
+        name: SAMPLE_PRESET_APPLY_ACTION_LABEL,
+      });
+      await expect.element(applyActionButton).toBeInTheDocument();
+
+      await userEvent.click(applyActionButton);
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.title)
+        .toBe(preset.title);
+      const appliedItem = useEditorStore.getState().items[0];
+      expect(appliedItem?.description).toBe(preset.description);
+      expect(appliedItem?.dosages).toEqual(preset.dosages);
+      expect(appliedItem?.precautions?.map((p) => p.value)).toEqual(
+        preset.precautions
+      );
+
+      await expect
+        .element(page.getByText(SAMPLE_PRESET_APPLIED_MESSAGE))
+        .toBeInTheDocument();
+      await userEvent.click(page.getByRole("button", { name: UNDO_LABEL }));
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.title)
+        .toBe("独自の運動");
+      const undoneItem = useEditorStore.getState().items[0];
+      expect(undoneItem?.description).toBe("独自手順");
+      expect(undoneItem?.imageSource).toBe(sampleImageId);
+    });
+
+    it("PropertyPanel のボタンから標準テキストを読み込み・元に戻すでき、一致済みでの再押下では履歴を増やさない", async () => {
+      const preset = getRequiredPreset();
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            imageSource: sampleImageId,
+            title: "独自の運動",
+            description: "独自手順",
+          }),
+        ],
+        selectedItemId: "item-1",
+      });
+      await renderPageWithToaster();
+
+      const applyButton = page.getByRole("button", {
+        name: SAMPLE_PRESET_APPLY_BUTTON_LABEL,
+      });
+      await expect.element(applyButton).toBeInTheDocument();
+
+      await userEvent.click(applyButton);
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.title)
+        .toBe(preset.title);
+      expect(useEditorStore.getState().items[0]?.description).toBe(
+        preset.description
+      );
+      expect(useEditorStore.getState().items[0]?.dosages).toEqual(
+        preset.dosages
+      );
+      expect(
+        useEditorStore.getState().items[0]?.precautions?.map((p) => p.value)
+      ).toEqual(preset.precautions);
+
+      await expect
+        .element(page.getByText(SAMPLE_PRESET_APPLIED_MESSAGE))
+        .toBeInTheDocument();
+      await userEvent.click(page.getByRole("button", { name: UNDO_LABEL }));
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.title)
+        .toBe("独自の運動");
+      expect(useEditorStore.getState().items[0]?.description).toBe("独自手順");
+
+      // 再度読み込み、すでに標準内容と一致している状態でもう一度押す
+      await userEvent.click(applyButton);
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.title)
+        .toBe(preset.title);
+      const pastCountAfterApply = useEditorStore.getState().past.length;
+
+      await userEvent.click(applyButton);
+
+      await expect
+        .element(page.getByText(SAMPLE_PRESET_ALREADY_APPLIED_MESSAGE))
+        .toBeInTheDocument();
+      expect(useEditorStore.getState().past).toHaveLength(pastCountAfterApply);
+    });
+
+    it("取り込み画像 ID をドロップしても標準テキストは自動入力されない", async () => {
+      await renderPage();
+
+      // 空きキャンバスへ取り込み画像をドロップ
+      simulateDragAndDrop(
+        page.getByTestId("draggable-imported-thumbnail").element(),
+        getCanvas().element(),
+        IMAGE_DRAG_TYPE,
+        "imported-img-1"
+      );
+
+      await expect
+        .poll(() => useEditorStore.getState().items.length)
+        .toBe(1);
+      const createdItem = useEditorStore.getState().items[0];
+      expect(createdItem?.imageSource).toBe("imported-img-1");
+      expect(createdItem?.title).toBe(DEFAULT_ITEM_TITLE);
+      expect(createdItem?.description).toBe("");
+      expect(createdItem?.dosages).toBeUndefined();
+      expect(createdItem?.precautions).toBeUndefined();
+
+      // 未編集カードへ取り込み画像をドロップ
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-unedited",
+            title: DEFAULT_ITEM_TITLE,
+            description: "",
+          }),
+        ],
+      });
+
+      const uneditedCard = page.getByTestId("card-item-unedited");
+      await expect.element(uneditedCard).toBeInTheDocument();
+
+      simulateDragAndDrop(
+        page.getByTestId("draggable-imported-thumbnail").element(),
+        uneditedCard.element(),
+        IMAGE_DRAG_TYPE,
+        "imported-img-1"
+      );
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe("imported-img-1");
+      const updatedItem = useEditorStore.getState().items[0];
+      expect(updatedItem?.title).toBe(DEFAULT_ITEM_TITLE);
+      expect(updatedItem?.description).toBe("");
+      expect(updatedItem?.dosages).toBeUndefined();
+      expect(updatedItem?.precautions).toBeUndefined();
+    });
+
+    it("編集済みカード差し替え後に Ctrl+Z で画像を戻してからトーストの適用を押すと stale 案内を出しカードを書き換えない", async () => {
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            title: "独自の運動",
+            description: "独自手順",
+          }),
+        ],
+      });
+      await renderPageWithToaster();
+
+      simulateDragAndDrop(
+        getDraggableThumbnail().element(),
+        page.getByTestId("card-item-1").element(),
+        IMAGE_DRAG_TYPE,
+        sampleImageId
+      );
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe(sampleImageId);
+      const applyActionButton = page.getByRole("button", {
+        name: SAMPLE_PRESET_APPLY_ACTION_LABEL,
+      });
+      await expect.element(applyActionButton).toBeInTheDocument();
+
+      // 画像差し替えを Ctrl+Z で戻す
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe("");
+
+      // 残っているトーストの「標準テキストを適用」をクリック
+      await userEvent.click(applyActionButton);
+
+      await expect
+        .element(page.getByText(SAMPLE_PRESET_APPLY_STALE_MESSAGE))
+        .toBeInTheDocument();
+      const item = useEditorStore.getState().items[0];
+      expect(item?.imageSource).toBe("");
+      expect(item?.title).toBe("独自の運動");
+      expect(item?.description).toBe("独自手順");
+    });
+  });
+
+  describe("OS からキャンバスへの写真のドロップ", () => {
 
     it("空のキャンバスに写真を落とすと 1 枚につき 1 枚のカードができる", async () => {
       await renderPageWithToaster();

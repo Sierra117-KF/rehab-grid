@@ -6,13 +6,21 @@
  */
 import {
   BUTTON_ADD_CARD,
+  DEFAULT_ITEM_TITLE,
   EMPTY_STATE_PASTE_HINT,
   EMPTY_STATE_PHOTO_CAMERA_LABEL,
   EMPTY_STATE_PHOTO_SELECT_LABEL,
   EMPTY_STATE_TITLE,
+  getSampleExercisePreset,
   MAX_ITEM_COUNT,
+  SAMPLE_IMAGES,
+  SAMPLE_PRESET_APPLY_ACTION_LABEL,
+  SAMPLE_PRESET_APPLY_BUTTON_LABEL,
+  SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
+import { toast } from "sonner";
 import {
   afterEach,
   beforeEach,
@@ -128,6 +136,13 @@ vi.mock("next/image", async () => {
 // isMobile=falseでもボタンを表示しないようにする（重複防止）
 vi.mock("@/components/editor/ImageLibraryPanel", async () => {
   const { createElement } = await import("react");
+  const constants = await import("@/lib/constants");
+  const firstSampleImage = constants.SAMPLE_IMAGES[0];
+  if (!firstSampleImage) {
+    throw new Error("SAMPLE_IMAGES is empty");
+  }
+  const presetSampleImageId = firstSampleImage.id;
+
   return {
     ImageLibraryPanel: ({
       onImageSelect,
@@ -142,7 +157,7 @@ vi.mock("@/components/editor/ImageLibraryPanel", async () => {
         "div",
         { role: "region", ["aria-label"]: "画像ライブラリ" },
         [
-          // サンプル画像ボタン（モバイル: タップで画像選択）
+          // プリセットなしの画像ボタン（既存テスト互換用）
           isMobile &&
             createElement(
               "button",
@@ -152,6 +167,17 @@ vi.mock("@/components/editor/ImageLibraryPanel", async () => {
                 onClick: () => onImageSelect?.("sample-image-1"),
               },
               "サンプル画像1"
+            ),
+          // プリセット付きサンプル画像ボタン（実在する SAMPLE_IMAGES[0]）
+          isMobile &&
+            createElement(
+              "button",
+              {
+                key: "preset-sample-image",
+                type: "button",
+                onClick: () => onImageSelect?.(presetSampleImageId),
+              },
+              "プリセット付きサンプル画像"
             ),
         ]
       );
@@ -164,6 +190,18 @@ vi.mock("@/components/editor/ImageLibraryPanel", async () => {
  */
 async function renderPage() {
   await render(<TrainingEditorPage />);
+}
+
+/**
+ * トースト表示用の Toaster（本番はルートレイアウトに置かれる）と一緒に描画する
+ */
+async function renderPageWithToaster() {
+  await render(
+    <>
+      <TrainingEditorPage />
+      <Toaster />
+    </>
+  );
 }
 
 /**
@@ -242,6 +280,7 @@ describe("TrainingEditorPage（モバイルUI）", () => {
   });
 
   afterEach(() => {
+    toast.dismiss();
     alertSpy?.mockRestore();
     confirmSpy?.mockRestore();
     vi.clearAllMocks();
@@ -429,6 +468,94 @@ describe("TrainingEditorPage（モバイルUI）", () => {
         .element(page.getByRole("dialog"))
         .not.toBeInTheDocument();
     });
+
+    it("未編集カードでサンプル画像を選ぶと画像と標準テキスト一式が 1 件の履歴で反映される", async () => {
+      const sampleImageId = SAMPLE_IMAGES[0]?.id ?? "";
+      const preset = getSampleExercisePreset(sampleImageId);
+      if (preset === undefined) {
+        throw new Error(`プリセットが見つかりません: ${sampleImageId}`);
+      }
+
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            title: DEFAULT_ITEM_TITLE,
+            description: "",
+          }),
+        ],
+      });
+
+      await renderPage();
+
+      await userEvent.click(getImageAreaButton("item-1"));
+      await userEvent.click(
+        page.getByRole("button", { name: "プリセット付きサンプル画像" })
+      );
+
+      await expect
+        .element(page.getByRole("dialog"))
+        .not.toBeInTheDocument();
+
+      const updatedItem = useEditorStore.getState().items[0];
+      expect(updatedItem?.imageSource).toBe(sampleImageId);
+      expect(updatedItem?.title).toBe(preset.title);
+      expect(updatedItem?.description).toBe(preset.description);
+      expect(updatedItem?.dosages).toEqual(preset.dosages);
+      expect(updatedItem?.precautions?.map((p) => p.value)).toEqual(
+        preset.precautions
+      );
+      expect(useEditorStore.getState().past).toHaveLength(1);
+    });
+
+    it("編集済みカードでサンプル画像を選ぶと画像のみ差し替わり「標準テキストを適用」トーストが出る", async () => {
+      const sampleImageId = SAMPLE_IMAGES[0]?.id ?? "";
+      const preset = getSampleExercisePreset(sampleImageId);
+      if (preset === undefined) {
+        throw new Error(`プリセットが見つかりません: ${sampleImageId}`);
+      }
+
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            title: "独自の運動",
+            description: "独自手順",
+          }),
+        ],
+      });
+
+      await renderPageWithToaster();
+
+      await userEvent.click(getImageAreaButton("item-1"));
+      await userEvent.click(
+        page.getByRole("button", { name: "プリセット付きサンプル画像" })
+      );
+
+      await expect
+        .element(page.getByRole("dialog"))
+        .not.toBeInTheDocument();
+
+      const updatedItem = useEditorStore.getState().items[0];
+      expect(updatedItem?.imageSource).toBe(sampleImageId);
+      expect(updatedItem?.title).toBe("独自の運動");
+      expect(updatedItem?.description).toBe("独自手順");
+
+      await expect
+        .element(page.getByText(SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE))
+        .toBeInTheDocument();
+      const applyActionButton = page.getByRole("button", {
+        name: SAMPLE_PRESET_APPLY_ACTION_LABEL,
+      });
+      await expect.element(applyActionButton).toBeInTheDocument();
+
+      await userEvent.click(applyActionButton);
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.title)
+        .toBe(preset.title);
+    });
   });
 
   describe("プロパティパネルサイドバーの操作", () => {
@@ -516,6 +643,44 @@ describe("TrainingEditorPage（モバイルUI）", () => {
       await expect
         .element(page.getByRole("dialog"))
         .not.toBeInTheDocument();
+    });
+
+    it("サンプル画像付きカードのモバイル版プロパティパネルに「標準の運動名・説明を読み込む」ボタンが表示される", async () => {
+      const sampleImageId = SAMPLE_IMAGES[0]?.id ?? "";
+      const preset = getSampleExercisePreset(sampleImageId);
+      if (preset === undefined) {
+        throw new Error(`プリセットが見つかりません: ${sampleImageId}`);
+      }
+
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            imageSource: sampleImageId,
+            title: "独自の運動",
+            description: "独自手順",
+          }),
+        ],
+      });
+
+      await renderPageWithToaster();
+
+      await userEvent.click(getSettingsButton("item-1"));
+
+      const applyButton = page
+        .getByRole("dialog")
+        .getByRole("button", { name: SAMPLE_PRESET_APPLY_BUTTON_LABEL });
+      await expect.element(applyButton).toBeInTheDocument();
+
+      await userEvent.click(applyButton);
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.title)
+        .toBe(preset.title);
+      expect(useEditorStore.getState().items[0]?.description).toBe(
+        preset.description
+      );
     });
   });
 
