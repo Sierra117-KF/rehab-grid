@@ -428,6 +428,59 @@ describe("useEditorStore", () => {
       expect(id).toBeNull();
       expect(useEditorStore.getState().items).toHaveLength(MAX_ITEM_COUNT);
     });
+
+    it("description・dosages・precautions を指定して 1 回の呼び出しで追加できる", () => {
+      const dosages = { reps: "10", sets: "2", frequency: "1日2回" };
+      const precautions = [
+        { id: "p-1", value: "痛みが出たら中止" },
+        { id: "p-2", value: "呼吸を止めない" },
+      ];
+
+      const id = useEditorStore.getState().addNewItem({
+        title: "スクワット",
+        imageSource: "sample_standing_05",
+        description: "椅子に座るようにゆっくり腰を落とします。",
+        dosages,
+        precautions,
+      });
+
+      const [added] = useEditorStore.getState().items;
+      expect(id).toBe(added?.id);
+      expect(added).toMatchObject({
+        title: "スクワット",
+        imageSource: "sample_standing_05",
+        description: "椅子に座るようにゆっくり腰を落とします。",
+        dosages,
+        precautions,
+      });
+    });
+
+    it("オプション付き追加も 1 件の履歴になり、1 回の undo で取り消せる", () => {
+      useEditorStore.getState().addNewItem({
+        title: "スクワット",
+        imageSource: "sample_standing_05",
+        description: "椅子に座るようにゆっくり腰を落とします。",
+        dosages: { reps: "10", sets: "2", frequency: "1日2回" },
+        precautions: [{ id: "p-1", value: "痛みが出たら中止" }],
+      });
+
+      expect(useEditorStore.getState().past).toHaveLength(1);
+
+      useEditorStore.getState().undo();
+
+      expect(useEditorStore.getState().items).toHaveLength(0);
+      expect(useEditorStore.getState().past).toHaveLength(0);
+    });
+
+    it("dosages・precautions を省略したときは、それらのプロパティを持たないカードが作られる", () => {
+      useEditorStore.getState().addNewItem({ imageSource: "img-1" });
+
+      const [added] = useEditorStore.getState().items;
+      expect(added).toBeDefined();
+      expect(added?.description).toBe("");
+      expect(added).not.toHaveProperty("dosages");
+      expect(added).not.toHaveProperty("precautions");
+    });
   });
 
   describe("addNewItemsWithImages", () => {

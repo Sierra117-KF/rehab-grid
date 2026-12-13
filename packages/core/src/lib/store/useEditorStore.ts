@@ -134,6 +134,12 @@ type AddNewItemOptions = {
   title?: string;
   /** カードに設定する画像ID */
   imageSource?: string;
+  /** 運動の説明・手順（デフォルト: ""） */
+  description?: string;
+  /** 負荷・回数設定（省略時は未設定） */
+  dosages?: Dosages;
+  /** 注意点一覧（省略時は未設定） */
+  precautions?: Precaution[];
 };
 
 /**
@@ -822,20 +828,28 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         return newItem.id;
       },
 
-      addNewItem: ({ title = DEFAULT_ITEM_TITLE, imageSource = "" } = {}) => {
+      addNewItem: ({
+        title = DEFAULT_ITEM_TITLE,
+        imageSource = "",
+        description = "",
+        dosages,
+        precautions,
+      } = {}) => {
         // UI以外の経路（貼り付け等）でも最大数を超えないよう、ストア側で保証する
         const { items } = get();
         if (items.length >= MAX_ITEM_COUNT) {
           return null;
         }
 
-        // 画像付きのカード追加も 1 件の履歴になるよう、1 回の commit で作る
+        // 画像・プリセット付きのカード追加も 1 件の履歴になるよう、1 回の commit で作る
         const newItem: EditorItem = {
           id: nanoid(),
           order: items.length,
           title,
           imageSource,
-          description: "",
+          description,
+          ...(dosages !== undefined && { dosages }),
+          ...(precautions !== undefined && { precautions }),
         };
         commit({ items: [...items, newItem], selectedItemId: newItem.id });
         return newItem.id;
