@@ -77,12 +77,8 @@ export function isItemMatchingPreset(
     return false;
   }
 
-  if (!item.dosages) {
-    return false;
-  }
-
   if (
-    item.dosages.reps !== preset.dosages.reps ||
+    item.dosages?.reps !== preset.dosages.reps ||
     item.dosages.sets !== preset.dosages.sets ||
     item.dosages.frequency !== preset.dosages.frequency
   ) {
