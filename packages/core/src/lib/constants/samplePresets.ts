@@ -83,7 +83,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_lying_05",
     title: "片膝抱え足伸ばし",
     description:
-      "仰向けで片脚の太もも裏を両手で抱え、反対側の脚を床に沿ってまっすぐ伸ばして戻します。",
+      "仰向けで片膝を両手で抱え、反対側の脚を床に沿ってまっすぐ伸ばして戻します。",
     dosages: {
       reps: "10",
       sets: "左右各2",
