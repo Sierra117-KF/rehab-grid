@@ -7,6 +7,15 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-13
+
+### Added
+
+- 全 82 枚のサンプル画像に紐づく「スマート運動辞書」（`SAMPLE_EXERCISE_PRESETS` / `getSampleExercisePreset`）を追加。各運動の標準名・患者向けの平易な説明文・標準用量（回数／秒数・セット・頻度）・代表的な注意点（2〜3 件）を定義し、82 枚の完全 1 対 1 対応・文量基準・Zod スキーマ適合性を単体テストで検証している
+- キャンバス空きエリアへのサンプル画像ドラッグ＆ドロップ、および未編集カード（または現在画像の標準テキストから手を加えていないカード）へのドロップ／モバイル画像選択時に、標準の運動名・説明・用量・注意点を 1 件の Undo 履歴で自動入力する機能を追加（`useEditorStore.addNewItem` のオプション拡張・`isItemUnedited`・`isItemMatchingPreset`・`buildItemUpdatesFromPreset`）
+- 編集済みの既存カードへサンプル画像を差し替えた場合は既存テキストを保護して画像のみ差し替え、完了トーストの「標準テキストを適用」アクションから任意で標準内容を反映できるようにした（カード削除・画像変更・プロジェクト切替を検知する Stale ガード付き）
+- `PropertyPanel` の画像セクションに、サンプル画像が設定されているカード限定の「標準の運動名・説明を読み込む」ボタンを追加。適用後は「元に戻す」付きトーストを表示し、すでに標準内容と完全一致している場合は不要な Undo 履歴を積まずに案内トーストを表示する
+
 ## [1.8.1] - 2026-12-13
 
 ### Changed
@@ -222,7 +231,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.6.0...v1.7.0
