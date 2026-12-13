@@ -18,6 +18,7 @@ import {
 import {
   createTwoPanelImageBlob,
   createTwoPanelSlot,
+  drawTwoPanelImage,
   saveTwoPanelImage,
 } from "@rehab-grid/core/utils/twoPanelImage";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -252,6 +253,31 @@ describe("2分割合成（実 Canvas）", { concurrent: false }, () => {
     expect(image.colorAt(300, 360)).toBe("red");
     expect(image.colorAt(600, 360)).toBe("white");
     expect(image.colorAt(900, 360)).toBe("blue");
+  });
+
+  it("プレビュー幅（800px）で描くと 800×480 に縮小され、空コマは淡いグレーで塗られる", () => {
+    const canvas = document.createElement("canvas");
+    const left = createTwoPanelSlot({
+      image: toEditableImage(createSolidCanvas(400, 400, "#ff0000")),
+      displayName: "開始",
+    });
+
+    drawTwoPanelImage(canvas, { left, right: null }, 800);
+
+    expect({ width: canvas.width, height: canvas.height }).toEqual({
+      width: 800,
+      height: 480,
+    });
+    const ctx = canvas.getContext("2d");
+    if (ctx === null) throw new Error("2D context がありません");
+    const pixelAt = (x: number, y: number) =>
+      Array.from(ctx.getImageData(x, y, 1, 1).data);
+    // 論理座標の 2/3 に縮小される：左コマ中央（300,360）→（200,240）が赤
+    expect(pixelAt(200, 240)).toEqual([255, 0, 0, 255]);
+    // 中央の隙間（600,360）→（400,240）が白
+    expect(pixelAt(400, 240)).toEqual([255, 255, 255, 255]);
+    // 右の空コマ（案内文から離れた 900,120）→（600,80）が淡いグレー（#f1f5f9）
+    expect(pixelAt(600, 80)).toEqual([241, 245, 249, 255]);
   });
 
   it("左右で異なるトリミング位置にすると、各コマに見えている色が違い隣のコマへはみ出さない", async () => {
