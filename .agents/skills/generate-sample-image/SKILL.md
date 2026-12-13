@@ -130,7 +130,7 @@ node scripts/generate-sample-thumbnails.mjs
 
 ### Step 4: 検証テスト実行
 ```bash
-pnpm --filter @rehab-grid/core test -- sampleImages
+pnpm test --project=core sampleImages
 pnpm --filter @rehab-grid/core type-check
 pnpm lint
 ```

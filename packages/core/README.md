@@ -715,14 +715,14 @@ tests/
 ### テスト実行
 
 ```bash
-# このパッケージのテストのみ
-pnpm --filter @rehab-grid/core test
+# このパッケージのテストのみ（ルートから実行。末尾にファイル名を足すと絞り込める）
+pnpm test --project=core
 
 # ウォッチモード
-pnpm --filter @rehab-grid/core test:watch
+pnpm test:watch --project=core
 
 # カバレッジ
-pnpm --filter @rehab-grid/core test:coverage
+pnpm test --project=core --coverage
 ```
 
 ---

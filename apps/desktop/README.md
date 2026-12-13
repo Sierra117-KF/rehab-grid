@@ -388,7 +388,7 @@ pnpm --filter @rehab-grid/desktop test
 pnpm --filter @rehab-grid/desktop test:watch
 
 # カバレッジ付き
-pnpm --filter @rehab-grid/desktop test -- --coverage
+pnpm --filter @rehab-grid/desktop test --coverage
 ```
 
 ### テストファイル構成

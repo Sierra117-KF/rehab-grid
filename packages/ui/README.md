@@ -387,14 +387,14 @@ tests/
 ### テスト実行コマンド
 
 ```bash
-# このパッケージのテストのみ実行
-pnpm --filter @rehab-grid/ui test
+# このパッケージのテストのみ実行（ルートから実行。末尾にファイル名を足すと絞り込める）
+pnpm test --project=ui
 
 # ウォッチモード
-pnpm --filter @rehab-grid/ui test -- --watch
+pnpm test:watch --project=ui
 
 # カバレッジ付き
-pnpm --filter @rehab-grid/ui test -- --coverage
+pnpm test --project=ui --coverage
 ```
 
 ---
