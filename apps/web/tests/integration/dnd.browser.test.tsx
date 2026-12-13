@@ -36,6 +36,7 @@ import {
   UNDO_LABEL,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import { buildItemUpdatesFromPreset } from "@rehab-grid/core/utils/samplePreset";
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import { toast } from "sonner";
 import {
@@ -636,6 +637,57 @@ describe("D&D機能", () => {
       expect(undoneItem?.imageSource).toBe(sampleImageId);
     });
 
+    it("前のサンプル画像の標準テキストのままのカードへ別のサンプル画像をドロップすると新しい標準内容へ一括で差し替わる", async () => {
+      const preset = getRequiredPreset();
+      const previousImageId = SAMPLE_IMAGES[1]?.id ?? "";
+      const previousPreset = getSampleExercisePreset(previousImageId);
+      if (previousPreset === undefined) {
+        throw new Error(`プリセットが見つかりません: ${previousImageId}`);
+      }
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            imageSource: previousImageId,
+            ...buildItemUpdatesFromPreset(previousPreset),
+          }),
+        ],
+      });
+      await renderPageWithToaster();
+
+      simulateDragAndDrop(
+        getDraggableThumbnail().element(),
+        page.getByTestId("card-item-1").element(),
+        IMAGE_DRAG_TYPE,
+        sampleImageId
+      );
+
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe(sampleImageId);
+      const updatedItem = useEditorStore.getState().items[0];
+      expect(updatedItem?.title).toBe(preset.title);
+      expect(updatedItem?.description).toBe(preset.description);
+      expect(updatedItem?.dosages).toEqual(preset.dosages);
+      expect(updatedItem?.precautions?.map((p) => p.value)).toEqual(
+        preset.precautions
+      );
+      expect(useEditorStore.getState().past).toHaveLength(1);
+      // 自動で差し替えたので「標準テキストを適用」トーストは出さない
+      await expect
+        .element(page.getByText(SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE))
+        .not.toBeInTheDocument();
+
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe(previousImageId);
+      expect(useEditorStore.getState().items[0]?.title).toBe(
+        previousPreset.title
+      );
+    });
+
     it("PropertyPanel のボタンから標準テキストを読み込み・元に戻すでき、一致済みでの再押下では履歴を増やさない", async () => {
       const preset = getRequiredPreset();
       useEditorStore.setState({
@@ -798,7 +850,6 @@ describe("D&D機能", () => {
   });
 
   describe("OS からキャンバスへの写真のドロップ", () => {
-
     it("空のキャンバスに写真を落とすと 1 枚につき 1 枚のカードができる", async () => {
       await renderPageWithToaster();
 
