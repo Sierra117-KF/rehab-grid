@@ -12,6 +12,8 @@ import {
   SAMPLE_PRESET_APPLY_BUTTON_LABEL,
   SAMPLE_PRESET_APPLY_TOOLTIP,
   TEXT_LIMITS,
+  TWO_PANEL_LABEL,
+  TWO_PANEL_TOOLTIP,
 } from "@rehab-grid/core/lib/constants";
 import { type EditorItem } from "@rehab-grid/core/types";
 import {
@@ -772,6 +774,80 @@ describe("PropertyPanel", () => {
 
       expect(
         screen.queryByRole("button", { name: SAMPLE_PRESET_APPLY_BUTTON_LABEL })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("2分割で並べる", () => {
+    const sampleImageId = SAMPLE_IMAGES[0]!.id;
+    const getTwoPanelButton = () =>
+      screen.getByRole("button", { name: TWO_PANEL_LABEL });
+
+    it("取り込み画像カードでは「画像を編集」と「2分割で並べる」の両方が表示され、押すとカードIDが渡される", async () => {
+      const user = userEvent.setup();
+      const onTwoPanelEdit = vi.fn();
+      setupPropertyPanel({
+        selectedItem: createTestItem({ id: "item-1", imageSource: "img-1" }),
+        onImageEdit: vi.fn(),
+        onTwoPanelEdit,
+      });
+
+      expect(
+        screen.getByRole("button", { name: IMAGE_EDIT_LABEL })
+      ).toBeInTheDocument();
+
+      const button = getTwoPanelButton();
+      expect(button).toHaveAttribute("title", TWO_PANEL_TOOLTIP);
+
+      await user.click(button);
+
+      expect(onTwoPanelEdit).toHaveBeenCalledWith("item-1");
+    });
+
+    it("画像なしカードでは「画像を編集」は出ず、「2分割で並べる」は表示される", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({ imageSource: "" }),
+        onImageEdit: vi.fn(),
+        onTwoPanelEdit: vi.fn(),
+      });
+
+      expect(screen.getByText("画像")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: IMAGE_EDIT_LABEL })
+      ).not.toBeInTheDocument();
+      expect(getTwoPanelButton()).toBeInTheDocument();
+    });
+
+    it("サンプル画像カードでは「2分割で並べる」を表示しない", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({ imageSource: sampleImageId }),
+        onImageEdit: vi.fn(),
+        onTwoPanelEdit: vi.fn(),
+      });
+
+      expect(
+        screen.queryByRole("button", { name: TWO_PANEL_LABEL })
+      ).not.toBeInTheDocument();
+    });
+
+    it("画像の処理中は押せない", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({ imageSource: "img-1" }),
+        onTwoPanelEdit: vi.fn(),
+        isImageProcessing: true,
+      });
+
+      expect(getTwoPanelButton()).toBeDisabled();
+    });
+
+    it("コールバックが未指定のときはボタンを表示しない", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({ imageSource: "img-1" }),
+        onImageEdit: vi.fn(),
+      });
+
+      expect(
+        screen.queryByRole("button", { name: TWO_PANEL_LABEL })
       ).not.toBeInTheDocument();
     });
   });

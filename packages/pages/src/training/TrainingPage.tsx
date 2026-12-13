@@ -36,6 +36,7 @@ import {
   IMAGE_EDIT_FAILED_MESSAGE,
   IMAGE_EDIT_LOAD_FAILED_MESSAGE,
   IMAGE_EDIT_STALE_MESSAGE,
+  isSampleImage,
   LIBRARY_SAVE_FAILED_MESSAGE,
   SAMPLE_PRESET_ALREADY_APPLIED_MESSAGE,
   SAMPLE_PRESET_APPLIED_MESSAGE,
@@ -53,6 +54,10 @@ import {
   saveEditedImage,
 } from "@rehab-grid/core/utils/imageEdit";
 import {
+  createTwoPanelImageBlob,
+  saveTwoPanelImage,
+} from "@rehab-grid/core/utils/twoPanelImage";
+import {
   applyTemplate,
   Canvas,
   EditorEmptyState,
@@ -62,6 +67,8 @@ import {
   ImageLibraryPanel,
   MobileSidebar,
   PropertyPanel,
+  type TwoPanelEditResult,
+  TwoPanelModal,
 } from "@rehab-grid/ui";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -76,6 +83,18 @@ type ImageEditTarget = {
   imageId: string;
   /** 読み込んだ元画像 */
   source: ImageEditSource;
+};
+
+/**
+ * 2分割モーダルで編集中の対象
+ */
+type TwoPanelTarget = {
+  /** 編集するカードのID */
+  itemId: string;
+  /** 開いたときのカードの画像ID（画像なしなら ""。保存時に差し替わっていないか確認する） */
+  imageId: string;
+  /** 左コマに最初から入れる画像（画像なしカードなら null） */
+  initialLeft: ImageEditSource | null;
 };
 
 /**
@@ -318,6 +337,9 @@ export function TrainingPage() {
   const [isImageProcessing, setIsImageProcessing] = useState(false);
   const [imageEditTarget, setImageEditTarget] =
     useState<ImageEditTarget | null>(null);
+  const [twoPanelTarget, setTwoPanelTarget] = useState<TwoPanelTarget | null>(
+    null
+  );
 
   // 空のキャンバスの入口（写真・テンプレート）用ステート
   const { createCardsFromFiles, isUploading } = useCreateCardsFromFiles();
@@ -607,9 +629,73 @@ export function TrainingPage() {
     setImageEditTarget(null);
   }, []);
 
+  /**
+   * 2分割モーダルを開く（取り込み画像カードなら現在の画像を左コマへ読み込む）
+   */
+  const handleTwoPanelOpen = useCallback(
+    async (itemId: string) => {
+      const imageId = items.find((item) => item.id === itemId)?.imageSource;
+      if (imageId === undefined || isSampleImage(imageId)) return;
+
+      if (imageId === "") {
+        setTwoPanelTarget({ itemId, imageId: "", initialLeft: null });
+        return;
+      }
+
+      setIsImageProcessing(true);
+      try {
+        const initialLeft = await loadImageEditSource(imageId);
+        setTwoPanelTarget({ itemId, imageId, initialLeft });
+      } catch {
+        toast.error(IMAGE_EDIT_LOAD_FAILED_MESSAGE);
+      } finally {
+        setIsImageProcessing(false);
+      }
+    },
+    [items]
+  );
+
+  /**
+   * 2分割モーダルの合成結果を新しい画像として保存し、カードに反映する
+   */
+  const handleTwoPanelSave = useCallback(
+    async ({ left, right }: TwoPanelEditResult) => {
+      if (twoPanelTarget === null) return;
+
+      try {
+        const blob = await createTwoPanelImageBlob(left, right);
+        const newImageId = await saveTwoPanelImage(
+          blob,
+          left.displayName,
+          right.displayName
+        );
+        applyEditedImage(
+          twoPanelTarget.itemId,
+          twoPanelTarget.imageId,
+          newImageId
+        );
+        setTwoPanelTarget(null);
+      } catch {
+        // モーダルは開いたままにして、もう一度保存できるようにする
+        toast.error(IMAGE_EDIT_FAILED_MESSAGE);
+      }
+    },
+    [twoPanelTarget]
+  );
+
+  /**
+   * 2分割モーダルを閉じる（編集内容は破棄）
+   */
+  const handleTwoPanelClose = useCallback(() => {
+    setTwoPanelTarget(null);
+  }, []);
+
   // イベントハンドラとして渡すため、Promise を返さない関数にする
   const handleImageEditClick = (itemId: string) => {
     void handleImageEditOpen(itemId);
+  };
+  const handleTwoPanelClick = (itemId: string) => {
+    void handleTwoPanelOpen(itemId);
   };
   const handleSaveAsExerciseCardClick = (item: EditorItem) => {
     void handleSaveAsExerciseCard(item);
@@ -764,6 +850,7 @@ export function TrainingPage() {
             canApplyToAll ? handleApplyPrecautionsToAll : undefined
           }
           onImageEdit={handleImageEditClick}
+          onTwoPanelEdit={handleTwoPanelClick}
           onApplySamplePreset={handleApplySamplePreset}
           isImageProcessing={isImageProcessing}
           dosageLabels={settings.dosageLabels}
@@ -807,6 +894,7 @@ export function TrainingPage() {
             canApplyToAll ? handleApplyPrecautionsToAll : undefined
           }
           onImageEdit={handleImageEditClick}
+          onTwoPanelEdit={handleTwoPanelClick}
           onApplySamplePreset={handleApplySamplePreset}
           isImageProcessing={isImageProcessing}
           dosageLabels={settings.dosageLabels}
@@ -828,6 +916,16 @@ export function TrainingPage() {
           image={imageEditTarget.source.image}
           onClose={handleImageEditClose}
           onSave={handleImageEditSave}
+        />
+      ) : null}
+
+      {/* 2分割モーダル（開いている間だけ描画し、閉じると編集状態を破棄する） */}
+      {twoPanelTarget !== null ? (
+        <TwoPanelModal
+          key={twoPanelTarget.itemId}
+          initialLeft={twoPanelTarget.initialLeft}
+          onClose={handleTwoPanelClose}
+          onSave={handleTwoPanelSave}
         />
       ) : null}
     </div>

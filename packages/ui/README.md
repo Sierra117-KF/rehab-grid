@@ -57,12 +57,16 @@ packages/ui/
 │   │   │   │   ├── ThumbnailGrid.tsx
 │   │   │   │   ├── UsedInOtherProjectsWarning.tsx
 │   │   │   │   └── useImageLibraryViewMode.ts
+│   │   │   ├── TwoPanelModal/      # 取り込み画像 2 枚の左右 2 分割モーダル
+│   │   │   │   ├── index.tsx
+│   │   │   │   └── TwoPanelImagePicker.tsx
 │   │   │   ├── applyTemplate.ts    # テンプレート適用＋トースト通知の共通処理
 │   │   │   ├── BackupExportDialog.tsx
 │   │   │   ├── BackupRestoreDialog.tsx
 │   │   │   ├── DesignSettingsDialog.tsx
 │   │   │   ├── DosageLabelSettings.tsx
 │   │   │   ├── ExerciseCardLibraryModal.tsx
+│   │   │   ├── getViewPosition.ts  # プレビュー Canvas 上のポインター正規化座標取得
 │   │   │   ├── GridLayoutSelector.tsx
 │   │   │   ├── ImageEditModal.tsx
 │   │   │   ├── OptionButtonGroup.tsx
@@ -112,7 +116,7 @@ packages/ui/
 │       └── globals.css             # Tailwind CSS v4 グローバルスタイル
 ├── tests/                          # テストファイル
 │   └── components/
-│       ├── editor/                 # エディタコンポーネントテスト（15ファイル）
+│       ├── editor/                 # エディタコンポーネントテスト（16ファイル）
 │       ├── layout/                 # レイアウトコンポーネントテスト（10ファイル）
 │       └── wrapped/                # ラッパーコンポーネントテスト（1ファイル）
 ├── package.json
@@ -168,6 +172,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | `ProjectListModal` | マイ指導箋（保存した指導箋の一覧・タイトル検索・切り替え・新規作成・複製・削除） | - |
 | `PropertyPanel` | 選択カードの編集パネル | - |
 | `TemplateSelectModal` | 公式テンプレート（仕上がりサムネイル付き2列グリッド）／マイテンプレート（2×2サムネイル）のタブで選択（新しい指導箋で開く／上書きを選択）。開閉は `useModalStore`、適用は `applyTemplate` を使用 | `TemplatePreviewImage`, `UserTemplateThumbnail` |
+| `TwoPanelModal` | 取り込み画像 2 枚の左右 2 分割合成モーダル（コマごとのドラッグ位置合わせ・拡大・左右入替・インライン画像ピッカー） | `TwoPanelImagePicker` |
 
 #### Canvas
 
@@ -346,14 +351,14 @@ import { Button, Dialog, Input } from "@rehab-grid/ui";
 
 - **テストランナー**: Vitest
 - **環境**: jsdom
-- **テストファイル数**: 26
+- **テストファイル数**: 27
 
 ### テストファイル配置
 
 ```
 tests/
 └── components/
-    ├── editor/          # 15ファイル
+    ├── editor/          # 16ファイル
     │   ├── applyTemplate.test.ts
     │   ├── BackupDialogs.test.tsx
     │   ├── Canvas.test.tsx
@@ -368,7 +373,8 @@ tests/
     │   ├── PrecautionSnippetDialog.test.tsx
     │   ├── ProjectListModal.test.tsx
     │   ├── PropertyPanel.test.tsx
-    │   └── TemplateSelectModal.test.tsx
+    │   ├── TemplateSelectModal.test.tsx
+    │   └── TwoPanelModal.test.tsx
     ├── layout/          # 10ファイル
     │   ├── DisclaimerModalProvider.test.tsx
     │   ├── FAQ.test.tsx

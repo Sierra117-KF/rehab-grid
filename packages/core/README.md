@@ -110,7 +110,7 @@ packages/core/
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
 │   ├── types/              # 型定義（11モジュール）
-│   ├── utils/              # ユーティリティ関数（19モジュール）
+│   ├── utils/              # ユーティリティ関数（20モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -406,6 +406,7 @@ type TemplateMetadata = {
 | `search.ts` | `normalizeSearchText()`, `matchesSearchQuery()` | 表記揺れを吸収したキーワード検索 |
 | `storage.ts` | `requestPersistentStorage()`, `readLocalStorage()`, `writeLocalStorage()` | ストレージ永続化の要求・例外を出さない localStorage 読み書き |
 | `template.ts` | `loadTemplate()` | テンプレート読み込み |
+| `twoPanelImage.ts` | `hitTestTwoPanel()`, `createTwoPanelSlot()`, `getTwoPanelImageName()`, `drawTwoPanelImage()`, `createTwoPanelImageBlob()`, `saveTwoPanelImage()` | 取り込み画像 2 枚の左右 2 分割（5:3 合成・非破壊保存）。座標計算・命名は純粋関数 |
 
 ### 使用例
 
@@ -712,7 +713,8 @@ tests/
 │   ├── samplePreset.test.ts
 │   ├── search.test.ts
 │   ├── storage.test.ts
-│   └── template.test.ts
+│   ├── template.test.ts
+│   └── twoPanelImage.test.ts
 └── workers/
     └── pdf.worker.test.ts
 ```
