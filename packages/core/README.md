@@ -244,7 +244,7 @@ const {
   future, // Redo で進める状態
 
   // アクション（変更系は履歴に記録される）
-  addNewItem, // addNewItem({ title?, imageSource? })
+  addNewItem, // addNewItem({ title?, imageSource?, description?, dosages?, precautions? }) 1 件の履歴で追加し選択（上限時は null）
   addNewItemsWithImages, // 画像 ID 配列からカードをまとめて末尾に追加（1 件の履歴。{ addedCount, skippedCount } を返す）
   addItem, // 保存したカード（マイ運動）の ID を振り直して末尾に追加し選択（上限時は null）
   updateItem, // updateItem(id, updates, { mergeKey? }) 同じキーの連続入力は 1 件にまとまる
