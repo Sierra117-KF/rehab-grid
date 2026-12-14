@@ -11,6 +11,7 @@ import {
   EXERCISE_CARD_SAVE_TOOLTIP,
   getSampleExercisePreset,
   IMAGE_EDIT_LABEL,
+  isSampleImage,
   LABELS,
   MAX_PRECAUTIONS_COUNT,
   PROPERTY_PANEL_WARNING,
@@ -18,6 +19,8 @@ import {
   SAMPLE_PRESET_APPLY_TOOLTIP,
   SNIPPET_BUTTON_LABEL,
   TEXT_LIMITS,
+  TWO_PANEL_LABEL,
+  TWO_PANEL_TOOLTIP,
 } from "@rehab-grid/core/lib/constants";
 import {
   type DosageLabels,
@@ -44,6 +47,7 @@ import {
   AlertTriangle,
   BookmarkPlus,
   BookOpen,
+  Columns2,
   Copy,
   CopyCheck,
   FileText,
@@ -130,13 +134,21 @@ export type PropertyPanelProps = {
    */
   onImageEdit?: (id: string) => void;
   /**
+   * 「2分割で並べる」ボタンが押されたときのコールバック
+   *
+   * @remarks
+   * 未指定、または選択中カードの画像がサンプル画像のときはボタンを表示しない
+   * （取り込み画像カード・画像なしカードで表示する）
+   */
+  onTwoPanelEdit?: (id: string) => void;
+  /**
    * サンプル画像の標準テキスト・用量を読み込むボタンが押されたときのコールバック
    *
    * @remarks
    * 未指定、または選択中カードの画像がプリセット付きサンプル画像でないときはボタンを表示しない
    */
   onApplySamplePreset?: (id: string) => void;
-  /** 画像の処理中かどうか（処理中は画像編集ボタンを押せない） */
+  /** 画像の処理中かどうか（処理中は画像編集・2分割ボタンを押せない） */
   isImageProcessing?: boolean;
   /** 用量の入力欄のラベル（デザイン設定の用量ラベル。省略時は LABELS の回数・セット・頻度） */
   dosageLabels?: DosageLabels;
@@ -159,6 +171,7 @@ export function PropertyPanel({
   onApplyDosagesToAll,
   onApplyPrecautionsToAll,
   onImageEdit,
+  onTwoPanelEdit,
   onApplySamplePreset,
   isImageProcessing = false,
   dosageLabels = LABELS,
@@ -289,6 +302,10 @@ export function PropertyPanel({
   const precautionValues = (selectedItem?.precautions ?? [])
     .map((precaution) => precaution.value)
     .filter((value) => value.trim() !== "");
+  const canTwoPanelEdit =
+    selectedItem !== null &&
+    onTwoPanelEdit !== undefined &&
+    !isSampleImage(selectedItem.imageSource);
   const canApplySamplePreset =
     selectedItem !== null &&
     onApplySamplePreset !== undefined &&
@@ -306,12 +323,14 @@ export function PropertyPanel({
         /* 編集フォーム */
         <div className="flex-1 overflow-y-auto p-4">
           <div className="space-y-3">
-            {/* 画像の編集・サンプル画像の標準テキスト読み込み（画像があるカードのみ） */}
-            {selectedItem.imageSource !== "" &&
-            (onImageEdit !== undefined || canApplySamplePreset) ? (
+            {/* 画像の編集・2分割で並べる・サンプル画像の標準テキスト読み込み */}
+            {(selectedItem.imageSource !== "" &&
+              (onImageEdit !== undefined || canApplySamplePreset)) ||
+            canTwoPanelEdit ? (
               <div className="space-y-1">
                 <Label>画像</Label>
-                {onImageEdit !== undefined ? (
+                {selectedItem.imageSource !== "" &&
+                onImageEdit !== undefined ? (
                   <Button
                     variant="outline"
                     size="sm"
@@ -321,6 +340,19 @@ export function PropertyPanel({
                   >
                     <SquarePen className="size-3.5" />
                     {IMAGE_EDIT_LABEL}
+                  </Button>
+                ) : null}
+                {canTwoPanelEdit ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full gap-1.5 bg-white"
+                    disabled={isImageProcessing}
+                    title={TWO_PANEL_TOOLTIP}
+                    onClick={() => onTwoPanelEdit(selectedItem.id)}
+                  >
+                    <Columns2 className="size-3.5" />
+                    {TWO_PANEL_LABEL}
                   </Button>
                 ) : null}
                 {canApplySamplePreset ? (

@@ -15,6 +15,12 @@ import {
   loadImageEditSource,
   saveEditedImage,
 } from "@rehab-grid/core/utils/imageEdit";
+import {
+  createTwoPanelImageBlob,
+  createTwoPanelSlot,
+  drawTwoPanelImage,
+  saveTwoPanelImage,
+} from "@rehab-grid/core/utils/twoPanelImage";
 import { beforeEach, describe, expect, it } from "vitest";
 
 /** 縦縞の色（左から順に 100px ずつ） */
@@ -36,6 +42,24 @@ function createStripedCanvas(): HTMLCanvasElement {
     ctx.fillStyle = color;
     ctx.fillRect(index * 100, 0, 100, 200);
   });
+  return canvas;
+}
+
+/**
+ * 指定色で塗りつぶした Canvas を作る
+ */
+function createSolidCanvas(
+  width: number,
+  height: number,
+  color: string
+): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (ctx === null) throw new Error("2D context がありません");
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, width, height);
   return canvas;
 }
 
@@ -196,5 +220,110 @@ describe("画像編集（実 Canvas）", { concurrent: false }, () => {
     expect(image.colorAt(200, 50)).toBe("blue");
     expect(image.colorAt(200, 100)).toBe("white");
     expect(image.colorAt(20, 20)).toBe("white");
+  });
+});
+
+describe("2分割合成（実 Canvas）", { concurrent: false }, () => {
+  beforeEach(async () => {
+    if (!db.isOpen()) {
+      await db.open();
+    }
+    await Promise.all(db.tables.map(async (t) => t.clear()));
+  });
+
+  it("左右に単色画像を合成すると、1200×720 の WebP で左・右・中央の隙間が正しく描かれる", async () => {
+    const left = createTwoPanelSlot({
+      image: toEditableImage(createSolidCanvas(400, 400, "#ff0000")),
+      displayName: "開始",
+    });
+    const right = createTwoPanelSlot({
+      image: toEditableImage(createSolidCanvas(400, 400, "#0000ff")),
+      displayName: "終了",
+    });
+
+    const blob = await createTwoPanelImageBlob(left, right);
+    expect(blob.type).toBe("image/webp");
+
+    const image = await readImage(blob);
+    expect({ width: image.width, height: image.height }).toEqual({
+      width: 1200,
+      height: 720,
+    });
+    // 左コマ中央（x=300）が赤、中央の隙間（x=600）が白、右コマ中央（x=900）が青
+    expect(image.colorAt(300, 360)).toBe("red");
+    expect(image.colorAt(600, 360)).toBe("white");
+    expect(image.colorAt(900, 360)).toBe("blue");
+  });
+
+  it("プレビュー幅（800px）で描くと 800×480 に縮小され、空コマは淡いグレーで塗られる", () => {
+    const canvas = document.createElement("canvas");
+    const left = createTwoPanelSlot({
+      image: toEditableImage(createSolidCanvas(400, 400, "#ff0000")),
+      displayName: "開始",
+    });
+
+    drawTwoPanelImage(canvas, { left, right: null }, 800);
+
+    expect({ width: canvas.width, height: canvas.height }).toEqual({
+      width: 800,
+      height: 480,
+    });
+    const ctx = canvas.getContext("2d");
+    if (ctx === null) throw new Error("2D context がありません");
+    const pixelAt = (x: number, y: number) =>
+      Array.from(ctx.getImageData(x, y, 1, 1).data);
+    // 論理座標の 2/3 に縮小される：左コマ中央（300,360）→（200,240）が赤
+    expect(pixelAt(200, 240)).toEqual([255, 0, 0, 255]);
+    // 中央の隙間（600,360）→（400,240）が白
+    expect(pixelAt(400, 240)).toEqual([255, 255, 255, 255]);
+    // 右の空コマ（案内文から離れた 900,120）→（600,80）が淡いグレー（#f1f5f9）
+    expect(pixelAt(600, 80)).toEqual([241, 245, 249, 255]);
+  });
+
+  it("左右で異なるトリミング位置にすると、各コマに見えている色が違い隣のコマへはみ出さない", async () => {
+    const striped = toEditableImage(createStripedCanvas());
+    const left = {
+      image: striped,
+      crop: { zoom: 1, centerX: 0, centerY: 0.5 },
+      displayName: "開始",
+    };
+    const right = {
+      image: striped,
+      crop: { zoom: 1, centerX: 1, centerY: 0.5 },
+      displayName: "終了",
+    };
+
+    const image = await readImage(await createTwoPanelImageBlob(left, right));
+
+    // 左コマ（x=12〜588）は左端寄せ（元画像 x=0〜166）：左寄りが赤、右寄りが緑
+    expect(image.colorAt(156, 360)).toBe("red");
+    expect(image.colorAt(502, 360)).toBe("green");
+    // 中央の隙間（x=600）は白のまま（隣のコマへはみ出していない）
+    expect(image.colorAt(600, 360)).toBe("white");
+    // 右コマ（x=612〜1188）は右端寄せ（元画像 x=234〜400）：左寄りが青、右寄りが黒
+    expect(image.colorAt(727, 360)).toBe("blue");
+    expect(image.colorAt(1073, 360)).toBe("black");
+  });
+
+  it("saveTwoPanelImage で保存すると IndexedDB に「開始_終了_2分割」の名前で保存される", async () => {
+    const left = createTwoPanelSlot({
+      image: toEditableImage(createSolidCanvas(400, 400, "#ff0000")),
+      displayName: "開始",
+    });
+    const right = createTwoPanelSlot({
+      image: toEditableImage(createSolidCanvas(400, 400, "#0000ff")),
+      displayName: "終了",
+    });
+
+    const blob = await createTwoPanelImageBlob(left, right);
+    const savedId = await saveTwoPanelImage(
+      blob,
+      left.displayName,
+      right.displayName
+    );
+
+    const record = await getImageRecord(savedId);
+    expect(record?.fileName).toBe("開始_終了_2分割");
+    expect(record?.blob.type).toBe("image/webp");
   });
 });

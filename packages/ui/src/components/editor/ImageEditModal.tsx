@@ -35,6 +35,7 @@ import {
   IMAGE_EDIT_SAVE_LABEL,
   IMAGE_EDIT_SAVING_LABEL,
   IMAGE_EDIT_ZOOM_LABEL,
+  IMAGE_EDIT_ZOOM_STEP,
 } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
 import {
@@ -75,6 +76,8 @@ import {
   Undo2,
 } from "lucide-react";
 import { useCallback, useId, useRef, useState } from "react";
+
+import { getViewPosition } from "./getViewPosition";
 
 /**
  * 保存する編集内容
@@ -119,23 +122,6 @@ const ANNOTATION_TOOLS: {
 
 /** トリミングを始めたときの初期状態（画像の中央に最大の枠） */
 const INITIAL_CROP: CropState = { zoom: 1, centerX: 0.5, centerY: 0.5 };
-
-/** 拡大率スライダーの刻み */
-const ZOOM_STEP = 0.05;
-
-/**
- * プレビュー上のポインター位置を 0〜1 の割合で求める
- */
-function getViewPosition(event: React.PointerEvent<HTMLCanvasElement>): {
-  x: number;
-  y: number;
-} {
-  const rect = event.currentTarget.getBoundingClientRect();
-  return {
-    x: (event.clientX - rect.left) / rect.width,
-    y: (event.clientY - rect.top) / rect.height,
-  };
-}
 
 /**
  * セクションの見出し
@@ -430,7 +416,7 @@ export function ImageEditModal({ image: sourceImage, onClose, onSave }: ImageEdi
                       type="range"
                       min={1}
                       max={IMAGE_EDIT_MAX_ZOOM}
-                      step={ZOOM_STEP}
+                      step={IMAGE_EDIT_ZOOM_STEP}
                       value={crop.zoom}
                       disabled={isSaving}
                       onChange={(e) => handleZoomChange(Number(e.target.value))}

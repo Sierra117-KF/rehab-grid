@@ -110,7 +110,7 @@ packages/core/
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
 │   ├── types/              # 型定義（11モジュール）
-│   ├── utils/              # ユーティリティ関数（19モジュール）
+│   ├── utils/              # ユーティリティ関数（20モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -325,7 +325,7 @@ const safeText = sanitizeText(userInput);
 | `editor.ts` | `DEFAULT_PROJECT_TITLE`, `MAX_ITEM_COUNT`, `LAYOUT_OPTIONS`, `THEME_COLOR_PRESETS`, `DESIGN_PRESETS`, `DOSAGE_LABEL_SUGGESTIONS` |
 | `exerciseCards.ts` | マイ運動ライブラリ関連のラベル・メッセージ |
 | `externalLinks.ts` | `GITHUB_REPO_URL`, `GITHUB_ISSUES_URL`, `GITHUB_LICENSE_URL`, `FEEDBACK_FORM_URL`, `ALLOWED_EXTERNAL_URLS` |
-| `image.ts` | `MAX_FILE_SIZE`, `IMAGE_ACCEPT_TYPES`, `MAX_IMPORT_ZIP_SIZE`, 画像編集（注釈色・線幅・ズーム上限） |
+| `image.ts` | `MAX_FILE_SIZE`, `IMAGE_ACCEPT_TYPES`, `MAX_IMPORT_ZIP_SIZE`, 画像編集（注釈色・線幅・ズーム上限・刻み）、2分割画像の保存名 |
 | `messages.ts` | UI メッセージ（140 以上） |
 | `modal.ts` | `SECURITY_DISCLAIMER_EXPIRY_MS` |
 | `pdf.ts` | `PDF_PAGE_SIZE`, `PDF_MARGINS`, `PDF_FONT_FAMILY`, `PDF_COLORS` |
@@ -398,7 +398,7 @@ type TemplateMetadata = {
 | `exportImages.ts` | `collectExportImageBlobs()` | PDF・PowerPoint 出力で使う画像 Blob の収集（IndexedDB・サンプル画像） |
 | `externalLink.ts` | `isAllowedExternalUrl()` | 外部リンク検証 |
 | `image.ts` | `processAndSaveImage()`, `isValidImageBlob()`, `partitionImageIds()` | 画像処理・検証 |
-| `imageEdit.ts` | `loadImageEditSource()`, `applyOrientation()`, `drawEditedImage()`, `createEditedImageBlob()`, `saveEditedImage()` | 画像編集（反転・回転・トリミング・注釈）。座標計算は純粋関数 |
+| `imageEdit.ts` | `loadImageEditSource()`, `applyOrientation()`, `drawEditedImage()`, `createEditedImageBlob()`, `encodeEditedCanvas()`, `saveEditedImage()` | 画像編集（反転・回転・トリミング・注釈）。座標計算は純粋関数で、トリミング枠の縦横比は引数で変えられる（既定は 5:3） |
 | `pdf.ts` | `calculatePdfCardWidth()`, `truncateToLines()`, `preparePdfGenerationData()` | PDF レイアウト計算・生成データ準備 |
 | `pptx.ts` | `preparePptxGenerationData()`, `generatePptxFilename()` | PowerPoint 生成データ準備（画像を JPEG/PNG と寸法に変換）・ファイル名 |
 | `project.ts` | `applyImportResult()` | インポート／テンプレート結果を指定 ID で IndexedDB に保存（ストアへの反映は `openImportResult`） |
@@ -406,6 +406,7 @@ type TemplateMetadata = {
 | `search.ts` | `normalizeSearchText()`, `matchesSearchQuery()` | 表記揺れを吸収したキーワード検索 |
 | `storage.ts` | `requestPersistentStorage()`, `readLocalStorage()`, `writeLocalStorage()` | ストレージ永続化の要求・例外を出さない localStorage 読み書き |
 | `template.ts` | `loadTemplate()` | テンプレート読み込み |
+| `twoPanelImage.ts` | `hitTestTwoPanel()`, `createTwoPanelSlot()`, `getTwoPanelImageName()`, `drawTwoPanelImage()`, `createTwoPanelImageBlob()`, `saveTwoPanelImage()` | 取り込み画像 2 枚の左右 2 分割（5:3 合成・非破壊保存）。座標計算・命名は純粋関数 |
 
 ### 使用例
 
@@ -712,7 +713,8 @@ tests/
 │   ├── samplePreset.test.ts
 │   ├── search.test.ts
 │   ├── storage.test.ts
-│   └── template.test.ts
+│   ├── template.test.ts
+│   └── twoPanelImage.test.ts
 └── workers/
     └── pdf.worker.test.ts
 ```

@@ -145,8 +145,17 @@ export const EDITED_IMAGE_NAME_SUFFIX = "_編集";
 /** 元画像のファイル名が空のときに使う表示名 */
 export const EDITED_IMAGE_FALLBACK_NAME = "画像";
 
+/** 2分割で合成した画像の表示名に付ける接尾辞（ライブラリで元画像と区別する） */
+export const TWO_PANEL_IMAGE_NAME_SUFFIX = "_2分割";
+
+/** 2分割で合成した画像の、元画像名が両方空のときに使う表示名 */
+export const TWO_PANEL_IMAGE_FALLBACK_NAME = "2分割画像";
+
 /** 画像編集のトリミングで拡大できる最大倍率 */
 export const IMAGE_EDIT_MAX_ZOOM = 4;
+
+/** 画像編集の拡大スライダーの刻み幅 */
+export const IMAGE_EDIT_ZOOM_STEP = 0.05;
 
 /** 画像編集のプレビューを描画するときの長辺の最大サイズ（px） */
 export const IMAGE_EDIT_PREVIEW_MAX_SIZE = 800;

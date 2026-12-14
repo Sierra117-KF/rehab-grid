@@ -64,7 +64,7 @@ export type PixelRect = {
  * トリミングの状態
  *
  * @remarks
- * 倍率 1 のとき、画像に収まる最大の 5:3 の枠になる。中心は正規化座標
+ * 倍率 1 のとき、画像に収まる最大の、指定した縦横比（既定は 5:3）の枠になる。中心は正規化座標
  */
 export type CropState = {
   /** 拡大率（1〜IMAGE_EDIT_MAX_ZOOM） */
@@ -194,32 +194,35 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * 倍率 1 のときのトリミング枠の大きさ（画像に収まる最大の 5:3 の枠）を求める
+ * 倍率 1 のときのトリミング枠の大きさ（画像に収まる最大の、指定した縦横比（既定は 5:3）の枠）を求める
  */
 function getBaseCropSize(
   width: number,
-  height: number
+  height: number,
+  aspectRatio = PDF_IMAGE_ASPECT_RATIO
 ): { width: number; height: number } {
-  return width / height > PDF_IMAGE_ASPECT_RATIO
-    ? { width: height * PDF_IMAGE_ASPECT_RATIO, height }
-    : { width, height: width / PDF_IMAGE_ASPECT_RATIO };
+  return width / height > aspectRatio
+    ? { width: height * aspectRatio, height }
+    : { width, height: width / aspectRatio };
 }
 
 /**
- * トリミングの倍率と中心を、枠が画像からはみ出さない範囲に収める
+ * トリミングの倍率と中心を、指定した縦横比（既定は 5:3）の枠が画像からはみ出さない範囲に収める
  *
  * @param crop - トリミング
  * @param width - 画像の幅（px）
  * @param height - 画像の高さ（px）
+ * @param aspectRatio - 枠の縦横比（省略時は 5:3）
  * @returns 範囲内に収めたトリミング
  */
 export function clampCrop(
   crop: CropState,
   width: number,
-  height: number
+  height: number,
+  aspectRatio = PDF_IMAGE_ASPECT_RATIO
 ): CropState {
   const zoom = clamp(crop.zoom, 1, IMAGE_EDIT_MAX_ZOOM);
-  const base = getBaseCropSize(width, height);
+  const base = getBaseCropSize(width, height, aspectRatio);
   const halfWidthRatio = base.width / zoom / 2 / width;
   const halfHeightRatio = base.height / zoom / 2 / height;
 
@@ -231,24 +234,26 @@ export function clampCrop(
 }
 
 /**
- * トリミング枠の矩形（px）を求める
+ * 指定した縦横比（既定は 5:3）のトリミング枠の矩形（px）を求める
  *
  * @param width - 画像の幅（px）
  * @param height - 画像の高さ（px）
  * @param crop - トリミング。null ならトリミングしない（画像全体）
+ * @param aspectRatio - 枠の縦横比（省略時は 5:3）
  * @returns トリミング枠の矩形
  */
 export function getCropRect(
   width: number,
   height: number,
-  crop: CropState | null
+  crop: CropState | null,
+  aspectRatio = PDF_IMAGE_ASPECT_RATIO
 ): PixelRect {
   if (crop === null) {
     return { x: 0, y: 0, width, height };
   }
 
-  const clamped = clampCrop(crop, width, height);
-  const base = getBaseCropSize(width, height);
+  const clamped = clampCrop(crop, width, height, aspectRatio);
+  const base = getBaseCropSize(width, height, aspectRatio);
   const rectWidth = base.width / clamped.zoom;
   const rectHeight = base.height / clamped.zoom;
 
@@ -261,7 +266,7 @@ export function getCropRect(
 }
 
 /**
- * トリミング枠を画像のドラッグ量だけ動かす
+ * 指定した縦横比（既定は 5:3）のトリミング枠を画像のドラッグ量だけ動かす
  *
  * @remarks
  * 画像を右へドラッグすると、内容が右へ動く（＝枠は左へ動く）
@@ -271,6 +276,7 @@ export function getCropRect(
  * @param deltaY - 画像の縦方向のドラッグ量（画像の px）
  * @param width - 画像の幅（px）
  * @param height - 画像の高さ（px）
+ * @param aspectRatio - 枠の縦横比（省略時は 5:3）
  * @returns 動かしたあとのトリミング（範囲内に収める）
  */
 export function panCrop(
@@ -278,7 +284,8 @@ export function panCrop(
   deltaX: number,
   deltaY: number,
   width: number,
-  height: number
+  height: number,
+  aspectRatio = PDF_IMAGE_ASPECT_RATIO
 ): CropState {
   return clampCrop(
     {
@@ -287,7 +294,8 @@ export function panCrop(
       centerY: crop.centerY - deltaY / height,
     },
     width,
-    height
+    height,
+    aspectRatio
   );
 }
 
@@ -590,6 +598,32 @@ export function drawEditedImage(
 }
 
 /**
+ * Canvas を画像ファイル（WebP、非対応環境では JPEG）の Blob にする
+ *
+ * @param canvas - 描画済みの Canvas
+ * @returns 画像の Blob
+ * @throws エンコードに失敗した場合
+ */
+export async function encodeEditedCanvas(
+  canvas: HTMLCanvasElement
+): Promise<Blob> {
+  const type = supportsWebP() ? "image/webp" : "image/jpeg";
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob === null) {
+          reject(new Error("画像のエンコードに失敗しました"));
+          return;
+        }
+        resolve(blob);
+      },
+      type,
+      EDIT_ENCODE_QUALITY
+    );
+  });
+}
+
+/**
  * 編集結果を画像ファイル（WebP、非対応環境では JPEG）の Blob にする
  *
  * @param image - 向きを変えたあとの画像
@@ -605,21 +639,7 @@ export async function createEditedImageBlob(
 ): Promise<Blob> {
   const canvas = document.createElement("canvas");
   drawEditedImage(canvas, image, crop, annotations, MAX_WIDTH_OR_HEIGHT);
-
-  const type = supportsWebP() ? "image/webp" : "image/jpeg";
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob === null) {
-          reject(new Error("画像のエンコードに失敗しました"));
-          return;
-        }
-        resolve(blob);
-      },
-      type,
-      EDIT_ENCODE_QUALITY
-    );
-  });
+  return encodeEditedCanvas(canvas);
 }
 
 // ============================================================================
