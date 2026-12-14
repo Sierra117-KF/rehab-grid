@@ -7,6 +7,14 @@
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-14
+
+### Added
+
+- 取り込み画像 2 枚を左右に並べて 1 枚の 5:3 画像（`1200 × 720`・WebP／非対応環境は JPEG）へ合成・保存できる「2分割で並べる」機能を追加（`TwoPanelModal`・`TwoPanelImagePicker`・`packages/core/src/utils/twoPanelImage.ts`）
+- `PropertyPanel` の画像セクションに、取り込み画像カード・画像なしカード限定の「2分割で並べる」ボタンを追加（デスクトップ・モバイル共通、サンプル画像カードでは非表示）。取り込み画像カードから開いた場合は現在の画像を左コマに初期配置し、保存時は Stale ガード付き `applyEditedImage` で 1 件の Undo 履歴としてカードへ反映する
+- 専用モーダル上で左右それぞれのコマに対して、取り込み画像一覧からの選択・ドラッグによる位置調整・拡大（1〜4 倍）・左右入替に対応。合成画像は元画像 2 枚を残したまま `_2分割` 名義で画像ライブラリへ新規保存され、保存後は既存の「画像を編集」で矢印などの注釈追加や 2 コマごとの反転も行える
+
 ## [1.9.0] - 2026-12-13
 
 ### Added
@@ -231,7 +239,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.7.0...v1.8.0
