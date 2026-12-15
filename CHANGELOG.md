@@ -7,6 +7,21 @@
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-15
+
+### Added
+
+- 画像編集モーダル（`ImageEditModal`）の注釈ツールに「直線」を追加（`AnnotationShape` に `"line"` を追加・`ANNOTATION_TOOL_LINE_LABEL`・`drawAnnotation` での直線描画対応）。4 つの注釈ツール（矢印・直線・丸・四角）を操作パネル内に 1 行で収まる 4 列グリッドへ調整し、実 Canvas 描画テスト・UI 単体テストを追加した
+
+### Changed
+
+- テンプレート一覧の視認性とモーダル表示を改善。`TemplatePreviewImage` で仕上がりサムネイルをグレーの台紙に白い用紙を載せた見た目へ変更して下端を台紙色へ溶かし、`TemplateSelectModal` / `TemplateStartSection` でテンプレート名を一回り大きく太字に、カード枚数バッジをサムネイル右下へ配置した
+- テンプレート選択モーダルの一覧表示高さを `h-[85dvh]`・最大 `max-h-[90dvh]` に固定し、タブ切替時のサイズ変化を抑えるとともに、マイテンプレートが 0 件のときは空状態の中央にアイコンと使い方の案内（`USER_TEMPLATE_EMPTY_DESCRIPTION`）を表示するようにした
+
+### Fixed
+
+- テンプレートの仕上がりサムネイルで縦長の用紙枠に対し `object-cover` を適用していたため左右が切れていた問題を `object-contain object-top` で解消し、確認画面の小さなサムネイルでは台紙を付けずに表示する `plain` オプションを追加した。またモーダル高さの単位を `vh` から `dvh` に改め、モバイルのアドレスバー表示中でもはみ出さないようにした
+
 ## [1.10.0] - 2026-12-14
 
 ### Added
@@ -239,7 +254,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.0...v1.8.1
