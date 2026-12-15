@@ -175,6 +175,9 @@ export const IMAGE_EDIT_ANNOTATION_HINT =
 /** 注釈ツール（矢印）のラベル */
 export const ANNOTATION_TOOL_ARROW_LABEL = "矢印";
 
+/** 注釈ツール（直線）のラベル */
+export const ANNOTATION_TOOL_LINE_LABEL = "直線";
+
 /** 注釈ツール（丸）のラベル */
 export const ANNOTATION_TOOL_CIRCLE_LABEL = "丸";
 

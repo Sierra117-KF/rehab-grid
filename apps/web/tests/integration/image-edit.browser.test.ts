@@ -221,6 +221,35 @@ describe("画像編集（実 Canvas）", { concurrent: false }, () => {
     expect(image.colorAt(200, 100)).toBe("white");
     expect(image.colorAt(20, 20)).toBe("white");
   });
+
+  it("直線は始点と終点を結ぶ線だけが描かれ、端に矢じりは付かない", async () => {
+    const image = await readImage(
+      await createEditedImageBlob(
+        toEditableImage(createSolidCanvas(400, 200, "#ffffff")),
+        null,
+        [
+          {
+            shape: "line",
+            color: "#0000ff",
+            strokeRatio: 0.022,
+            start: { x: 0.25, y: 0.5 },
+            end: { x: 0.75, y: 0.5 },
+          },
+        ]
+      )
+    );
+
+    // 線（x=100〜300、y=100、太さ約 9px）の上は青。
+    // 終点の 30px 手前の上下 12px（矢印なら矢じりが半幅約 14px まで広がる位置）は白のまま
+    expect([120, 200, 280].map((x) => image.colorAt(x, 100))).toEqual([
+      "blue",
+      "blue",
+      "blue",
+    ]);
+    expect(image.colorAt(270, 88)).toBe("white");
+    expect(image.colorAt(270, 112)).toBe("white");
+    expect(image.colorAt(20, 100)).toBe("white");
+  });
 });
 
 describe("2分割合成（実 Canvas）", { concurrent: false }, () => {

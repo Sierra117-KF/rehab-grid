@@ -165,7 +165,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー | `ExportMenu`, `ImportConfirmDialog`, `OutputMenu`, `ProjectInfo`, `MobileEditorMenu` |
 | `ImageLibraryPanel` | 画像アップロード・管理・検索・表示切替（サムネイル/一覧）・一括削除（取り込み画像を先頭に表示、他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDeleteButton`, `ImageDropzone`, `ImageListRow`, `ImageSearchInput`, `ImageViewModeToggle`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |
 | `DesignSettingsDialog` | デザイン設定（レイアウト（1〜4列・スライド）・用紙の向き・プリセット・テーマカラー・印刷の色・文字サイズ・カード番号・用量ラベル・ヘッダーと実施チェック表）。開閉と初期セクションは `useModalStore` | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `DosageLabelSettings`, `SheetSettings` |
-| `ImageEditModal` | カード画像の編集（左右反転・90°回転・5:3 トリミング・矢印/丸/四角の注釈） | - |
+| `ImageEditModal` | カード画像の編集（左右反転・90°回転・5:3 トリミング・矢印/直線/丸/四角の注釈） | - |
 | `PdfPreviewModal` | PDFプレビュー表示 | - |
 | `ExerciseCardLibraryModal` | マイ運動（保存したカードの一覧・検索・追加・削除） | - |
 | `PrecautionSnippetDialog` | 注意点スニペット挿入（先頭の「マイ定型文」は登録・削除できる） | - |

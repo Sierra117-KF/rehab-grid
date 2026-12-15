@@ -78,7 +78,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 
 - **Built-In Exercise Library**: 42 two-panel sample exercise illustrations (10 standing, 12 sitting, 20 lying) with lightweight thumbnails for fast browsing and forgiving keyword search (ignoring kana/width variations)
 - **Flexible Image Import**: Local file upload, drag and drop (JPEG / PNG / GIF / WebP, up to 20 MB), or direct clipboard paste (`Ctrl+V` / `Cmd+V`), with automatic client-side compression
-- **Image Editor Modal**: Full or per-panel horizontal flip, 90° rotation, 5:3 cropping, and arrow/circle/rectangle annotations (saves as a new image while keeping the original intact)
+- **Image Editor Modal**: Full or per-panel horizontal flip, 90° rotation, 5:3 cropping, and arrow/line/circle/rectangle annotations (saves as a new image while keeping the original intact)
 
 ### Print Styling, PDF & PowerPoint Export
 
