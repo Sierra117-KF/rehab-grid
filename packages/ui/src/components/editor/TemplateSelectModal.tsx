@@ -439,6 +439,7 @@ function ConfirmationView({
             <TemplatePreviewImage
               template={selectedTemplate.template}
               sizes="112px"
+              plain
               className="w-28 rounded-md border border-border/60"
             />
           ) : (
@@ -631,9 +632,9 @@ export function TemplateSelectModal({
       <Dialog open={open} onOpenChange={handleDialogOpenChange}>
         <DialogContent
           className={cn(
-            "flex max-h-[90vh] flex-col sm:max-w-3xl",
+            "flex max-h-[90dvh] flex-col sm:max-w-3xl",
             // 一覧はタブを切り替えても大きさが変わらないよう高さを固定する（確認画面は内容に合わせて小さくする）
-            !showConfirmation && "h-[85vh]",
+            !showConfirmation && "h-[85dvh]",
           )}
         >
           <DialogHeader>
