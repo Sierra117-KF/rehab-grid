@@ -102,7 +102,7 @@ export function TemplateStartSection({
                   sizes={isMobile ? "60vw" : "240px"}
                   className="w-full border-b border-border/60"
                 />
-                <span className="flex min-h-11 flex-1 items-center px-3 py-2 text-xs font-semibold leading-snug text-foreground group-hover:text-primary">
+                <span className="flex min-h-11 flex-1 items-center px-3 py-2 text-sm font-bold leading-snug text-foreground group-hover:text-primary">
                   {template.name}
                 </span>
 

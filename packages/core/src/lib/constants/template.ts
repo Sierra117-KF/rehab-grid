@@ -54,6 +54,10 @@ export const USER_TEMPLATE_SAVE_EMPTY_HINT =
 export const USER_TEMPLATE_EMPTY_MESSAGE =
   "保存したマイテンプレートはまだありません。";
 
+/** マイテンプレートが 1 件もないときの補足（使い方の案内） */
+export const USER_TEMPLATE_EMPTY_DESCRIPTION =
+  "作成中の指導箋を上の欄から保存すると、次からここで選んで使えます。";
+
 /** マイテンプレート保存成功 */
 export const USER_TEMPLATE_SAVE_SUCCESS_MESSAGE =
   "マイテンプレートに保存しました";

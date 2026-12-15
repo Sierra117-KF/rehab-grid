@@ -25,6 +25,8 @@ type TemplatePreviewImageProps = {
  *
  * @remarks
  * 画像は `scripts/generate-template-previews.mjs` で事前に作った `preview.webp`。
+ * グレーの台紙に用紙を載せた見た目にして、カード側の文字（テンプレート名など）と画像の中身を見分けやすくする。
+ * 用紙は台紙の下端からはみ出させ、途中で切れる 2 段目のカードは台紙の色へ溶かして目立たせない。
  * 読み込めないとき（オフラインでまだキャッシュに無いときなど）はテンプレートのアイコンを出す
  */
 export function TemplatePreviewImage({
@@ -39,34 +41,35 @@ export function TemplatePreviewImage({
   return (
     <div
       className={cn(
-        "relative aspect-4/3 shrink-0 overflow-hidden bg-muted/40",
+        "relative aspect-4/3 shrink-0 overflow-hidden bg-zinc-200",
         className,
       )}
     >
       {failedSrc === src ? (
-        <div
-          className={cn(
-            "flex size-full items-center justify-center",
-            "bg-linear-to-br from-orange-100 to-amber-100",
-            "dark:from-orange-900/40 dark:to-amber-900/40",
-          )}
-        >
-          <LayoutTemplate className="size-6 text-orange-600 dark:text-orange-400" />
+        <div className="flex size-full items-center justify-center bg-linear-to-br from-orange-100 to-amber-100">
+          <LayoutTemplate className="size-6 text-orange-600" />
         </div>
       ) : (
-        <Image
-          src={src}
-          alt={createTemplatePreviewAlt(template.name)}
-          fill
-          sizes={sizes}
-          className="object-cover object-top"
-          unoptimized
-          draggable={false}
-          loading="lazy"
-          onError={() => {
-            setFailedSrc(src);
-          }}
-        />
+        <>
+          {/* 台紙に載せた用紙（下端は台紙の外へはみ出す） */}
+          <div className="absolute inset-x-[9%] top-[8%] -bottom-px overflow-hidden rounded-t-[3px] bg-white shadow-[0_1px_3px_rgb(0_0_0/0.12),0_4px_12px_rgb(0_0_0/0.08)]">
+            <Image
+              src={src}
+              alt={createTemplatePreviewAlt(template.name)}
+              fill
+              sizes={sizes}
+              className="object-cover object-top"
+              unoptimized
+              draggable={false}
+              loading="lazy"
+              onError={() => {
+                setFailedSrc(src);
+              }}
+            />
+          </div>
+          {/* 用紙の下側を台紙の色へ溶かす */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-zinc-200 to-transparent" />
+        </>
       )}
     </div>
   );
