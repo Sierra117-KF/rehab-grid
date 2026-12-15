@@ -1,7 +1,7 @@
 /**
  * 画像編集ユーティリティ
  *
- * 左右反転・90°回転・5:3 トリミング・注釈（矢印・丸・四角）を Canvas API で行い、
+ * 左右反転・90°回転・5:3 トリミング・注釈（矢印・直線・丸・四角）を Canvas API で行い、
  * 結果を新しい画像として IndexedDB に保存する。元の画像は変更しない（非破壊）。
  *
  * @remarks
@@ -76,7 +76,7 @@ export type CropState = {
 };
 
 /** 注釈の形 */
-export type AnnotationShape = "arrow" | "circle" | "rect";
+export type AnnotationShape = "arrow" | "line" | "circle" | "rect";
 
 /**
  * 注釈
@@ -517,6 +517,12 @@ function drawAnnotation(
       ctx.stroke();
       break;
     }
+    case "line":
+      ctx.beginPath();
+      ctx.moveTo(start.x, start.y);
+      ctx.lineTo(end.x, end.y);
+      ctx.stroke();
+      break;
     case "circle":
       ctx.beginPath();
       ctx.ellipse(

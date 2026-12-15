@@ -1,6 +1,7 @@
 import {
   ANNOTATION_CLEAR_LABEL,
   ANNOTATION_TOOL_ARROW_LABEL,
+  ANNOTATION_TOOL_LINE_LABEL,
   ANNOTATION_UNDO_LABEL,
   BUTTON_CANCEL,
   IMAGE_EDIT_CROP_TOGGLE_LABEL,
@@ -187,6 +188,38 @@ describe("ImageEditModal", () => {
     drawOnPreview([50, 30], [250, 150]);
     await user.click(clearButton);
     expect(clearButton).toBeDisabled();
+  });
+
+  it("直線ツールを選ぶと、ほかのツールの選択が外れ、直線の注釈として保存される", async () => {
+    const user = userEvent.setup();
+    const props = setupModal();
+
+    await user.click(
+      screen.getByRole("button", { name: ANNOTATION_TOOL_ARROW_LABEL })
+    );
+    const lineButton = screen.getByRole("button", {
+      name: ANNOTATION_TOOL_LINE_LABEL,
+    });
+    await user.click(lineButton);
+    expect(lineButton).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: ANNOTATION_TOOL_ARROW_LABEL })
+    ).toHaveAttribute("aria-pressed", "false");
+
+    drawOnPreview([50, 150], [450, 150]);
+    await user.click(screen.getByRole("button", { name: IMAGE_EDIT_SAVE_LABEL }));
+
+    expect(props.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        annotations: [
+          expect.objectContaining({
+            shape: "line",
+            start: { x: 0.1, y: 0.5 },
+            end: { x: 0.9, y: 0.5 },
+          }),
+        ],
+      })
+    );
   });
 
   it("ツールを選んでいないときのドラッグでは注釈を描かない", async () => {

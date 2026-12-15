@@ -19,6 +19,7 @@ import {
   USER_TEMPLATE_DELETE_CONFIRM_TITLE,
   USER_TEMPLATE_DELETE_LABEL,
   USER_TEMPLATE_DELETE_SUCCESS_MESSAGE,
+  USER_TEMPLATE_EMPTY_DESCRIPTION,
   USER_TEMPLATE_EMPTY_MESSAGE,
   USER_TEMPLATE_NAME_LABEL,
   USER_TEMPLATE_SAVE_EMPTY_HINT,
@@ -56,7 +57,13 @@ import {
 } from "@rehab-grid/ui/components/wrapped/Dialog";
 import { Input } from "@rehab-grid/ui/components/wrapped/Input";
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookmarkPlus, FileText, Loader2, Trash2 } from "lucide-react";
+import {
+  BookmarkPlus,
+  FileText,
+  LayoutTemplate,
+  Loader2,
+  Trash2,
+} from "lucide-react";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
@@ -142,12 +149,19 @@ type TemplateCardProps = {
 /**
  * カード枚数のバッジ
  */
-function CardCountBadge({ count }: { count: number }) {
+function CardCountBadge({
+  count,
+  className,
+}: {
+  count: number;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
         "flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium",
         "bg-muted text-muted-foreground",
+        className,
       )}
     >
       <FileText className="size-3" />
@@ -160,7 +174,8 @@ function CardCountBadge({ count }: { count: number }) {
 /**
  * テンプレートカードコンポーネント
  *
- * 上に仕上がりのサムネイル、下に名前・説明・カード枚数を出す
+ * 上に仕上がりのサムネイル（右下にカード枚数）、下に名前・説明を出す。
+ * サムネイルの中にも運動名が太字で並ぶため、テンプレート名は一回り大きくして埋もれないようにする
  */
 function TemplateCard({
   template,
@@ -175,30 +190,31 @@ function TemplateCard({
       disabled={disabled}
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-xl border-2 text-left transition-all",
-        "hover:border-orange-400/50 hover:bg-orange-50/50 dark:hover:bg-orange-950/20",
+        "hover:border-orange-400/50 hover:bg-orange-50/50",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
-        isSelected
-          ? "border-orange-500 bg-orange-50 dark:bg-orange-950/30"
-          : "border-border bg-card",
+        isSelected ? "border-orange-500 bg-orange-50" : "border-border bg-card",
         disabled && "cursor-not-allowed opacity-50",
       )}
     >
-      {/* 仕上がりのサムネイル */}
-      <TemplatePreviewImage
-        template={template}
-        sizes="(max-width: 640px) 90vw, 360px"
-        className="w-full border-b border-border/60"
-      />
+      {/* 仕上がりのサムネイルとカード枚数 */}
+      <div className="relative">
+        <TemplatePreviewImage
+          template={template}
+          sizes="(max-width: 640px) 90vw, 360px"
+          className="w-full border-b border-border/60"
+        />
+        <CardCountBadge
+          count={template.cardCount}
+          className="absolute bottom-2 right-2 bg-white/90 shadow-sm"
+        />
+      </div>
 
-      {/* タイトル・カード枚数・説明 */}
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold leading-snug text-foreground">
-            {template.name}
-          </h3>
-          <CardCountBadge count={template.cardCount} />
-        </div>
-        <p className="line-clamp-2 text-sm text-muted-foreground">
+      {/* タイトル・説明 */}
+      <div className="flex flex-1 flex-col gap-1 px-4 py-3">
+        <h3 className="text-base font-bold leading-snug text-foreground">
+          {template.name}
+        </h3>
+        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
           {template.description}
         </p>
       </div>
@@ -259,7 +275,7 @@ function UserTemplatePanel({
   onDelete,
 }: UserTemplatePanelProps) {
   return (
-    <div className="space-y-3">
+    <div className="flex flex-1 flex-col gap-3">
       {/* 編集中の指導箋を保存 */}
       <div className="space-y-2 rounded-lg border border-dashed border-orange-300 bg-orange-50/40 p-3">
         <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
@@ -302,9 +318,18 @@ function UserTemplatePanel({
 
       {/* 一覧 */}
       {templates?.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          {USER_TEMPLATE_EMPTY_MESSAGE}
-        </p>
+        // モーダルの高さはタブで変えないため、空いた場所の中央に案内を出す
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+          <span className="mb-1 flex size-12 items-center justify-center rounded-full bg-orange-100">
+            <LayoutTemplate className="size-6 text-orange-600" />
+          </span>
+          <p className="text-sm font-semibold text-foreground">
+            {USER_TEMPLATE_EMPTY_MESSAGE}
+          </p>
+          <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
+            {USER_TEMPLATE_EMPTY_DESCRIPTION}
+          </p>
+        </div>
       ) : (
         <ul className="space-y-2">
           {(templates ?? []).map((template) => (
@@ -414,6 +439,7 @@ function ConfirmationView({
             <TemplatePreviewImage
               template={selectedTemplate.template}
               sizes="112px"
+              plain
               className="w-28 rounded-md border border-border/60"
             />
           ) : (
@@ -604,7 +630,13 @@ export function TemplateSelectModal({
 
   return (
       <Dialog open={open} onOpenChange={handleDialogOpenChange}>
-        <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-3xl">
+        <DialogContent
+          className={cn(
+            "flex max-h-[90dvh] flex-col sm:max-w-3xl",
+            // 一覧はタブを切り替えても大きさが変わらないよう高さを固定する（確認画面は内容に合わせて小さくする）
+            !showConfirmation && "h-[85dvh]",
+          )}
+        >
           <DialogHeader>
             <DialogTitle>
               {showConfirmation ? TEMPLATE_CONFIRM_TITLE : TEMPLATE_MODAL_TITLE}
@@ -653,7 +685,10 @@ export function TemplateSelectModal({
                 ))}
               </div>
 
-              <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-1">
+              <div
+                role="tabpanel"
+                className="flex min-h-0 flex-1 flex-col overflow-y-auto p-1"
+              >
                 {activeTab === "official" ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     {TEMPLATES.map((template) => (

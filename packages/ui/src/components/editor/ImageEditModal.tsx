@@ -4,7 +4,7 @@
  * 画像編集モーダル
  *
  * カードの画像を左右反転（全体／2 コマずつ）・90° 回転・5:3 でトリミングし、
- * 矢印・丸・四角の注釈を描き込む。結果は呼び出し側が新しい画像として保存する（元の画像は残る）。
+ * 矢印・直線・丸・四角の注釈を描き込む。結果は呼び出し側が新しい画像として保存する（元の画像は残る）。
  */
 
 import {
@@ -15,6 +15,7 @@ import {
   ANNOTATION_STROKE_WIDTHS,
   ANNOTATION_TOOL_ARROW_LABEL,
   ANNOTATION_TOOL_CIRCLE_LABEL,
+  ANNOTATION_TOOL_LINE_LABEL,
   ANNOTATION_TOOL_RECT_LABEL,
   ANNOTATION_UNDO_LABEL,
   BUTTON_CANCEL,
@@ -72,6 +73,7 @@ import {
   FlipHorizontal2,
   MoveUpRight,
   RotateCw,
+  Slash,
   Square,
   Undo2,
 } from "lucide-react";
@@ -116,6 +118,7 @@ const ANNOTATION_TOOLS: {
   icon: typeof Circle;
 }[] = [
   { shape: "arrow", label: ANNOTATION_TOOL_ARROW_LABEL, icon: MoveUpRight },
+  { shape: "line", label: ANNOTATION_TOOL_LINE_LABEL, icon: Slash },
   { shape: "circle", label: ANNOTATION_TOOL_CIRCLE_LABEL, icon: Circle },
   { shape: "rect", label: ANNOTATION_TOOL_RECT_LABEL, icon: Square },
 ];
@@ -438,7 +441,7 @@ export function ImageEditModal({ image: sourceImage, onClose, onSave }: ImageEdi
               <SectionHeading id={annotationHeadingId}>
                 {IMAGE_EDIT_ANNOTATION_HEADING}
               </SectionHeading>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-4 gap-1.5">
                 {ANNOTATION_TOOLS.map((annotationTool) => (
                   <Button
                     key={annotationTool.shape}
@@ -446,7 +449,9 @@ export function ImageEditModal({ image: sourceImage, onClose, onSave }: ImageEdi
                       tool === annotationTool.shape ? "default" : "outline"
                     }
                     size="sm"
-                    className="gap-1"
+                    // 操作パネル（15rem）に 4 つを 1 行で収めるため、左右の余白を詰める
+                    // （size="sm" はアイコン付きだと has-[>svg]:px-2.5 になるので両方を上書きする）
+                    className="gap-1 px-1 has-[>svg]:px-1"
                     aria-pressed={tool === annotationTool.shape}
                     disabled={isSaving}
                     // 選択中のツールをもう一度押すと解除する（トリミング枠を動かせるようになる）
