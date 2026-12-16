@@ -178,4 +178,43 @@ describe("projectEditLock", () => {
 
     expect(onSettled).toHaveBeenCalledExactlyOnceWith("unsupported");
   });
+
+  it("同じ ID の確認中に追加で呼ばれたら、新しい要求は出さず両方のコールバックへ結果を知らせる", async () => {
+    const first = vi.fn();
+    const second = vi.fn();
+
+    expect(lockModule.acquireProjectLock("project-a", first)).toBe("checking");
+    expect(lockModule.acquireProjectLock("project-a", second)).toBe("checking");
+    await flush();
+
+    expect(lockManager.request).toHaveBeenCalledTimes(1);
+    expect(first).toHaveBeenCalledExactlyOnceWith("acquired");
+    expect(second).toHaveBeenCalledExactlyOnceWith("acquired");
+  });
+
+  it("releaseProjectLock は保持しているロックを解放し、次に同じ ID で取り直せる", async () => {
+    lockModule.acquireProjectLock("project-a", vi.fn());
+    await flush();
+    expect(lockManager.heldNames.has(lockName("project-a"))).toBeTruthy();
+
+    lockModule.releaseProjectLock();
+    await flush();
+    expect(lockManager.heldNames.has(lockName("project-a"))).toBeFalsy();
+
+    const onSettled = vi.fn();
+    expect(lockModule.acquireProjectLock("project-a", onSettled)).toBe(
+      "checking"
+    );
+    await flush();
+    expect(onSettled).toHaveBeenCalledExactlyOnceWith("acquired");
+  });
+
+  it("onSettled 内で同期的に解放されても、取得したロックが手放される", async () => {
+    lockModule.acquireProjectLock("project-a", () => {
+      lockModule.releaseProjectLock();
+    });
+    await flush();
+
+    expect(lockManager.heldNames.has(lockName("project-a"))).toBeFalsy();
+  });
 });

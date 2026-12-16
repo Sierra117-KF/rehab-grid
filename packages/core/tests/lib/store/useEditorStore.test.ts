@@ -61,6 +61,7 @@ const {
   mockApplyImportResult,
   mockApplyBackupToDB,
   mockAcquireProjectLock,
+  mockReleaseProjectLock,
   mockWaitUntilLockSettled,
 } = vi.hoisted(() => ({
   // 既定では Web Locks API が無い環境（従来どおり編集・保存できる）として振る舞う
@@ -70,6 +71,7 @@ const {
       _onSettled: (status: "acquired" | "held-elsewhere") => void
     ): string => "unsupported"
   ),
+  mockReleaseProjectLock: vi.fn(),
   mockWaitUntilLockSettled: vi.fn(async (): Promise<void> => Promise.resolve()),
   mockSaveProject: vi.fn(),
   // loadProject / listProjects はモジュール読み込み時に呼び出されるため、
@@ -116,6 +118,7 @@ vi.mock("@/utils/project", () => ({
 // ロックそのものの動きは projectEditLock.test.ts で確認し、ここではロックの結果に対するストアの振る舞いを確認する
 vi.mock("@/lib/store/projectEditLock", () => ({
   acquireProjectLock: mockAcquireProjectLock,
+  releaseProjectLock: mockReleaseProjectLock,
   waitUntilLockSettled: mockWaitUntilLockSettled,
 }));
 
@@ -2171,13 +2174,28 @@ describe("useEditorStore", () => {
       expect(useEditorStore.getState().editLock).toBe("held-elsewhere");
     });
 
-    it("別のタブが編集中なら、カードの追加・編集・タイトル変更で状態が変わらない", () => {
+    it("別のタブが編集中なら、カードの追加・編集・タイトル変更で状態が変わらず、戻り値も未実行を示す", () => {
       openHeldElsewhere(
         createTestProjectFile({ items: [createTestItem({ id: "item-1" })] })
       );
       const before = useEditorStore.getState();
 
-      useEditorStore.getState().addNewItem({ title: "追加" });
+      expect(useEditorStore.getState().addNewItem({ title: "追加" })).toBeNull();
+      expect(
+        useEditorStore.getState().addItem(createTestItem({ id: "item-2" }))
+      ).toBeNull();
+      expect(useEditorStore.getState().duplicateItem("item-1")).toBeNull();
+      expect(
+        useEditorStore.getState().addNewItemsWithImages(["img-1", "img-2"])
+      ).toEqual({ addedCount: 0, skippedCount: 2 });
+      expect(
+        useEditorStore
+          .getState()
+          .applyDosagesToAll({ reps: "10回", sets: "3セット", frequency: "毎日" })
+      ).toBe(0);
+      expect(
+        useEditorStore.getState().appendPrecautionsToAll(["無理をしない"])
+      ).toEqual({ updatedCount: 0, skippedCount: 0 });
       useEditorStore.getState().updateItem("item-1", { title: "変更" });
       useEditorStore.getState().setProjectTitle("新しいタイトル");
 
@@ -2239,6 +2257,35 @@ describe("useEditorStore", () => {
         expect(mockSaveProject).toHaveBeenCalledTimes(saveCount);
       }
     );
+
+    it("判定中に予約された保存の待機中に別の指導箋へ移ったら、ロック未確定の指導箋へ書き込まない", async () => {
+      holdLockCheck();
+      useEditorStore.getState().openProject("project-a", createTestProjectFile());
+      useEditorStore.getState().setProjectTitle("判定中の編集");
+
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      expect(mockSaveProject).not.toHaveBeenCalled();
+
+      // 判定が終わる前に別の指導箋へ切り替わる
+      useEditorStore.getState().openProject("project-b", createTestProjectFile());
+      resolveSettled();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(mockSaveProject).not.toHaveBeenCalled();
+    });
+
+    it("別のタブが編集中の指導箋を上書きインポートしても DB を上書きしない", async () => {
+      openHeldElsewhere();
+
+      await useEditorStore
+        .getState()
+        .openImportResult(
+          { project: createTestProjectFile(), images: new Map() },
+          "overwrite"
+        );
+
+      expect(mockApplyImportResult).not.toHaveBeenCalled();
+    });
 
     it("別のタブが編集中の指導箋を複製するときは、古い内容で上書きせず DB の内容を複製する", async () => {
       openHeldElsewhere();
@@ -2313,6 +2360,20 @@ describe("useEditorStore", () => {
         const state = useEditorStore.getState();
         expect(state.projectId).toBe("project-latest");
         expect(state.meta.title).toBe("最新");
+      });
+
+      it("ロック取得後に DB の読み込みが失敗したら、取ったロックを手放してエラーを返す", async () => {
+        openHeldElsewhere();
+        holdLockCheck();
+        mockLoadProject.mockRejectedValueOnce(new Error("読み込み失敗"));
+
+        const promise = useEditorStore.getState().retryEditLock();
+        settleLock("acquired");
+        resolveSettled();
+
+        await expect(promise).rejects.toThrow("読み込み失敗");
+        expect(mockReleaseProjectLock).toHaveBeenCalledOnce();
+        expect(useEditorStore.getState().editLock).toBe("held-elsewhere");
       });
     });
   });

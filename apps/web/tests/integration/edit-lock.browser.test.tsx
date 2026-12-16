@@ -9,11 +9,15 @@
  */
 import {
   EDIT_LOCK_HELD_ELSEWHERE_TITLE,
+  EDIT_LOCK_OPEN_OTHER_LABEL,
   EDIT_LOCK_RETRY_LABEL,
+  PROJECT_LIST_LABEL,
+  PROJECT_LIST_NEW_LABEL,
+  PROJECT_LIST_SEARCH_LABEL,
 } from "@rehab-grid/core/lib/constants";
-import { loadProject } from "@rehab-grid/core/lib/db";
+import { listProjects, loadProject } from "@rehab-grid/core/lib/db";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
-import { type ProjectFile } from "@rehab-grid/core/types";
+import { type ProjectFile, type ProjectSummary } from "@rehab-grid/core/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -33,7 +37,9 @@ import {
 
 const { mockUseLiveQuery, mockProcessAndSaveImage, mockSaveProject } =
   vi.hoisted(() => ({
-    mockUseLiveQuery: vi.fn(() => []),
+    mockUseLiveQuery: vi.fn(
+      (_querier?: unknown): ProjectSummary[] => []
+    ),
     mockProcessAndSaveImage: vi.fn(),
     mockSaveProject: vi.fn(),
   }));
@@ -277,5 +283,91 @@ describe("複数タブの同時編集の防止", () => {
         meta: expect.objectContaining({ title: "このタブで編集" }),
       })
     );
+  });
+
+  it("オーバーレイから「別の指導箋を開く」で一覧を操作し、別の指導箋へ移って編集できる", async () => {
+    const lockedId = crypto.randomUUID();
+    const otherId = crypto.randomUUID();
+    releaseOtherTab = await holdLockInOtherTab(lockedId);
+
+    mockUseLiveQuery.mockImplementation((querier) =>
+      querier === listProjects
+        ? [
+            {
+              id: lockedId,
+              title: "腰痛体操",
+              updatedAt: new Date(2026, 11, 17, 9, 0),
+              cardCount: 1,
+              layoutType: "grid2",
+            },
+            {
+              id: otherId,
+              title: "膝の自主トレ",
+              updatedAt: new Date(2026, 11, 16, 9, 0),
+              cardCount: 2,
+              layoutType: "grid2",
+            },
+          ]
+        : []
+    );
+    vi.mocked(loadProject).mockResolvedValueOnce(
+      createProjectFile("膝の自主トレ")
+    );
+
+    useEditorStore
+      .getState()
+      .openProject(lockedId, createProjectFile("腰痛体操"));
+    await render(<TrainingEditorPage />);
+    await expect.element(getOverlay()).toBeInTheDocument();
+
+    // 一覧モーダルを開いて検索入力できる（オーバーレイのダイアログに阻害されない）
+    await userEvent.click(
+      page.getByRole("button", { name: EDIT_LOCK_OPEN_OTHER_LABEL })
+    );
+    const listDialog = page.getByRole("dialog", { name: PROJECT_LIST_LABEL });
+    await expect.element(listDialog).toBeInTheDocument();
+
+    const searchInput = page.getByRole("textbox", {
+      name: PROJECT_LIST_SEARCH_LABEL,
+    });
+    await userEvent.type(searchInput, "膝");
+    await expect.element(searchInput).toHaveValue("膝");
+
+    // Escape で一覧だけ閉じ、オーバーレイは残る
+    await userEvent.keyboard("{Escape}");
+    await expect.element(listDialog).not.toBeInTheDocument();
+    await expect.element(getOverlay()).toBeInTheDocument();
+
+    // 再度一覧を開いて別の指導箋へ切り替えると、オーバーレイが消えて編集できる
+    await userEvent.click(
+      page.getByRole("button", { name: EDIT_LOCK_OPEN_OTHER_LABEL })
+    );
+    await expect.element(listDialog).toBeInTheDocument();
+    await userEvent.click(
+      page.getByRole("button", { name: /膝の自主トレ.*カード/ })
+    );
+
+    await expect.element(getOverlay()).not.toBeInTheDocument();
+    expect(useEditorStore.getState().projectId).toBe(otherId);
+    expect(useEditorStore.getState().editLock).toBe("acquired");
+  });
+
+  it("オーバーレイから「新しい指導箋」で別の指導箋を作って編集できる", async () => {
+    const lockedId = crypto.randomUUID();
+    releaseOtherTab = await holdLockInOtherTab(lockedId);
+
+    useEditorStore
+      .getState()
+      .openProject(lockedId, createProjectFile("腰痛体操"));
+    await render(<TrainingEditorPage />);
+    await expect.element(getOverlay()).toBeInTheDocument();
+
+    await userEvent.click(
+      page.getByRole("button", { name: PROJECT_LIST_NEW_LABEL })
+    );
+
+    await expect.element(getOverlay()).not.toBeInTheDocument();
+    expect(useEditorStore.getState().projectId).not.toBe(lockedId);
+    expect(useEditorStore.getState().editLock).toBe("acquired");
   });
 });

@@ -52,6 +52,7 @@ let mockStoreState: {
   meta: { title: string; updatedAt: string };
   items: unknown[];
   settings: { layoutType: string };
+  editLock: string;
   isSwitchingProject: boolean;
 };
 
@@ -110,6 +111,7 @@ describe("ProjectListModal", () => {
       meta: { title: "腰痛体操", updatedAt: "2026-11-26T00:00:00.000Z" },
       items: [{}, {}],
       settings: { layoutType: "grid1" },
+      editLock: "acquired",
       isSwitchingProject: false,
     };
     mockSwitchProject.mockResolvedValue(undefined);
@@ -163,6 +165,17 @@ describe("ProjectListModal", () => {
 
       expect(screen.getByText(DEFAULT_PROJECT_TITLE)).toBeInTheDocument();
       expect(screen.getByText("腰痛体操（保存済み）")).toBeInTheDocument();
+    });
+
+    it("別のタブが編集中のときは古いストアの値で上書きせず、DB の最新内容を表示する", () => {
+      mockStoreState.editLock = "held-elsewhere";
+      setupModal();
+
+      expect(screen.getByText("腰痛体操（保存済み）")).toBeInTheDocument();
+      expect(screen.queryByText("腰痛体操")).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /腰痛体操（保存済み）.*カード/ })
+      ).toHaveTextContent("3カード ・ 2列");
     });
 
     it("バックアップの案内を表示する", () => {
