@@ -222,10 +222,13 @@ export function getInitialEditorState(
     mobileImageLibraryOpen: boolean;
     mobilePropertyPanelOpen: boolean;
     mobileImageLibraryTargetItemId: string | null;
+    editLock: "checking" | "acquired" | "held-elsewhere" | "unsupported";
   }> = {}
 ) {
   return {
     isLoaded: true,
+    // 別のタブとの競合がない（編集できる）状態から始める
+    editLock: "acquired" as const,
     meta: createTestMeta({ title: "無題の指導箋" }),
     items: [] as EditorItem[],
     settings: DEFAULT_TEST_SETTINGS,

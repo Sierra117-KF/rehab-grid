@@ -341,6 +341,23 @@ export const OPEN_AS_NEW_PROJECT_LABEL = "新しい指導箋で開く";
 /** 現在の指導箋に上書きするボタンのラベル（インポート・テンプレート適用） */
 export const OVERWRITE_CURRENT_PROJECT_LABEL = "現在の指導箋に上書き";
 
+// 複数タブの同時編集の防止関連メッセージ
+/** 同じ指導箋を別のタブが編集中のときの見出し */
+export const EDIT_LOCK_HELD_ELSEWHERE_TITLE = "この指導箋は別のタブで編集中です";
+
+/** 同じ指導箋を別のタブが編集中のときの説明 */
+export const EDIT_LOCK_HELD_ELSEWHERE_DESCRIPTION =
+  "上書きを防ぐため、このタブでは編集できません。もう一方のタブを閉じるか別の指導箋に移ってから「再確認」を押してください。";
+
+/** 編集できるかを確かめ直すボタンのラベル */
+export const EDIT_LOCK_RETRY_LABEL = "再確認";
+
+/** 別の指導箋を開く（一覧を開く）ボタンのラベル */
+export const EDIT_LOCK_OPEN_OTHER_LABEL = "別の指導箋を開く";
+
+/** 再確認しても、まだ別のタブが編集中だったときのメッセージ */
+export const EDIT_LOCK_STILL_HELD_MESSAGE = "まだ別のタブで編集中です";
+
 // PDF出力関連メッセージ
 /** 出力対象のカードがない場合のエラーメッセージ（PDF・PowerPoint 共通） */
 export const PDF_NO_CARDS_ERROR = "出力するカードがありません";

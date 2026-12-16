@@ -60,6 +60,7 @@ import {
 import {
   applyTemplate,
   Canvas,
+  EditLockOverlay,
   EditorEmptyState,
   ExerciseCardLibraryModal,
   ImageEditModal,
@@ -289,6 +290,9 @@ export function TrainingPage() {
 
   // Zustand ストアから状態とアクションを取得
   const isLoaded = useEditorStore((state) => state.isLoaded);
+  const isHeldElsewhere = useEditorStore(
+    (state) => state.editLock === "held-elsewhere"
+  );
   const items = useEditorStore((state) => state.items);
   const settings = useEditorStore((state) => state.settings);
   const selectedItemId = useEditorStore((state) => state.selectedItemId);
@@ -397,7 +401,8 @@ export function TrainingPage() {
   );
 
   // クリップボード画像貼り付けフック
-  usePasteImage({ onPaste: handlePasteImage });
+  // （貼り付けはカード追加より先に画像を DB に保存するため、別のタブが編集中なら受け付けない）
+  usePasteImage({ onPaste: handlePasteImage, enabled: !isHeldElsewhere });
 
   // Undo / Redo のキーボードショートカット
   useEditorShortcuts();
@@ -928,6 +933,9 @@ export function TrainingPage() {
           onSave={handleTwoPanelSave}
         />
       ) : null}
+
+      {/* 同じ指導箋を別のタブが編集中のとき、ヘッダーを含む画面全体の操作を止める */}
+      <EditLockOverlay />
     </div>
   );
 }

@@ -14,6 +14,7 @@
 export { applyTemplate } from "./components/editor/applyTemplate";
 export { Canvas } from "./components/editor/Canvas";
 export { DesignSettingsDialog } from "./components/editor/DesignSettingsDialog";
+export { EditLockOverlay } from "./components/editor/EditLockOverlay";
 export { EditorHeader } from "./components/editor/EditorHeader";
 export { EditorEmptyState } from "./components/editor/EmptyState";
 export { ExerciseCardLibraryModal } from "./components/editor/ExerciseCardLibraryModal";
