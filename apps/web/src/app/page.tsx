@@ -235,9 +235,9 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                {/* 右側: ダウンロードボタン */}
+                {/* 右側: ダウンロードボタン（最新リリースのページを指し、リリースごとの更新を不要にする） */}
                 <a
-                  href="https://github.com/Sierra117-KF/rehab-grid/releases/download/v1.10.1/rehab-grid_1.10.1_x64-setup.exe"
+                  href="https://github.com/Sierra117-KF/rehab-grid/releases/latest"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0"
