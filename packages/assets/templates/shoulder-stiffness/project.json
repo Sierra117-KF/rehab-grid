@@ -18,7 +18,7 @@
       "imageSource": "sample_sitting_15",
       "description": "椅子に座って背筋を伸ばし、耳を肩に近づけるように首を左右へゆっくり倒して首筋を伸ばします。",
       "dosages": {
-        "reps": "20秒",
+        "reps": "1回20秒",
         "sets": "左右各2",
         "frequency": "1日数回"
       },
@@ -70,7 +70,7 @@
       "imageSource": "sample_sitting_28",
       "description": "椅子に座って両手を後ろへ引き、肩甲骨を寄せながら胸を大きく開いて呼吸します。",
       "dosages": {
-        "reps": "20秒",
+        "reps": "1回20秒",
         "sets": "2",
         "frequency": "1日数回"
       },

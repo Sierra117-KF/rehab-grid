@@ -35,6 +35,14 @@ const PRESET_WRITING_GUIDELINES = {
   maxPrecautionLength: 22,
 } as const;
 
+/**
+ * 既定ラベル「回数」の欄で読んでも意味が通る値か
+ *
+ * 「回数：30秒」とならないよう、秒数は「1回30秒」の形で書く
+ */
+const isReadableAsCount = (reps: string) =>
+  !reps.includes("秒") || /^\d+回\d+秒$/.test(reps);
+
 describe("SAMPLE_EXERCISE_PRESETS の網羅性と整合性", () => {
   it("SAMPLE_IMAGES の全IDと並び順込みで完全1対1対応している", () => {
     expect(SAMPLE_EXERCISE_PRESETS.map((preset) => preset.imageId)).toEqual(
@@ -59,6 +67,7 @@ describe("SAMPLE_EXERCISE_PRESETS の網羅性と整合性", () => {
         expect(preset.dosages.reps.length).toBeLessThanOrEqual(
           TEXT_LIMITS.reps,
         );
+        expect(preset.dosages.reps).toSatisfy(isReadableAsCount);
         expect(preset.dosages.sets.trim().length).toBeGreaterThan(0);
         expect(preset.dosages.sets.length).toBeLessThanOrEqual(
           TEXT_LIMITS.sets,

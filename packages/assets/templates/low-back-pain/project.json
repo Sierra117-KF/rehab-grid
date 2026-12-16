@@ -96,7 +96,7 @@
       "imageSource": "sample_sitting_02",
       "description": "椅子に浅く座って片方の膝を伸ばし、背筋を伸ばしたまま上体を前に傾けて太もも裏を伸ばします。",
       "dosages": {
-        "reps": "30秒",
+        "reps": "1回30秒",
         "sets": "左右各2",
         "frequency": "1日3回"
       },
@@ -122,7 +122,7 @@
       "imageSource": "sample_standing_07",
       "description": "テーブルに両手を添えて足を前後に開き、後ろ足のかかとをつけたまま体重を前にかけます。",
       "dosages": {
-        "reps": "30秒",
+        "reps": "1回30秒",
         "sets": "左右各2",
         "frequency": "1日3回"
       },
