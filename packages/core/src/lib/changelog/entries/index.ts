@@ -25,6 +25,7 @@ import { entryV181 } from "./v1.8.1";
 import { entryV190 } from "./v1.9.0";
 import { entryV1100 } from "./v1.10.0";
 import { entryV1101 } from "./v1.10.1";
+import { entryV1102 } from "./v1.10.2";
 
 /**
  * すべての更新エントリ（古い順）
@@ -52,4 +53,5 @@ export const entries: ChangelogEntry[] = [
   entryV190,
   entryV1100,
   entryV1101,
+  entryV1102,
 ];

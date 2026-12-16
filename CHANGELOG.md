@@ -7,6 +7,24 @@
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-17
+
+### Added
+
+- 同じ指導箋を複数のブラウザタブで同時に開いた際の黙った上書きを防ぐ編集ロック機能を追加（Web Locks API による `projectEditLock`・`useEditorStore` の `editLock` / `retryEditLock`・全画面オーバーレイ `EditLockOverlay`）。別タブで開かれている間は編集・画像貼り付け・ショートカット・オートセーブを抑止し、「再確認」（DB から最新内容を再読込）・「別の指導箋を開く」・「新しい指導箋」から安全に操作できるようにした
+
+### Changed
+
+- PDF 出力時にページ全体を `#F8FAFC` で塗らないようにし、カラー・白黒とも紙本来の白背景で出力するようにした（印刷時の不要なインク消費や薄い網点を解消）。PowerPoint 出力では従来どおりスライド背景色を保持し、専用定数 `PPTX_SLIDE_BACKGROUND_COLORS` を `packages/core/src/lib/constants/pptx.ts` へ分離した
+- 新規指導箋の既定タイトル（`DEFAULT_PROJECT_TITLE`）を「無題のプロジェクト」から「無題の指導箋」に変更し、画面上の表記を「指導箋」で統一した（保存済みの指導箋タイトルはそのまま維持）
+- `README.md`・`README.en.md`・`docs/architecture.md`・`apps/desktop/README.md`・プライバシーポリシー・セキュリティ免責モーダルにおける CSP（Content Security Policy）の説明を、設計による外部通信ゼロの担保と多層防御としての CSP の適用範囲（`'unsafe-inline'` の制約を含む）に合わせて是正した
+- CI ワークフロー（`ci.yml`・`lighthouse.yml`・`release-desktop.yml`）の全 GitHub Actions をコミット SHA 固定に変更し、Lighthouse CI の公開一時ストレージ（`temporaryPublicStorage`）へのアップロードを停止した。また、トップページの Windows インストーラーリンクを `releases/latest` へ固定して毎リリース時のリンク更新作業を不要にした
+
+### Fixed
+
+- 公式テンプレート 5 件（計 8 カード）および標準運動プリセット 10 件で「回数」欄に「30秒」とだけ記載されていた表記を「1回30秒」「1回20秒」の形に統一し、反り腰・肩こりテンプレートの仕上がりサムネイルを再生成した。あわせて点検で見つかった説明文の誤記・重複（壁もたれスクワットの部位表現、座って膝伸ばしの重複秒数）を修正し、表記揺れを検査する単体テストを追加した
+- `PdfPreviewModal` の未使用 `filename` prop を削除し、StrictMode の二重評価で Object URL が漏れる可能性のあった `useMemo` 内の生成処理を呼び出し側（`EditorHeader`）のイベントハンドラへ移して確実に解放するようにした
+
 ## [1.10.1] - 2026-12-15
 
 ### Added
@@ -254,7 +272,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.2...HEAD
+[1.10.2]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.1...v1.10.2
 [1.10.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.8.1...v1.9.0
