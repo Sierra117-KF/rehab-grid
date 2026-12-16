@@ -407,6 +407,6 @@ pnpm --filter @rehab-grid/desktop test --coverage
 
 1. **完全オフライン動作** - インターネット接続不要
 2. **安全な外部リンク制御** - 許可リスト照合＋`tauri-plugin-opener`でOS既定ブラウザ起動
-3. **セキュリティファースト** - 外部通信なし、厳格なCSP
+3. **セキュリティファースト** - 外部通信なし、CSP による通信先制限
 4. **高速開発** - Turbopack + Tauri HMR
 5. **共通コードベース** - Web版と同じReactコンポーネントを使用

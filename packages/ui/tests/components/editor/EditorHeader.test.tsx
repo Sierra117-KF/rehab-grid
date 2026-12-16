@@ -1570,31 +1570,35 @@ describe("EditorHeader", () => {
       const revokeSpy = vi
         .spyOn(URL, "revokeObjectURL")
         .mockImplementation(() => {});
-      mockStoreState.items = [createTestItem()];
-      const user = userEvent.setup();
-      render(<EditorHeader />);
+      try {
+        mockStoreState.items = [createTestItem()];
+        const user = userEvent.setup();
+        render(<EditorHeader />);
 
-      await user.click(
-        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
-      );
-      await user.click(
-        screen.getByRole("menuitem", { name: OUTPUT_PDF_PREVIEW_LABEL })
-      );
+        await user.click(
+          screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+        );
+        await user.click(
+          screen.getByRole("menuitem", { name: OUTPUT_PDF_PREVIEW_LABEL })
+        );
 
-      const modal = await screen.findByTestId("pdf-preview-modal");
-      expect(modal).toHaveAttribute("data-pdf-url", mockUrl);
-      expect(createSpy).toHaveBeenCalledTimes(1);
-      expect(revokeSpy).not.toHaveBeenCalled();
+        const modal = await screen.findByTestId("pdf-preview-modal");
+        expect(modal).toHaveAttribute("data-pdf-url", mockUrl);
+        expect(createSpy).toHaveBeenCalledTimes(1);
+        expect(revokeSpy).not.toHaveBeenCalled();
 
-      await user.click(
-        screen.getByRole("button", { name: "プレビューを閉じる" })
-      );
+        await user.click(
+          screen.getByRole("button", { name: "プレビューを閉じる" })
+        );
 
-      expect(revokeSpy).toHaveBeenCalledWith(mockUrl);
-      expect(screen.queryByTestId("pdf-preview-modal")).not.toBeInTheDocument();
-
-      createSpy.mockRestore();
-      revokeSpy.mockRestore();
+        expect(revokeSpy).toHaveBeenCalledWith(mockUrl);
+        expect(
+          screen.queryByTestId("pdf-preview-modal")
+        ).not.toBeInTheDocument();
+      } finally {
+        createSpy.mockRestore();
+        revokeSpy.mockRestore();
+      }
     });
   });
 });

@@ -785,7 +785,7 @@ export const SECURITY_DISCLAIMER_SECURITY_TITLE = "セキュリティについ�
 
 /** セキュリティについての説明 */
 export const SECURITY_DISCLAIMER_SECURITY_DESCRIPTION =
-  "本アプリは外部サーバーへの通信をブロックしており、データは全てお使いの端末内にのみ保存されます。しかし、予期せぬ状況において完全な情報保護を保証するものではありません。";
+  "本アプリは外部サーバーへのデータ送信を行わず、データは全てお使いの端末内にのみ保存されます。しかし、予期せぬ状況において完全な情報保護を保証するものではありません。";
 
 /** 端末・ブラウザの安全性の見出し */
 export const SECURITY_DISCLAIMER_DEVICE_TITLE = "端末・ブラウザの安全性";

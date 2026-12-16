@@ -195,7 +195,7 @@ export function PrivacyPage() {
               <li>外部APIへのデータ送信は行いません</li>
               <li>
                 Content Security Policy (CSP)
-                により、技術的にも外部通信がブロックされています
+                により、通信先や外部リソースの読み込みを自サイトに限定しています
               </li>
             </ul>
             <p className="mt-4">
@@ -229,7 +229,7 @@ export function PrivacyPage() {
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
             <p>
-              本サービスはCSP（コンテンツセキュリティポリシー）を設定し、外部通信をブロックしていますが、
+              本サービスは外部サーバーへの送信処理を持たず、あわせてCSP（コンテンツセキュリティポリシー）で通信先を自サイトに限定していますが、
               <strong className="text-foreground">
                 予期せぬ状況において完全な情報保護を保証するものではありません
               </strong>
@@ -322,7 +322,7 @@ export function PrivacyPage() {
       {/* フッター */}
       <footer className="mt-16 pt-8 border-t border-border/60">
         <p className="text-sm text-muted-foreground">
-          最終更新日: 2026年1月25日
+          最終更新日: 2026年12月17日
         </p>
       </footer>
     </article>
