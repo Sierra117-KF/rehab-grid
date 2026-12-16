@@ -53,7 +53,7 @@ pnpm モノレポでは、パッケージ境界を越えた間接依存の型を
 
 ## セキュリティ・プライバシー要件
 
-外部 API への送信を一切行わない。CSP は以下を維持する。
+外部 API への送信を一切行わない。これは「外部へ送信する処理を持たない」という設計とコードで守るもので、CSP は万一に備えた多層防御の一つと位置づける。CSP は以下を維持する。
 
 ```
 default-src 'self';
@@ -66,9 +66,14 @@ worker-src 'self' blob:;
 frame-src 'self' blob:;
 object-src 'none';
 base-uri 'self';
+frame-ancestors 'none';
+form-action 'self';
 ```
 
-- Desktop 版のみ `connect-src 'self' ipc: http://ipc.localhost tauri:;` を追加
+- Desktop 版のみ `connect-src 'self' ipc: http://ipc.localhost tauri:;` を追加（`frame-ancestors` は Web 版の `_headers` のみ）
+- **CSP が防ぐもの**: fetch / XHR / WebSocket の送信先を自サイトに限定（`connect-src`）、外部 CDN 等からのスクリプト・フォント・画像の読み込みを禁止（`script-src` / `font-src` / `img-src`）、フォームの送信先を限定（`form-action`）、他サイトへの埋め込みを禁止（`frame-ancestors`）
+- **CSP が防がないもの**: Next.js の静的出力でハイドレーション用のインラインスクリプトが要るため `'unsafe-inline'` を許可しており、スクリプトの注入は CSP では止まらない。注入への防御は React のエスケープと、取り込み時の Zod 検証・DOMPurify サニタイズが担う。外部向けの文書で「CSP で遮断」と書かない
+- `'unsafe-inline'` の除去（nonce／hash 化）は、Next.js が静的出力で正式対応したら再検討する
 - フォントは `public/fonts/` にローカル配置（CDN 不使用）
 - XSS 等 OWASP Top 10 を意識する
 
