@@ -96,8 +96,8 @@ export async function generatePptx(
   const background = {
     color: toPptxHex(
       printColorMode === "monochrome"
-        ? PDF_COLORS.monochromeBackground
-        : PDF_COLORS.background
+        ? PDF_COLORS.monochromeSlideBackground
+        : PDF_COLORS.slideBackground
     ),
   };
   const slides: PptxGenJS.Slide[] = [];

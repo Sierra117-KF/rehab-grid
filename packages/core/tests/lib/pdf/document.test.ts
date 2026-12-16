@@ -274,30 +274,32 @@ describe("buildPdfDocument", () => {
   });
 
   describe("印刷の色", () => {
-    function getPageBackground(doc: unknown): unknown {
-      const style = findElementsByType(doc, "Page")[0]?.props?.style as
-        | { backgroundColor?: string }
-        | undefined;
-      return style?.backgroundColor;
-    }
+    // 薄い色でもインクを使い、プリンターによっては網点が出るため、ページの背景は塗らない
+    it.each([
+      ["カラー", "color", "grid2"],
+      ["白黒", "monochrome", "grid2"],
+      ["カラー", "color", "slide"],
+    ] as const)(
+      "%s（%s・%s）では、チェック表のページも含めてページの背景を塗らない",
+      (_label, printColorMode, layoutType) => {
+        const doc = buildPdfDocument(
+          createTestData({
+            settings: createSettings(layoutType, DEFAULT_THEME_COLOR, {
+              printColorMode,
+              checkTable: "monthly",
+            }),
+          })
+        );
 
-    it("カラーではページ背景が薄いグレーのまま", () => {
-      const doc = buildPdfDocument(createTestData());
-
-      expect(getPageBackground(doc)).toBe("#f8fafc");
-    });
-
-    it("白黒ではページ背景を白にする", () => {
-      const doc = buildPdfDocument(
-        createTestData({
-          settings: createSettings("grid2", DEFAULT_THEME_COLOR, {
-            printColorMode: "monochrome",
-          }),
-        })
-      );
-
-      expect(getPageBackground(doc)).toBe("#ffffff");
-    });
+        const backgrounds = findElementsByType(doc, "Page").map(
+          (page) =>
+            (page.props?.style as { backgroundColor?: string } | undefined)
+              ?.backgroundColor
+        );
+        expect(backgrounds.length).toBeGreaterThan(1);
+        expect(backgrounds.every((bg) => bg === undefined)).toBeTruthy();
+      }
+    );
   });
 
   it("カード番号は order の値ではなく並び順の連番になる", () => {

@@ -28,7 +28,7 @@ export const pdfStyles = StyleSheet.create({
     paddingBottom: PDF_MARGINS.bottom,
     paddingLeft: PDF_MARGINS.left,
     paddingRight: PDF_MARGINS.right,
-    backgroundColor: PDF_COLORS.background,
+    // ページの背景は塗らない（紙の白のまま。薄い色でもインクを使い、プリンターによっては網点が出る）
   },
   header: {
     minHeight: PDF_HEADER_HEIGHT,
