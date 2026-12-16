@@ -75,7 +75,7 @@ vi.mock("@rehab-grid/core/lib/db", () => ({
       version: "1.0.0",
       createdAt: "2024-01-01T00:00:00.000Z",
       updatedAt: "2024-01-01T00:00:00.000Z",
-      title: "無題のプロジェクト",
+      title: "無題の指導箋",
       projectType: "training",
     },
     settings: {

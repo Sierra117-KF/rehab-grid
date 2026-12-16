@@ -27,7 +27,7 @@ import {
 export const IMAGE_DRAG_TYPE = "application/x-rehab-grid-image-id";
 
 /** デフォルトプロジェクト名（未設定時の表示） */
-export const DEFAULT_PROJECT_TITLE = "無題のプロジェクト";
+export const DEFAULT_PROJECT_TITLE = "無題の指導箋";
 
 /** 新しく作るカードのタイトルの既定値 */
 export const DEFAULT_ITEM_TITLE = "新しい運動";

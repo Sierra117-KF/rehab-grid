@@ -61,7 +61,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 | Layout alignment | Manually resizing images, borders, and text boxes | Automatic 1–4 column grid or slide layout as you add cards |
 | Reusing frequent exercises | Digging through old files to copy and paste | Built-in My Sheets, My Templates, My Exercises, and My Snippets |
 | Print & accessibility tweaks | Reformatting every document for monochrome or older adults | One-click presets (Standard Color, Monochrome / Ink-Saver, Large Text for Seniors) |
-| Data security | Cloud sync or external upload concerns | Strictly local-only execution enforced by a restrictive CSP |
+| Data security | Cloud sync or external upload concerns | Strictly local-only execution with zero outbound transmission (network destinations restricted to the app's own origin by CSP) |
 
 ---
 
@@ -107,7 +107,9 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 ### Data Storage & Technical Safeguards
 
 - **Local Persistence**: Data is stored in your browser's **IndexedDB**. It persists across restarts, though clearing browser cache or closing private/incognito sessions will erase it
-- **Strict Content Security Policy (CSP)**: Technically blocks outbound requests and third-party scripts/fonts
+- **Network Restrictions (CSP)**: Zero outbound transmission comes from the app's design: it has no code that sends data externally. The Content Security Policy (CSP) is an additional layer of defense in case of bugs
+  - **What CSP prevents**: `connect-src 'self'` restricts fetch / XHR / WebSocket destinations to the app's own origin, and `script-src` / `font-src` / `img-src` block loading scripts, fonts, and images from external CDNs. `form-action 'self'` restricts form submission targets, and `frame-ancestors 'none'` (web version) prevents embedding by other sites
+  - **What CSP does not prevent**: Inline scripts are allowed (`'unsafe-inline'`) because of how Next.js static export works, so CSP alone does not stop script injection. Injection is defended against by React's output escaping and by Zod validation and DOMPurify sanitization on file import
 - **Recommended Environment**: For shared clinical workstations, use an up-to-date browser (and consider Guest or Incognito mode where extensions are disabled by default)
 
 <details>
@@ -153,7 +155,7 @@ When used in healthcare settings, responsibility for managing created data and p
 > **Prohibited Use**: Do not upload identifiable photos of real patients/clients (faces, name tags, distinctive personal features) and do not enter patient names, detailed medical histories, or other sensitive personal information into free-text fields.
 
 - **Data Loss**: Data in IndexedDB may be lost due to cache clearing, ending private browsing, browser reinstalls, or device resets. **Always export important sheets as `.json` or `.zip` backups.**
-- **Security Boundaries**: While local-only operation and strict CSP are implemented, security cannot be guaranteed against compromised user environments (malicious browser extensions, malware, OS/browser vulnerabilities). On shared PCs, close the browser and clear cache after use when appropriate.
+- **Security Boundaries**: While local-only operation and a CSP are implemented, security cannot be guaranteed against compromised user environments (malicious browser extensions, malware, OS/browser vulnerabilities). On shared PCs, close the browser and clear cache after use when appropriate.
 - **Medical Accuracy**: Medical appropriateness and accuracy of created exercise sheets are not guaranteed; clinical judgment remains solely with the licensed therapist.
 - **Changes & Availability**: The provider may modify or discontinue the service without prior notice and assumes no liability for resulting damages except in cases of intentional misconduct or gross negligence.
 

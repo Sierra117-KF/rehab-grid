@@ -48,7 +48,7 @@ function resetStore(): void {
       version: APP_VERSION,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      title: "無題のプロジェクト",
+      title: "無題の指導箋",
       projectType: "training",
     },
     items: [],

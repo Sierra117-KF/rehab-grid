@@ -170,9 +170,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   );
   const [pendingBackup, setPendingBackup] = useState<ParsedBackup | null>(null);
 
-  // PDFプレビュー関連の状態
-  const [showPreview, setShowPreview] = useState(false);
-  const [previewPdfBlob, setPreviewPdfBlob] = useState<Blob | null>(null);
+  // PDFプレビュー（null 以外のときモーダルを開く。url は閉じるときに解放する）
+  const [previewPdf, setPreviewPdf] = useState<{
+    blob: Blob;
+    url: string;
+  } | null>(null);
 
   // 指導箋一覧（マイ指導箋）の開閉
   const [showProjectList, setShowProjectList] = useState(false);
@@ -268,8 +270,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       const blob = await generatePdf(pdfData);
 
       if (blob) {
-        setPreviewPdfBlob(blob);
-        setShowPreview(true);
+        setPreviewPdf({ blob, url: URL.createObjectURL(blob) });
       } else {
         toast.error(PDF_GENERATE_FAILED);
       }
@@ -367,22 +368,23 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
    * プレビューモーダルからのダウンロード
    */
   const handleDownloadFromPreview = useCallback(() => {
-    if (previewPdfBlob) {
-      downloadBlob(previewPdfBlob, generatePdfFilename(title));
+    if (previewPdf) {
+      downloadBlob(previewPdf.blob, generatePdfFilename(title));
       toast.success(PDF_DOWNLOAD_SUCCESS);
     }
-  }, [previewPdfBlob, title]);
+  }, [previewPdf, title]);
 
   /**
-   * プレビューモーダルを閉じる
+   * プレビューモーダルを閉じる（Object URL を解放して Blob を破棄する）
    */
-  const handleClosePreview = useCallback((open: boolean) => {
-    setShowPreview(open);
-    if (!open) {
-      // モーダルが閉じられたらBlobをクリア
-      setPreviewPdfBlob(null);
-    }
-  }, []);
+  const handleClosePreview = useCallback(
+    (open: boolean) => {
+      if (open || !previewPdf) return;
+      URL.revokeObjectURL(previewPdf.url);
+      setPreviewPdf(null);
+    },
+    [previewPdf]
+  );
 
   /**
    * まとめてバックアップダイアログを開く
@@ -941,9 +943,9 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
       {/* PDFプレビューモーダル */}
       <PdfPreviewModal
-        open={showPreview}
+        open={previewPdf !== null}
         onOpenChange={handleClosePreview}
-        pdfBlob={previewPdfBlob}
+        pdfUrl={previewPdf?.url ?? null}
         onDownload={handleDownloadFromPreview}
       />
 

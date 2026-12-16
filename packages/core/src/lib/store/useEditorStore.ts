@@ -27,6 +27,12 @@ import {
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import { registerAutosaveFlusher } from "@rehab-grid/core/lib/store/autosaveFlusher";
 import {
+  acquireProjectLock,
+  type EditLockStatus,
+  releaseProjectLock,
+  waitUntilLockSettled,
+} from "@rehab-grid/core/lib/store/projectEditLock";
+import {
   type BackupCategorySelection,
   type BackupRestoreMode,
   type BackupRestoreSummary,
@@ -94,6 +100,13 @@ type EditorState = EditorSnapshot & {
   isSwitchingProject: boolean;
   /** 選択中のアイテムID */
   selectedItemId: string | null;
+  /**
+   * 編集中の指導箋の編集ロックの状態
+   *
+   * @remarks
+   * held-elsewhere の間は、同じ指導箋を別のタブが編集しているため、編集もオートセーブもしない
+   */
+  editLock: EditLockStatus;
 
   // 編集履歴（永続化しない）
   /** Undo で戻れる過去の状態（末尾が直前の状態） */
@@ -213,6 +226,16 @@ type EditorActions = {
     selection: BackupCategorySelection,
     mode: BackupRestoreMode
   ) => Promise<BackupRestoreSummary | undefined>;
+  /**
+   * 別のタブが編集中で止まっている指導箋の編集ロックを取り直す
+   *
+   * @remarks
+   * 取れたら、止まっている間に相手のタブが保存した内容を DB から読み直して開く
+   * （消えていたら残りのうち最新の指導箋、なければ新しい空の指導箋を開く）
+   *
+   * @returns 編集できるようになったか（まだ別のタブが編集中、または他の処理の実行中なら false）
+   */
+  retryEditLock: () => Promise<boolean>;
   /**
    * 保留中のオートセーブを今すぐ保存し、完了を待つ
    *
@@ -560,12 +583,40 @@ export function stateToProjectFile(state: EditorSnapshot): ProjectFile {
 let failedSave: { projectId: string; state: EditorSnapshot } | null = null;
 
 /**
+ * 指導箋を DB に書き込んでよいか（このタブが編集ロックを持っているか）
+ *
+ * @remarks
+ * 開いた直後の判定中なら、結果が出るまで待ってから決める。
+ * ストアのロックの状態は今開いている指導箋のものなので、止めるのは今の指導箋への書き込みだけ
+ * （予約した時点の ID へ保存する、というオートセーブの約束は変えない）
+ */
+async function canWriteProject(projectId: string): Promise<boolean> {
+  const state = useEditorStore.getState();
+  if (state.projectId !== projectId) return true;
+  if (state.editLock === "checking") {
+    await waitUntilLockSettled();
+    const settled = useEditorStore.getState();
+    // 判定中に別の指導箋へ移った場合はロックを取れたか確認できないため書かない
+    return (
+      settled.projectId === projectId &&
+      (settled.editLock === "acquired" || settled.editLock === "unsupported")
+    );
+  }
+  return state.editLock !== "held-elsewhere";
+}
+
+/**
  * オートセーブの保存処理（失敗時は再試行用に控える）
+ *
+ * @remarks
+ * 別のタブが編集中の指導箋は、相手の保存を古い内容で上書きしないよう書き込まずに終える
+ * （失敗ではないので再試行用にも控えない）
  */
 async function performAutosave(
   projectId: string,
   state: EditorSnapshot
 ): Promise<void> {
+  if (!(await canWriteProject(projectId))) return;
   try {
     await saveProject(projectId, stateToProjectFile(state));
     if (failedSave?.projectId === projectId) {
@@ -657,6 +708,8 @@ export const useEditorStore = create<EditorState & EditorActions>()(
      * @param mergeKey - 連続入力をまとめるためのキー
      */
     const commit = (next: Partial<EditorState>, mergeKey?: string) => {
+      // 別のタブが編集中の指導箋は変えない（ショートカット等どの経路から呼ばれても止める）
+      if (get().editLock === "held-elsewhere") return;
       set((state) => {
         const now = Date.now();
         const last = state.lastHistoryCommit;
@@ -716,11 +769,26 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       get().openProject(nanoid(), createNewProject());
     };
 
+    /**
+     * 保存済みのうち最新のプロジェクトを開く（なければ新しい空のプロジェクト）
+     */
+    const openLatestProject = async () => {
+      const [latest] = await listProjects();
+      const data = latest ? await loadProject(latest.id) : undefined;
+      if (latest && data) {
+        get().openProject(latest.id, data);
+      } else {
+        openNewProject();
+      }
+    };
+
     return {
       // 状態の初期値（空の状態で開始）
       isLoaded: false,
       projectId: nanoid(),
       isSwitchingProject: false,
+      // 初期 ID はどのタブも持たない新しい ID なので、ロックを取らなくても競合しない
+      editLock: "acquired",
       ...projectToState(initialProject),
 
       // モバイルUI用ステートの初期値
@@ -733,7 +801,12 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         set({ isLoaded: true, ...projectToState(data) }),
 
       openProject: (projectId, data) => {
-        set({ isLoaded: true, projectId, ...projectToState(data) });
+        const editLock = acquireProjectLock(projectId, (settledLock) => {
+          if (get().projectId === projectId) {
+            set({ editLock: settledLock });
+          }
+        });
+        set({ isLoaded: true, projectId, editLock, ...projectToState(data) });
         // 読み込んだ内容は DB と同じなので、この set を拾ったオートセーブは捨てる
         // （開いただけで更新日時が変わり、一覧の並び順が入れ替わるのを防ぐ）
         cancelPendingAutosave();
@@ -762,8 +835,12 @@ export const useEditorStore = create<EditorState & EditorActions>()(
 
       duplicateProject: async (projectId) =>
         runProjectTransition(async () => {
-          if (projectId === get().projectId) {
-            // 編集中のプロジェクトは保存前の変更も含めて複製する（未保存の新規プロジェクトも複製できる）
+          // 編集中のプロジェクトは保存前の変更も含めて複製する（未保存の新規プロジェクトも複製できる）。
+          // 別のタブが編集中なら、相手の保存を古い内容で上書きしないよう DB の内容を複製する
+          if (
+            projectId === get().projectId &&
+            (await canWriteProject(projectId))
+          ) {
             cancelPendingAutosave();
             await saveProject(projectId, stateToProjectFile(get()));
           }
@@ -778,6 +855,10 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           // （上書きの保存に失敗しても直前の編集を失わない。保留中の保存が上書き後に発火することも防ぐ）
           await flushPendingAutosave();
           const projectId = mode === "new" ? nanoid() : get().projectId;
+          // 別のタブが編集中の指導箋は上書きしない
+          if (mode === "overwrite" && !(await canWriteProject(projectId))) {
+            return;
+          }
           await applyImportResult(result, projectId);
           get().openProject(projectId, result.project);
           if (mode === "new") void requestPersistentStorage();
@@ -814,14 +895,47 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           return summary;
         }),
 
+      retryEditLock: async () =>
+        (await runProjectTransition(async () => {
+          const { projectId } = get();
+          let editLock = acquireProjectLock(projectId, (settledLock) => {
+            editLock = settledLock;
+          });
+          const acquiredNewly = editLock === "checking";
+          if (editLock === "checking") await waitUntilLockSettled();
+          // 判定中に別の指導箋へ移った場合（checking のまま）も取れなかった扱いにする
+          if (editLock !== "acquired" && editLock !== "unsupported") {
+            return false;
+          }
+
+          // 止まっている間に相手のタブが保存した内容を読み直す（同じ ID なのでロックは手放さない）
+          try {
+            const data = await loadProject(projectId);
+            if (data) {
+              get().openProject(projectId, data);
+            } else {
+              await openLatestProject();
+            }
+          } catch (error) {
+            // 読み込みに失敗してオーバーレイが残るなら、取ったばかりのロックを手放して他タブを妨げない
+            if (acquiredNewly && editLock === "acquired") {
+              releaseProjectLock();
+            }
+            throw error;
+          }
+          return true;
+        })) ?? false,
+
       flushAutosave: flushPendingAutosave,
 
       setItems: (items) => commit({ items }),
 
       addItem: (item) => {
         // UI以外の経路でも最大数を超えないよう、ストア側で保証する
-        const { items } = get();
-        if (items.length >= MAX_ITEM_COUNT) return null;
+        const { items, editLock } = get();
+        if (editLock === "held-elsewhere" || items.length >= MAX_ITEM_COUNT) {
+          return null;
+        }
 
         const newItem = { ...cloneItemWithNewIds(item), order: items.length };
         commit({ items: [...items, newItem], selectedItemId: newItem.id });
@@ -836,8 +950,8 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         precautions,
       } = {}) => {
         // UI以外の経路（貼り付け等）でも最大数を超えないよう、ストア側で保証する
-        const { items } = get();
-        if (items.length >= MAX_ITEM_COUNT) {
+        const { items, editLock } = get();
+        if (editLock === "held-elsewhere" || items.length >= MAX_ITEM_COUNT) {
           return null;
         }
 
@@ -856,7 +970,10 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       },
 
       addNewItemsWithImages: (imageIds) => {
-        const { items } = get();
+        const { items, editLock } = get();
+        if (editLock === "held-elsewhere") {
+          return { addedCount: 0, skippedCount: imageIds.length };
+        }
         const available = Math.max(0, MAX_ITEM_COUNT - items.length);
         const newItems: EditorItem[] = imageIds
           .slice(0, available)
@@ -907,7 +1024,8 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       },
 
       duplicateItem: (id) => {
-        const { items } = get();
+        const { items, editLock } = get();
+        if (editLock === "held-elsewhere") return null;
         const index = items.findIndex((item) => item.id === id);
         const source = items[index];
         if (source === undefined || items.length >= MAX_ITEM_COUNT) {
@@ -927,7 +1045,8 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       },
 
       applyDosagesToAll: (dosages) => {
-        const { items } = get();
+        const { items, editLock } = get();
+        if (editLock === "held-elsewhere") return 0;
         let updatedCount = 0;
         const nextItems = items.map((item) => {
           if (isSameDosages(item.dosages, dosages)) return item;
@@ -941,7 +1060,10 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       },
 
       appendPrecautionsToAll: (values) => {
-        const { items } = get();
+        const { items, editLock } = get();
+        if (editLock === "held-elsewhere") {
+          return { updatedCount: 0, skippedCount: 0 };
+        }
         let updatedCount = 0;
         let skippedCount = 0;
         const nextItems = items.map((item) => {
@@ -979,7 +1101,7 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       undo: () =>
         set((state) => {
           const previous = state.past.at(-1);
-          if (!previous) return {};
+          if (!previous || state.editLock === "held-elsewhere") return {};
 
           return {
             ...previous,
@@ -998,7 +1120,7 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       redo: () =>
         set((state) => {
           const [next, ...rest] = state.future;
-          if (!next) return {};
+          if (!next || state.editLock === "held-elsewhere") return {};
 
           return {
             ...next,
@@ -1024,13 +1146,7 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           await deleteProjectFromDB(projectId);
 
           // 残りのうち最新のプロジェクトを開く（なければ新しい空のプロジェクト）
-          const [latest] = await listProjects();
-          const data = latest ? await loadProject(latest.id) : undefined;
-          if (latest && data) {
-            get().openProject(latest.id, data);
-          } else {
-            openNewProject();
-          }
+          await openLatestProject();
         });
       },
 
@@ -1078,8 +1194,13 @@ useEditorStore.subscribe(
   }),
   () => {
     // 初期読み込み完了後かつプロジェクト切り替え・復元処理中でないときのみオートセーブを予約する
+    // （別のタブが編集中のときは予約もしない）
     const state = useEditorStore.getState();
-    if (state.isLoaded && !state.isSwitchingProject) {
+    if (
+      state.isLoaded &&
+      !state.isSwitchingProject &&
+      state.editLock !== "held-elsewhere"
+    ) {
       // 保存先はこの時点のプロジェクトID（実行時に読むと切り替え先へ書き込む恐れがある）
       failedSave = null;
       debouncedSave(state.projectId, toSnapshot(state));

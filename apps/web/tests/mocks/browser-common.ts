@@ -96,7 +96,7 @@ export function createDbMock() {
         version: "1.0.0",
         createdAt: "2024-01-01T00:00:00.000Z",
         updatedAt: "2024-01-01T00:00:00.000Z",
-        title: "無題のプロジェクト",
+        title: "無題の指導箋",
         projectType: "training",
       },
       settings: {
@@ -222,11 +222,14 @@ export function getInitialEditorState(
     mobileImageLibraryOpen: boolean;
     mobilePropertyPanelOpen: boolean;
     mobileImageLibraryTargetItemId: string | null;
+    editLock: "checking" | "acquired" | "held-elsewhere" | "unsupported";
   }> = {}
 ) {
   return {
     isLoaded: true,
-    meta: createTestMeta({ title: "無題のプロジェクト" }),
+    // 別のタブとの競合がない（編集できる）状態から始める
+    editLock: "acquired" as const,
+    meta: createTestMeta({ title: "無題の指導箋" }),
     items: [] as EditorItem[],
     settings: DEFAULT_TEST_SETTINGS,
     selectedItemId: null,

@@ -282,8 +282,6 @@ export const PDF_DOSAGE_COLORS = {
  * PDFのカラーパレット
  */
 export const PDF_COLORS = {
-  /** ページ背景色 */
-  background: "#f8fafc",
   /** ボーダー色 */
   border: "#e2e8f0",
   /** プライマリテキスト色 */
@@ -304,8 +302,6 @@ export const PDF_COLORS = {
   precautionText: "#451a03", // amber-950相当
   /** 患者名ボックスのボーダー色 */
   patientNameBoxBorder: "#cbd5e1",
-  /** 白黒・インク節約モードのページ背景色 */
-  monochromeBackground: "#ffffff",
   /** カード番号の文字色 */
   cardNumberText: "#ffffff",
   /** 実施チェック表の罫線（白黒コピーでも見える濃さ: slate-400） */

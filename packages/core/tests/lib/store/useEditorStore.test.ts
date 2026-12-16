@@ -60,7 +60,19 @@ const {
   mockDeleteImage,
   mockApplyImportResult,
   mockApplyBackupToDB,
+  mockAcquireProjectLock,
+  mockReleaseProjectLock,
+  mockWaitUntilLockSettled,
 } = vi.hoisted(() => ({
+  // 既定では Web Locks API が無い環境（従来どおり編集・保存できる）として振る舞う
+  mockAcquireProjectLock: vi.fn(
+    (
+      _projectId: string,
+      _onSettled: (status: "acquired" | "held-elsewhere") => void
+    ): string => "unsupported"
+  ),
+  mockReleaseProjectLock: vi.fn(),
+  mockWaitUntilLockSettled: vi.fn(async (): Promise<void> => Promise.resolve()),
   mockSaveProject: vi.fn(),
   // loadProject / listProjects はモジュール読み込み時に呼び出されるため、
   // デフォルトで空の結果を返す Promise を返す
@@ -87,7 +99,7 @@ vi.mock("@/lib/db", () => ({
       version: "1.0.0",
       createdAt: "2024-01-01T00:00:00.000Z",
       updatedAt: "2024-01-01T00:00:00.000Z",
-      title: "無題のプロジェクト",
+      title: "無題の指導箋",
       projectType: "training",
     },
     settings: {
@@ -101,6 +113,13 @@ vi.mock("@/lib/db", () => ({
 vi.mock("@/utils/project", () => ({
   applyImportResult: mockApplyImportResult,
   applyBackupToDB: mockApplyBackupToDB,
+}));
+
+// ロックそのものの動きは projectEditLock.test.ts で確認し、ここではロックの結果に対するストアの振る舞いを確認する
+vi.mock("@/lib/store/projectEditLock", () => ({
+  acquireProjectLock: mockAcquireProjectLock,
+  releaseProjectLock: mockReleaseProjectLock,
+  waitUntilLockSettled: mockWaitUntilLockSettled,
 }));
 
 /**
@@ -149,7 +168,8 @@ const getInitialState = () => ({
   isLoaded: false,
   projectId: "project-a",
   isSwitchingProject: false,
-  meta: createTestMeta({ title: "無題のプロジェクト" }),
+  editLock: "acquired" as const,
+  meta: createTestMeta({ title: "無題の指導箋" }),
   items: [],
   settings: createTestSettings(),
   selectedItemId: null,
@@ -1563,7 +1583,7 @@ describe("useEditorStore", () => {
       setProjectTitle("新しい名前");
 
       undo();
-      expect(useEditorStore.getState().meta.title).toBe("無題のプロジェクト");
+      expect(useEditorStore.getState().meta.title).toBe("無題の指導箋");
       expect(useEditorStore.getState().settings.themeColor).toBe("#059669");
 
       undo();
@@ -1689,7 +1709,7 @@ describe("useEditorStore", () => {
         updateSettings({ layoutType: "grid2", themeColor: "#3b82f6" });
         updateSettings({ themeColor: "#3B82F6" });
         updateSettings({});
-        setProjectTitle("無題のプロジェクト");
+        setProjectTitle("無題の指導箋");
 
         expect(useEditorStore.getState().past).toEqual([]);
         // オートセーブを起こさないよう、設定オブジェクトも差し替えない
@@ -2098,6 +2118,263 @@ describe("useEditorStore", () => {
         })
       );
       expect(useEditorStore.getState().projectId).toBe("project-editing");
+    });
+  });
+
+  describe("編集ロック（複数タブ）", () => {
+    /** acquireProjectLock に渡された「判定が終わったとき」のコールバック */
+    let settleLock: (status: "acquired" | "held-elsewhere") => void;
+    /** waitUntilLockSettled が返す Promise を解決する */
+    let resolveSettled: () => void;
+
+    /** 次の acquireProjectLock を「判定中」にする（settleLock で結果を返す） */
+    const holdLockCheck = () => {
+      mockAcquireProjectLock.mockImplementationOnce(
+        (_projectId: string, onSettled: typeof settleLock) => {
+          settleLock = onSettled;
+          return "checking";
+        }
+      );
+      mockWaitUntilLockSettled.mockImplementationOnce(
+        async () =>
+          new Promise<void>((resolve) => {
+            resolveSettled = resolve;
+          })
+      );
+    };
+
+    /** 別のタブが編集中の指導箋 project-a を開いた状態にする */
+    const openHeldElsewhere = (data = createTestProjectFile()) => {
+      mockAcquireProjectLock.mockReturnValueOnce("checking");
+      useEditorStore.getState().openProject("project-a", data);
+      useEditorStore.setState({ editLock: "held-elsewhere" });
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      mockSaveProject.mockResolvedValue(undefined);
+      mockDuplicateProject.mockResolvedValue("project-copy");
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("openProject はロックの即時の状態を入れ、判定が終わったら結果に置き換える", () => {
+      holdLockCheck();
+      useEditorStore.getState().openProject("project-a", createTestProjectFile());
+
+      expect(mockAcquireProjectLock).toHaveBeenCalledWith(
+        "project-a",
+        expect.any(Function)
+      );
+      expect(useEditorStore.getState().editLock).toBe("checking");
+
+      settleLock("held-elsewhere");
+      expect(useEditorStore.getState().editLock).toBe("held-elsewhere");
+    });
+
+    it("別のタブが編集中なら、カードの追加・編集・タイトル変更で状態が変わらず、戻り値も未実行を示す", () => {
+      openHeldElsewhere(
+        createTestProjectFile({ items: [createTestItem({ id: "item-1" })] })
+      );
+      const before = useEditorStore.getState();
+
+      expect(useEditorStore.getState().addNewItem({ title: "追加" })).toBeNull();
+      expect(
+        useEditorStore.getState().addItem(createTestItem({ id: "item-2" }))
+      ).toBeNull();
+      expect(useEditorStore.getState().duplicateItem("item-1")).toBeNull();
+      expect(
+        useEditorStore.getState().addNewItemsWithImages(["img-1", "img-2"])
+      ).toEqual({ addedCount: 0, skippedCount: 2 });
+      expect(
+        useEditorStore
+          .getState()
+          .applyDosagesToAll({ reps: "10回", sets: "3セット", frequency: "毎日" })
+      ).toBe(0);
+      expect(
+        useEditorStore.getState().appendPrecautionsToAll(["無理をしない"])
+      ).toEqual({ updatedCount: 0, skippedCount: 0 });
+      useEditorStore.getState().updateItem("item-1", { title: "変更" });
+      useEditorStore.getState().setProjectTitle("新しいタイトル");
+
+      const after = useEditorStore.getState();
+      expect(after.items).toBe(before.items);
+      expect(after.meta).toBe(before.meta);
+      expect(after.past).toHaveLength(0);
+    });
+
+    it("別のタブが編集中なら、Undo / Redo で状態が変わらない", () => {
+      const pastSnapshot = {
+        meta: createTestMeta({ title: "過去" }),
+        items: [],
+        settings: createTestSettings(),
+      };
+      openHeldElsewhere();
+      useEditorStore.setState({ past: [pastSnapshot], future: [pastSnapshot] });
+      const before = useEditorStore.getState();
+
+      useEditorStore.getState().undo();
+      useEditorStore.getState().redo();
+
+      const after = useEditorStore.getState();
+      expect(after.meta).toBe(before.meta);
+      expect(after.past).toBe(before.past);
+      expect(after.future).toBe(before.future);
+    });
+
+    it("別のタブが編集中なら、予約されたオートセーブも DB に書き込まず、flushAutosave も成功で終わる", async () => {
+      openHeldElsewhere();
+      // 編集操作以外（画像の削除など）で状態が変わった場合も書き込まない
+      useEditorStore.setState({ items: [createTestItem()] });
+
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      await expect(
+        useEditorStore.getState().flushAutosave()
+      ).resolves.toBeUndefined();
+
+      expect(mockSaveProject).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["acquired", 1],
+      ["held-elsewhere", 0],
+    ] as const)(
+      "判定中に予約された保存は判定の完了を待ち、結果が %s なら %i 回書き込む",
+      async (status, saveCount) => {
+        holdLockCheck();
+        useEditorStore.getState().openProject("project-a", createTestProjectFile());
+        useEditorStore.getState().setProjectTitle("判定中の編集");
+
+        await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+        expect(mockSaveProject).not.toHaveBeenCalled();
+
+        settleLock(status);
+        resolveSettled();
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(mockSaveProject).toHaveBeenCalledTimes(saveCount);
+      }
+    );
+
+    it("判定中に予約された保存の待機中に別の指導箋へ移ったら、ロック未確定の指導箋へ書き込まない", async () => {
+      holdLockCheck();
+      useEditorStore.getState().openProject("project-a", createTestProjectFile());
+      useEditorStore.getState().setProjectTitle("判定中の編集");
+
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      expect(mockSaveProject).not.toHaveBeenCalled();
+
+      // 判定が終わる前に別の指導箋へ切り替わる
+      useEditorStore.getState().openProject("project-b", createTestProjectFile());
+      resolveSettled();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(mockSaveProject).not.toHaveBeenCalled();
+    });
+
+    it("別のタブが編集中の指導箋を上書きインポートしても DB を上書きしない", async () => {
+      openHeldElsewhere();
+
+      await useEditorStore
+        .getState()
+        .openImportResult(
+          { project: createTestProjectFile(), images: new Map() },
+          "overwrite"
+        );
+
+      expect(mockApplyImportResult).not.toHaveBeenCalled();
+    });
+
+    it("別のタブが編集中の指導箋を複製するときは、古い内容で上書きせず DB の内容を複製する", async () => {
+      openHeldElsewhere();
+
+      await useEditorStore.getState().duplicateProject("project-a");
+
+      expect(mockSaveProject).not.toHaveBeenCalled();
+      expect(mockDuplicateProject).toHaveBeenCalledWith("project-a");
+    });
+
+    describe("retryEditLock", () => {
+      it("ロックが取れたら DB から読み直して開き、true を返す", async () => {
+        openHeldElsewhere(
+          createTestProjectFile({ meta: createTestMeta({ title: "古い内容" }) })
+        );
+        holdLockCheck();
+        mockLoadProject.mockResolvedValueOnce(
+          createTestProjectFile({
+            meta: createTestMeta({ title: "相手が保存した内容" }),
+          })
+        );
+        // 開き直すときは同じ ID のロックを持っているので、即座に acquired が返る
+        mockAcquireProjectLock.mockReturnValueOnce("acquired");
+
+        const promise = useEditorStore.getState().retryEditLock();
+        settleLock("acquired");
+        resolveSettled();
+
+        await expect(promise).resolves.toBeTruthy();
+        expect(mockLoadProject).toHaveBeenCalledWith("project-a");
+        const state = useEditorStore.getState();
+        expect(state.projectId).toBe("project-a");
+        expect(state.meta.title).toBe("相手が保存した内容");
+        expect(state.editLock).toBe("acquired");
+      });
+
+      it("まだ別のタブが編集中なら false を返し、読み直さない", async () => {
+        openHeldElsewhere();
+        holdLockCheck();
+
+        const promise = useEditorStore.getState().retryEditLock();
+        settleLock("held-elsewhere");
+        resolveSettled();
+
+        await expect(promise).resolves.toBeFalsy();
+        expect(mockLoadProject).not.toHaveBeenCalled();
+        expect(useEditorStore.getState().editLock).toBe("held-elsewhere");
+      });
+
+      it("止まっている間に指導箋が削除されていたら、残りのうち最新の指導箋を開く", async () => {
+        openHeldElsewhere();
+        mockAcquireProjectLock.mockReturnValueOnce("acquired");
+        mockLoadProject
+          .mockResolvedValueOnce(undefined)
+          .mockResolvedValueOnce(
+            createTestProjectFile({ meta: createTestMeta({ title: "最新" }) })
+          );
+        mockListProjects.mockResolvedValueOnce([
+          {
+            id: "project-latest",
+            title: "最新",
+            updatedAt: new Date(),
+            cardCount: 0,
+            layoutType: "grid2",
+          },
+        ]);
+
+        await expect(
+          useEditorStore.getState().retryEditLock()
+        ).resolves.toBeTruthy();
+
+        const state = useEditorStore.getState();
+        expect(state.projectId).toBe("project-latest");
+        expect(state.meta.title).toBe("最新");
+      });
+
+      it("ロック取得後に DB の読み込みが失敗したら、取ったロックを手放してエラーを返す", async () => {
+        openHeldElsewhere();
+        holdLockCheck();
+        mockLoadProject.mockRejectedValueOnce(new Error("読み込み失敗"));
+
+        const promise = useEditorStore.getState().retryEditLock();
+        settleLock("acquired");
+        resolveSettled();
+
+        await expect(promise).rejects.toThrow("読み込み失敗");
+        expect(mockReleaseProjectLock).toHaveBeenCalledOnce();
+        expect(useEditorStore.getState().editLock).toBe("held-elsewhere");
+      });
     });
   });
 });

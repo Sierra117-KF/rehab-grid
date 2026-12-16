@@ -7,7 +7,6 @@ import {
   getPdfContentSize,
   getPdfPageSize,
   LAYOUT_COLUMNS,
-  PDF_COLORS,
   PDF_PAGE_SIZE_LANDSCAPE,
   PDF_SLIDE,
 } from "@rehab-grid/core/lib/constants";
@@ -51,13 +50,12 @@ export function buildPdfDocument(
   const settings = resolveProjectSettings(data.settings);
   const { layoutType, pageOrientation, printColorMode, checkTable } = settings;
   const sortedItems = [...data.items].sort((a, b) => a.order - b.order);
-  const pageStyle = getPdfPageStyle(printColorMode);
 
   if (layoutType === "slide") {
     return createElement(
       Document,
       null,
-      ...buildSlidePages(data, sortedItems, settings, pageStyle, outputDate)
+      ...buildSlidePages(data, sortedItems, settings, outputDate)
     ) as ReactElement<DocumentProps>;
   }
 
@@ -109,14 +107,14 @@ export function buildPdfDocument(
       {
         key: "cards",
         size: [pageSize.width, pageSize.height],
-        style: pageStyle,
+        style: styles.page,
       },
       ...pageContent
     ),
   ];
   if (checkTable === "monthly") {
     pages.push(
-      createMonthlyCheckTablePage(sortedItems, printColorMode, pageStyle)
+      createMonthlyCheckTablePage(sortedItems, printColorMode)
     );
   }
 
@@ -127,34 +125,15 @@ export function buildPdfDocument(
   ) as ReactElement<DocumentProps>;
 }
 
-/** ページの Style（白黒モードでは背景色を変える） */
-type PdfPageStyle = ReturnType<typeof getPdfPageStyle>;
-
-/**
- * 印刷の色づかいに応じたページのスタイルを求める
- *
- * 白黒モードはトナーを節約するため、ページ背景の薄いグレーもなくす
- *
- * @param printColorMode - 印刷の色づかい
- * @returns ページのスタイル
- */
-function getPdfPageStyle(printColorMode: PrintColorMode) {
-  return printColorMode === "monochrome"
-    ? { ...styles.page, backgroundColor: PDF_COLORS.monochromeBackground }
-    : styles.page;
-}
-
 /**
  * A4 横のページ要素を生成する
  *
  * @param key - React の key
- * @param pageStyle - ページのスタイル
  * @param children - ページの中身
  * @returns Page 要素
  */
 function createLandscapePage(
   key: string,
-  pageStyle: PdfPageStyle,
   ...children: ReactElement[]
 ): ReactElement {
   return createElement(
@@ -162,7 +141,7 @@ function createLandscapePage(
     {
       key,
       size: [PDF_PAGE_SIZE_LANDSCAPE.width, PDF_PAGE_SIZE_LANDSCAPE.height],
-      style: pageStyle,
+      style: styles.page,
     },
     ...children
   );
@@ -175,17 +154,14 @@ function createLandscapePage(
  *
  * @param sortedItems - 並び順に並べたエディタアイテム
  * @param printColorMode - 印刷の色づかい
- * @param pageStyle - ページのスタイル
  * @returns Page 要素
  */
 function createMonthlyCheckTablePage(
   sortedItems: EditorItem[],
-  printColorMode: PrintColorMode,
-  pageStyle: PdfPageStyle
+  printColorMode: PrintColorMode
 ): ReactElement {
   return createLandscapePage(
     "monthlyCheckTable",
-    pageStyle,
     createMonthlyCheckTable(sortedItems, printColorMode),
     createFooter()
   );
@@ -201,7 +177,6 @@ function createMonthlyCheckTablePage(
  * @param data - PDF生成に必要なデータ（メタ情報・画像）
  * @param sortedItems - 並び順に並べたエディタアイテム
  * @param settings - プロジェクト設定
- * @param pageStyle - ページのスタイル
  * @param outputDate - 出力日
  * @returns Page 要素の配列
  */
@@ -209,7 +184,6 @@ function buildSlidePages(
   data: PdfGenerationData,
   sortedItems: EditorItem[],
   settings: ResolvedProjectSettings,
-  pageStyle: PdfPageStyle,
   outputDate: Date
 ): ReactElement[] {
   const { printColorMode, checkTable } = settings;
@@ -225,7 +199,6 @@ function buildSlidePages(
   const pages = sortedItems.map((item, index) =>
     createLandscapePage(
       `slide-${item.id}`,
-      pageStyle,
       ...createHeaderBlock(),
       createSlideCard(
         item,
@@ -240,7 +213,6 @@ function buildSlidePages(
     pages.push(
       createLandscapePage(
         "slide-empty",
-        pageStyle,
         ...createHeaderBlock(),
         createFooter()
       )
@@ -251,7 +223,6 @@ function buildSlidePages(
     pages.push(
       createLandscapePage(
         "weeklyCheckTable",
-        pageStyle,
         ...createHeaderBlock(),
         createWeeklyCheckTable(
           sortedItems,
@@ -263,7 +234,7 @@ function buildSlidePages(
     );
   } else if (checkTable === "monthly") {
     pages.push(
-      createMonthlyCheckTablePage(sortedItems, printColorMode, pageStyle)
+      createMonthlyCheckTablePage(sortedItems, printColorMode)
     );
   }
 

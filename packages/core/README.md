@@ -329,7 +329,7 @@ const safeText = sanitizeText(userInput);
 | `messages.ts` | UI メッセージ（140 以上） |
 | `modal.ts` | `SECURITY_DISCLAIMER_EXPIRY_MS` |
 | `pdf.ts` | `PDF_PAGE_SIZE`, `PDF_MARGINS`, `PDF_FONT_FAMILY`, `PDF_COLORS` |
-| `pptx.ts` | `PPTX_FONT_FAMILY`（游ゴシック）, `PPTX_LANG`, `PPTX_SLIDE_SIZE_A4_LANDSCAPE`, `PPTX_RIGHT_COLUMN_SCALES`, `PPTX_MIME_TYPE` |
+| `pptx.ts` | `PPTX_FONT_FAMILY`（游ゴシック）, `PPTX_LANG`, `PPTX_SLIDE_SIZE_A4_LANDSCAPE`, `PPTX_RIGHT_COLUMN_SCALES`, `PPTX_MIME_TYPE`, `PPTX_SLIDE_BACKGROUND_COLORS` |
 | `precautions.ts` | `PRECAUTION_SNIPPETS`, `PRECAUTION_SNIPPET_CATEGORIES` |
 | `sampleImages.ts` | `SAMPLE_IMAGES`, `getSampleImagePath()`, `getSampleThumbnailPath()`（一覧用サムネイル）, `isSampleImage()` |
 | `samplePresets.ts` | `SAMPLE_EXERCISE_PRESETS`, `getSampleExercisePreset()`（全 82 枚の標準運動名・説明・用量・注意点） |

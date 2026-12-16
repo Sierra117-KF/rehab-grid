@@ -4,11 +4,13 @@ import { resolve } from "node:path";
 import {
   getSampleImagePath,
   isSampleImage,
+  LABELS,
   MAX_ITEM_COUNT,
   MAX_PRECAUTIONS_COUNT,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import { projectFileSchema } from "@rehab-grid/core/lib/schemas";
+import { resolveDosageLabels } from "@rehab-grid/core/lib/settings";
 import {
   FEATURED_TEMPLATE_IDS,
   getTemplateById,
@@ -23,6 +25,14 @@ const ASSETS_DIR = resolve(import.meta.dirname, "../../../../assets");
 /** テンプレートの相対パスを packages/assets 内の project.json パスに変換する */
 const toTemplateJsonPath = (templatePath: string) =>
   resolve(ASSETS_DIR, "templates", templatePath, "project.json");
+
+/**
+ * 既定ラベル「回数」の欄で読んでも意味が通る値か
+ *
+ * 「回数：30秒」とならないよう、秒数は「1回30秒」の形で書く
+ */
+const isReadableAsCount = (reps: string) =>
+  !reps.includes("秒") || /^\d+回\d+秒$/.test(reps);
 
 describe("lib/templates", () => {
   describe("TEMPLATES", () => {
@@ -196,6 +206,14 @@ describe("lib/templates", () => {
           expect(item.dosages?.reps).not.toMatch(/回$/);
           expect(item.dosages?.sets).not.toMatch(/セット$/);
         });
+
+        // ラベルが既定の「回数」のままなら、秒数は「1回30秒」の形で書かれていること
+        // （「秒数」などにラベルを変えたテンプレートは対象外）
+        const repsLabel = resolveDosageLabels(project.settings.dosageLabels).reps;
+        const unreadableReps = project.items
+          .map((item) => item.dosages?.reps ?? "")
+          .filter((reps) => repsLabel === LABELS.reps && !isReadableAsCount(reps));
+        expect(unreadableReps).toEqual([]);
 
         // 切り詰め（スキーマの slice）が起きていないことを raw JSON と比較して検証
         expect(project).toEqual(raw);

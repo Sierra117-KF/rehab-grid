@@ -11,7 +11,7 @@ import { type SampleExercisePreset } from "@rehab-grid/core/types";
  *
  * @remarks
  * - 並び順は `SAMPLE_IMAGES` と完全一致させる（網羅性テストで検証）
- * - ストレッチ・バランス保持系は既定ラベル（回数）でも判別できるよう `reps` に `秒` を付与する
+ * - ストレッチ・バランス保持系は既定ラベル（回数）で読んでも意味が通るよう、`reps` を「1回30秒」の形で書く
  */
 export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
   // ==========================================================================
@@ -149,7 +149,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "仰向けで片足首を反対の太ももに乗せて膝を立て、お尻の外側を気持ちよく伸ばします。",
     dosages: {
-      reps: "20秒",
+      reps: "1回20秒",
       sets: "左右各2",
       frequency: "朝・晩",
     },
@@ -313,7 +313,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "仰向けで両膝を両手で抱え、息を吐きながらゆっくり胸の方へ引き寄せて腰の後ろを伸ばします。",
     dosages: {
-      reps: "20秒",
+      reps: "1回20秒",
       sets: "2",
       frequency: "朝・晩",
     },
@@ -549,7 +549,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "椅子に浅く座って片方の膝を伸ばし、背筋を伸ばしたまま上体を前に傾けて太もも裏を伸ばします。",
     dosages: {
-      reps: "30秒",
+      reps: "1回30秒",
       sets: "左右各2",
       frequency: "1日2回",
     },
@@ -647,7 +647,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "椅子に座って背筋を伸ばし、背もたれに手を添えて息を吐きながら上体をゆっくり後ろへひねります。",
     dosages: {
-      reps: "20秒",
+      reps: "1回20秒",
       sets: "左右各2",
       frequency: "朝・晩",
     },
@@ -663,7 +663,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "椅子に座って両手を後ろへ引き、肩甲骨を寄せながら胸を大きく開いて呼吸します。",
     dosages: {
-      reps: "20秒",
+      reps: "1回20秒",
       sets: "2",
       frequency: "1日数回",
     },
@@ -795,7 +795,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "椅子に座って背筋を伸ばし、耳を肩に近づけるように首を左右へゆっくり倒して首筋を伸ばします。",
     dosages: {
-      reps: "20秒",
+      reps: "1回20秒",
       sets: "左右各2",
       frequency: "1日数回",
     },
@@ -1047,7 +1047,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_standing_24",
     title: "壁もたれスクワット",
     description:
-      "壁に背中ともも裏側をもたれかけ、足を少し前に出して、壁を滑り下りるように浅く膝を曲げ伸ばしします。",
+      "壁に背中とお尻をもたれかけ、足を少し前に出して、壁を滑り下りるように浅く膝を曲げ伸ばしします。",
     dosages: {
       reps: "10",
       sets: "2",
@@ -1197,7 +1197,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "テーブルに片手を添えて立ち、反対の手で足首を持ってかかとをお尻へ近づけ太もも前を伸ばします。",
     dosages: {
-      reps: "20秒",
+      reps: "1回20秒",
       sets: "左右各2",
       frequency: "朝・晩",
     },
@@ -1213,7 +1213,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "テーブルに両手を添えて足を前後に開き、後ろ足のかかとをつけたまま体重を前にかけます。",
     dosages: {
-      reps: "30秒",
+      reps: "1回30秒",
       sets: "左右各2",
       frequency: "1日3回",
     },
@@ -1231,7 +1231,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "テーブルに手を添えてまっすぐ立ち、床から少しだけ片足を浮かせてバランスを保ちます。",
     dosages: {
-      reps: "30秒",
+      reps: "1回30秒",
       sets: "左右各2",
       frequency: "1日2回",
     },
@@ -1247,7 +1247,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     description:
       "横のテーブルに片手を添えて立ち、足を前後に一直線に並べてまっすぐバランスを保ちます。",
     dosages: {
-      reps: "20秒",
+      reps: "1回20秒",
       sets: "左右各2",
       frequency: "1日2回",
     },

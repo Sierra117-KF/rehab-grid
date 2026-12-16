@@ -14,9 +14,9 @@
    - GitHub Actions（`release-desktop.yml`）が自動で Windows インストーラーをビルドし、ドラフト Release を作成
 4. **GitHub Release ページの編集・公開**
    - ドラフトの説明文を下記の定型フォーマットで記述し、`Latest` として公開
-5. **公開後の Web 側反映（`chore/web-installer-link-vX.Y.Z` → `main`）**
-   - 公開完了後にトップページの Windows インストーラー直リンクを更新（公開前に変えると 404 になるため必ず公開後に行う）
-   - 公開日（JST）が `CHANGELOG.md` やアプリ内更新履歴の日付とずれた場合は合わせて修正
+5. **公開日の確認**
+   - 公開日（JST）が `CHANGELOG.md` やアプリ内更新履歴の日付とずれた場合だけ、`main` 向け PR で合わせて修正
+   - トップページの Windows インストーラーのリンクは `releases/latest` を指すため、更新は不要
 6. **ブランチ整理**
    - マージ済みのローカル・リモートブランチを削除し、`main` のみに整備
 
@@ -38,9 +38,6 @@
 | アプリ定数 | `packages/core/src/lib/constants/app.ts` | `APP_VERSION` |
 | 変更履歴（ドキュメント） | `CHANGELOG.md` | `## [X.Y.Z] - YYYY-MM-DD` と比較リンク |
 | 変更履歴（アプリ内表示） | `packages/core/src/lib/changelog/entries/vX.Y.Z.ts` | 日付・文言・リリース前コメント整理 |
-
-> **公開後に更新するファイル**
-> - `apps/web/src/app/page.tsx`: Windows インストーラーのダウンロード URL（`.../releases/download/vX.Y.Z/rehab-grid_X.Y.Z_x64-setup.exe`）
 
 ---
 
@@ -123,11 +120,9 @@ gh release edit vX.Y.Z --title "リハぐり vX.Y.Z" --notes-file release-notes.
 
 ## 4. 公開後の仕上げ
 
-1. **Web トップページのダウンロードリンク更新**
-   - `chore/web-installer-link-vX.Y.Z` ブランチを `main` から作成
-   - `apps/web/src/app/page.tsx` のインストーラー URL を `vX.Y.Z` に更新
-   - 公開日（JST）が `CHANGELOG.md` / `vX.Y.Z.ts` と異なる場合は合わせて更新
-   - `main` 向け PR を作成し、CI 通過後にスクワッシュマージ
+1. **公開日の確認**
+   - 公開日（JST）が `CHANGELOG.md` / `vX.Y.Z.ts` と異なる場合だけ、`main` から作業ブランチを作って合わせて更新し、`main` 向け PR を CI 通過後にスクワッシュマージ
+   - トップページのインストーラーリンクは `releases/latest` を指すので、更新は不要
 2. **ブランチ整理**
    - `git fetch --prune` でリモート追跡ブランチを同期
    - マージ済みの作業ブランチ（ローカル・リモート）を削除し、`main` のみにする

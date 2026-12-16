@@ -205,6 +205,9 @@ export function ProjectListModal({
   const meta = useEditorStore((state) => state.meta);
   const cardCount = useEditorStore((state) => state.items.length);
   const layoutType = useEditorStore((state) => state.settings.layoutType);
+  const isHeldElsewhere = useEditorStore(
+    (state) => state.editLock === "held-elsewhere"
+  );
   const isSwitchingProject = useEditorStore(
     (state) => state.isSwitchingProject
   );
@@ -223,7 +226,11 @@ export function ProjectListModal({
 
   // 編集中の指導箋は保存前の変更がストアにしかないため、ストアの値で上書きする
   // （新規作成直後でまだ保存されていない場合は先頭に加える）
+  // 別のタブが編集中のときは未保存変更を持たないため、DB の最新内容をそのまま表示する
   const projects = useMemo((): ProjectSummary[] => {
+    const saved = savedProjects ?? [];
+    if (isHeldElsewhere) return saved;
+
     const current: ProjectSummary = {
       id: projectId,
       title: meta.title,
@@ -231,7 +238,6 @@ export function ProjectListModal({
       cardCount,
       layoutType,
     };
-    const saved = savedProjects ?? [];
     const savedCurrent = saved.find((project) => project.id === projectId);
     if (savedCurrent === undefined) return [current, ...saved];
     return saved.map((project) =>
@@ -239,7 +245,7 @@ export function ProjectListModal({
         ? { ...current, updatedAt: savedCurrent.updatedAt }
         : project
     );
-  }, [savedProjects, projectId, meta, cardCount, layoutType]);
+  }, [savedProjects, isHeldElsewhere, projectId, meta, cardCount, layoutType]);
 
   const filteredProjects = projects.filter((project) =>
     matchesSearchQuery(getDisplayTitle(project.title), searchQuery)

@@ -6,7 +6,7 @@ import {
 import { PdfPreviewModal } from "@rehab-grid/ui/components/editor/PdfPreviewModal";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 // ==============================================================================
 // テスト用定数
@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const LOADING_TEXT = "PDFを読み込み中...";
 const CLOSE_BUTTON_TITLE = "閉じる";
+const MOCK_PDF_URL = "blob:http://localhost/mock-url";
 
 // ==============================================================================
 // テスト用ヘルパー
@@ -26,17 +27,9 @@ function createDefaultProps() {
   return {
     open: true,
     onOpenChange: vi.fn(),
-    pdfBlob: null as Blob | null,
+    pdfUrl: null as string | null,
     onDownload: vi.fn(),
-    filename: "test.pdf",
   };
-}
-
-/**
- * テスト用のPDFモックBlobを生成
- */
-function createMockPdfBlob(): Blob {
-  return new Blob(["mock pdf content"], { type: "application/pdf" });
 }
 
 /**
@@ -55,24 +48,6 @@ function setupModal(
 // ==============================================================================
 
 describe("PdfPreviewModal", () => {
-  // URL.createObjectURL と URL.revokeObjectURL のモック
-  let mockCreateObjectURL: ReturnType<
-    typeof vi.fn<(obj: Blob | MediaSource) => string>
-  >;
-  let mockRevokeObjectURL: ReturnType<typeof vi.fn<(url: string) => void>>;
-
-  beforeEach(() => {
-    mockCreateObjectURL = vi.fn(() => "blob:http://localhost/mock-url");
-    mockRevokeObjectURL = vi.fn();
-
-    vi.spyOn(URL, "createObjectURL").mockImplementation(mockCreateObjectURL);
-    vi.spyOn(URL, "revokeObjectURL").mockImplementation(mockRevokeObjectURL);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   describe("モーダルの開閉", () => {
     it("open=true のときモーダルが表示される", () => {
       setupModal({ open: true });
@@ -101,34 +76,26 @@ describe("PdfPreviewModal", () => {
   });
 
   describe("PDF表示", () => {
-    it("pdfBlob が null のとき読み込み中テキストが表示される", () => {
-      setupModal({ pdfBlob: null });
+    it("pdfUrl が null のとき読み込み中テキストが表示される", () => {
+      setupModal({ pdfUrl: null });
 
       expect(screen.getByText(LOADING_TEXT)).toBeInTheDocument();
       expect(screen.queryByTitle(PDF_PREVIEW_TITLE)).not.toBeInTheDocument();
     });
 
-    it("pdfBlob があるとき iframe が表示される", () => {
-      setupModal({ pdfBlob: createMockPdfBlob() });
+    it("pdfUrl があるとき iframe に表示される", () => {
+      setupModal({ pdfUrl: MOCK_PDF_URL });
 
       const iframe = screen.getByTitle(PDF_PREVIEW_TITLE);
-      expect(iframe).toBeInTheDocument();
-      expect(iframe).toHaveAttribute("src", "blob:http://localhost/mock-url");
+      expect(iframe).toHaveAttribute("src", MOCK_PDF_URL);
       expect(screen.queryByText(LOADING_TEXT)).not.toBeInTheDocument();
-    });
-
-    it("pdfBlob から URL.createObjectURL が呼ばれる", () => {
-      const mockBlob = createMockPdfBlob();
-      setupModal({ pdfBlob: mockBlob });
-
-      expect(mockCreateObjectURL).toHaveBeenCalledWith(mockBlob);
     });
   });
 
   describe("ダウンロードボタン", () => {
     it("ダウンロードボタンをクリックすると onDownload が呼ばれる", async () => {
       const user = userEvent.setup();
-      const props = setupModal({ pdfBlob: createMockPdfBlob() });
+      const props = setupModal({ pdfUrl: MOCK_PDF_URL });
 
       const downloadButton = screen.getByRole("button", {
         name: PDF_DOWNLOAD_LABEL,
@@ -161,28 +128,6 @@ describe("PdfPreviewModal", () => {
 
       // エラーがthrowされないことを確認
       await expect(user.click(fullscreenButton)).resolves.not.toThrow();
-    });
-  });
-
-  describe("リソース管理", () => {
-    it("コンポーネントがアンマウントされると URL.revokeObjectURL が呼ばれる", () => {
-      const handleOpenChange = vi.fn();
-      const handleDownload = vi.fn();
-      const { unmount } = render(
-        <PdfPreviewModal
-          open
-          onOpenChange={handleOpenChange}
-          pdfBlob={createMockPdfBlob()}
-          onDownload={handleDownload}
-        />
-      );
-
-      // アンマウント
-      unmount();
-
-      expect(mockRevokeObjectURL).toHaveBeenCalledWith(
-        "blob:http://localhost/mock-url"
-      );
     });
   });
 });
