@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@rehab-grid/ui/components/wrapped/Dialog";
 import { Download, Maximize2, Minimize2, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // ==============================================================================
 // 型定義
@@ -28,12 +28,14 @@ type PdfPreviewModalProps = {
   open: boolean;
   /** 開閉状態変更ハンドラ */
   onOpenChange: (open: boolean) => void;
-  /** 表示するPDFのBlob */
-  pdfBlob: Blob | null;
+  /**
+   * 表示するPDFのObject URL
+   *
+   * 生成と解放（`URL.revokeObjectURL`）は呼び出し側がイベントハンドラで行う
+   */
+  pdfUrl: string | null;
   /** ダウンロードボタン押下時のハンドラ */
   onDownload: () => void;
-  /** ファイル名（ダウンロード時に使用） */
-  filename?: string;
 };
 
 // ==============================================================================
@@ -48,7 +50,7 @@ type PdfPreviewModalProps = {
 export function PdfPreviewModal({
   open,
   onOpenChange: handleOpenChange,
-  pdfBlob,
+  pdfUrl,
   onDownload: handleDownload,
 }: PdfPreviewModalProps) {
   // フルスクリーン状態
@@ -56,25 +58,6 @@ export function PdfPreviewModal({
 
   // コンテンツ要素のref（フルスクリーン対象）
   const contentRef = useRef<HTMLDivElement>(null);
-
-  // BlobからObject URLを生成
-  // useEffect例外: リソース解放はシステム制御として許可されている
-  const pdfUrl = useMemo(() => {
-    if (!pdfBlob) return null;
-    return URL.createObjectURL(pdfBlob);
-  }, [pdfBlob]);
-
-  // Object URLのクリーンアップ
-  // useEffect例外: リソース解放はシステム制御として許可されている
-  useEffect(() => {
-    const currentUrl = pdfUrl;
-
-    return () => {
-      if (currentUrl !== null) {
-        URL.revokeObjectURL(currentUrl);
-      }
-    };
-  }, [pdfUrl]);
 
   // フルスクリーン状態の監視
   // useEffect例外: ブラウザAPIのイベントリスナー登録はシステム制御として許可

@@ -329,8 +329,22 @@ vi.mock("@/components/editor/DesignSettingsDialog", () => ({
  * PdfPreviewModal のモック
  */
 vi.mock("@/components/editor/PdfPreviewModal", () => ({
-  PdfPreviewModal: ({ open }: { open: boolean }) =>
-    open ? <div data-testid="pdf-preview-modal">PDFプレビュー</div> : null,
+  PdfPreviewModal: ({
+    open,
+    onOpenChange,
+    pdfUrl,
+  }: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    pdfUrl: string | null;
+  }) =>
+    open ? (
+      <div data-testid="pdf-preview-modal" data-pdf-url={pdfUrl ?? ""}>
+        <button type="button" onClick={() => onOpenChange(false)}>
+          プレビューを閉じる
+        </button>
+      </div>
+    ) : null,
 }));
 
 /**
@@ -1544,6 +1558,43 @@ describe("EditorHeader", () => {
       });
       expect(mockGeneratePdf).toHaveBeenCalledTimes(1);
       expect(mockDownloadBlob).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("PDFプレビュー", () => {
+    it("生成した PDF の Object URL でプレビューを開き、閉じると URL を解放する", async () => {
+      const mockUrl = "blob:http://localhost/preview-pdf";
+      const createSpy = vi
+        .spyOn(URL, "createObjectURL")
+        .mockReturnValue(mockUrl);
+      const revokeSpy = vi
+        .spyOn(URL, "revokeObjectURL")
+        .mockImplementation(() => {});
+      mockStoreState.items = [createTestItem()];
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await user.click(
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+      );
+      await user.click(
+        screen.getByRole("menuitem", { name: OUTPUT_PDF_PREVIEW_LABEL })
+      );
+
+      const modal = await screen.findByTestId("pdf-preview-modal");
+      expect(modal).toHaveAttribute("data-pdf-url", mockUrl);
+      expect(createSpy).toHaveBeenCalledTimes(1);
+      expect(revokeSpy).not.toHaveBeenCalled();
+
+      await user.click(
+        screen.getByRole("button", { name: "プレビューを閉じる" })
+      );
+
+      expect(revokeSpy).toHaveBeenCalledWith(mockUrl);
+      expect(screen.queryByTestId("pdf-preview-modal")).not.toBeInTheDocument();
+
+      createSpy.mockRestore();
+      revokeSpy.mockRestore();
     });
   });
 });
