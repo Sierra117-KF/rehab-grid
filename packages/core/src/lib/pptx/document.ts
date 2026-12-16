@@ -7,6 +7,7 @@ import {
   PDF_TEXT_STYLE,
   PPTX_FONT_FAMILY,
   PPTX_MIME_TYPE,
+  PPTX_SLIDE_BACKGROUND_COLORS,
   PPTX_SLIDE_SIZE_A4_LANDSCAPE,
 } from "@rehab-grid/core/lib/constants";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
@@ -94,11 +95,7 @@ export async function generatePptx(
   pres.title = data.meta.title;
 
   const background = {
-    color: toPptxHex(
-      printColorMode === "monochrome"
-        ? PDF_COLORS.monochromeSlideBackground
-        : PDF_COLORS.slideBackground
-    ),
+    color: toPptxHex(PPTX_SLIDE_BACKGROUND_COLORS[printColorMode]),
   };
   const slides: PptxGenJS.Slide[] = [];
   const addSlide = (): PptxGenJS.Slide => {

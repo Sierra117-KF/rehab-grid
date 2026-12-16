@@ -279,6 +279,7 @@ describe("buildPdfDocument", () => {
       ["カラー", "color", "grid2"],
       ["白黒", "monochrome", "grid2"],
       ["カラー", "color", "slide"],
+      ["白黒", "monochrome", "slide"],
     ] as const)(
       "%s（%s・%s）では、チェック表のページも含めてページの背景を塗らない",
       (_label, printColorMode, layoutType) => {

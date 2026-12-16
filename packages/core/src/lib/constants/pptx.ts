@@ -53,3 +53,15 @@ export const PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO = 0.92;
 /** PPTX ファイルの MIME タイプ */
 export const PPTX_MIME_TYPE =
   "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+/**
+ * PPTX のスライド背景色
+ *
+ * 画面に映して使うこともあるため、背景を塗らない PDF とは分けて保持する
+ */
+export const PPTX_SLIDE_BACKGROUND_COLORS = {
+  /** カラーモードのスライド背景色 */
+  color: "#f8fafc",
+  /** 白黒・インク節約モードのスライド背景色 */
+  monochrome: "#ffffff",
+} as const;

@@ -282,8 +282,6 @@ export const PDF_DOSAGE_COLORS = {
  * PDFのカラーパレット
  */
 export const PDF_COLORS = {
-  /** PPTX のスライド背景色（画面に映すとき用。PDF のページは背景を塗らない） */
-  slideBackground: "#f8fafc",
   /** ボーダー色 */
   border: "#e2e8f0",
   /** プライマリテキスト色 */
@@ -304,8 +302,6 @@ export const PDF_COLORS = {
   precautionText: "#451a03", // amber-950相当
   /** 患者名ボックスのボーダー色 */
   patientNameBoxBorder: "#cbd5e1",
-  /** 白黒・インク節約モードの PPTX のスライド背景色 */
-  monochromeSlideBackground: "#ffffff",
   /** カード番号の文字色 */
   cardNumberText: "#ffffff",
   /** 実施チェック表の罫線（白黒コピーでも見える濃さ: slate-400） */
