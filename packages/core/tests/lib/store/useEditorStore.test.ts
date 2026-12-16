@@ -87,7 +87,7 @@ vi.mock("@/lib/db", () => ({
       version: "1.0.0",
       createdAt: "2024-01-01T00:00:00.000Z",
       updatedAt: "2024-01-01T00:00:00.000Z",
-      title: "無題のプロジェクト",
+      title: "無題の指導箋",
       projectType: "training",
     },
     settings: {
@@ -149,7 +149,7 @@ const getInitialState = () => ({
   isLoaded: false,
   projectId: "project-a",
   isSwitchingProject: false,
-  meta: createTestMeta({ title: "無題のプロジェクト" }),
+  meta: createTestMeta({ title: "無題の指導箋" }),
   items: [],
   settings: createTestSettings(),
   selectedItemId: null,
@@ -1563,7 +1563,7 @@ describe("useEditorStore", () => {
       setProjectTitle("新しい名前");
 
       undo();
-      expect(useEditorStore.getState().meta.title).toBe("無題のプロジェクト");
+      expect(useEditorStore.getState().meta.title).toBe("無題の指導箋");
       expect(useEditorStore.getState().settings.themeColor).toBe("#059669");
 
       undo();
@@ -1689,7 +1689,7 @@ describe("useEditorStore", () => {
         updateSettings({ layoutType: "grid2", themeColor: "#3b82f6" });
         updateSettings({ themeColor: "#3B82F6" });
         updateSettings({});
-        setProjectTitle("無題のプロジェクト");
+        setProjectTitle("無題の指導箋");
 
         expect(useEditorStore.getState().past).toEqual([]);
         // オートセーブを起こさないよう、設定オブジェクトも差し替えない

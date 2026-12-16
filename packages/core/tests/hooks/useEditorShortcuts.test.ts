@@ -12,7 +12,7 @@ vi.mock("@/lib/db", () => ({
       version: "1.0.0",
       createdAt: "2024-01-01T00:00:00.000Z",
       updatedAt: "2024-01-01T00:00:00.000Z",
-      title: "無題のプロジェクト",
+      title: "無題の指導箋",
       projectType: "training",
     },
     settings: { layoutType: "grid2", themeColor: "#3b82f6" },
