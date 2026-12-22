@@ -42,8 +42,8 @@ type ImageListRowProps = {
   isUsedInOtherProjects: boolean;
   /** モバイルモードかどうか */
   isMobile: boolean;
-  /** ドラッグ中の画像ID */
-  draggingImageId: string | null;
+  /** この画像をドラッグ中かどうか */
+  isDragging: boolean;
   /** ドラッグ開始時のコールバック */
   onDragStart: (e: React.DragEvent<HTMLDivElement>, imageId: string) => void;
   /** ドラッグ終了時のコールバック */
@@ -64,7 +64,7 @@ export function ImageListRow({
   isSelected,
   isUsedInOtherProjects,
   isMobile,
-  draggingImageId,
+  isDragging,
   onDragStart,
   onDragEnd,
   onClick,
@@ -111,7 +111,7 @@ export function ImageListRow({
         isDraggable
           ? "cursor-grab hover:border-primary/40 hover:bg-primary/5 active:cursor-grabbing"
           : "cursor-pointer hover:bg-muted/60",
-        draggingImageId === image.id && "opacity-50",
+        isDragging && "opacity-50",
         isSelected && "border-primary bg-primary/10"
       )}
     >

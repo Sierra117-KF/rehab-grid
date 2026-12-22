@@ -112,9 +112,18 @@ export const ImageLibraryPanel = memo(function ImageLibraryPanelImpl({
     async () => [...(await collectReferencedImageIds(projectId))],
     [projectId]
   );
+  // オートセーブのたびに新しい配列が返るため、中身が同じなら Set を使い回す
+  const otherProjectImageIdsKey = [...(otherProjectImageIdList ?? [])]
+    .sort()
+    .join("\n");
   const otherProjectImageIds = useMemo(
-    () => new Set(otherProjectImageIdList ?? []),
-    [otherProjectImageIdList]
+    () =>
+      new Set(
+        otherProjectImageIdsKey === ""
+          ? []
+          : otherProjectImageIdsKey.split("\n")
+      ),
+    [otherProjectImageIdsKey]
   );
 
   // 画像のサムネイルURLを生成（メモリリーク防止フック使用）
@@ -256,8 +265,8 @@ export const ImageLibraryPanel = memo(function ImageLibraryPanelImpl({
    * 画像削除
    */
   const handleDeleteImage = useCallback(
-    async (imageId: string) => {
-      await deleteImageAndClearReferences(imageId);
+    (imageId: string) => {
+      void deleteImageAndClearReferences(imageId);
     },
     [deleteImageAndClearReferences]
   );
@@ -592,7 +601,7 @@ export const ImageLibraryPanel = memo(function ImageLibraryPanelImpl({
         onDragEnd={handleThumbnailDragEnd}
         onToggleSelection={handleToggleImageSelection}
         onImageSelect={handleImageSelect}
-        onDelete={(imageId) => void handleDeleteImage(imageId)}
+        onDelete={handleDeleteImage}
       />
 
       {/* まとめて削除コントロール */}

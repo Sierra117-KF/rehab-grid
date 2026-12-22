@@ -29,8 +29,8 @@ type ThumbnailCardProps = {
   isUsedInOtherProjects: boolean;
   /** モバイルモードかどうか */
   isMobile: boolean;
-  /** ドラッグ中の画像ID */
-  draggingImageId: string | null;
+  /** この画像をドラッグ中かどうか */
+  isDragging: boolean;
   /** アニメーションインデックス */
   animationIndex: number;
   /** ドラッグ開始時のコールバック */
@@ -53,7 +53,7 @@ export function ThumbnailCard({
   isSelected,
   isUsedInOtherProjects,
   isMobile,
-  draggingImageId,
+  isDragging,
   animationIndex,
   onDragStart,
   onDragEnd,
@@ -102,7 +102,7 @@ export function ThumbnailCard({
               "hover:border-primary/40 hover:shadow-md"
             ),
         "animate-fade-in",
-        draggingImageId === image.id && "opacity-50",
+        isDragging && "opacity-50",
         isSelected && "ring-2 ring-primary"
       )}
       style={{

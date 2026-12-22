@@ -8,6 +8,7 @@
 import {
   ANIMATION_STAGGER_DELAY,
   IMAGE_LIBRARY_NO_MATCHES,
+  MAX_ANIMATION_STAGGER_INDEX,
   PLACEHOLDER_IMAGE_COUNT,
 } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
@@ -20,6 +21,7 @@ import {
 } from "@rehab-grid/ui/components/ui/hover-card";
 import { ImagePlus } from "lucide-react";
 import Image from "next/image";
+import { memo, useCallback } from "react";
 
 import { ImageListRow } from "./ImageListRow";
 import type { ImageLibraryViewMode } from "./ImageViewModeToggle";
@@ -60,9 +62,145 @@ type ThumbnailGridProps = {
 };
 
 /**
+ * 画像 1 件分の Props
+ *
+ * @remarks
+ * memo を効かせるため Set や Map は渡さず、その項目の値だけを渡す
+ */
+type ThumbnailItemProps = {
+  /** 画像データ */
+  image: UnifiedImageRecord;
+  /** 運動名の一覧で表示するかどうか */
+  isListView: boolean;
+  /** サムネイルURL */
+  thumbnailUrl: string | undefined;
+  /** まとめて削除モードかどうか */
+  isBulkDeleteMode: boolean;
+  /** 選択状態かどうか */
+  isSelected: boolean;
+  /** 他の指導箋でも使われているか（削除確認で警告を出す） */
+  isUsedInOtherProjects: boolean;
+  /** モバイルモードかどうか */
+  isMobile: boolean;
+  /** この画像をドラッグ中かどうか */
+  isDragging: boolean;
+  /** アニメーションインデックス */
+  animationIndex: number;
+  /** ドラッグ開始時のコールバック */
+  onDragStart: (e: React.DragEvent<HTMLDivElement>, imageId: string) => void;
+  /** ドラッグ終了時のコールバック */
+  onDragEnd: () => void;
+  /** クリック時のコールバック（選択/解除 または モバイル画像選択） */
+  onClick: (imageId: string) => void;
+  /** 削除時のコールバック */
+  onDelete: (imageId: string) => void;
+};
+
+/**
+ * 画像 1 件分（一覧の行 / サムネイルカード + デスクトップのホバー拡大）
+ *
+ * 検索・ドラッグ・選択のときに、変化のない項目の再描画を省く
+ */
+const ThumbnailItem = memo(function ThumbnailItemImpl({
+  image,
+  isListView,
+  thumbnailUrl,
+  isBulkDeleteMode,
+  isSelected,
+  isUsedInOtherProjects,
+  isMobile,
+  isDragging,
+  animationIndex,
+  onDragStart,
+  onDragEnd,
+  onClick,
+  onDelete,
+}: ThumbnailItemProps) {
+  // ホバー拡大はセルより大きく表示するため、サンプル画像は軽量サムネイルではなく元画像を使う
+  const previewUrl =
+    image.isSample && image.path !== undefined ? image.path : thumbnailUrl;
+  const displayName = getDisplayFileName(image.fileName);
+
+  // 一覧表示の行 / サムネイルカード
+  const itemElement = isListView ? (
+    <ImageListRow
+      image={image}
+      displayName={displayName}
+      isBulkDeleteMode={isBulkDeleteMode}
+      isSelected={isSelected}
+      isUsedInOtherProjects={isUsedInOtherProjects}
+      isMobile={isMobile}
+      isDragging={isDragging}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onClick={onClick}
+      onDelete={onDelete}
+    />
+  ) : (
+    <ThumbnailCard
+      image={image}
+      thumbnailUrl={thumbnailUrl}
+      isBulkDeleteMode={isBulkDeleteMode}
+      isSelected={isSelected}
+      isUsedInOtherProjects={isUsedInOtherProjects}
+      isMobile={isMobile}
+      isDragging={isDragging}
+      animationIndex={animationIndex}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onClick={onClick}
+      onDelete={onDelete}
+    />
+  );
+
+  // モバイル: HoverCardを使用しない（passive event listenerエラー回避）
+  if (isMobile) {
+    return <div>{itemElement}</div>;
+  }
+
+  // デスクトップ: HoverCardでラップ
+  return (
+    <HoverCard openDelay={200}>
+      <HoverCardTrigger asChild>
+        <div>{itemElement}</div>
+      </HoverCardTrigger>
+      <HoverCardContent
+        side="right"
+        align="center"
+        className="pointer-events-none w-44 p-2"
+      >
+        <div className="space-y-2">
+          {previewUrl !== undefined ? (
+            <div className="relative size-40">
+              <Image
+                src={previewUrl}
+                alt={displayName}
+                fill
+                sizes="160px"
+                className="pointer-events-none object-contain"
+                unoptimized
+                draggable={false}
+              />
+            </div>
+          ) : (
+            <div className="flex size-40 items-center justify-center bg-muted/30">
+              <ImagePlus className="size-8 text-muted-foreground/30" />
+            </div>
+          )}
+          <p className="break-words text-center text-sm leading-snug text-muted-foreground">
+            {displayName}
+          </p>
+        </div>
+      </HoverCardContent>
+    </HoverCard>
+  );
+});
+ThumbnailItem.displayName = "ThumbnailItem";
+
+/**
  * サムネイルグリッドコンポーネント
  */
-export function ThumbnailGrid({
+export const ThumbnailGrid = memo(function ThumbnailGridImpl({
   images,
   viewMode,
   thumbnailUrls,
@@ -87,13 +225,16 @@ export function ThumbnailGrid({
    * モードに応じて適切なコールバックを呼び出す。
    * デスクトップの通常モードでは誤操作を避けるためクリックでは何もしない（配置は D&D で行う）
    */
-  const handleCardClick = (imageId: string) => {
-    if (isBulkDeleteMode) {
-      onToggleSelection(imageId);
-    } else if (isMobile) {
-      onImageSelect?.(imageId);
-    }
-  };
+  const handleCardClick = useCallback(
+    (imageId: string) => {
+      if (isBulkDeleteMode) {
+        onToggleSelection(imageId);
+      } else if (isMobile) {
+        onImageSelect?.(imageId);
+      }
+    },
+    [isBulkDeleteMode, isMobile, onToggleSelection, onImageSelect]
+  );
 
   /**
    * サムネイルグリッドのコンテンツをレンダリング
@@ -103,88 +244,25 @@ export function ThumbnailGrid({
   const renderThumbnails = () => {
     // 画像がある場合: サムネイルカードをレンダリング
     if (images && images.length > 0) {
-      return images.map((image, i) => {
-        const isSelected = selectedImageIds.has(image.id);
-        const thumbnailUrl = thumbnailUrls.get(image.id);
-        // ホバー拡大はセルより大きく表示するため、サンプル画像は軽量サムネイルではなく元画像を使う
-        const previewUrl =
-          image.isSample && image.path !== undefined ? image.path : thumbnailUrl;
-        const displayName = getDisplayFileName(image.fileName);
-
-        // 一覧表示の行 / サムネイルカード
-        const itemElement = isListView ? (
-          <ImageListRow
-            image={image}
-            displayName={displayName}
-            isBulkDeleteMode={isBulkDeleteMode}
-            isSelected={isSelected}
-            isUsedInOtherProjects={otherProjectImageIds.has(image.id)}
-            isMobile={isMobile}
-            draggingImageId={draggingImageId}
-            onDragStart={onDragStart}
-            onDragEnd={onDragEnd}
-            onClick={handleCardClick}
-            onDelete={onDelete}
-          />
-        ) : (
-          <ThumbnailCard
-            image={image}
-            thumbnailUrl={thumbnailUrl}
-            isBulkDeleteMode={isBulkDeleteMode}
-            isSelected={isSelected}
-            isUsedInOtherProjects={otherProjectImageIds.has(image.id)}
-            isMobile={isMobile}
-            draggingImageId={draggingImageId}
-            animationIndex={i}
-            onDragStart={onDragStart}
-            onDragEnd={onDragEnd}
-            onClick={handleCardClick}
-            onDelete={onDelete}
-          />
-        );
-
-        // モバイル: HoverCardを使用しない（passive event listenerエラー回避）
-        if (isMobile) {
-          return <div key={image.id}>{itemElement}</div>;
-        }
-
-        // デスクトップ: HoverCardでラップ
-        return (
-          <HoverCard key={image.id} openDelay={200}>
-            <HoverCardTrigger asChild>
-              <div>{itemElement}</div>
-            </HoverCardTrigger>
-            <HoverCardContent
-              side="right"
-              align="center"
-              className="pointer-events-none w-44 p-2"
-            >
-              <div className="space-y-2">
-                {previewUrl !== undefined ? (
-                  <div className="relative size-40">
-                    <Image
-                      src={previewUrl}
-                      alt={displayName}
-                      fill
-                      sizes="160px"
-                      className="pointer-events-none object-contain"
-                      unoptimized
-                      draggable={false}
-                    />
-                  </div>
-                ) : (
-                  <div className="flex size-40 items-center justify-center bg-muted/30">
-                    <ImagePlus className="size-8 text-muted-foreground/30" />
-                  </div>
-                )}
-                <p className="break-words text-center text-sm leading-snug text-muted-foreground">
-                  {displayName}
-                </p>
-              </div>
-            </HoverCardContent>
-          </HoverCard>
-        );
-      });
+      return images.map((image, i) => (
+        <ThumbnailItem
+          key={image.id}
+          image={image}
+          isListView={isListView}
+          thumbnailUrl={thumbnailUrls.get(image.id)}
+          isBulkDeleteMode={isBulkDeleteMode}
+          isSelected={selectedImageIds.has(image.id)}
+          isUsedInOtherProjects={otherProjectImageIds.has(image.id)}
+          isMobile={isMobile}
+          isDragging={draggingImageId === image.id}
+          // 遅延は途中で頭打ちになるため、位置が変わっても遅延が同じ項目は再描画させない
+          animationIndex={Math.min(i, MAX_ANIMATION_STAGGER_INDEX)}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          onClick={handleCardClick}
+          onDelete={onDelete}
+        />
+      ));
     }
 
     // フィルター適用時で該当画像がない場合: 何も表示しない（メッセージは別途表示）
@@ -235,4 +313,5 @@ export function ThumbnailGrid({
       ) : null}
     </div>
   );
-}
+});
+ThumbnailGrid.displayName = "ThumbnailGrid";
