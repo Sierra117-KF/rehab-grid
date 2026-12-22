@@ -1,6 +1,9 @@
 "use client";
 
-import { isAllowedExternalUrl, openExternalUrl } from "@rehab-grid/core";
+import {
+  isAllowedExternalUrl,
+  openExternalUrl,
+} from "@rehab-grid/core/utils/externalLink";
 import { ExternalLink as ExternalLinkIcon } from "lucide-react";
 import { type ReactNode, useCallback } from "react";
 
@@ -31,8 +34,8 @@ type ExternalLinkProps = {
  *
  * @example
  * ```tsx
- * import { ExternalLink } from "@rehab-grid/ui";
- * import { GITHUB_REPO_URL } from "@rehab-grid/core";
+ * import { ExternalLink } from "@rehab-grid/ui/components/wrapped/ExternalLink";
+ * import { GITHUB_REPO_URL } from "@rehab-grid/core/lib/constants";
  *
  * <ExternalLink href={GITHUB_REPO_URL}>
  *   GitHubリポジトリ

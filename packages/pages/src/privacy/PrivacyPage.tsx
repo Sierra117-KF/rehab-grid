@@ -2,8 +2,8 @@ import {
   FEEDBACK_FORM_URL,
   GITHUB_ISSUES_URL,
   GITHUB_REPO_URL,
-} from "@rehab-grid/core";
-import { ExternalLink } from "@rehab-grid/ui";
+} from "@rehab-grid/core/lib/constants";
+import { ExternalLink } from "@rehab-grid/ui/components/wrapped/ExternalLink";
 
 /**
  * プライバシーポリシーページコンポーネント

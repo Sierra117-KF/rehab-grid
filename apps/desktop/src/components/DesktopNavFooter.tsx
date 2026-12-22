@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@rehab-grid/core";
+import { cn } from "@rehab-grid/core/lib/utils";
 import { FileText, History, Home, Shield } from "lucide-react";
 import { usePathname } from "next/navigation";
 
