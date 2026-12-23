@@ -7,6 +7,20 @@
 
 ## [Unreleased]
 
+## [1.10.3] - 2026-12-23
+
+### Changed
+
+- 画像の追加・削除時のパフォーマンスと描画効率を改善。`useObjectUrls` で同じ ID の Object URL を使い回すようにして無関係な画像の再読み込み・ちらつきを解消し、`ImageLibraryPanel`・`ThumbnailGrid`・`ThumbnailItem` の `React.memo` 化と状態参照の安定化により、オートセーブ・検索・ドラッグ・選択時の不要な再描画を抑えた
+- 画面表示用フォント（`next/font/local`）と PDF 生成・Service Worker 先読み用フォント（`/fonts/`）が別 URL で二重配信されていた構成を見直し、`globals.css` の `@font-face` と `react-dom` の `preload()` で `/fonts/NotoSansJP-{Regular,Bold}.woff` に統一した（フォント転送量の重複約 1.2MB を解消）
+- エディタ画面を離れるときに PDF 生成ワーカー（`usePdfWorker`）を `terminate()` して解放するようにし、トップページとの往復でワーカーが残り続ける無駄を解消した
+
+### Fixed
+
+- トップページや情報ページ（プライバシーポリシー・利用規約・更新履歴）を開いただけで `@rehab-grid/core` のバレル経由でエディタストアが初期化され、別タブで編集画面を開いた際に「別のタブで編集中」と表示されて編集できなくなる不具合を修正した。あわせて各パッケージ・アプリの ESLint にバレル import 禁止ルール（`no-restricted-imports`）を追加して再発を防止し、非エディタページの不要な DB 関連チャンク読み込みも排除した
+- PDF 出力の画像準備中に編集画面を離れた場合、移動先で生成中やエラーのトーストが表示されたりアンマウント後にワーカーが生成されたりする不具合を修正した（`useIsUnmountedRef` を追加し、`usePdfWorker`・`EditorHeader` で離脱後の後続処理を抑止）
+- 依存パッケージのセキュリティ脆弱性（`semver@6.x` の ReDoS: GHSA-rfgr-cjwv-66j6）を `pnpm-workspace.yaml` の overrides（`semver@>=6.0.0 <6.3.2`: `6.3.2`）で解消した
+
 ## [1.10.2] - 2026-12-17
 
 ### Added
@@ -272,7 +286,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.2...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.3...HEAD
+[1.10.3]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.1...v1.10.2
 [1.10.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.9.0...v1.10.0
