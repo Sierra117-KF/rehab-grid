@@ -18,6 +18,7 @@ export { cn } from "./lib/utils";
 
 // utils
 export * from "./utils/backup";
+export * from "./utils/boldMarkup";
 export * from "./utils/color";
 export * from "./utils/debounce";
 export * from "./utils/download";

@@ -12,8 +12,9 @@ import {
   getPdfCardImageSize,
   getPdfCardLimitedDescriptionText,
   getPdfCardPrecautionText,
-  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
+  parsePdfDescription,
+  parsePdfPrecaution,
 } from "@rehab-grid/core/lib/pdf/metrics";
 import { cn } from "@rehab-grid/core/lib/utils";
 import type {
@@ -25,6 +26,7 @@ import type {
 import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 
+import { BoldMarkupText } from "./BoldMarkupText";
 import { CardDosages } from "./CardDosages";
 import { CardImage } from "./CardImage";
 import { CardPrecautions } from "./CardPrecautions";
@@ -112,14 +114,22 @@ export function VerticalCardBody({
     showCardNumbers: cardNumber !== undefined,
     dosageLabels,
   });
-  const formatPrecaution = (value: string) =>
-    getPdfCardPrecautionText(
-      value,
-      pdfPrecautionTextWidth,
-      pdfFontSizes.precautionText,
-      getPdfHalfWidthRatio(precautionBold),
-      pdfTextLimits.precautionLines
+  const description = parsePdfDescription(item.description, descriptionBold);
+  const formatPrecaution = (value: string) => {
+    const precaution = parsePdfPrecaution(value, precautionBold);
+    return (
+      <BoldMarkupText
+        markup={precaution}
+        displayedText={getPdfCardPrecautionText(
+          value,
+          pdfPrecautionTextWidth,
+          pdfFontSizes.precautionText,
+          precaution.halfWidthRatio,
+          pdfTextLimits.precautionLines
+        )}
+      />
     );
+  };
 
   return (
     <div className="flex flex-col gap-3 p-4">
@@ -151,13 +161,16 @@ export function VerticalCardBody({
               )}
               style={getTextScaleStyle(CARD_TEXT_SCALES[descriptionSize])}
             >
-              {getPdfCardLimitedDescriptionText(
-                item.description,
-                pdfContentWidth,
-                pdfFontSizes.description,
-                getPdfHalfWidthRatio(descriptionBold),
-                pdfTextLimits.descriptionLines
-              )}
+              <BoldMarkupText
+                markup={description}
+                displayedText={getPdfCardLimitedDescriptionText(
+                  item.description,
+                  pdfContentWidth,
+                  pdfFontSizes.description,
+                  description.halfWidthRatio,
+                  pdfTextLimits.descriptionLines
+                )}
+              />
             </p>
           </div>
         ) : null}

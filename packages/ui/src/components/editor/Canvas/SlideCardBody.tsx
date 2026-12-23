@@ -11,13 +11,14 @@ import {
 } from "@rehab-grid/core/lib/constants";
 import {
   getPdfCardFontSizes,
-  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
   getPdfSlideColumns,
   getPdfSlideDescriptionText,
   getPdfSlidePrecautionText,
   getSlideTextLines,
+  parsePdfDescription,
+  parsePdfPrecaution,
 } from "@rehab-grid/core/lib/pdf/metrics";
 import { cn } from "@rehab-grid/core/lib/utils";
 import type { CardTextStyle, PrintColorMode } from "@rehab-grid/core/types";
@@ -26,6 +27,7 @@ import {
   resolveCardTextStyle,
 } from "@rehab-grid/core/utils/editor";
 
+import { BoldMarkupText } from "./BoldMarkupText";
 import { CardDosages } from "./CardDosages";
 import { CardImage } from "./CardImage";
 import { CardPrecautions } from "./CardPrecautions";
@@ -231,14 +233,22 @@ export function SlideCardBody({
     item.textStyle
   );
   const slideTextStyles = getSlideTextStyles(item.textStyle);
-  const formatPrecaution = (value: string) =>
-    getPdfSlidePrecautionText(
-      value,
-      precautionLines,
-      precautionTextWidth,
-      pdfFontSizes.precautionText,
-      getPdfHalfWidthRatio(precautionBold)
+  const description = parsePdfDescription(item.description, descriptionBold);
+  const formatPrecaution = (value: string) => {
+    const precaution = parsePdfPrecaution(value, precautionBold);
+    return (
+      <BoldMarkupText
+        markup={precaution}
+        displayedText={getPdfSlidePrecautionText(
+          value,
+          precautionLines,
+          precautionTextWidth,
+          pdfFontSizes.precautionText,
+          precaution.halfWidthRatio
+        )}
+      />
     );
+  };
 
   return (
     // 外枠は縦横比だけを決める（文字の下限で中身が溢れたときは縦に伸びる）
@@ -319,13 +329,16 @@ export function SlideCardBody({
                 )}
                 style={slideTextStyles.description}
               >
-                {getPdfSlideDescriptionText(
-                  item.description,
-                  descriptionLines,
-                  rightColumnWidth,
-                  pdfFontSizes.description,
-                  getPdfHalfWidthRatio(descriptionBold)
-                )}
+                <BoldMarkupText
+                  markup={description}
+                  displayedText={getPdfSlideDescriptionText(
+                    item.description,
+                    descriptionLines,
+                    rightColumnWidth,
+                    pdfFontSizes.description,
+                    description.halfWidthRatio
+                  )}
+                />
               </p>
             ) : null}
             {hasPrecautions ? (

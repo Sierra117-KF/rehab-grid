@@ -48,10 +48,10 @@ import {
   getPdfCardNumberBadgeSize,
   getPdfCardPrecautionText,
   getPdfDosageItemWidth,
-  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
+  parsePdfDescription,
+  parsePdfPrecaution,
   type PdfCardFontSizes,
-  toPdfPrecautionLine,
 } from "./metrics";
 
 /**
@@ -289,21 +289,25 @@ export function getPdfCardTextLimits(
         ),
         contentWidth,
         fontSizes.description,
-        getPdfHalfWidthRatio(descriptionBold)
+        parsePdfDescription(item.description, descriptionBold).halfWidthRatio
       )
     : 0;
   const precautionTextWidth = getPdfPrecautionTextWidth(
     contentWidth,
     printColorMode
   );
-  const precautionLineCounts = precautions.map((precaution) =>
-    countPdfTextLines(
-      toPdfPrecautionLine(precaution.value),
+  const precautionLineCounts = precautions.map((precaution) => {
+    const { text, halfWidthRatio } = parsePdfPrecaution(
+      precaution.value,
+      precautionBold
+    );
+    return countPdfTextLines(
+      text,
       precautionTextWidth,
       fontSizes.precautionText,
-      getPdfHalfWidthRatio(precautionBold)
-    )
-  );
+      halfWidthRatio
+    );
+  });
 
   return allocatePdfCardTextLines(
     maxCardHeight -
@@ -343,7 +347,10 @@ export function estimatePdfCardHeight(
   let height = estimatePdfCardFixedHeight(item, cardWidth, settings, fontSizes);
 
   if (item.description) {
-    const halfWidthRatio = getPdfHalfWidthRatio(descriptionBold);
+    const { halfWidthRatio } = parsePdfDescription(
+      item.description,
+      descriptionBold
+    );
     const lines = countPdfTextLines(
       getPdfCardLimitedDescriptionText(
         item.description,
@@ -365,22 +372,25 @@ export function estimatePdfCardHeight(
     contentWidth,
     printColorMode
   );
-  const precautionHalfWidthRatio = getPdfHalfWidthRatio(precautionBold);
   height += estimatePrecautionBoxHeight(
-    (item.precautions ?? []).map((precaution) =>
-      countPdfTextLines(
+    (item.precautions ?? []).map((precaution) => {
+      const { halfWidthRatio } = parsePdfPrecaution(
+        precaution.value,
+        precautionBold
+      );
+      return countPdfTextLines(
         getPdfCardPrecautionText(
           precaution.value,
           precautionTextWidth,
           fontSizes.precautionText,
-          precautionHalfWidthRatio,
+          halfWidthRatio,
           limits.precautionLines
         ),
         precautionTextWidth,
         fontSizes.precautionText,
-        precautionHalfWidthRatio
-      )
-    ),
+        halfWidthRatio
+      );
+    }),
     (contentWidth - precautionTextWidth) / 2,
     fontSizes
   );

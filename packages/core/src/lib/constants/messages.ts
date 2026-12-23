@@ -96,6 +96,18 @@ export const DESCRIPTION_BOLD_BUTTON_ARIA_LABEL = "説明を太字にする";
 /** 注意点の太字ボタンの名前（支援技術向け） */
 export const PRECAUTION_BOLD_BUTTON_ARIA_LABEL = "注意点を太字にする";
 
+/** 説明の入力欄で、選択範囲を太字にするボタンの名前（支援技術向け） */
+export const DESCRIPTION_SELECTION_BOLD_ARIA_LABEL =
+  "説明の選択範囲を太字にする";
+
+/** 注意点の入力欄で、選択範囲を太字にするボタンの名前（支援技術向け） */
+export const PRECAUTION_SELECTION_BOLD_ARIA_LABEL =
+  "注意点の選択範囲を太字にする";
+
+/** 選択範囲を太字にするボタンのツールチップ */
+export const SELECTION_BOLD_TOOLTIP =
+  "選択範囲を太字にする（前後に ** を付けます。もう一度押すと外れます）";
+
 /** 文字の見た目の欄の注記 */
 export const CARD_TEXT_STYLE_NOTE =
   "PowerPoint では、文章が長いと枠に収まるよう自動で小さくなります";

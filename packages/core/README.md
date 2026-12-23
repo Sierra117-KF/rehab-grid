@@ -111,7 +111,7 @@ packages/core/
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
 │   ├── types/              # 型定義（11モジュール）
-│   ├── utils/              # ユーティリティ関数（20モジュール）
+│   ├── utils/              # ユーティリティ関数（21モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -392,6 +392,7 @@ type TemplateMetadata = {
 
 | ファイル | 主な関数 | 用途 |
 |---------|---------|------|
+| `boldMarkup.ts` | `parseBoldMarkup()`, `toBoldSegments()`, `toggleBoldMarkup()` | 説明・注意点の `**太字**` 記法（記号外し・太字の範囲での分割・選択範囲の切り替え） |
 | `color.ts` | `mixWithWhite()` | HEX 色と白の合成色生成 |
 | `date.ts` | `getDateString()`, `formatJapaneseDate()` | ローカル日付の文字列整形 |
 | `debounce.ts` | `debounce()`（`flush()` / `cancel()` 付き） | 関数呼び出しの遅延実行。保留中の実行の確定・破棄 |
@@ -702,6 +703,7 @@ tests/
 │   ├── platform.test.ts
 │   └── settings.test.ts
 ├── utils/
+│   ├── boldMarkup.test.ts
 │   ├── color.test.ts
 │   ├── date.test.ts
 │   ├── debounce.test.ts

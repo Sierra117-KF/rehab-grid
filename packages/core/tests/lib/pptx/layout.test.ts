@@ -212,7 +212,7 @@ describe("computePptxRightColumnLayout", () => {
       expect(PPTX_RIGHT_COLUMN_SCALES).toContain(layout.scale);
       expect(layout.fits).toBeTruthy();
       // 注意点は切り詰めずに全文を持つ
-      expect(layout.precautions?.lines).toEqual(
+      expect(layout.precautions?.lines.map((line) => line.text)).toEqual(
         Array.from({ length: 5 }, () => `• ${longPrecaution}`)
       );
 
@@ -385,7 +385,9 @@ describe("computePptxRightColumnLayout", () => {
       lfLayout.description?.rect.h ?? 0,
       6
     );
-    expect(crlfLayout.precautions?.lines).toEqual(["• 注意1\n続き"]);
+    expect(crlfLayout.precautions?.lines.map((line) => line.text)).toEqual([
+      "• 注意1\n続き",
+    ]);
     expect(crlfLayout.precautions?.rect.h).toBeCloseTo(
       lfLayout.precautions?.rect.h ?? 0,
       6

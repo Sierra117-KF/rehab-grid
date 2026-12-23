@@ -16,6 +16,7 @@ import {
   createNonImageFilesIgnoredMessage,
   DELETE_CONFIRM_TITLE,
   DELETE_SUCCESS_MESSAGE,
+  DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
   DESCRIPTION_TEXT_STYLE_LABEL,
   DUPLICATE_BUTTON_LABEL,
   EMPTY_STATE_PHOTO_HEADING,
@@ -749,6 +750,49 @@ describe("TrainingEditorPage", () => {
 
       await userEvent.keyboard("{Control>}z{/Control}");
       await expect.poll(getFontSize).toBeCloseTo(standardSize, 1);
+      expect(useEditorStore.getState().past).toHaveLength(0);
+    });
+
+    it("説明の一部を選んで太字にするとキャンバスに反映され、元に戻す 1 回で戻る", async () => {
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({
+            id: "item-1",
+            title: "スクワット",
+            description: "膝をゆっくり曲げる",
+          }),
+        ],
+        selectedItemId: "item-1",
+      });
+      await renderPage();
+
+      const input = page
+        .getByRole("textbox", { name: "説明", exact: true })
+        .element() as HTMLTextAreaElement;
+      input.focus();
+      input.setSelectionRange(2, 6);
+      await userEvent.click(
+        page.getByRole("button", {
+          name: DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
+        })
+      );
+
+      const bold = getCanvas().getByText("ゆっくり", { exact: true });
+      await expect.element(bold).toBeInTheDocument();
+      expect(getComputedStyle(bold.element()).fontWeight).toBe("700");
+      // 入力欄のフォーカスと選択が残り、続けて操作できる
+      expect(document.activeElement).toBe(input);
+      expect(
+        input.value.slice(input.selectionStart, input.selectionEnd)
+      ).toBe("ゆっくり");
+
+      // 入力欄の中では Ctrl+Z がブラウザの操作になるため、フォーカスを外してから押す
+      input.blur();
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect
+        .element(getCanvas().getByText("膝をゆっくり曲げる", { exact: true }))
+        .toBeInTheDocument();
       expect(useEditorStore.getState().past).toHaveLength(0);
     });
 

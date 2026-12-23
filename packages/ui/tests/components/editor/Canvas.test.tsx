@@ -1355,6 +1355,61 @@ describe("Canvas", () => {
     });
   });
 
+  describe("文中の **太字**", () => {
+    const markupItem = createTestItem({
+      description: "膝を**ゆっくり**曲げる",
+      precautions: [{ id: "p1", value: "**痛み**が出たら中止" }],
+    });
+
+    it.each(["grid2", "slide"] as const)(
+      "記号を外し、囲んだ部分だけを strong にする（%s）",
+      (layoutType) => {
+        setupCanvas({ items: [markupItem], layoutType });
+
+        for (const [paragraph, bold] of [
+          ["膝をゆっくり曲げる", "ゆっくり"],
+          ["• 痛みが出たら中止", "痛み"],
+        ] as const) {
+          const element = screen.getByText(
+            (_content, node) =>
+              node?.tagName === "P" && node.textContent === paragraph
+          );
+          expect(within(element).getByText(bold).tagName).toBe("STRONG");
+        }
+      }
+    );
+
+    it("カード全体が太字なら、記号を外した 1 つの文字列で表示する", () => {
+      setupCanvas({
+        items: [
+          {
+            ...markupItem,
+            textStyle: { descriptionBold: true, precautionBold: true },
+          },
+        ],
+      });
+
+      expect(screen.getByText("膝をゆっくり曲げる")).toHaveClass("font-bold");
+      expect(screen.getByText("• 痛みが出たら中止")).toHaveClass("font-bold");
+      expect(screen.queryByText("ゆっくり")).not.toBeInTheDocument();
+    });
+
+    it("太字の途中で切り詰めると、「…」まで太字になり記号は残らない", () => {
+      setupCanvas({
+        items: [
+          createTestItem({
+            description: `**${"あ".repeat(TEXT_LIMITS.description - 4)}**`,
+          }),
+        ],
+        layoutType: "grid2",
+      });
+
+      const bold = screen.getByText(/^あ+…$/);
+      expect(bold.tagName).toBe("STRONG");
+      expect(getCanvasRegion()).not.toHaveTextContent("**");
+    });
+  });
+
   describe("モバイルモード", () => {
     it("isMobile=true のとき layoutType に関わらず常に1列表示になる", () => {
       setupCanvas({

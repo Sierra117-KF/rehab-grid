@@ -605,6 +605,69 @@ describe("createCard", () => {
     });
   });
 
+  describe("文中の **太字**", () => {
+    const MARKUP_ITEM = createTestItem({
+      ...FULL_ITEM,
+      description: "膝を**ゆっくり**曲げる",
+      precautions: [{ id: "p1", value: "**痛み**が出たら中止" }],
+    });
+    const cards = [
+      ["縦型カード", (item: typeof MARKUP_ITEM) => createCard(item, 251.64)],
+      [
+        "スライド",
+        (item: typeof MARKUP_ITEM) =>
+          createSlideCard(item, undefined, createSettings(), 1),
+      ],
+    ] as const;
+
+    /** 入れ子の Text を持つ Text の子を、文字列と太さの組にして取り出す */
+    function getMixedChildren(card: unknown) {
+      return findElementsByType(card, "Text")
+        .map((el) => el.props?.children)
+        .filter((children) => Array.isArray(children))
+        .map((children: unknown[]) =>
+          children.map((child) =>
+            typeof child === "string"
+              ? child
+              : [extractTextContent(child)[0], getStyle(child)?.fontWeight]
+          )
+        );
+    }
+
+    it.each(cards)("記号を外し、囲んだ部分だけを太字にする（%s）", (_name, create) => {
+      expect(getMixedChildren(create(MARKUP_ITEM))).toEqual([
+        ["膝を", ["ゆっくり", "bold"], "曲げる"],
+        ["• ", ["痛み", "bold"], "が出たら中止"],
+      ]);
+    });
+
+    it.each(cards)(
+      "カード全体が太字なら、記号を外した 1 つの文字列にする（%s）",
+      (_name, create) => {
+        const card = create({
+          ...MARKUP_ITEM,
+          textStyle: { descriptionBold: true, precautionBold: true },
+        });
+
+        expect(getMixedChildren(card)).toEqual([]);
+        expect(extractTextContent(card)).toEqual(
+          expect.arrayContaining(["膝をゆっくり曲げる", "• 痛みが出たら中止"])
+        );
+      }
+    );
+
+    it("太字の途中で切り詰めても、記号を残さず「…」まで太字にする", () => {
+      const card = createCard(
+        createTestItem({ description: `**${"あ".repeat(196)}**` }),
+        251.64
+      );
+
+      const [text] = extractTextContent(card).filter((t) => t.startsWith("あ"));
+      expect(text).toMatch(/^あ+…$/);
+      expect(JSON.stringify(card)).not.toContain("**");
+    });
+  });
+
   describe("用量のラベル", () => {
     it("設定したラベルを数値の下に表示する", () => {
       const card = createCard(

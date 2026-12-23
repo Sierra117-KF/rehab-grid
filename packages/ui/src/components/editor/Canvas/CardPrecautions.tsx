@@ -40,8 +40,8 @@ type CardPrecautionsProps = {
   isBold?: boolean;
   /** 2 件目以降の項目の上の間隔（スライドで PDF の間隔に合わせる） */
   itemGap?: string;
-  /** 注意点 1 件の表示を作る（PDF と同じ位置で切り詰める） */
-  formatText: (value: string) => string;
+  /** 注意点 1 件の表示を作る（PDF と同じ位置で切り詰め、文中の太字を反映する） */
+  formatText: (value: string) => React.ReactNode;
 };
 
 /**

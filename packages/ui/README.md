@@ -21,6 +21,7 @@ packages/ui/
 │   │   │   ├── Canvas/             # D&Dグリッド
 │   │   │   │   ├── index.tsx
 │   │   │   │   ├── AutoFitText.tsx
+│   │   │   │   ├── BoldMarkupText.tsx   # 文中の **太字** の表示
 │   │   │   │   ├── CardDosages.tsx      # カードの部品（縦型・スライドで共用）
 │   │   │   │   ├── CardImage.tsx
 │   │   │   │   ├── CardPrecautions.tsx
@@ -161,7 +162,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 
 | コンポーネント | 説明 | サブコンポーネント |
 |--------------|------|------------------|
-| `Canvas` | @dnd-kit統合ドラッグ&ドロップグリッド（インライン編集・A4収容ガイド・用量自動縮小・画像ファイル直接ドロップ・`emptyState`スロット対応） | `AutoFitText`, `CardDosages`, `CardImage`, `CardPrecautions`, `CardTitle`, `InlineEditInput`, `PageEstimateBadge`, `SheetSummary`, `SlideCardBody`, `SortableCard`, `VerticalCardBody` |
+| `Canvas` | @dnd-kit統合ドラッグ&ドロップグリッド（インライン編集・A4収容ガイド・用量自動縮小・画像ファイル直接ドロップ・`emptyState`スロット対応） | `AutoFitText`, `BoldMarkupText`, `CardDosages`, `CardImage`, `CardPrecautions`, `CardTitle`, `InlineEditInput`, `PageEstimateBadge`, `SheetSummary`, `SlideCardBody`, `SortableCard`, `VerticalCardBody` |
 | `EditorEmptyState` | 空のキャンバスの入口（「写真から始める」「おすすめテンプレートから始める」「白紙から始める」） | `PhotoStartSection`, `TemplateStartSection` |
 | `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー | `ExportMenu`, `ImportConfirmDialog`, `OutputMenu`, `ProjectInfo`, `MobileEditorMenu` |
 | `ImageLibraryPanel` | 画像アップロード・管理・検索・表示切替（サムネイル/一覧）・一括削除（取り込み画像を先頭に表示、他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDeleteButton`, `ImageDropzone`, `ImageListRow`, `ImageSearchInput`, `ImageViewModeToggle`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |

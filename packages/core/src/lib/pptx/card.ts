@@ -28,6 +28,10 @@ import {
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
 import {
+  type TextSegment,
+  toBoldSegments,
+} from "@rehab-grid/core/utils/boldMarkup";
+import {
   getDosageBadgeLayout,
   resolveCardTextStyle,
 } from "@rehab-grid/core/utils/editor";
@@ -39,6 +43,7 @@ import {
   getPdfCardNumberBadgeSize,
   getPdfDosageItemWidth,
   measurePdfTextWidth,
+  type PdfMarkupText,
 } from "../pdf/metrics";
 import {
   computePptxRightColumnLayout,
@@ -290,6 +295,58 @@ function addDosages(
 }
 
 /**
+ * 文章を改行で行に分け、各行を太さごとに分ける
+ *
+ * @param markup - 記号を外した文章と太字の範囲
+ * @returns 行ごとの、太さごとに分けた文章（空行にも空文字を 1 つ入れる）
+ */
+function splitIntoSegmentLines({
+  text,
+  boldRanges,
+}: Pick<PdfMarkupText, "text" | "boldRanges">): TextSegment[][] {
+  let lineStart = 0;
+  return text.split("\n").map((line) => {
+    const offset = lineStart;
+    lineStart += line.length + 1;
+    const segments = toBoldSegments(
+      line,
+      line,
+      boldRanges.map(({ start, end }) => ({
+        start: start - offset,
+        end: end - offset,
+      }))
+    );
+    return segments.length > 0 ? segments : [{ text: "", bold: false }];
+  });
+}
+
+/**
+ * 太さごとに分けた 1 行を、1 つの段落になる run の並びにする
+ *
+ * @remarks
+ * PptxGenJS は段落の設定（paraSpaceBefore など）を run ごとに出力するため、行のすべての run に同じ値を付ける
+ *
+ * @param segments - 太さごとに分けた 1 行
+ * @param options - 行のすべての run に付けるオプション
+ * @param breakLine - 行末で段落を区切るか（最後の行だけ false）
+ * @returns run の並び
+ */
+function createLineRuns(
+  segments: TextSegment[],
+  options: PptxGenJS.TextPropsOptions,
+  breakLine: boolean
+): PptxGenJS.TextProps[] {
+  return segments.map(({ text, bold }, index) => ({
+    text,
+    options: {
+      ...options,
+      ...(bold ? { bold: true } : {}),
+      breakLine: breakLine && index === segments.length - 1,
+    },
+  }));
+}
+
+/**
  * 注意点の枠（角丸の図形内テキスト）を追加する
  *
  * 枠と文字を 1 つのオブジェクトにして、移動・リサイズしても分離しないようにする
@@ -309,20 +366,22 @@ function addPrecautionBox(
   // 注意点は 1 件ずつ別の段落にする（1 件の中に改行がある場合は、先頭行だけに項目間の余白を付ける）
   const precautionRuns: PptxGenJS.TextProps[] = layout.lines.flatMap(
     (line, index) => {
-      const subLines = line.split("\n");
+      const subLines = splitIntoSegmentLines(line);
       const lastSubIndex = subLines.length - 1;
-      return subLines.map((subLine, subIndex) => ({
-        text: subLine,
-        options: {
-          ...(isBold ? { bold: true } : {}),
-          fontSize: layout.textFontSize,
-          color: toPptxHex(colors.precautionText),
-          ...(index > 0 && subIndex === 0
-            ? { paraSpaceBefore: layout.itemGap }
-            : {}),
-          breakLine: index < lastIndex || subIndex < lastSubIndex,
-        },
-      }));
+      return subLines.flatMap((segments, subIndex) =>
+        createLineRuns(
+          segments,
+          {
+            ...(isBold ? { bold: true } : {}),
+            fontSize: layout.textFontSize,
+            color: toPptxHex(colors.precautionText),
+            ...(index > 0 && subIndex === 0
+              ? { paraSpaceBefore: layout.itemGap }
+              : {}),
+          },
+          index < lastIndex || subIndex < lastSubIndex
+        )
+      );
     }
   );
   const runs: PptxGenJS.TextProps[] = [
@@ -446,7 +505,16 @@ export function addPptxCard(
     item.textStyle
   );
   if (rightLayout.description) {
-    slide.addText(rightLayout.description.text, {
+    const { text, boldRanges } = rightLayout.description;
+    const descriptionLines = splitIntoSegmentLines({ text, boldRanges });
+    // 文中に太字がなければ、文字列のまま渡す（改行での段落分けは PptxGenJS に任せる）
+    const descriptionText =
+      boldRanges.length === 0
+        ? text
+        : descriptionLines.flatMap((segments, index) =>
+            createLineRuns(segments, {}, index < descriptionLines.length - 1)
+          );
+    slide.addText(descriptionText, {
       ...PPTX_BASE_TEXT_OPTIONS,
       ...toInchRect(rightLayout.description.rect),
       ...(descriptionBold ? { bold: true } : {}),

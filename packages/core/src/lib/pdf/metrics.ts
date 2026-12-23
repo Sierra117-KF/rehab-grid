@@ -34,6 +34,10 @@ import {
   type ResolvedProjectSettings,
   type TextScale,
 } from "@rehab-grid/core/types";
+import {
+  type BoldRange,
+  parseBoldMarkup,
+} from "@rehab-grid/core/utils/boldMarkup";
 import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 import { truncateToLines } from "@rehab-grid/core/utils/pdf";
 
@@ -140,6 +144,82 @@ export function getPdfHalfWidthRatio(isBold: boolean): number {
   return isBold
     ? PDF_HALF_WIDTH_CHAR_RATIO.bold
     : PDF_HALF_WIDTH_CHAR_RATIO.regular;
+}
+
+/**
+ * 文中の `**太字**` の記号を外した説明・注意点（1 件分）
+ */
+export type PdfMarkupText = {
+  /** 記号を外した文章（最大文字数で切ったもの。注意点は行頭の「•」付き） */
+  text: string;
+  /** text の中の太字の範囲（カード全体が太字のときは、分けて描く必要がないため空） */
+  boldRanges: BoldRange[];
+  /** 行数の見積もりに使う半角 1 文字の幅（一部でも太字なら、はみ出さないよう全体を太字の幅にする） */
+  halfWidthRatio: number;
+};
+
+/**
+ * 最大文字数で切った文章から `**太字**` の記号を外し、太字の範囲と見積もりに使う幅を求める
+ *
+ * @param source - 記号付きの文章
+ * @param maxLength - 最大文字数（記号も数える）
+ * @param isBold - カード全体が太字か
+ * @returns 記号を外した文章
+ */
+function parsePdfMarkupText(
+  source: string,
+  maxLength: number,
+  isBold: boolean
+): PdfMarkupText {
+  const { text, boldRanges } = parseBoldMarkup(source.slice(0, maxLength));
+  return {
+    text,
+    boldRanges: isBold ? [] : boldRanges,
+    halfWidthRatio: getPdfHalfWidthRatio(isBold || boldRanges.length > 0),
+  };
+}
+
+/**
+ * 説明から文中の `**太字**` の記号を外す（PowerPoint 出力でも使う）
+ *
+ * @param description - 説明（記号付き）
+ * @param isBold - カードの説明全体が太字か
+ * @returns 記号を外した説明
+ */
+export function parsePdfDescription(
+  description: string,
+  isBold = false
+): PdfMarkupText {
+  return parsePdfMarkupText(description, TEXT_LIMITS.description, isBold);
+}
+
+/** 注意点の行頭に付ける記号 */
+const PRECAUTION_BULLET = "• ";
+
+/**
+ * 注意点 1 件から文中の `**太字**` の記号を外し、行頭の「•」を付ける（PowerPoint 出力でも同じ表記を使う）
+ *
+ * @param value - 注意点（記号付き）
+ * @param isBold - カードの注意点全体が太字か
+ * @returns 「• 注意点」形式の文章
+ */
+export function parsePdfPrecaution(
+  value: string,
+  isBold = false
+): PdfMarkupText {
+  const { text, boldRanges, halfWidthRatio } = parsePdfMarkupText(
+    value,
+    TEXT_LIMITS.precaution,
+    isBold
+  );
+  return {
+    text: `${PRECAUTION_BULLET}${text}`,
+    boldRanges: boldRanges.map(({ start, end }) => ({
+      start: start + PRECAUTION_BULLET.length,
+      end: end + PRECAUTION_BULLET.length,
+    })),
+    halfWidthRatio,
+  };
 }
 
 /**
@@ -494,9 +574,9 @@ export function getPdfCardTitleText(
 }
 
 /**
- * カードの説明に出す文字列を作る（行数の上限で切り詰める）
+ * カードの説明に出す文字列を作る（`**太字**` の記号を外し、行数の上限で切り詰める）
  *
- * @param description - 説明
+ * @param description - 説明（記号付き）
  * @param contentWidth - カード内コンテンツの幅（ポイント単位）
  * @param fontSize - 説明のフォントサイズ（ポイント単位）
  * @returns 表示する文字列
@@ -507,7 +587,7 @@ export function getPdfCardDescriptionText(
   fontSize: number
 ): string {
   return truncateToLines(
-    description.slice(0, TEXT_LIMITS.description),
+    parsePdfDescription(description).text,
     LINE_CLAMP.description,
     estimateCharsPerLine(contentWidth, fontSize, PDF_CHAR_WIDTH_RATIO.body)
   );
@@ -516,10 +596,10 @@ export function getPdfCardDescriptionText(
 /**
  * 拡大したカードの説明に出す文字列を作る（ページに収まる行数でさらに切り詰める）
  *
- * @param description - 説明
+ * @param description - 説明（記号付き）
  * @param contentWidth - カード内コンテンツの幅（ポイント単位）
  * @param fontSize - 説明のフォントサイズ（ポイント単位）
- * @param halfWidthRatio - 半角 1 文字の幅（getPdfHalfWidthRatio）
+ * @param halfWidthRatio - 半角 1 文字の幅（parsePdfDescription）
  * @param maxLines - 行数の上限（getPdfCardTextLimits。null は追加の制限なし）
  * @returns 表示する文字列
  */
@@ -600,12 +680,12 @@ export function breakPdfOverflowWords(
 }
 
 /**
- * カードの注意点 1 件に出す文字列を作る（行頭の「•」付き、行数の上限で切り詰める）
+ * カードの注意点 1 件に出す文字列を作る（`**太字**` の記号を外して行頭に「•」を付け、行数の上限で切り詰める）
  *
- * @param value - 注意点
+ * @param value - 注意点（記号付き）
  * @param textWidth - 注意点の枠の中の幅（ポイント単位。getPdfPrecautionTextWidth）
  * @param fontSize - 注意点のフォントサイズ（ポイント単位）
- * @param halfWidthRatio - 半角 1 文字の幅（getPdfHalfWidthRatio）
+ * @param halfWidthRatio - 半角 1 文字の幅（parsePdfPrecaution）
  * @param maxLines - 行数の上限（getPdfCardTextLimits）
  * @returns 表示する文字列
  */
@@ -617,7 +697,7 @@ export function getPdfCardPrecautionText(
   maxLines: number
 ): string {
   return fitPdfTextToLines(
-    toPdfPrecautionLine(value),
+    parsePdfPrecaution(value).text,
     maxLines,
     textWidth,
     fontSize,
@@ -794,16 +874,6 @@ export function getPdfPrecautionTextWidth(
 }
 
 /**
- * 注意点 1 件を行頭の「•」付きの文字列にする（PowerPoint 出力でも同じ表記を使う）
- *
- * @param value - 注意点
- * @returns 「• 注意点」形式の文字列（最大文字数で切る）
- */
-export function toPdfPrecautionLine(value: string): string {
-  return `• ${value.slice(0, TEXT_LIMITS.precaution)}`;
-}
-
-/**
  * スライドの説明・注意点に出す行数の上限を求める
  *
  * @remarks
@@ -827,12 +897,13 @@ export function getSlideTextLines(
   const descriptionLineHeight =
     fontSizes.description * PDF_SPACING.descriptionLineHeight;
   const hasDescription = item.description !== "";
+  const description = parsePdfDescription(item.description, descriptionBold);
   const actualDescriptionLines = hasDescription
     ? countPdfTextLines(
-        item.description.slice(0, TEXT_LIMITS.description),
+        description.text,
         rightColumnWidth,
         fontSizes.description,
-        getPdfHalfWidthRatio(descriptionBold)
+        description.halfWidthRatio
       )
     : 0;
 
@@ -842,14 +913,15 @@ export function getSlideTextLines(
     settings.printColorMode,
     PDF_SLIDE.precautionPadding
   );
-  const precautionLineCounts = precautions.map((p) =>
-    countPdfTextLines(
-      toPdfPrecautionLine(p.value),
+  const precautionLineCounts = precautions.map((p) => {
+    const { text, halfWidthRatio } = parsePdfPrecaution(p.value, precautionBold);
+    return countPdfTextLines(
+      text,
       precautionTextWidth,
       fontSizes.precautionText,
-      getPdfHalfWidthRatio(precautionBold)
-    )
-  );
+      halfWidthRatio
+    );
+  });
   // 枠の内側の余白と枠線（白黒のみ）の和（片側）
   const precautionBoxInset = (rightColumnWidth - precautionTextWidth) / 2;
 
@@ -885,13 +957,13 @@ export function getSlideTextLines(
 }
 
 /**
- * スライドの説明に出す文字列を作る（行数の上限で切り詰める）
+ * スライドの説明に出す文字列を作る（`**太字**` の記号を外し、行数の上限で切り詰める）
  *
- * @param description - 説明
+ * @param description - 説明（記号付き）
  * @param maxLines - 行数の上限（getSlideTextLines）
  * @param width - 右の列の幅（ポイント単位）
  * @param fontSize - 説明のフォントサイズ（ポイント単位）
- * @param halfWidthRatio - 半角 1 文字の幅（getPdfHalfWidthRatio）
+ * @param halfWidthRatio - 半角 1 文字の幅（parsePdfDescription）
  * @returns 表示する文字列
  */
 export function getPdfSlideDescriptionText(
@@ -902,7 +974,7 @@ export function getPdfSlideDescriptionText(
   halfWidthRatio: number
 ): string {
   return fitPdfTextToLines(
-    description.slice(0, TEXT_LIMITS.description),
+    parsePdfDescription(description).text,
     maxLines,
     width,
     fontSize,
@@ -911,13 +983,13 @@ export function getPdfSlideDescriptionText(
 }
 
 /**
- * スライドの注意点 1 件に出す文字列を作る（行頭の「•」付き、行数の上限で切り詰める）
+ * スライドの注意点 1 件に出す文字列を作る（`**太字**` の記号を外して行頭に「•」を付け、行数の上限で切り詰める）
  *
- * @param value - 注意点
+ * @param value - 注意点（記号付き）
  * @param maxLines - 行数の上限（getSlideTextLines）
  * @param textWidth - 注意点の枠の中の幅（ポイント単位。getPdfPrecautionTextWidth）
  * @param fontSize - 注意点のフォントサイズ（ポイント単位）
- * @param halfWidthRatio - 半角 1 文字の幅（getPdfHalfWidthRatio）
+ * @param halfWidthRatio - 半角 1 文字の幅（parsePdfPrecaution）
  * @returns 表示する文字列
  */
 export function getPdfSlidePrecautionText(
@@ -928,7 +1000,7 @@ export function getPdfSlidePrecautionText(
   halfWidthRatio: number
 ): string {
   return fitPdfTextToLines(
-    toPdfPrecautionLine(value),
+    parsePdfPrecaution(value).text,
     maxLines,
     textWidth,
     fontSize,

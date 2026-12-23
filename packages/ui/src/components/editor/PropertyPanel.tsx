@@ -12,6 +12,7 @@ import {
   DELETE_CONFIRM_DESCRIPTION,
   DELETE_CONFIRM_TITLE,
   DESCRIPTION_BOLD_BUTTON_ARIA_LABEL,
+  DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
   DESCRIPTION_TEXT_STYLE_LABEL,
   DUPLICATE_BUTTON_LABEL,
   EXERCISE_CARD_SAVE_LABEL,
@@ -22,10 +23,12 @@ import {
   LABELS,
   MAX_PRECAUTIONS_COUNT,
   PRECAUTION_BOLD_BUTTON_ARIA_LABEL,
+  PRECAUTION_SELECTION_BOLD_ARIA_LABEL,
   PRECAUTION_TEXT_STYLE_LABEL,
   PROPERTY_PANEL_WARNING,
   SAMPLE_PRESET_APPLY_BUTTON_LABEL,
   SAMPLE_PRESET_APPLY_TOOLTIP,
+  SELECTION_BOLD_TOOLTIP,
   SNIPPET_BUTTON_LABEL,
   TEXT_LIMITS,
   TWO_PANEL_LABEL,
@@ -39,6 +42,7 @@ import {
   type EditorItem,
   type Precaution,
 } from "@rehab-grid/core/types";
+import { toggleBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
 import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 import { OptionButtonGroup } from "@rehab-grid/ui/components/editor/OptionButtonGroup";
 import { PrecautionSnippetDialog } from "@rehab-grid/ui/components/editor/PrecautionSnippetDialog";
@@ -72,7 +76,8 @@ import {
   X,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 /**
  * 「全カードに反映」ボタン（見出しの横に置く小さなボタン）
@@ -149,6 +154,110 @@ function TextStyleControl({
           {BOLD_BUTTON_LABEL}
         </Button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * 入力欄の選択範囲を `**` で囲んで太字にするボタン（太字の部分を選んでいれば外す）
+ */
+function SelectionBoldButton({
+  ariaLabel,
+  inputRef,
+  maxLength,
+  disabled,
+  onChange,
+}: {
+  /** ボタンの名前（どの入力欄のものかを支援技術で区別できるようにする） */
+  ariaLabel: string;
+  /** 対象の入力欄 */
+  inputRef: React.RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
+  /** 入力欄の最大文字数 */
+  maxLength: number;
+  disabled: boolean;
+  /** 太字を切り替えた文章を受け取る（選択がない・囲めないときは呼ばれない） */
+  onChange: (value: string) => void;
+}) {
+  const handleClick = () => {
+    const input = inputRef.current;
+    if (!input) return;
+    const result = toggleBoldMarkup(
+      input.value,
+      input.selectionStart ?? 0,
+      input.selectionEnd ?? 0,
+      maxLength
+    );
+    if (!result) return;
+    // 値が変わると選択が外れるため、画面に反映してから同じ文字を選び直す（続けて押すと元に戻せる）
+    flushSync(() => onChange(result.value));
+    input.setSelectionRange(result.selectionStart, result.selectionEnd);
+  };
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-7 shrink-0 text-muted-foreground"
+      title={SELECTION_BOLD_TOOLTIP}
+      aria-label={ariaLabel}
+      disabled={disabled}
+      // 押したときに入力欄からフォーカスが移り、選択が見えなくなるのを防ぐ
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={handleClick}
+    >
+      <Bold className="size-3.5" />
+    </Button>
+  );
+}
+
+/**
+ * 注意点 1 件の入力欄（選択範囲の太字ボタン・削除ボタン・残り文字数付き）
+ */
+function PrecautionField({
+  value,
+  onInput,
+  onBoldToggle,
+  onRemove,
+}: {
+  value: string;
+  /** 文字を入力したとき */
+  onInput: (value: string) => void;
+  /** 選択範囲の太字を切り替えたとき */
+  onBoldToggle: (value: string) => void;
+  onRemove: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <div className="space-y-0.5">
+      <div className="flex items-center gap-1">
+        <Input
+          ref={inputRef}
+          value={value}
+          onChange={(e) => onInput(e.target.value)}
+          placeholder="注意点を入力"
+          className="h-8 flex-1 text-xs"
+          maxLength={TEXT_LIMITS.precaution}
+        />
+        <SelectionBoldButton
+          ariaLabel={PRECAUTION_SELECTION_BOLD_ARIA_LABEL}
+          inputRef={inputRef}
+          maxLength={TEXT_LIMITS.precaution}
+          disabled={value === ""}
+          onChange={onBoldToggle}
+        />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
+          onClick={onRemove}
+          aria-label="注意点を削除"
+        >
+          <X className="size-4" />
+        </Button>
+      </div>
+      <p className="text-[10px] text-muted-foreground/60 text-right pr-17">
+        残り {TEXT_LIMITS.precaution - value.length} 文字
+      </p>
     </div>
   );
 }
@@ -253,6 +362,8 @@ export function PropertyPanel({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   // 定型文選択ダイアログの状態
   const [showSnippetDialog, setShowSnippetDialog] = useState(false);
+  // 説明の入力欄（選択範囲を太字にするときに読む）
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
   /**
    * 削除ボタンクリック時にダイアログを表示
@@ -340,21 +451,16 @@ export function PropertyPanel({
   };
 
   /**
-   * 注意点を更新（IDで特定）
+   * 注意点 1 件（IDで特定）の内容を変える更新を作る
    */
-  const handleUpdatePrecaution = (precautionId: string, value: string) => {
-    if (!selectedItem) return;
-    const currentPrecautions = selectedItem.precautions ?? [];
-    onItemChange(
-      selectedItem.id,
-      {
-        precautions: currentPrecautions.map((p) =>
-          p.id === precautionId ? { ...p, value } : p
-        ),
-      },
-      { mergeKey: `${selectedItem.id}:precaution:${precautionId}` }
-    );
-  };
+  const createPrecautionUpdates = (
+    precautionId: string,
+    value: string
+  ): Partial<EditorItem> => ({
+    precautions: (selectedItem?.precautions ?? []).map((p) =>
+      p.id === precautionId ? { ...p, value } : p
+    ),
+  });
 
   /**
    * 定型文選択時のハンドラ
@@ -477,8 +583,21 @@ export function PropertyPanel({
 
             {/* 説明 */}
             <div className="space-y-1">
-              <Label htmlFor="item-description">説明</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="item-description">説明</Label>
+                <SelectionBoldButton
+                  ariaLabel={DESCRIPTION_SELECTION_BOLD_ARIA_LABEL}
+                  inputRef={descriptionRef}
+                  maxLength={TEXT_LIMITS.description}
+                  disabled={selectedItem.description === ""}
+                  // 1 クリックを 1 件の履歴にするため mergeKey は付けない
+                  onChange={(description) =>
+                    onItemChange(selectedItem.id, { description })
+                  }
+                />
+              </div>
               <Textarea
+                ref={descriptionRef}
                 id="item-description"
                 value={selectedItem.description}
                 onChange={(e) =>
@@ -591,32 +710,27 @@ export function PropertyPanel({
               </div>
               <div className="space-y-1.5">
                 {(selectedItem.precautions ?? []).map((precaution) => (
-                  <div key={precaution.id} className="space-y-0.5">
-                    <div className="flex items-center gap-1.5">
-                      <Input
-                        value={precaution.value}
-                        onChange={(e) =>
-                          handleUpdatePrecaution(precaution.id, e.target.value)
+                  <PrecautionField
+                    key={precaution.id}
+                    value={precaution.value}
+                    onInput={(value) =>
+                      onItemChange(
+                        selectedItem.id,
+                        createPrecautionUpdates(precaution.id, value),
+                        {
+                          mergeKey: `${selectedItem.id}:precaution:${precaution.id}`,
                         }
-                        placeholder="注意点を入力"
-                        className="h-8 flex-1 text-xs"
-                        maxLength={TEXT_LIMITS.precaution}
-                      />
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
-                        onClick={() => handleRemovePrecaution(precaution.id)}
-                        aria-label="注意点を削除"
-                      >
-                        <X className="size-4" />
-                      </Button>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground/60 text-right pr-10">
-                      残り {TEXT_LIMITS.precaution - precaution.value.length}{" "}
-                      文字
-                    </p>
-                  </div>
+                      )
+                    }
+                    // 1 クリックを 1 件の履歴にするため mergeKey は付けない
+                    onBoldToggle={(value) =>
+                      onItemChange(
+                        selectedItem.id,
+                        createPrecautionUpdates(precaution.id, value)
+                      )
+                    }
+                    onRemove={() => handleRemovePrecaution(precaution.id)}
+                  />
                 ))}
                 <div className="flex gap-2">
                   <Button

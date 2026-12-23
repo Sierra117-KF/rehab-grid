@@ -6,12 +6,14 @@ import {
   DELETE_CONFIRM_DESCRIPTION,
   DELETE_CONFIRM_TITLE,
   DESCRIPTION_BOLD_BUTTON_ARIA_LABEL,
+  DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
   DESCRIPTION_TEXT_STYLE_LABEL,
   DUPLICATE_BUTTON_LABEL,
   EXERCISE_CARD_SAVE_LABEL,
   IMAGE_EDIT_LABEL,
   MAX_PRECAUTIONS_COUNT,
   PRECAUTION_BOLD_BUTTON_ARIA_LABEL,
+  PRECAUTION_SELECTION_BOLD_ARIA_LABEL,
   PRECAUTION_TEXT_STYLE_LABEL,
   SAMPLE_IMAGES,
   SAMPLE_PRESET_APPLY_BUTTON_LABEL,
@@ -27,6 +29,7 @@ import {
 } from "@rehab-grid/ui/components/editor/PropertyPanel";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -552,6 +555,130 @@ describe("PropertyPanel", () => {
       expect(
         screen.queryByRole("button", { name: EXERCISE_CARD_SAVE_LABEL })
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("選択範囲を太字にするボタン", () => {
+    /** 入力欄の指定した範囲を選んで、太字のボタンを押す */
+    async function clickBoldWithSelection(
+      input: HTMLElement,
+      buttonName: string,
+      start: number,
+      end: number
+    ) {
+      const user = userEvent.setup();
+      (input as HTMLInputElement | HTMLTextAreaElement).setSelectionRange(
+        start,
+        end
+      );
+      await user.click(screen.getByRole("button", { name: buttonName }));
+    }
+    const clickDescriptionBold = async (start: number, end: number) =>
+      clickBoldWithSelection(
+        screen.getByLabelText("説明"),
+        DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
+        start,
+        end
+      );
+
+    it("説明の選択範囲を ** で囲み、mergeKey なしで渡す", async () => {
+      const props = setupPropertyPanel({
+        selectedItem: createTestItem({ description: "膝を伸ばす" }),
+      });
+
+      await clickDescriptionBold(2, 5);
+
+      expect(vi.mocked(props.onItemChange).mock.calls).toEqual([
+        ["test-item-1", { description: "膝を**伸ばす**" }],
+      ]);
+    });
+
+    it("注意点は、選択範囲のある 1 件だけを変える", async () => {
+      const props = setupPropertyPanel({
+        selectedItem: createTestItem({
+          precautions: [{ id: "p1", value: "痛みが出たら中止" }],
+        }),
+      });
+
+      await clickBoldWithSelection(
+        screen.getByPlaceholderText("注意点を入力"),
+        PRECAUTION_SELECTION_BOLD_ARIA_LABEL,
+        0,
+        2
+      );
+
+      expect(vi.mocked(props.onItemChange).mock.calls).toEqual([
+        [
+          "test-item-1",
+          { precautions: [{ id: "p1", value: "**痛み**が出たら中止" }] },
+        ],
+      ]);
+    });
+
+    it("続けて押すと、同じ文字が選ばれたままなので元に戻る", async () => {
+      const user = userEvent.setup();
+      function StatefulPanel() {
+        const [item, setItem] = useState(
+          createTestItem({ description: "膝を伸ばす" })
+        );
+        return (
+          <PropertyPanel
+            selectedItem={item}
+            onItemChange={(_id, updates) => setItem({ ...item, ...updates })}
+          />
+        );
+      }
+      render(<StatefulPanel />);
+      const input = screen.getByLabelText<HTMLTextAreaElement>("説明");
+      const button = screen.getByRole("button", {
+        name: DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
+      });
+      input.setSelectionRange(2, 5);
+
+      await user.click(button);
+      expect(input).toHaveValue("膝を**伸ばす**");
+      expect([input.selectionStart, input.selectionEnd]).toEqual([4, 7]);
+
+      await user.click(button);
+      expect(input).toHaveValue("膝を伸ばす");
+      expect([input.selectionStart, input.selectionEnd]).toEqual([2, 5]);
+    });
+
+    it("文字数が上限いっぱいでも、太字を外せる", async () => {
+      const rest = "あ".repeat(TEXT_LIMITS.description - 5);
+      const props = setupPropertyPanel({
+        selectedItem: createTestItem({ description: `**膝**${rest}` }),
+      });
+
+      await clickDescriptionBold(2, 3);
+
+      expect(props.onItemChange).toHaveBeenCalledWith("test-item-1", {
+        description: `膝${rest}`,
+      });
+    });
+
+    it.each([
+      ["選択がない", "膝を伸ばす", 2, 2],
+      ["改行をまたぐ", "膝を\n伸ばす", 0, 5],
+      ["残りが 4 文字未満", "あ".repeat(TEXT_LIMITS.description - 3), 0, 2],
+    ])("%s ときは何もしない", async (_name, description, start, end) => {
+      const props = setupPropertyPanel({
+        selectedItem: createTestItem({ description }),
+      });
+
+      await clickDescriptionBold(start, end);
+
+      expect(props.onItemChange).not.toHaveBeenCalled();
+    });
+
+    it("入力が空のときは押せない", () => {
+      setupPropertyPanel({ selectedItem: createTestItem() });
+
+      expect(
+        screen.getByRole("button", {
+          name: DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
+        })
+      ).toBeDisabled();
     });
   });
 

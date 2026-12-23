@@ -457,6 +457,26 @@ describe("PrecautionSnippetDialog", () => {
       expect(props.onSelect).toHaveBeenCalledWith([CUSTOM_SNIPPET.value]);
     });
 
+    it("一覧では **太字** の記号を外して見せ、追加するときは記号付きのまま渡す", async () => {
+      const user = userEvent.setup();
+      mockUseLiveQuery.mockReturnValue([
+        { ...CUSTOM_SNIPPET, value: "息を**止めない**" },
+      ]);
+      const props = setupDialog();
+
+      expect(
+        screen.getByRole("button", {
+          name: `${CUSTOM_SNIPPET_DELETE_LABEL}: 息を止めない`,
+        })
+      ).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "息を止めない" }));
+      await user.click(
+        screen.getByRole("button", { name: SNIPPET_ADD_BUTTON_LABEL })
+      );
+
+      expect(props.onSelect).toHaveBeenCalledWith(["息を**止めない**"]);
+    });
+
     it("マイ定型文は削除でき、組み込みの定型文には削除ボタンがない", async () => {
       const user = userEvent.setup();
       mockUseLiveQuery.mockReturnValue([CUSTOM_SNIPPET]);

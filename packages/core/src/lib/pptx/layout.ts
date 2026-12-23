@@ -17,7 +17,6 @@ import {
   PPTX_POINTS_PER_INCH,
   PPTX_RIGHT_COLUMN_SCALES,
   PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO,
-  TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,
@@ -29,13 +28,14 @@ import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 
 import {
   countPdfTextLines,
-  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
   getPdfSlideColumns,
+  parsePdfDescription,
+  parsePdfPrecaution,
   PDF_SLIDE_CARD_INSET,
   PDF_SLIDE_TITLE_ROW_HEIGHT,
-  toPdfPrecautionLine,
+  type PdfMarkupText,
 } from "../pdf/metrics";
 
 /**
@@ -205,8 +205,10 @@ export function computePptxSlideGeometry(
 export type PptxDescriptionLayout = {
   /** テキストボックスの矩形（ポイント単位） */
   rect: PptxRect;
-  /** 出力する説明文（改行コード正規化・最大文字数制限済み） */
+  /** 出力する説明文（改行コード正規化・最大文字数制限済みで、`**太字**` の記号を外したもの） */
   text: string;
+  /** text の中の太字の範囲（文中に太字がない・カード全体が太字のときは空） */
+  boldRanges: PdfMarkupText["boldRanges"];
   /** フォントサイズ（ポイント） */
   fontSize: number;
   /** 行間（ポイント固定指定） */
@@ -233,8 +235,8 @@ export type PptxPrecautionLayout = {
   lineSpacing: number;
   /** 注意点どうしの間隔（ポイント） */
   itemGap: number;
-  /** 行頭の「•」付きの注意点（切り詰めない） */
-  lines: string[];
+  /** 行頭の「•」付きの注意点（切り詰めない。`**太字**` の記号は外し、範囲を持つ） */
+  lines: PdfMarkupText[];
 };
 
 /**
@@ -292,13 +294,16 @@ export function computePptxRightColumnLayout(
   rightColumn: PptxRect,
   printColorMode: PrintColorMode
 ): PptxRightColumnLayout {
-  const description = item.description
-    .replace(/\r\n?/g, "\n")
-    .slice(0, TEXT_LIMITS.description);
-  const lines = (item.precautions ?? []).map((p) =>
-    toPdfPrecautionLine(p.value.replace(/\r\n?/g, "\n"))
+  const { descriptionSize, descriptionBold, precautionSize, precautionBold } =
+    resolveCardTextStyle(item.textStyle);
+  const description = parsePdfDescription(
+    item.description.replace(/\r\n?/g, "\n"),
+    descriptionBold
   );
-  const hasDescription = description !== "";
+  const lines = (item.precautions ?? []).map((p) =>
+    parsePdfPrecaution(p.value.replace(/\r\n?/g, "\n"), precautionBold)
+  );
+  const hasDescription = description.text !== "";
   const hasPrecautions = lines.length > 0;
 
   const descriptionWidth = rightColumn.w * PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO;
@@ -310,8 +315,6 @@ export function computePptxRightColumnLayout(
   // 枠の内側の余白と枠線（白黒のみ）の和（片側）
   const precautionInset = (rightColumn.w - precautionTextWidth) / 2;
 
-  const { descriptionSize, descriptionBold, precautionSize, precautionBold } =
-    resolveCardTextStyle(item.textStyle);
   const descriptionScale = CARD_TEXT_SCALES[descriptionSize];
   const precautionScale = CARD_TEXT_SCALES[precautionSize];
   const largestScale = Math.max(descriptionScale, precautionScale);
@@ -337,20 +340,20 @@ export function computePptxRightColumnLayout(
     const sizes = fontSizesAt(cap);
     const descriptionHeight = hasDescription
       ? countPdfTextLines(
-          description,
+          description.text,
           descriptionWidth,
           sizes.descriptionFontSize,
-          getPdfHalfWidthRatio(descriptionBold)
+          description.halfWidthRatio
         ) * sizes.descriptionLineSpacing
       : 0;
     const precautionLineCount = lines.reduce(
       (sum, line) =>
         sum +
         countPdfTextLines(
-          line,
+          line.text,
           precautionTextWidth * PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO,
           sizes.textFontSize,
-          getPdfHalfWidthRatio(precautionBold)
+          line.halfWidthRatio
         ),
       0
     );
@@ -400,7 +403,8 @@ export function computePptxRightColumnLayout(
             w: rightColumn.w,
             h: result.descriptionHeight,
           },
-          text: description,
+          text: description.text,
+          boldRanges: description.boldRanges,
           fontSize: sizes.descriptionFontSize,
           lineSpacing: sizes.descriptionLineSpacing,
         }

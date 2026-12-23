@@ -32,6 +32,8 @@ import {
   getPdfTitleWidth,
   getSlideTextLines,
   measurePdfTextWidth,
+  parsePdfDescription,
+  parsePdfPrecaution,
 } from "@/lib/pdf/metrics";
 
 import { createTestItem } from "./pdfTestUtils";
@@ -131,6 +133,33 @@ describe("getPdfCardPrecautionText", () => {
     const result = getPdfCardPrecautionText("あ".repeat(50), 91.8, 10, 0.56, 1);
     expect(result).toMatch(/^• あ+…$/);
     expect(countPdfTextLines(result, 91.8, 10, 0.56)).toBe(1);
+  });
+});
+
+describe("parsePdfDescription / parsePdfPrecaution", () => {
+  it("注意点は行頭の「• 」の分だけ太字の範囲をずらす", () => {
+    expect(parsePdfPrecaution("**痛み**が出たら**中止**")).toEqual({
+      text: "• 痛みが出たら中止",
+      boldRanges: [
+        { start: 2, end: 4 },
+        { start: 8, end: 10 },
+      ],
+      halfWidthRatio: PDF_HALF_WIDTH_CHAR_RATIO.bold,
+    });
+  });
+
+  it("カード全体が太字なら、記号を外すだけで範囲は持たない", () => {
+    expect(parsePdfDescription("膝を**伸ばす**", true)).toEqual({
+      text: "膝を伸ばす",
+      boldRanges: [],
+      halfWidthRatio: PDF_HALF_WIDTH_CHAR_RATIO.bold,
+    });
+  });
+
+  it("太字がなければ、通常の幅の比率にする", () => {
+    expect(parsePdfDescription("膝を伸ばす").halfWidthRatio).toBe(
+      PDF_HALF_WIDTH_CHAR_RATIO.regular
+    );
   });
 });
 

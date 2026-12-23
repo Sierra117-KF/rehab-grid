@@ -132,6 +132,16 @@ describe("ExerciseCardLibraryModal", () => {
     );
   });
 
+  it("一覧の説明は、**太字** の記号を外して表示する", () => {
+    setupModal({
+      cards: [
+        createCard("card-3", { description: "お尻を**ゆっくり**持ち上げる" }),
+      ],
+    });
+
+    expect(screen.getByText("お尻をゆっくり持ち上げる")).toBeInTheDocument();
+  });
+
   it("保存したマイ運動がなければ案内を表示する", () => {
     setupModal({ cards: [] });
 

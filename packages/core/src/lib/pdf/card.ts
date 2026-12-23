@@ -21,6 +21,10 @@ import {
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
 import {
+  type TextSegment,
+  toBoldSegments,
+} from "@rehab-grid/core/utils/boldMarkup";
+import {
   getDosageBadgeLayout,
   resolveCardTextStyle,
 } from "@rehab-grid/core/utils/editor";
@@ -38,7 +42,6 @@ import {
   getPdfCardPrecautionText,
   getPdfCardTitleText,
   getPdfDosageItemWidth,
-  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
   getPdfSlideColumns,
@@ -46,7 +49,10 @@ import {
   getPdfSlidePrecautionText,
   getPdfTitleWidth,
   getSlideTextLines,
+  parsePdfDescription,
+  parsePdfPrecaution,
   type PdfCardFontSizes,
+  type PdfMarkupText,
 } from "./metrics";
 import { pdfStyles as styles } from "./styles";
 
@@ -282,9 +288,45 @@ type PrecautionBoxSpacing = {
 const BOLD_TEXT_STYLE = { fontWeight: "bold" } as const;
 
 /**
+ * 切り詰め済みの文章に改行を入れて枠からのはみ出しを防ぎ、文中の太字の範囲に沿って分ける
+ *
+ * @param markup - 記号を外した元の文章
+ * @param displayedText - 切り詰め済みの文章
+ * @param width - テキスト領域の幅（ポイント単位）
+ * @param fontSize - フォントサイズ（ポイント単位）
+ * @returns 太さごとに分けた文章
+ */
+function createPdfSegments(
+  { text, boldRanges, halfWidthRatio }: PdfMarkupText,
+  displayedText: string,
+  width: number,
+  fontSize: number
+): TextSegment[] {
+  return toBoldSegments(
+    text,
+    breakPdfOverflowWords(displayedText, width, fontSize, halfWidthRatio),
+    boldRanges
+  );
+}
+
+/**
+ * 太さごとに分けた文章を Text 要素の子にする（太字の部分だけ入れ子の Text にする）
+ *
+ * @param segments - 太さごとに分けた文章
+ * @returns Text 要素の子（文中に太字がなければ文字列 1 つ。createElement に展開して渡すため key は付けない）
+ */
+function createSegmentChildren(
+  segments: TextSegment[]
+): (string | ReactElement)[] {
+  return segments.map(({ text, bold }) =>
+    bold ? createElement(Text, { style: BOLD_TEXT_STYLE }, text) : text
+  );
+}
+
+/**
  * 注意点の枠を生成する
  *
- * @param precautionTexts - 表示する注意点（行頭の「•」付き・切り詰め済み）と React の key
+ * @param precautionTexts - 表示する注意点（行頭の「•」付き・切り詰め済み。太さごとに分けたもの）と React の key
  * @param boxWidth - 枠の幅（ポイント単位）
  * @param fontSizes - カード内のフォントサイズ
  * @param colors - カードの描画に使う色
@@ -293,7 +335,7 @@ const BOLD_TEXT_STYLE = { fontWeight: "bold" } as const;
  * @returns 注意点の枠の要素
  */
 function createPrecautionBox(
-  precautionTexts: { key: string; text: string }[],
+  precautionTexts: { key: string; segments: TextSegment[] }[],
   boxWidth: number,
   fontSizes: PdfCardFontSizes,
   colors: PdfCardColors,
@@ -306,7 +348,7 @@ function createPrecautionBox(
     titleMarginBottom = PDF_SPACING.precautionTitleMarginBottom,
     itemGap = 0,
   } = spacing;
-  const precautionItems = precautionTexts.map(({ key, text }, index) =>
+  const precautionItems = precautionTexts.map(({ key, segments }, index) =>
     createElement(
       Text,
       {
@@ -319,7 +361,7 @@ function createPrecautionBox(
           ...(index > 0 && itemGap > 0 ? { marginTop: itemGap } : {}),
         },
       },
-      text
+      ...createSegmentChildren(segments)
     )
   );
   // 白黒モードは塗りつぶしの代わりに濃い枠線で囲む
@@ -416,18 +458,18 @@ export function createCard(
 
   // 説明（行数制限 + 幅制限で折り返し）
   if (item.description) {
-    const halfWidthRatio = getPdfHalfWidthRatio(descriptionBold);
-    const displayDescription = breakPdfOverflowWords(
+    const description = parsePdfDescription(item.description, descriptionBold);
+    const descriptionSegments = createPdfSegments(
+      description,
       getPdfCardLimitedDescriptionText(
         item.description,
         imageWidth,
         fontSizes.description,
-        halfWidthRatio,
+        description.halfWidthRatio,
         textLimits.descriptionLines
       ),
       imageWidth,
-      fontSizes.description,
-      halfWidthRatio
+      fontSizes.description
     );
     children.push(
       createElement(
@@ -441,7 +483,7 @@ export function createCard(
             ...(descriptionBold ? BOLD_TEXT_STYLE : {}),
           },
         },
-        displayDescription
+        ...createSegmentChildren(descriptionSegments)
       )
     );
   }
@@ -462,24 +504,26 @@ export function createCard(
       imageWidth,
       printColorMode
     );
-    const halfWidthRatio = getPdfHalfWidthRatio(precautionBold);
     children.push(
       createPrecautionBox(
-        item.precautions.map((p) => ({
-          key: p.id,
-          text: breakPdfOverflowWords(
-            getPdfCardPrecautionText(
-              p.value,
+        item.precautions.map((p) => {
+          const precaution = parsePdfPrecaution(p.value, precautionBold);
+          return {
+            key: p.id,
+            segments: createPdfSegments(
+              precaution,
+              getPdfCardPrecautionText(
+                p.value,
+                precautionTextWidth,
+                fontSizes.precautionText,
+                precaution.halfWidthRatio,
+                textLimits.precautionLines
+              ),
               precautionTextWidth,
-              fontSizes.precautionText,
-              halfWidthRatio,
-              textLimits.precautionLines
+              fontSizes.precautionText
             ),
-            precautionTextWidth,
-            fontSizes.precautionText,
-            halfWidthRatio
-          ),
-        })),
+          };
+        }),
         imageWidth,
         fontSizes,
         colors,
@@ -579,7 +623,19 @@ export function createSlideCard(
   // 右の列：説明と注意点（本体の高さの中で上下中央に配置。長文時は自動的に上下いっぱいに広がる）
   const rightChildren: ReactElement[] = [];
   if (descriptionLines > 0) {
-    const halfWidthRatio = getPdfHalfWidthRatio(descriptionBold);
+    const description = parsePdfDescription(item.description, descriptionBold);
+    const descriptionSegments = createPdfSegments(
+      description,
+      getPdfSlideDescriptionText(
+        item.description,
+        descriptionLines,
+        rightColumnWidth,
+        fontSizes.description,
+        description.halfWidthRatio
+      ),
+      rightColumnWidth,
+      fontSizes.description
+    );
     rightChildren.push(
       createElement(
         Text,
@@ -592,18 +648,7 @@ export function createSlideCard(
             ...(descriptionBold ? BOLD_TEXT_STYLE : {}),
           },
         },
-        breakPdfOverflowWords(
-          getPdfSlideDescriptionText(
-            item.description,
-            descriptionLines,
-            rightColumnWidth,
-            fontSizes.description,
-            halfWidthRatio
-          ),
-          rightColumnWidth,
-          fontSizes.description,
-          halfWidthRatio
-        )
+        ...createSegmentChildren(descriptionSegments)
       )
     );
   }
@@ -613,24 +658,26 @@ export function createSlideCard(
       printColorMode,
       PDF_SLIDE.precautionPadding
     );
-    const halfWidthRatio = getPdfHalfWidthRatio(precautionBold);
     rightChildren.push(
       createPrecautionBox(
-        item.precautions.map((p) => ({
-          key: p.id,
-          text: breakPdfOverflowWords(
-            getPdfSlidePrecautionText(
-              p.value,
-              precautionLines,
+        item.precautions.map((p) => {
+          const precaution = parsePdfPrecaution(p.value, precautionBold);
+          return {
+            key: p.id,
+            segments: createPdfSegments(
+              precaution,
+              getPdfSlidePrecautionText(
+                p.value,
+                precautionLines,
+                textWidth,
+                fontSizes.precautionText,
+                precaution.halfWidthRatio
+              ),
               textWidth,
-              fontSizes.precautionText,
-              halfWidthRatio
+              fontSizes.precautionText
             ),
-            textWidth,
-            fontSizes.precautionText,
-            halfWidthRatio
-          ),
-        })),
+          };
+        }),
         rightColumnWidth,
         fontSizes,
         colors,
