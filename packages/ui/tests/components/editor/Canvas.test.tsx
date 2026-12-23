@@ -13,9 +13,15 @@ import {
   SHEET_SUMMARY_BUTTON_LABEL,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
-import { getPdfSlideCardSize } from "@rehab-grid/core/lib/pdf/metrics";
+import {
+  getPdfCardDescriptionText,
+  getPdfCardFontSizes,
+  getPdfCardImageSize,
+  getPdfSlideCardSize,
+} from "@rehab-grid/core/lib/pdf/metrics";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import { type EditorItem } from "@rehab-grid/core/types";
+import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 import { Canvas, type CanvasProps } from "@rehab-grid/ui/components/editor/Canvas";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -1121,6 +1127,40 @@ describe("Canvas", () => {
       setupSlide({ layoutType: "grid1" });
 
       expect(screen.queryByTestId("slide-card-body")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("縦型カードの説明省略表示", () => {
+    it("2 列で上限いっぱいの説明は、PDF と同じ位置で切り詰めて「…」を付ける", () => {
+      const longDescription = "あ".repeat(TEXT_LIMITS.description);
+      setupCanvas({
+        items: [createTestItem({ description: longDescription })],
+        layoutType: "grid2",
+        pageOrientation: "portrait",
+        textScale: "standard",
+      });
+
+      const { width } = getPdfCardImageSize(
+        calculatePdfCardWidth("grid2", "portrait")
+      );
+      const expected = getPdfCardDescriptionText(
+        longDescription,
+        width,
+        getPdfCardFontSizes("grid2", "standard").description
+      );
+      const shown = screen.getByText(/^あ+/).textContent;
+      expect(shown).toBe(expected);
+      expect(shown.endsWith("…")).toBeTruthy();
+    });
+
+    it("短い説明は「…」を付けずに全文表示する", () => {
+      const description = "椅子に座り、膝をゆっくり伸ばします。";
+      setupCanvas({
+        items: [createTestItem({ description })],
+        layoutType: "grid2",
+      });
+
+      expect(screen.getByText(description)).toBeInTheDocument();
     });
   });
 

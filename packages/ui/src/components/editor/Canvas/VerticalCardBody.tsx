@@ -4,9 +4,9 @@ import {
   EDITOR_TEXT_STYLE,
   EDITOR_TEXT_STYLE_LARGE,
   EDITOR_TEXT_STYLE_SINGLE_COLUMN,
-  TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import {
+  getPdfCardDescriptionText,
   getPdfCardFontSizes,
   getPdfCardImageSize,
   getPdfCardPrecautionText,
@@ -59,7 +59,7 @@ function getCardTextStyle(
 type VerticalCardBodyProps = CardBodyProps & {
   /** 文字サイズの設定 */
   textScale: TextScale;
-  /** 用紙の向きの設定（PDF の注意点省略位置の計算に使う） */
+  /** 用紙の向きの設定（PDF の説明・注意点省略位置の計算に使う） */
   pageOrientation: PageOrientation;
   /** 印刷の色づかい（白黒モードの注意点枠線幅を含めた省略位置の計算に使う） */
   printColorMode: PrintColorMode;
@@ -84,7 +84,7 @@ export function VerticalCardBody({
   touchHandlers,
 }: VerticalCardBodyProps) {
   const textStyle = getCardTextStyle(layoutType, textScale, isMobile);
-  // 注意点は PDF と同じ設定・位置で切り詰めた文字列を出し、キャンバス上で「…」による省略を目視確認できるようにする
+  // 説明と注意点は PDF と同じ設定・位置で切り詰めた文字列を出し、キャンバス上で「…」による省略を目視確認できるようにする
   const pdfLayoutType = layoutType ?? "grid2";
   const pdfCardWidth = calculatePdfCardWidth(pdfLayoutType, pageOrientation);
   const { width: pdfContentWidth } = getPdfCardImageSize(pdfCardWidth);
@@ -125,10 +125,14 @@ export function VerticalCardBody({
           <p
             className={cn(
               textStyle.descriptionSize,
-              "text-muted-foreground line-clamp-4 whitespace-pre-line"
+              "text-muted-foreground whitespace-pre-line wrap-break-word"
             )}
           >
-            {item.description.slice(0, TEXT_LIMITS.description)}
+            {getPdfCardDescriptionText(
+              item.description,
+              pdfContentWidth,
+              pdfFontSizes.description
+            )}
           </p>
         ) : null}
       </div>

@@ -69,7 +69,8 @@ export const LAYOUT_COLUMNS: Record<LayoutType, number> = {
 /**
  * テキスト表示の行数制限
  *
- * Canvasではline-clamp-N、PDFでは計算で使用
+ * PDFの省略位置の計算に使用。Canvasの説明・注意点も同じ計算結果を表示する
+ * （説明は1行の文字数を多めに見積もるため、実際の行数は上限より多くなることがある）
  */
 export const LINE_CLAMP = {
   /** タイトルの最大行数 */
