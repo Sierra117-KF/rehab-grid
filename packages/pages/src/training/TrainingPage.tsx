@@ -46,7 +46,7 @@ import {
 } from "@rehab-grid/core/lib/constants";
 import { saveExerciseCard } from "@rehab-grid/core/lib/db";
 import { estimatePdfLayout } from "@rehab-grid/core/lib/pdf/layout";
-import { type EditorItem } from "@rehab-grid/core/types";
+import { type CardTextStyle, type EditorItem } from "@rehab-grid/core/types";
 import {
   createEditedImageBlob,
   type ImageEditSource,
@@ -304,6 +304,9 @@ export function TrainingPage() {
   const applyDosagesToAll = useEditorStore((state) => state.applyDosagesToAll);
   const appendPrecautionsToAll = useEditorStore(
     (state) => state.appendPrecautionsToAll
+  );
+  const applyTextStyleToAll = useEditorStore(
+    (state) => state.applyTextStyleToAll
   );
   const reorderItems = useEditorStore((state) => state.reorderItems);
   const setSelectedItemId = useEditorStore((state) => state.setSelectedItemId);
@@ -577,6 +580,21 @@ export function TrainingPage() {
       );
     },
     [appendPrecautionsToAll]
+  );
+
+  /**
+   * 選択中カードの文字の見た目を全カードに反映し、「元に戻す」付きのトーストを表示
+   */
+  const handleApplyTextStyleToAll = useCallback(
+    (textStyle: CardTextStyle) => {
+      const updatedCount = applyTextStyleToAll(textStyle);
+      if (updatedCount === 0) {
+        toast.info(APPLY_TO_ALL_NO_TARGET_MESSAGE);
+        return;
+      }
+      showUndoableToast(createApplyToAllSuccessMessage(updatedCount));
+    },
+    [applyTextStyleToAll]
   );
 
   /**
@@ -854,6 +872,9 @@ export function TrainingPage() {
           onApplyPrecautionsToAll={
             canApplyToAll ? handleApplyPrecautionsToAll : undefined
           }
+          onApplyTextStyleToAll={
+            canApplyToAll ? handleApplyTextStyleToAll : undefined
+          }
           onImageEdit={handleImageEditClick}
           onTwoPanelEdit={handleTwoPanelClick}
           onApplySamplePreset={handleApplySamplePreset}
@@ -897,6 +918,9 @@ export function TrainingPage() {
           }
           onApplyPrecautionsToAll={
             canApplyToAll ? handleApplyPrecautionsToAll : undefined
+          }
+          onApplyTextStyleToAll={
+            canApplyToAll ? handleApplyTextStyleToAll : undefined
           }
           onImageEdit={handleImageEditClick}
           onTwoPanelEdit={handleTwoPanelClick}

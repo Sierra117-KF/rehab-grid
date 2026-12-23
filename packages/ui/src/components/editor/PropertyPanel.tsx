@@ -2,10 +2,17 @@
 
 import {
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
+  APPLY_TEXT_STYLE_TO_ALL_TOOLTIP,
   APPLY_TO_ALL_LABEL,
+  BOLD_BUTTON_LABEL,
+  CARD_TEXT_SIZE_OPTIONS,
+  CARD_TEXT_STYLE_LABEL,
+  CARD_TEXT_STYLE_NOTE,
   createApplyDosagesToAllTooltip,
   DELETE_CONFIRM_DESCRIPTION,
   DELETE_CONFIRM_TITLE,
+  DESCRIPTION_BOLD_BUTTON_ARIA_LABEL,
+  DESCRIPTION_TEXT_STYLE_LABEL,
   DUPLICATE_BUTTON_LABEL,
   EXERCISE_CARD_SAVE_LABEL,
   EXERCISE_CARD_SAVE_TOOLTIP,
@@ -14,6 +21,8 @@ import {
   isSampleImage,
   LABELS,
   MAX_PRECAUTIONS_COUNT,
+  PRECAUTION_BOLD_BUTTON_ARIA_LABEL,
+  PRECAUTION_TEXT_STYLE_LABEL,
   PROPERTY_PANEL_WARNING,
   SAMPLE_PRESET_APPLY_BUTTON_LABEL,
   SAMPLE_PRESET_APPLY_TOOLTIP,
@@ -23,11 +32,15 @@ import {
   TWO_PANEL_TOOLTIP,
 } from "@rehab-grid/core/lib/constants";
 import {
+  type CardTextSize,
+  type CardTextStyle,
   type DosageLabels,
   type Dosages,
   type EditorItem,
   type Precaution,
 } from "@rehab-grid/core/types";
+import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
+import { OptionButtonGroup } from "@rehab-grid/ui/components/editor/OptionButtonGroup";
 import { PrecautionSnippetDialog } from "@rehab-grid/ui/components/editor/PrecautionSnippetDialog";
 import {
   AlertDialog,
@@ -45,6 +58,7 @@ import { Label } from "@rehab-grid/ui/components/wrapped/Label";
 import { Textarea } from "@rehab-grid/ui/components/wrapped/Textarea";
 import {
   AlertTriangle,
+  Bold,
   BookmarkPlus,
   BookOpen,
   Columns2,
@@ -58,7 +72,7 @@ import {
   X,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 /**
  * 「全カードに反映」ボタン（見出しの横に置く小さなボタン）
@@ -78,7 +92,7 @@ function ApplyToAllButton({
       size="sm"
       className="h-6 gap-1 px-2 text-[11px] text-muted-foreground"
       title={title}
-      // 用量・注意点の 2 つのボタンを支援技術で区別できるよう、ツールチップと同じ名前にする
+      // 用量・注意点・文字の見た目の 3 つのボタンを支援技術で区別できるよう、ツールチップと同じ名前にする
       aria-label={title}
       disabled={disabled}
       onClick={onClick}
@@ -86,6 +100,55 @@ function ApplyToAllButton({
       <CopyCheck className="size-3" />
       {APPLY_TO_ALL_LABEL}
     </Button>
+  );
+}
+
+/**
+ * 文字サイズ（標準 / 大 / 特大）と太字を選ぶ 1 行（説明用と注意点用で共通）
+ */
+function TextStyleControl({
+  label,
+  boldAriaLabel,
+  size,
+  isBold,
+  onSizeChange,
+  onBoldChange,
+}: {
+  /** 小見出し */
+  label: string;
+  /** 太字ボタンの名前（説明用と注意点用を支援技術で区別できるようにする） */
+  boldAriaLabel: string;
+  size: CardTextSize;
+  isBold: boolean;
+  onSizeChange: (size: CardTextSize) => void;
+  onBoldChange: (isBold: boolean) => void;
+}) {
+  const labelId = useId();
+  return (
+    <div className="space-y-1">
+      <p id={labelId} className="text-xs font-medium">
+        {label}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <OptionButtonGroup
+          options={CARD_TEXT_SIZE_OPTIONS}
+          value={size}
+          onChange={onSizeChange}
+          labelledBy={labelId}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5 bg-white aria-pressed:border-orange-500 aria-pressed:bg-orange-50 aria-pressed:text-orange-700"
+          aria-label={boldAriaLabel}
+          aria-pressed={isBold}
+          onClick={() => onBoldChange(!isBold)}
+        >
+          <Bold className="size-3.5" />
+          {BOLD_BUTTON_LABEL}
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -127,6 +190,14 @@ export type PropertyPanelProps = {
    */
   onApplyPrecautionsToAll?: (values: string[]) => void;
   /**
+   * 説明・注意点の文字の見た目を全カードに反映するコールバック
+   *
+   * @remarks
+   * 未指定なら反映ボタンを表示しない（カードが 1 枚のときは渡さない）。
+   * 標準のカードからは空のオブジェクトを渡し、ほかのカードを標準に戻せるようにする
+   */
+  onApplyTextStyleToAll?: (textStyle: CardTextStyle) => void;
+  /**
    * 画像の編集ボタンが押されたときのコールバック
    *
    * @remarks
@@ -158,7 +229,7 @@ export type PropertyPanelProps = {
  * プロパティパネル（右サイドバー）
  *
  * 選択したカードの編集フォームを提供。
- * タイトル・説明・回数/セット/頻度・注意点の編集が可能
+ * タイトル・説明・回数/セット/頻度・注意点・文字の見た目の編集が可能
  *
  * @param props - プロパティパネルの props
  */
@@ -170,6 +241,7 @@ export function PropertyPanel({
   onSaveAsExerciseCard,
   onApplyDosagesToAll,
   onApplyPrecautionsToAll,
+  onApplyTextStyleToAll,
   onImageEdit,
   onTwoPanelEdit,
   onApplySamplePreset,
@@ -231,6 +303,16 @@ export function PropertyPanel({
       },
       { mergeKey: `${selectedItem.id}:dosages` }
     );
+  };
+
+  /**
+   * 説明・注意点の文字の見た目を変更（1 クリックを 1 件の履歴にするため mergeKey は付けない）
+   */
+  const handleTextStyleChange = (updates: CardTextStyle) => {
+    if (!selectedItem) return;
+    onItemChange(selectedItem.id, {
+      textStyle: { ...selectedItem.textStyle, ...updates },
+    });
   };
 
   /**
@@ -302,6 +384,7 @@ export function PropertyPanel({
   const precautionValues = (selectedItem?.precautions ?? [])
     .map((precaution) => precaution.value)
     .filter((value) => value.trim() !== "");
+  const textStyle = resolveCardTextStyle(selectedItem?.textStyle);
   const canTwoPanelEdit =
     selectedItem !== null &&
     onTwoPanelEdit !== undefined &&
@@ -563,6 +646,50 @@ export function PropertyPanel({
                   </Button>
                 </div>
               </div>
+            </div>
+
+            {/* 文字の見た目（説明・注意点の文字サイズと太字） */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label>{CARD_TEXT_STYLE_LABEL}</Label>
+                {onApplyTextStyleToAll ? (
+                  <ApplyToAllButton
+                    title={APPLY_TEXT_STYLE_TO_ALL_TOOLTIP}
+                    // 標準のカードからも、ほかのカードを標準に戻せるようにする
+                    disabled={false}
+                    onClick={() =>
+                      onApplyTextStyleToAll(selectedItem.textStyle ?? {})
+                    }
+                  />
+                ) : null}
+              </div>
+              <TextStyleControl
+                label={DESCRIPTION_TEXT_STYLE_LABEL}
+                boldAriaLabel={DESCRIPTION_BOLD_BUTTON_ARIA_LABEL}
+                size={textStyle.descriptionSize}
+                isBold={textStyle.descriptionBold}
+                onSizeChange={(descriptionSize) =>
+                  handleTextStyleChange({ descriptionSize })
+                }
+                onBoldChange={(descriptionBold) =>
+                  handleTextStyleChange({ descriptionBold })
+                }
+              />
+              <TextStyleControl
+                label={PRECAUTION_TEXT_STYLE_LABEL}
+                boldAriaLabel={PRECAUTION_BOLD_BUTTON_ARIA_LABEL}
+                size={textStyle.precautionSize}
+                isBold={textStyle.precautionBold}
+                onSizeChange={(precautionSize) =>
+                  handleTextStyleChange({ precautionSize })
+                }
+                onBoldChange={(precautionBold) =>
+                  handleTextStyleChange({ precautionBold })
+                }
+              />
+              <p className="text-[10px] text-muted-foreground">
+                {CARD_TEXT_STYLE_NOTE}
+              </p>
             </div>
 
             {/* マイ運動に保存・複製・削除ボタン */}

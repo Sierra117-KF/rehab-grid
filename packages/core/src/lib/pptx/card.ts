@@ -27,7 +27,10 @@ import {
   type PptxRect,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
-import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
+import {
+  getDosageBadgeLayout,
+  resolveCardTextStyle,
+} from "@rehab-grid/core/utils/editor";
 import type PptxGenJS from "pptxgenjs";
 
 import { getPdfCardColors, type PdfCardColors } from "../pdf/colors";
@@ -294,11 +297,13 @@ function addDosages(
  * @param slide - スライド
  * @param layout - 注意点の枠の配置
  * @param colors - カードの描画に使う色
+ * @param isBold - 本文を太字にするか（見出しは常に太字）
  */
 function addPrecautionBox(
   slide: PptxGenJS.Slide,
   layout: PptxPrecautionLayout,
-  colors: PdfCardColors
+  colors: PdfCardColors,
+  isBold: boolean
 ): void {
   const lastIndex = layout.lines.length - 1;
   // 注意点は 1 件ずつ別の段落にする（1 件の中に改行がある場合は、先頭行だけに項目間の余白を付ける）
@@ -309,6 +314,7 @@ function addPrecautionBox(
       return subLines.map((subLine, subIndex) => ({
         text: subLine,
         options: {
+          ...(isBold ? { bold: true } : {}),
           fontSize: layout.textFontSize,
           color: toPptxHex(colors.precautionText),
           ...(index > 0 && subIndex === 0
@@ -436,10 +442,14 @@ export function addPptxCard(
     rightColumn,
     printColorMode
   );
+  const { descriptionBold, precautionBold } = resolveCardTextStyle(
+    item.textStyle
+  );
   if (rightLayout.description) {
     slide.addText(rightLayout.description.text, {
       ...PPTX_BASE_TEXT_OPTIONS,
       ...toInchRect(rightLayout.description.rect),
+      ...(descriptionBold ? { bold: true } : {}),
       fontSize: rightLayout.description.fontSize,
       lineSpacing: rightLayout.description.lineSpacing,
       color: toPptxHex(PDF_COLORS.textTertiary),
@@ -447,6 +457,6 @@ export function addPptxCard(
     });
   }
   if (rightLayout.precautions) {
-    addPrecautionBox(slide, rightLayout.precautions, colors);
+    addPrecautionBox(slide, rightLayout.precautions, colors, precautionBold);
   }
 }

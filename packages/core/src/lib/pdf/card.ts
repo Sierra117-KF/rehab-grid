@@ -20,20 +20,25 @@ import {
   type LayoutType,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
-import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
+import {
+  getDosageBadgeLayout,
+  resolveCardTextStyle,
+} from "@rehab-grid/core/utils/editor";
 import { createElement, type ReactElement } from "react";
 
 import { getPdfCardColors, type PdfCardColors } from "./colors";
+import { getPdfCardTextLimits } from "./layout";
 import {
   breakPdfOverflowWords,
   fitPdfFontSizeToSingleLine,
-  getPdfCardDescriptionText,
   getPdfCardFontSizes,
   getPdfCardImageSize,
+  getPdfCardLimitedDescriptionText,
   getPdfCardNumberBadgeSize,
   getPdfCardPrecautionText,
   getPdfCardTitleText,
   getPdfDosageItemWidth,
+  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
   getPdfSlideColumns,
@@ -273,6 +278,9 @@ type PrecautionBoxSpacing = {
   itemGap?: number;
 };
 
+/** 太字のときだけ Text の style に足す指定（太字でないカードの要素は従来と同じにする） */
+const BOLD_TEXT_STYLE = { fontWeight: "bold" } as const;
+
 /**
  * 注意点の枠を生成する
  *
@@ -280,6 +288,7 @@ type PrecautionBoxSpacing = {
  * @param boxWidth - 枠の幅（ポイント単位）
  * @param fontSizes - カード内のフォントサイズ
  * @param colors - カードの描画に使う色
+ * @param isBold - 本文を太字にするか（見出しは常に太字）
  * @param spacing - 余白の上書き設定（省略時は縦型カードの既定値）
  * @returns 注意点の枠の要素
  */
@@ -288,6 +297,7 @@ function createPrecautionBox(
   boxWidth: number,
   fontSizes: PdfCardFontSizes,
   colors: PdfCardColors,
+  isBold: boolean,
   spacing: PrecautionBoxSpacing = {}
 ): ReactElement {
   const {
@@ -305,6 +315,7 @@ function createPrecautionBox(
           ...styles.precautionText,
           fontSize: fontSizes.precautionText,
           color: colors.precautionText,
+          ...(isBold ? BOLD_TEXT_STYLE : {}),
           ...(index > 0 && itemGap > 0 ? { marginTop: itemGap } : {}),
         },
       },
@@ -365,6 +376,7 @@ export function createCard(
   settings?: ResolvedProjectSettings,
   cardNumber: number = item.order + 1
 ): ReactElement {
+  const resolvedSettings = resolveProjectSettings(settings);
   const {
     layoutType,
     themeColor,
@@ -372,9 +384,13 @@ export function createCard(
     textScale,
     showCardNumbers,
     dosageLabels,
-  } = resolveProjectSettings(settings);
+  } = resolvedSettings;
   const { width: imageWidth, height: imageHeight } = getPdfCardImageSize(width);
-  const fontSizes = getPdfCardFontSizes(layoutType, textScale);
+  const fontSizes = getPdfCardFontSizes(layoutType, textScale, item.textStyle);
+  const { descriptionBold, precautionBold } = resolveCardTextStyle(
+    item.textStyle
+  );
+  const textLimits = getPdfCardTextLimits(item, width, resolvedSettings);
   const colors = getPdfCardColors(themeColor, printColorMode);
 
   const children: ReactElement[] = [
@@ -400,15 +416,18 @@ export function createCard(
 
   // 説明（行数制限 + 幅制限で折り返し）
   if (item.description) {
+    const halfWidthRatio = getPdfHalfWidthRatio(descriptionBold);
     const displayDescription = breakPdfOverflowWords(
-      getPdfCardDescriptionText(
+      getPdfCardLimitedDescriptionText(
         item.description,
         imageWidth,
-        fontSizes.description
+        fontSizes.description,
+        halfWidthRatio,
+        textLimits.descriptionLines
       ),
       imageWidth,
       fontSizes.description,
-      PDF_HALF_WIDTH_CHAR_RATIO.regular
+      halfWidthRatio
     );
     children.push(
       createElement(
@@ -419,6 +438,7 @@ export function createCard(
             ...styles.cardDescription,
             width: imageWidth,
             fontSize: fontSizes.description,
+            ...(descriptionBold ? BOLD_TEXT_STYLE : {}),
           },
         },
         displayDescription
@@ -442,6 +462,7 @@ export function createCard(
       imageWidth,
       printColorMode
     );
+    const halfWidthRatio = getPdfHalfWidthRatio(precautionBold);
     children.push(
       createPrecautionBox(
         item.precautions.map((p) => ({
@@ -450,16 +471,19 @@ export function createCard(
             getPdfCardPrecautionText(
               p.value,
               precautionTextWidth,
-              fontSizes.precautionText
+              fontSizes.precautionText,
+              halfWidthRatio,
+              textLimits.precautionLines
             ),
             precautionTextWidth,
             fontSizes.precautionText,
-            PDF_HALF_WIDTH_CHAR_RATIO.regular
+            halfWidthRatio
           ),
         })),
         imageWidth,
         fontSizes,
-        colors
+        colors,
+        precautionBold
       )
     );
   }
@@ -503,7 +527,10 @@ export function createSlideCard(
     item,
     settings
   );
-  const fontSizes = getPdfCardFontSizes("slide");
+  const fontSizes = getPdfCardFontSizes("slide", "standard", item.textStyle);
+  const { descriptionBold, precautionBold } = resolveCardTextStyle(
+    item.textStyle
+  );
   const colors = getPdfCardColors(themeColor, printColorMode);
 
   const displayTitle = getPdfCardTitleText(
@@ -552,6 +579,7 @@ export function createSlideCard(
   // 右の列：説明と注意点（本体の高さの中で上下中央に配置。長文時は自動的に上下いっぱいに広がる）
   const rightChildren: ReactElement[] = [];
   if (descriptionLines > 0) {
+    const halfWidthRatio = getPdfHalfWidthRatio(descriptionBold);
     rightChildren.push(
       createElement(
         Text,
@@ -561,17 +589,20 @@ export function createSlideCard(
             ...styles.cardDescription,
             width: rightColumnWidth,
             fontSize: fontSizes.description,
+            ...(descriptionBold ? BOLD_TEXT_STYLE : {}),
           },
         },
         breakPdfOverflowWords(
           getPdfSlideDescriptionText(
             item.description,
             descriptionLines,
-            rightColumnWidth
+            rightColumnWidth,
+            fontSizes.description,
+            halfWidthRatio
           ),
           rightColumnWidth,
           fontSizes.description,
-          PDF_HALF_WIDTH_CHAR_RATIO.regular
+          halfWidthRatio
         )
       )
     );
@@ -582,20 +613,28 @@ export function createSlideCard(
       printColorMode,
       PDF_SLIDE.precautionPadding
     );
+    const halfWidthRatio = getPdfHalfWidthRatio(precautionBold);
     rightChildren.push(
       createPrecautionBox(
         item.precautions.map((p) => ({
           key: p.id,
           text: breakPdfOverflowWords(
-            getPdfSlidePrecautionText(p.value, precautionLines, textWidth),
+            getPdfSlidePrecautionText(
+              p.value,
+              precautionLines,
+              textWidth,
+              fontSizes.precautionText,
+              halfWidthRatio
+            ),
             textWidth,
             fontSizes.precautionText,
-            PDF_HALF_WIDTH_CHAR_RATIO.regular
+            halfWidthRatio
           ),
         })),
         rightColumnWidth,
         fontSizes,
         colors,
+        precautionBold,
         {
           // 説明がないときは余白なしで置く
           marginTop: descriptionLines > 0 ? PDF_SLIDE.precautionMarginTop : 0,

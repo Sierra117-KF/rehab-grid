@@ -7,6 +7,7 @@
 
 import {
   CARD_NUMBER_BADGE_RATIO,
+  CARD_TEXT_SCALES,
   CJK_PATTERN,
   FONT_SIZES_LARGE,
   FONT_SIZES_SINGLE_COLUMN,
@@ -26,12 +27,14 @@ import {
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import {
+  type CardTextStyle,
   type EditorItem,
   type LayoutType,
   type PrintColorMode,
   type ResolvedProjectSettings,
   type TextScale,
 } from "@rehab-grid/core/types";
+import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 import { truncateToLines } from "@rehab-grid/core/utils/pdf";
 
 /**
@@ -69,29 +72,18 @@ export function getPdfCardImageSize(cardWidth: number): {
 }
 
 /**
- * レイアウトと文字サイズの設定に応じたカード内のフォントサイズを取得する
+ * レイアウトと文字サイズの設定から、カードごとの倍率を掛ける前の基準サイズを求める
  *
- * 1列レイアウトは高齢者向けの拡大表示サイズを使う（文字サイズの設定に関わらず）。
- * スライドはスライド専用のサイズを使う（文字サイズの設定に関わらず）。
- * 2〜4列で「大きめ」を選んだ場合は約1.25倍のサイズを使う。
- *
- * @param layoutType - レイアウトタイプ（省略時は通常サイズ）
- * @param textScale - 文字サイズの設定（省略時は "standard"）
- * @returns カード内の各テキストのフォントサイズ
+ * @param layoutType - レイアウトタイプ（未指定は通常サイズ）
+ * @param textScale - 文字サイズの設定
+ * @returns カード内の各テキストの基準のフォントサイズ
  */
-export function getPdfCardFontSizes(
-  layoutType?: LayoutType,
-  textScale: TextScale = "standard"
+function getPdfCardBaseFontSizes(
+  layoutType: LayoutType | undefined,
+  textScale: TextScale
 ): PdfCardFontSizes {
   if (layoutType === "grid1") {
-    return {
-      title: FONT_SIZES_SINGLE_COLUMN.title,
-      description: FONT_SIZES_SINGLE_COLUMN.description,
-      dosageValue: FONT_SIZES_SINGLE_COLUMN.dosageValue,
-      dosageLabel: FONT_SIZES_SINGLE_COLUMN.dosageLabel,
-      precautionTitle: FONT_SIZES_SINGLE_COLUMN.precautionTitle,
-      precautionText: FONT_SIZES_SINGLE_COLUMN.precautionText,
-    };
+    return { ...FONT_SIZES_SINGLE_COLUMN };
   }
   if (layoutType === "slide") {
     return { ...FONT_SIZES_SLIDE };
@@ -107,6 +99,47 @@ export function getPdfCardFontSizes(
     precautionTitle: PDF_TEXT_STYLE.precautionTitleSize,
     precautionText: PDF_TEXT_STYLE.precautionTextSize,
   };
+}
+
+/**
+ * レイアウトと文字サイズの設定に応じたカード内のフォントサイズを取得する
+ *
+ * 1列レイアウトは高齢者向けの拡大表示サイズを使う（文字サイズの設定に関わらず）。
+ * スライドはスライド専用のサイズを使う（文字サイズの設定に関わらず）。
+ * 2〜4列で「大きめ」を選んだ場合は約1.25倍のサイズを使う。
+ * 説明・注意点には、さらにカードごとの文字サイズの倍率を掛ける。
+ *
+ * @param layoutType - レイアウトタイプ（省略時は通常サイズ）
+ * @param textScale - 文字サイズの設定（省略時は "standard"）
+ * @param textStyle - カードごとの説明・注意点の文字の見た目（省略時は標準サイズ）
+ * @returns カード内の各テキストのフォントサイズ
+ */
+export function getPdfCardFontSizes(
+  layoutType?: LayoutType,
+  textScale: TextScale = "standard",
+  textStyle?: CardTextStyle
+): PdfCardFontSizes {
+  const base = getPdfCardBaseFontSizes(layoutType, textScale);
+  const { descriptionSize, precautionSize } = resolveCardTextStyle(textStyle);
+  const precautionScale = CARD_TEXT_SCALES[precautionSize];
+  return {
+    ...base,
+    description: base.description * CARD_TEXT_SCALES[descriptionSize],
+    precautionTitle: base.precautionTitle * precautionScale,
+    precautionText: base.precautionText * precautionScale,
+  };
+}
+
+/**
+ * 太字かどうかに応じた、半角 1 文字の幅の比率を返す
+ *
+ * @param isBold - 太字か
+ * @returns フォントサイズに対する幅の比率（`PDF_HALF_WIDTH_CHAR_RATIO`）
+ */
+export function getPdfHalfWidthRatio(isBold: boolean): number {
+  return isBold
+    ? PDF_HALF_WIDTH_CHAR_RATIO.bold
+    : PDF_HALF_WIDTH_CHAR_RATIO.regular;
 }
 
 /**
@@ -481,6 +514,29 @@ export function getPdfCardDescriptionText(
 }
 
 /**
+ * 拡大したカードの説明に出す文字列を作る（ページに収まる行数でさらに切り詰める）
+ *
+ * @param description - 説明
+ * @param contentWidth - カード内コンテンツの幅（ポイント単位）
+ * @param fontSize - 説明のフォントサイズ（ポイント単位）
+ * @param halfWidthRatio - 半角 1 文字の幅（getPdfHalfWidthRatio）
+ * @param maxLines - 行数の上限（getPdfCardTextLimits。null は追加の制限なし）
+ * @returns 表示する文字列
+ */
+export function getPdfCardLimitedDescriptionText(
+  description: string,
+  contentWidth: number,
+  fontSize: number,
+  halfWidthRatio: number,
+  maxLines: number | null
+): string {
+  const text = getPdfCardDescriptionText(description, contentWidth, fontSize);
+  return maxLines === null
+    ? text
+    : fitPdfTextToLines(text, maxLines, contentWidth, fontSize, halfWidthRatio);
+}
+
+/**
  * 1 語だけで行幅を超える半角連続文字列に改行を入れ、PDF で横にはみ出さないようにする
  *
  * @remarks
@@ -549,19 +605,23 @@ export function breakPdfOverflowWords(
  * @param value - 注意点
  * @param textWidth - 注意点の枠の中の幅（ポイント単位。getPdfPrecautionTextWidth）
  * @param fontSize - 注意点のフォントサイズ（ポイント単位）
+ * @param halfWidthRatio - 半角 1 文字の幅（getPdfHalfWidthRatio）
+ * @param maxLines - 行数の上限（getPdfCardTextLimits）
  * @returns 表示する文字列
  */
 export function getPdfCardPrecautionText(
   value: string,
   textWidth: number,
-  fontSize: number
+  fontSize: number,
+  halfWidthRatio: number,
+  maxLines: number
 ): string {
   return fitPdfTextToLines(
     toPdfPrecautionLine(value),
-    LINE_CLAMP.precaution,
+    maxLines,
     textWidth,
     fontSize,
-    PDF_HALF_WIDTH_CHAR_RATIO.regular
+    halfWidthRatio
   );
 }
 
@@ -592,9 +652,9 @@ export type PdfSlideColumns = {
 };
 
 /**
- * スライドの説明・注意点に出す行数の上限
+ * 説明・注意点に出す行数の上限
  */
-export type PdfSlideTextLines = {
+export type PdfCardTextLines = {
   /** 説明の行数（説明が空なら 0） */
   descriptionLines: number;
   /** 注意点 1 件あたりの行数 */
@@ -612,8 +672,57 @@ export const PDF_SLIDE_TITLE_ROW_HEIGHT =
     FONT_SIZES_SLIDE.title * CARD_NUMBER_BADGE_RATIO.size
   ) + PDF_SLIDE.titleMarginBottom;
 
-/** スライドで注意点の行数を減らすときの順（最初は縦型カードと同じ上限） */
-const PDF_SLIDE_PRECAUTION_LINE_STEPS = [LINE_CLAMP.precaution, 2, 1] as const;
+/** 注意点 1 件あたりの行数を減らすときの順 */
+const PDF_PRECAUTION_LINE_STEPS = [LINE_CLAMP.precaution, 2, 1] as const;
+
+/** 注意点の行数を減らしてでも確保したい説明の行数 */
+const PDF_DESCRIPTION_MIN_LINES = 3;
+
+/**
+ * 決まった高さに収まるよう、説明と注意点に行数を配分する
+ *
+ * @remarks
+ * 次の順で行数を決める。スライドと、文字を拡大した縦型カードの両方で使う。
+ * 1. 注意点 1 件あたり 3 行で、残りの高さに入るだけ説明を出す
+ * 2. 説明が 3 行（説明がそれより短ければその行数）に届かなければ、注意点を 2 行、1 行と減らす
+ *    （説明が空でも、注意点だけで高さを超えるなら減らす）
+ * 3. それでも届かなければ、説明を 1 行まで減らす
+ *
+ * @param availableHeight - 説明と注意点を置ける高さ（ポイント単位）
+ * @param descriptionLines - 説明をすべて出したときの行数（説明が空なら 0）
+ * @param descriptionLineHeight - 説明 1 行の高さ（ポイント単位）
+ * @param getPrecautionHeight - 注意点 1 件あたりの行数の上限から、注意点の枠の高さ（上の余白を含む）を求める関数
+ * @returns 説明と注意点 1 件あたりの行数
+ */
+export function allocatePdfCardTextLines(
+  availableHeight: number,
+  descriptionLines: number,
+  descriptionLineHeight: number,
+  getPrecautionHeight: (maxLines: number) => number
+): PdfCardTextLines {
+  // 残りの高さが負なら負の行数になり、説明が空でも「収まらない」と判定できる
+  const getFittingLines = (maxLines: number): number =>
+    Math.min(
+      descriptionLines,
+      Math.floor(
+        (availableHeight - getPrecautionHeight(maxLines)) /
+          descriptionLineHeight
+      )
+    );
+
+  const wantedLines = Math.min(descriptionLines, PDF_DESCRIPTION_MIN_LINES);
+  for (const precautionLines of PDF_PRECAUTION_LINE_STEPS) {
+    const fittingLines = getFittingLines(precautionLines);
+    if (fittingLines >= wantedLines) {
+      return { descriptionLines: fittingLines, precautionLines };
+    }
+  }
+  return {
+    descriptionLines:
+      descriptionLines > 0 ? Math.max(1, getFittingLines(1)) : 0,
+    precautionLines: 1,
+  };
+}
 
 /**
  * スライドのカードの大きさを求める
@@ -698,22 +807,23 @@ export function toPdfPrecautionLine(value: string): string {
  * スライドの説明・注意点に出す行数の上限を求める
  *
  * @remarks
- * 右の列（本体の高さ）に必ず収まるよう、次の順で行数を決める。
- * 1. 注意点 1 件あたり 3 行で、残りの高さに入るだけ説明を出す（最大 10 行）
- * 2. 説明が 3 行（説明がそれより短ければその行数）に届かなければ、注意点を 2 行、1 行と減らす
- * 3. それでも届かなければ、説明を 1 行まで減らす
+ * 右の列（本体の高さ）に必ず収まるよう、説明（最大 10 行）と注意点に行数を配分する
+ * （配分の順は allocatePdfCardTextLines）。
  * PDF とキャンバスの両方で同じ結果を使う。
  *
- * @param item - エディタアイテム（説明・注意点）
+ * @param item - エディタアイテム（説明・注意点・文字の見た目）
  * @param settings - プロジェクト設定（印刷の色づかい）
  * @returns 説明と注意点 1 件あたりの行数
  */
 export function getSlideTextLines(
-  item: Pick<EditorItem, "description" | "precautions">,
+  item: Pick<EditorItem, "description" | "precautions" | "textStyle">,
   settings: Pick<ResolvedProjectSettings, "printColorMode">
-): PdfSlideTextLines {
+): PdfCardTextLines {
   const { bodyHeight, rightColumnWidth } = getPdfSlideColumns();
-  const fontSizes = FONT_SIZES_SLIDE;
+  const fontSizes = getPdfCardFontSizes("slide", "standard", item.textStyle);
+  const { descriptionBold, precautionBold } = resolveCardTextStyle(
+    item.textStyle
+  );
   const descriptionLineHeight =
     fontSizes.description * PDF_SPACING.descriptionLineHeight;
   const hasDescription = item.description !== "";
@@ -722,7 +832,7 @@ export function getSlideTextLines(
         item.description.slice(0, TEXT_LIMITS.description),
         rightColumnWidth,
         fontSizes.description,
-        PDF_HALF_WIDTH_CHAR_RATIO.regular
+        getPdfHalfWidthRatio(descriptionBold)
       )
     : 0;
 
@@ -737,7 +847,7 @@ export function getSlideTextLines(
       toPdfPrecautionLine(p.value),
       precautionTextWidth,
       fontSizes.precautionText,
-      PDF_HALF_WIDTH_CHAR_RATIO.regular
+      getPdfHalfWidthRatio(precautionBold)
     )
   );
   // 枠の内側の余白と枠線（白黒のみ）の和（片側）
@@ -766,35 +876,12 @@ export function getSlideTextLines(
     );
   };
 
-  /**
-   * 注意点の行数を maxLines にしたときに出せる説明の行数
-   *
-   * @param maxLines - 注意点 1 件あたりの行数
-   * @returns 説明の行数
-   */
-  const getDescriptionLines = (maxLines: number): number =>
-    Math.min(
-      actualDescriptionLines,
-      PDF_SLIDE.descriptionMaxLines,
-      Math.floor(
-        (bodyHeight - getPrecautionHeight(maxLines)) / descriptionLineHeight
-      )
-    );
-
-  const wantedLines = Math.min(
-    actualDescriptionLines,
-    PDF_SLIDE.descriptionMinLines
+  return allocatePdfCardTextLines(
+    bodyHeight,
+    Math.min(actualDescriptionLines, PDF_SLIDE.descriptionMaxLines),
+    descriptionLineHeight,
+    getPrecautionHeight
   );
-  for (const precautionLines of PDF_SLIDE_PRECAUTION_LINE_STEPS) {
-    const descriptionLines = getDescriptionLines(precautionLines);
-    if (descriptionLines >= wantedLines) {
-      return { descriptionLines, precautionLines };
-    }
-  }
-  return {
-    descriptionLines: hasDescription ? Math.max(1, getDescriptionLines(1)) : 0,
-    precautionLines: 1,
-  };
 }
 
 /**
@@ -803,19 +890,23 @@ export function getSlideTextLines(
  * @param description - 説明
  * @param maxLines - 行数の上限（getSlideTextLines）
  * @param width - 右の列の幅（ポイント単位）
+ * @param fontSize - 説明のフォントサイズ（ポイント単位）
+ * @param halfWidthRatio - 半角 1 文字の幅（getPdfHalfWidthRatio）
  * @returns 表示する文字列
  */
 export function getPdfSlideDescriptionText(
   description: string,
   maxLines: number,
-  width: number
+  width: number,
+  fontSize: number,
+  halfWidthRatio: number
 ): string {
   return fitPdfTextToLines(
     description.slice(0, TEXT_LIMITS.description),
     maxLines,
     width,
-    FONT_SIZES_SLIDE.description,
-    PDF_HALF_WIDTH_CHAR_RATIO.regular
+    fontSize,
+    halfWidthRatio
   );
 }
 
@@ -825,18 +916,22 @@ export function getPdfSlideDescriptionText(
  * @param value - 注意点
  * @param maxLines - 行数の上限（getSlideTextLines）
  * @param textWidth - 注意点の枠の中の幅（ポイント単位。getPdfPrecautionTextWidth）
+ * @param fontSize - 注意点のフォントサイズ（ポイント単位）
+ * @param halfWidthRatio - 半角 1 文字の幅（getPdfHalfWidthRatio）
  * @returns 表示する文字列
  */
 export function getPdfSlidePrecautionText(
   value: string,
   maxLines: number,
-  textWidth: number
+  textWidth: number,
+  fontSize: number,
+  halfWidthRatio: number
 ): string {
   return fitPdfTextToLines(
     toPdfPrecautionLine(value),
     maxLines,
     textWidth,
-    FONT_SIZES_SLIDE.precautionText,
-    PDF_HALF_WIDTH_CHAR_RATIO.regular
+    fontSize,
+    halfWidthRatio
   );
 }

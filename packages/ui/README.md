@@ -31,6 +31,7 @@ packages/ui/
 │   │   │   │   ├── SlideCardBody.tsx    # スライドの横長カードの中身
 │   │   │   │   ├── SortableCard.tsx     # 外側（ドラッグ・選択・画像ドロップ・操作ボタン）
 │   │   │   │   ├── VerticalCardBody.tsx # 1〜4列の縦型カードの中身
+│   │   │   │   ├── cardTextScale.ts     # 文字サイズの倍率を em に変換
 │   │   │   │   └── cardTypes.ts         # 中身の部品の共通 props
 │   │   │   ├── EditorHeader/       # ヘッダーメニュー群
 │   │   │   │   ├── index.tsx

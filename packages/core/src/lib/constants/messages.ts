@@ -78,6 +78,28 @@ export const DUPLICATE_BUTTON_LABEL = "このカードを複製";
 /** カード上の複製ボタンのツールチップ */
 export const DUPLICATE_TOOLTIP = "カードを複製";
 
+/** 説明・注意点の文字サイズと太字を選ぶ欄の見出し */
+export const CARD_TEXT_STYLE_LABEL = "文字の見た目";
+
+/** 説明の文字サイズ・太字の小見出し */
+export const DESCRIPTION_TEXT_STYLE_LABEL = "説明の文字";
+
+/** 注意点の文字サイズ・太字の小見出し */
+export const PRECAUTION_TEXT_STYLE_LABEL = "注意点の文字";
+
+/** 太字ボタンのラベル */
+export const BOLD_BUTTON_LABEL = "太字";
+
+/** 説明の太字ボタンの名前（支援技術向け） */
+export const DESCRIPTION_BOLD_BUTTON_ARIA_LABEL = "説明を太字にする";
+
+/** 注意点の太字ボタンの名前（支援技術向け） */
+export const PRECAUTION_BOLD_BUTTON_ARIA_LABEL = "注意点を太字にする";
+
+/** 文字の見た目の欄の注記 */
+export const CARD_TEXT_STYLE_NOTE =
+  "PowerPoint では、文章が長いと枠に収まるよう自動で小さくなります";
+
 /** 全カードに反映ボタンのラベル */
 export const APPLY_TO_ALL_LABEL = "全カードに反映";
 
@@ -103,6 +125,10 @@ export const APPLY_DOSAGES_TO_ALL_TOOLTIP = createApplyDosagesToAllTooltip();
 /** 注意点の全カード反映ボタンのツールチップ */
 export const APPLY_PRECAUTIONS_TO_ALL_TOOLTIP =
   "このカードの注意点を全カードに追加";
+
+/** 文字の見た目の全カード反映ボタンのツールチップ */
+export const APPLY_TEXT_STYLE_TO_ALL_TOOLTIP =
+  "このカードの文字の見た目を全カードに反映";
 
 /** 一括適用で値が変わるカードがなかった場合のメッセージ */
 export const APPLY_TO_ALL_NO_TARGET_MESSAGE = "反映するカードがありません";

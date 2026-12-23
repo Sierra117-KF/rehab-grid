@@ -29,7 +29,7 @@ import { nanoid } from "nanoid";
  * @remarks
  * テンプレート・マイテンプレート・マイ運動の呼び出しやカードの複製で、
  * 元のカードと ID（React の key・選択状態・履歴のマージキーに使う）が重ならないようにする。
- * 用量・注意点のオブジェクトも元と参照を共有しない。
+ * 用量・注意点・文字の見た目のオブジェクトも元と参照を共有しない。
  *
  * @param item - 元のカード
  * @returns ID を振り直したカード
@@ -45,6 +45,7 @@ export function cloneItemWithNewIds(item: EditorItem): EditorItem {
         id: nanoid(),
       })),
     }),
+    ...(item.textStyle && { textStyle: { ...item.textStyle } }),
   };
 }
 

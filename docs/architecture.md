@@ -101,6 +101,7 @@ form-action 'self';
 - 公式テンプレートは事前に Playwright で実際のキャンバスを撮影した仕上がりサムネイル（`packages/assets/templates/*/preview.webp`、生成は `scripts/generate-template-previews.mjs`）を `TemplatePreviewImage` で表示する（読み込み失敗時はアイコンへフォールバック）。マイテンプレートは先頭 4 枚の画像を 2×2 で並べた `UserTemplateThumbnail` を表示する
 - テンプレート選択モーダルの開閉状態は `useModalStore` で管理し、適用処理は `applyTemplate` に共通化している
 - サンプル画像を配置すると、`SAMPLE_EXERCISE_PRESETS`（全 82 枚）から標準の運動名・説明・用量・注意点を自動入力する。空きキャンバスへのドロップや未編集カード（前のサンプル画像の標準テキストのままのカードを含む。デスクトップ D&D・モバイル選択）では 1 件の履歴で自動反映し、編集済みカードでは既存テキストを保護して画像のみ差し替え、トーストのアクションボタンから任意で適用できる（stale ガード付き）。`PropertyPanel` の画像セクションからも「標準の運動名・説明を読み込む」ボタンでいつでも再読み込みでき、「元に戻す」付きトーストで復元できる
+- `PropertyPanel` の「文字の見た目」で、カードごとに説明・注意点の文字サイズ（標準 / 大 / 特大）と太字を変えられる（`EditorItem.textStyle`。未指定は標準・太字なし）。サイズは pt ではなく倍率（`CARD_TEXT_SCALES`）で持ち、レイアウトと「デザイン設定 → 文字サイズ」で決まる基準サイズに掛ける。注意点の見出しも本文と同じ倍率にする
 
 ### 保存・復元
 
@@ -133,6 +134,12 @@ Dexie の version 2 で `userTemplates`（`ProjectFile` を名前付きで保存
 
 スライド（`layoutType: "slide"`）は用紙の向きの設定に関わらず A4 横で、カード 1 枚ごとに 1 ページを作り、全ページにヘッダーを出す。カードの大きさは固定値で、説明・注意点の行数は PDF とキャンバスで共通の関数（`getSlideTextLines`）で決める。1 週間のチェック表はヘッダー付きの別ページに出す。
 
+1〜4 列の説明・注意点の行数は次のように決め、描画・ページ数の見積もり・キャンバスで同じ結果を使う。
+
+- 文字サイズが標準のカード: 説明は `getPdfCardDescriptionText`、注意点は 1 件 3 行で切り詰める。最大入力に近い長文は 1 ページに収まらないことがある
+- 説明か注意点を拡大したカード: さらに `getPdfCardTextLimits` で、カードが 1 ページ目に収まる行数まで減らして「…」で切る。行数の配分（注意点を 3 → 2 → 1 行と減らして説明を 3 行確保し、足りなければ説明を減らす）は `allocatePdfCardTextLines` をスライドと共用する
+- 太字は半角文字の幅が広いため、行数の見積もりに `getPdfHalfWidthRatio` の比率を使う（全角は太字でも 1em）
+
 CJK ハイフネーション問題は [react-pdf-renderer-hyphenation.md](./react-pdf-renderer-hyphenation.md) を参照。
 
 ### PowerPoint 出力
@@ -140,7 +147,7 @@ CJK ハイフネーション問題は [react-pdf-renderer-hyphenation.md](./reac
 ヘッダー右上の「ダウンロード」メニュー（PDFプレビュー / PDFダウンロード / PowerPointダウンロード）から、編集できる `.pptx` を出力する。`pptxgenjs` を `@rehab-grid/core` の `lib/pptx/` 内で動的 import して生成し（Worker は使わない）、`downloadBlob` で保存する。外部通信はなく、画像は data URL で埋め込む。
 
 - レイアウト設定（`grid1`〜`grid4`・`slide`）に関わらず、PDF のスライド形式と同じページ構成（A4 横 297×210mm・1 スライド 1 運動・末尾にチェック表・2 枚以上でページ番号）で出す。寸法は `getPdfSlideCardSize` / `getPdfSlideColumns` を PDF と共有する
-- PDF との違いは「PowerPoint で編集しやすいこと」を優先した結果: 説明・注意点は切り詰めず、収まらないときだけ文字を段階縮小（`PPTX_RIGHT_COLUMN_SCALES`）。ヘッダーはスライドマスターではなく各スライドの通常オブジェクト。チェック表はネイティブ表
+- PDF との違いは「PowerPoint で編集しやすいこと」を優先した結果: 説明・注意点は切り詰めず、収まらないときだけ文字を段階縮小（`PPTX_RIGHT_COLUMN_SCALES`）。カードで文字を拡大しているときは、選んだ倍率から 1.25 → 1 → 0.9 → 0.8 → 0.72 の順に倍率の上限を下げる（下限は選んだサイズによらず基準サイズの 0.72 倍）ため、長文では選んだサイズより小さくなることがある。ヘッダーはスライドマスターではなく各スライドの通常オブジェクト。チェック表はネイティブ表
 - フォントは游ゴシック（`Yu Gothic`）を指定し、全テキストに `lang="ja-JP"` を付ける（禁則処理のため）。行間は pt 固定（`lineSpacing`）。テーマフォントも游ゴシックにし、PowerPoint で追加したテキストボックスも揃える
 - 画像は JPEG / PNG に変換して埋め込む（WebP 非対応の PowerPoint 2016/2019 のため）。縦横比は `fitImageRect` で自前計算する
 - Web 版の Service Worker はビルド出力の全 JS チャンクをプリキャッシュするため、デプロイ直後のオフラインでも PowerPoint を生成できる

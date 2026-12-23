@@ -540,6 +540,71 @@ describe("createCard", () => {
     });
   });
 
+  describe("カードごとの文字の見た目", () => {
+    const STYLED_ITEM = createTestItem({
+      ...FULL_ITEM,
+      description: "膝を曲げる",
+    });
+
+    function getTextStyle(card: unknown, text: string) {
+      return getStyle(
+        findElementsByType(card, "Text").find((el) => el.props?.children === text)
+      );
+    }
+
+    it("説明・注意点に選んだサイズと太字を反映し、見出しも注意点と同じ倍率にする", () => {
+      const card = createCard(
+        {
+          ...STYLED_ITEM,
+          textStyle: {
+            descriptionSize: "large",
+            descriptionBold: true,
+            precautionSize: "xlarge",
+            precautionBold: true,
+          },
+        },
+        251.64
+      );
+
+      expect(getTextStyle(card, "膝を曲げる")).toMatchObject({
+        fontSize: 11.25,
+        fontWeight: "bold",
+      });
+      expect(getTextStyle(card, LABELS.precautionTitle)?.fontSize).toBe(12);
+      expect(getTextStyle(card, "• 痛みが出たら中止")).toMatchObject({
+        fontSize: 12,
+        fontWeight: "bold",
+      });
+      // タイトルは変わらない
+      expect(getTextStyle(card, "スクワット")?.fontSize).toBe(14);
+    });
+
+    it("太字でないカードには fontWeight の指定を付けない", () => {
+      const card = createCard(STYLED_ITEM, 251.64);
+
+      expect(getTextStyle(card, "膝を曲げる")).not.toHaveProperty("fontWeight");
+      expect(getTextStyle(card, "• 痛みが出たら中止")).not.toHaveProperty(
+        "fontWeight"
+      );
+    });
+
+    it("「標準・太字なし」を明示したカードは、未設定のカードと同じ要素になる", () => {
+      const longItem = createTestItem({
+        ...FULL_ITEM,
+        description: "あ".repeat(TEXT_LIMITS.description),
+      });
+      const explicit = createCard(
+        {
+          ...longItem,
+          textStyle: { descriptionSize: "standard", precautionBold: false },
+        },
+        251.64
+      );
+
+      expect(explicit).toEqual(createCard(longItem, 251.64));
+    });
+  });
+
   describe("用量のラベル", () => {
     it("設定したラベルを数値の下に表示する", () => {
       const card = createCard(
@@ -784,6 +849,30 @@ describe("createSlideCard", () => {
       backgroundColor: "#ffffff",
       borderWidth: 1,
       borderColor: "#334155",
+    });
+  });
+
+  it("説明・注意点に、カードごとの文字サイズと太字を反映する", () => {
+    const card = createSlideCard(
+      createTestItem({
+        ...FULL_ITEM,
+        description: "膝を曲げる",
+        textStyle: { descriptionSize: "xlarge", precautionBold: true },
+      }),
+      undefined,
+      slideSettings(),
+      1
+    );
+    const findText = (text: string) =>
+      getStyle(
+        findElementsByType(card, "Text").find((el) => el.props?.children === text)
+      );
+
+    expect(findText("膝を曲げる")?.fontSize).toBe(21);
+    expect(findText("膝を曲げる")).not.toHaveProperty("fontWeight");
+    expect(findText("• 痛みが出たら中止")).toMatchObject({
+      fontSize: 13,
+      fontWeight: "bold",
     });
   });
 

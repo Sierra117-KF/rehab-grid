@@ -13,6 +13,8 @@
 import {
   getPdfContentSize,
   LAYOUT_COLUMNS,
+  LINE_CLAMP,
+  PDF_CARD_FIT_MARGIN,
   PDF_CARD_STYLE,
   PDF_CHECK_TABLE,
   PDF_DEFAULT_LINE_HEIGHT,
@@ -29,20 +31,27 @@ import {
   type EditorItem,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
-import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
+import {
+  getDosageBadgeLayout,
+  resolveCardTextStyle,
+} from "@rehab-grid/core/utils/editor";
 import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 
 import {
+  allocatePdfCardTextLines,
   countPdfTextLines,
   fitPdfFontSizeToSingleLine,
   getPdfCardDescriptionText,
   getPdfCardFontSizes,
   getPdfCardImageSize,
+  getPdfCardLimitedDescriptionText,
   getPdfCardNumberBadgeSize,
   getPdfCardPrecautionText,
   getPdfDosageItemWidth,
+  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
   type PdfCardFontSizes,
+  toPdfPrecautionLine,
 } from "./metrics";
 
 /**
@@ -56,6 +65,29 @@ export type PdfLayoutEstimate = {
   /** 実施チェック表を置くページ（1 始まり。チェック表を出さないときは null） */
   checkTablePage: number | null;
 };
+
+/**
+ * 1〜4 列のカードに出す行数の上限
+ */
+export type PdfCardTextLimits = {
+  /** 説明の行数（null は追加の制限なし） */
+  descriptionLines: number | null;
+  /** 注意点 1 件あたりの行数 */
+  precautionLines: number;
+};
+
+/**
+ * 1〜4 列のカードの高さ・行数の計算に使う設定
+ */
+export type PdfCardLayoutSettings = Pick<
+  ResolvedProjectSettings,
+  | "layoutType"
+  | "textScale"
+  | "pageOrientation"
+  | "printColorMode"
+  | "showCardNumbers"
+  | "dosageLabels"
+>;
 
 /**
  * 用量 1 項目（数値と区切り線付きのラベル）の高さを見積もる
@@ -138,22 +170,23 @@ function estimateDosageRowHeight(
 }
 
 /**
- * PDF カード 1 枚の高さを見積もる
+ * PDF カードのうち、説明・注意点を除いた部分（枠線・余白・画像・タイトル・用量）の高さを見積もる
  *
  * @param item - エディタアイテム
  * @param cardWidth - カードの幅（ポイント単位）
- * @param settings - プロジェクト設定
- * @returns 高さ（ポイント単位。カードの下の余白は含まない）
+ * @param settings - 高さの計算に使う設定
+ * @param fontSizes - カード内のフォントサイズ
+ * @returns 高さ（ポイント単位）
  */
-export function estimatePdfCardHeight(
+function estimatePdfCardFixedHeight(
   item: EditorItem,
   cardWidth: number,
-  settings: ResolvedProjectSettings
+  settings: PdfCardLayoutSettings,
+  fontSizes: PdfCardFontSizes
 ): number {
-  const { layoutType, textScale, showCardNumbers, printColorMode } = settings;
+  const { layoutType, showCardNumbers, dosageLabels } = settings;
   const { width: contentWidth, height: imageHeight } =
     getPdfCardImageSize(cardWidth);
-  const fontSizes = getPdfCardFontSizes(layoutType, textScale);
 
   let height =
     (PDF_CARD_STYLE.borderWidth + PDF_CARD_STYLE.padding) * 2 + imageHeight;
@@ -168,21 +201,6 @@ export function estimatePdfCardHeight(
     ) +
     PDF_SPACING.cardTitleMarginBottom;
 
-  if (item.description) {
-    const lines = countPdfTextLines(
-      getPdfCardDescriptionText(
-        item.description,
-        contentWidth,
-        fontSizes.description
-      ),
-      contentWidth,
-      fontSizes.description,
-      PDF_HALF_WIDTH_CHAR_RATIO.regular
-    );
-    height +=
-      lines * fontSizes.description * PDF_SPACING.descriptionLineHeight;
-  }
-
   const badgeRows = getDosageBadgeLayout(item.dosages, layoutType);
   if (badgeRows.length > 0) {
     height += PDF_SPACING.dosageContainerMarginTop;
@@ -191,35 +209,176 @@ export function estimatePdfCardHeight(
         row,
         contentWidth,
         fontSizes,
-        settings.dosageLabels
+        dosageLabels
       );
     }
   }
 
-  if (item.precautions && item.precautions.length > 0) {
-    // 白黒モードは注意点を枠線で囲む
-    const textWidth = getPdfPrecautionTextWidth(contentWidth, printColorMode);
-    const boxInset = (contentWidth - textWidth) / 2;
+  return height;
+}
+
+/**
+ * 注意点の枠の高さを見積もる（枠の上の余白を含む）
+ *
+ * @param lineCounts - 注意点 1 件ごとの行数（空なら枠を出さないため 0 を返す）
+ * @param boxInset - 枠の内側の余白と枠線の和（片側。ポイント単位）
+ * @param fontSizes - カード内のフォントサイズ
+ * @returns 高さ（ポイント単位）
+ */
+function estimatePrecautionBoxHeight(
+  lineCounts: number[],
+  boxInset: number,
+  fontSizes: PdfCardFontSizes
+): number {
+  if (lineCounts.length === 0) return 0;
+  const textLines = lineCounts.reduce((sum, lines) => sum + lines, 0);
+  return (
+    PDF_SPACING.precautionMarginTop +
+    boxInset * 2 +
+    fontSizes.precautionTitle * PDF_DEFAULT_LINE_HEIGHT +
+    PDF_SPACING.precautionTitleMarginBottom +
+    textLines * fontSizes.precautionText * PDF_SPACING.precautionLineHeight
+  );
+}
+
+/**
+ * 1〜4 列のカードの説明・注意点に出す行数の上限を求める
+ *
+ * @remarks
+ * 文字サイズが標準のカードは従来どおりの制限だけにする（ページに収まらない長文の扱いも変えない）。
+ * 説明か注意点を拡大したカードは、カードが 1 ページ目（ヘッダーの下）に収まるよう行数を減らす。
+ * PDF の描画・高さの見積もり・キャンバスで同じ結果を使う。
+ *
+ * @param item - エディタアイテム
+ * @param cardWidth - カードの幅（ポイント単位）
+ * @param settings - 高さの計算に使う設定
+ * @returns 説明と注意点 1 件あたりの行数の上限
+ */
+export function getPdfCardTextLimits(
+  item: EditorItem,
+  cardWidth: number,
+  settings: PdfCardLayoutSettings
+): PdfCardTextLimits {
+  const { descriptionSize, descriptionBold, precautionSize, precautionBold } =
+    resolveCardTextStyle(item.textStyle);
+  // 既存の PDF の見た目を変えないため、拡大していないカードには追加の制限をかけない
+  if (descriptionSize === "standard" && precautionSize === "standard") {
+    return { descriptionLines: null, precautionLines: LINE_CLAMP.precaution };
+  }
+
+  const { layoutType, textScale, pageOrientation, printColorMode } = settings;
+  const { width: contentWidth } = getPdfCardImageSize(cardWidth);
+  const fontSizes = getPdfCardFontSizes(layoutType, textScale, item.textStyle);
+  const maxCardHeight =
+    getPdfContentSize(layoutType, pageOrientation).height -
+    PDF_HEADER_HEIGHT -
+    PDF_GRID_GAP -
+    PDF_CARD_FIT_MARGIN;
+
+  const descriptionLines = item.description
+    ? countPdfTextLines(
+        getPdfCardDescriptionText(
+          item.description,
+          contentWidth,
+          fontSizes.description
+        ),
+        contentWidth,
+        fontSizes.description,
+        getPdfHalfWidthRatio(descriptionBold)
+      )
+    : 0;
+  const precautionTextWidth = getPdfPrecautionTextWidth(
+    contentWidth,
+    printColorMode
+  );
+  const precautionLineCounts = (item.precautions ?? []).map((precaution) =>
+    countPdfTextLines(
+      toPdfPrecautionLine(precaution.value),
+      precautionTextWidth,
+      fontSizes.precautionText,
+      getPdfHalfWidthRatio(precautionBold)
+    )
+  );
+
+  return allocatePdfCardTextLines(
+    maxCardHeight -
+      estimatePdfCardFixedHeight(item, cardWidth, settings, fontSizes),
+    descriptionLines,
+    fontSizes.description * PDF_SPACING.descriptionLineHeight,
+    (maxLines) =>
+      estimatePrecautionBoxHeight(
+        precautionLineCounts.map((lines) => Math.min(lines, maxLines)),
+        (contentWidth - precautionTextWidth) / 2,
+        fontSizes
+      )
+  );
+}
+
+/**
+ * PDF カード 1 枚の高さを見積もる
+ *
+ * @param item - エディタアイテム
+ * @param cardWidth - カードの幅（ポイント単位）
+ * @param settings - 高さの計算に使う設定
+ * @returns 高さ（ポイント単位。カードの下の余白は含まない）
+ */
+export function estimatePdfCardHeight(
+  item: EditorItem,
+  cardWidth: number,
+  settings: PdfCardLayoutSettings
+): number {
+  const { layoutType, textScale, printColorMode } = settings;
+  const { width: contentWidth } = getPdfCardImageSize(cardWidth);
+  const fontSizes = getPdfCardFontSizes(layoutType, textScale, item.textStyle);
+  const { descriptionBold, precautionBold } = resolveCardTextStyle(
+    item.textStyle
+  );
+  const limits = getPdfCardTextLimits(item, cardWidth, settings);
+
+  let height = estimatePdfCardFixedHeight(item, cardWidth, settings, fontSizes);
+
+  if (item.description) {
+    const halfWidthRatio = getPdfHalfWidthRatio(descriptionBold);
+    const lines = countPdfTextLines(
+      getPdfCardLimitedDescriptionText(
+        item.description,
+        contentWidth,
+        fontSizes.description,
+        halfWidthRatio,
+        limits.descriptionLines
+      ),
+      contentWidth,
+      fontSizes.description,
+      halfWidthRatio
+    );
     height +=
-      PDF_SPACING.precautionMarginTop +
-      boxInset * 2 +
-      fontSizes.precautionTitle * PDF_DEFAULT_LINE_HEIGHT +
-      PDF_SPACING.precautionTitleMarginBottom;
-    for (const precaution of item.precautions) {
-      const lines = countPdfTextLines(
+      lines * fontSizes.description * PDF_SPACING.descriptionLineHeight;
+  }
+
+  // 白黒モードは注意点を枠線で囲む
+  const precautionTextWidth = getPdfPrecautionTextWidth(
+    contentWidth,
+    printColorMode
+  );
+  const precautionHalfWidthRatio = getPdfHalfWidthRatio(precautionBold);
+  height += estimatePrecautionBoxHeight(
+    (item.precautions ?? []).map((precaution) =>
+      countPdfTextLines(
         getPdfCardPrecautionText(
           precaution.value,
-          textWidth,
-          fontSizes.precautionText
+          precautionTextWidth,
+          fontSizes.precautionText,
+          precautionHalfWidthRatio,
+          limits.precautionLines
         ),
-        textWidth,
+        precautionTextWidth,
         fontSizes.precautionText,
-        PDF_HALF_WIDTH_CHAR_RATIO.regular
-      );
-      height +=
-        lines * fontSizes.precautionText * PDF_SPACING.precautionLineHeight;
-    }
-  }
+        precautionHalfWidthRatio
+      )
+    ),
+    (contentWidth - precautionTextWidth) / 2,
+    fontSizes
+  );
 
   return height;
 }

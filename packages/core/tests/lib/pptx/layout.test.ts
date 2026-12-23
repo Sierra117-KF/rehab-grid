@@ -225,6 +225,85 @@ describe("computePptxRightColumnLayout", () => {
     }
   );
 
+  describe("カードごとの文字サイズ", () => {
+    const SHORT_ITEM = {
+      description: "背筋を伸ばして座ります。",
+      precautions: precautions(["無理をしない"]),
+    };
+    const XLARGE_BOLD = {
+      descriptionSize: "xlarge",
+      descriptionBold: true,
+      precautionSize: "xlarge",
+      precautionBold: true,
+    } as const;
+    /** 右の列に収めるために縮小が必要な長文 */
+    const LONG_ITEM = {
+      description: "ゆっくり膝を伸ばして5秒止めます。".repeat(12).slice(0, 200),
+      precautions: precautions(
+        Array.from({ length: 5 }, () =>
+          "痛みやしびれが出たときはすぐに中止し、無理をせず担当のセラピストに相談しましょう。".slice(0, 50)
+        )
+      ),
+    };
+
+    it("短い文章は選んだサイズのまま置き、注意点の見出しも同じ倍率にする", () => {
+      const layout = computePptxRightColumnLayout(
+        {
+          ...SHORT_ITEM,
+          textStyle: { descriptionSize: "large", precautionSize: "xlarge" },
+        },
+        rightColumn,
+        "color"
+      );
+
+      expect(layout.scale).toBe(1.5);
+      expect(layout.fits).toBeTruthy();
+      expect(layout.description?.fontSize).toBe(17.5);
+      expect(layout.precautions?.titleFontSize).toBe(19.5);
+      expect(layout.precautions?.textFontSize).toBe(19.5);
+    });
+
+    it("説明だけ特大なら、注意点は見出しも本文も標準サイズのままにする", () => {
+      const layout = computePptxRightColumnLayout(
+        { ...SHORT_ITEM, textStyle: { descriptionSize: "xlarge" } },
+        rightColumn,
+        "color"
+      );
+
+      expect(layout.description?.fontSize).toBe(21);
+      expect(layout.precautions?.titleFontSize).toBe(13);
+      expect(layout.precautions?.textFontSize).toBe(13);
+    });
+
+    it("標準を明示しても、未設定と同じ配置になる", () => {
+      expect(
+        computePptxRightColumnLayout(
+          {
+            ...LONG_ITEM,
+            textStyle: { descriptionSize: "standard", precautionBold: false },
+          },
+          rightColumn,
+          "color"
+        )
+      ).toEqual(computePptxRightColumnLayout(LONG_ITEM, rightColumn, "color"));
+    });
+
+    it.each(["color", "monochrome"] as const)(
+      "最大入力の特大・太字でも、下限 0.72 までの縮小で切り詰めずに収める（%s）",
+      (printColorMode) => {
+        const layout = computePptxRightColumnLayout(
+          { ...LONG_ITEM, textStyle: XLARGE_BOLD },
+          rightColumn,
+          printColorMode
+        );
+
+        expect(layout.fits).toBeTruthy();
+        expect(layout.scale).toBeGreaterThanOrEqual(minScale);
+        expect(layout.description?.text).toBe(LONG_ITEM.description);
+      }
+    );
+  });
+
   it("下限の倍率でも収まらない極端な入力は、上端から重ならないよう順に置く", () => {
     const layout = computePptxRightColumnLayout(
       {

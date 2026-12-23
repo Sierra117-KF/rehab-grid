@@ -6,9 +6,9 @@
  */
 
 import {
+  CARD_TEXT_SCALES,
   FONT_SIZES_SLIDE,
   PDF_DEFAULT_LINE_HEIGHT,
-  PDF_HALF_WIDTH_CHAR_RATIO,
   PDF_HEADER_HEIGHT,
   PDF_MARGINS,
   PDF_SLIDE,
@@ -25,9 +25,11 @@ import {
   type PptxSlideSizeSpec,
   type PrintColorMode,
 } from "@rehab-grid/core/types";
+import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 
 import {
   countPdfTextLines,
+  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
   getPdfSlideColumns,
@@ -239,7 +241,13 @@ export type PptxPrecautionLayout = {
  * 右の列（説明・注意点）の配置
  */
 export type PptxRightColumnLayout = {
-  /** 採用した文字サイズの倍率（PPTX_RIGHT_COLUMN_SCALES のいずれか） */
+  /**
+   * 採用した文字サイズの倍率の上限
+   *
+   * @remarks
+   * PPTX_RIGHT_COLUMN_SCALES のいずれか。拡大したカードでは 1.25 / 1.5 になることもある。
+   * 説明・注意点の実際の倍率は、それぞれに選んだ倍率とこの値の小さいほう
+   */
   scale: number;
   /** 下限の倍率でも右の列に収まらない場合は false（上端から順に置く） */
   fits: boolean;
@@ -267,17 +275,20 @@ type RightColumnEstimate = {
  * 右の列（説明・注意点）の文字サイズと配置を決める
  *
  * @remarks
- * PDF のように文章を切り詰めず、PPTX_RIGHT_COLUMN_SCALES の大きい順に、右の列の高さに収まる最初の倍率を使う。
+ * PDF のように文章を切り詰めず、文字サイズの倍率の上限を大きい順に試し、右の列の高さに収まる最初の段階を使う。
+ * 上限はカードで選んだ倍率から始め、標準より小さい段階は PPTX_RIGHT_COLUMN_SCALES を使う。
+ * 下限は選んだサイズによらず基準サイズの 0.72 倍なので、標準で収まる文章は拡大を選んでも収まる。
+ * 片方だけ拡大したカードでは、拡大した側から先に縮む。
  * 折り返しは游ゴシックとの字幅差を見込んで狭めの幅（PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO）で見積もる。
  * 収まる場合は説明と注意点をまとめて縦中央に置き、下限の倍率でも収まらない場合は上端から順に置く（重ならない）。
  *
- * @param item - エディタアイテム（説明・注意点）
+ * @param item - エディタアイテム（説明・注意点・文字の見た目）
  * @param rightColumn - 右の列の矩形（ポイント単位）
  * @param printColorMode - 印刷の色づかい（白黒は注意点に枠線を引く）
  * @returns 右の列の配置
  */
 export function computePptxRightColumnLayout(
-  item: Pick<EditorItem, "description" | "precautions">,
+  item: Pick<EditorItem, "description" | "precautions" | "textStyle">,
   rightColumn: PptxRect,
   printColorMode: PrintColorMode
 ): PptxRightColumnLayout {
@@ -299,10 +310,18 @@ export function computePptxRightColumnLayout(
   // 枠の内側の余白と枠線（白黒のみ）の和（片側）
   const precautionInset = (rightColumn.w - precautionTextWidth) / 2;
 
-  const fontSizesAt = (scale: number) => {
-    const descriptionFontSize = FONT_SIZES_SLIDE.description * scale;
-    const titleFontSize = FONT_SIZES_SLIDE.precautionTitle * scale;
-    const textFontSize = FONT_SIZES_SLIDE.precautionText * scale;
+  const { descriptionSize, descriptionBold, precautionSize, precautionBold } =
+    resolveCardTextStyle(item.textStyle);
+  const descriptionScale = CARD_TEXT_SCALES[descriptionSize];
+  const precautionScale = CARD_TEXT_SCALES[precautionSize];
+  const largestScale = Math.max(descriptionScale, precautionScale);
+
+  const fontSizesAt = (cap: number) => {
+    const precautionCap = Math.min(precautionScale, cap);
+    const descriptionFontSize =
+      FONT_SIZES_SLIDE.description * Math.min(descriptionScale, cap);
+    const titleFontSize = FONT_SIZES_SLIDE.precautionTitle * precautionCap;
+    const textFontSize = FONT_SIZES_SLIDE.precautionText * precautionCap;
     return {
       descriptionFontSize,
       descriptionLineSpacing:
@@ -314,14 +333,14 @@ export function computePptxRightColumnLayout(
     };
   };
 
-  const estimate = (scale: number): RightColumnEstimate => {
-    const sizes = fontSizesAt(scale);
+  const estimate = (cap: number): RightColumnEstimate => {
+    const sizes = fontSizesAt(cap);
     const descriptionHeight = hasDescription
       ? countPdfTextLines(
           description,
           descriptionWidth,
           sizes.descriptionFontSize,
-          PDF_HALF_WIDTH_CHAR_RATIO.regular
+          getPdfHalfWidthRatio(descriptionBold)
         ) * sizes.descriptionLineSpacing
       : 0;
     const precautionLineCount = lines.reduce(
@@ -331,7 +350,7 @@ export function computePptxRightColumnLayout(
           line,
           precautionTextWidth * PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO,
           sizes.textFontSize,
-          PDF_HALF_WIDTH_CHAR_RATIO.regular
+          getPdfHalfWidthRatio(precautionBold)
         ),
       0
     );
@@ -352,17 +371,17 @@ export function computePptxRightColumnLayout(
     };
   };
 
-  // 大きい順に試し、収まらなければ下限の倍率のまま使う
-  let scale: number = PPTX_RIGHT_COLUMN_SCALES[0];
+  // 選んだ倍率から大きい順に試し、収まらなければ下限の倍率のまま使う
+  const smallerCaps = [
+    CARD_TEXT_SCALES.large,
+    ...PPTX_RIGHT_COLUMN_SCALES,
+  ].filter((cap) => cap < largestScale);
+  let scale: number = largestScale;
   let result = estimate(scale);
-  if (result.totalHeight > rightColumn.h) {
-    for (const candidate of PPTX_RIGHT_COLUMN_SCALES.slice(1)) {
-      scale = candidate;
-      result = estimate(candidate);
-      if (result.totalHeight <= rightColumn.h) {
-        break;
-      }
-    }
+  for (const cap of smallerCaps) {
+    if (result.totalHeight <= rightColumn.h) break;
+    scale = cap;
+    result = estimate(cap);
   }
   const fits = result.totalHeight <= rightColumn.h;
   const sizes = fontSizesAt(scale);

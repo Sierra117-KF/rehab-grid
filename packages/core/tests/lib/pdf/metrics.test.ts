@@ -6,6 +6,9 @@
 import {
   FONT_SIZES_SINGLE_COLUMN,
   FONT_SIZES_SLIDE,
+  PDF_HALF_WIDTH_CHAR_RATIO,
+  PDF_SLIDE,
+  PDF_SPACING,
   PDF_TEXT_STYLE,
 } from "@rehab-grid/core/lib/constants";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
@@ -22,6 +25,7 @@ import {
   getPdfCardImageSize,
   getPdfCardPrecautionText,
   getPdfDosageItemWidth,
+  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
   getPdfSlideColumns,
@@ -111,16 +115,29 @@ describe("breakPdfOverflowWords", () => {
 
 describe("getPdfCardPrecautionText", () => {
   it("3 行に収まる注意点は行頭に「• 」を付けてそのまま返す", () => {
-    expect(getPdfCardPrecautionText("痛みが出たら中止", 200, 8)).toBe(
+    expect(getPdfCardPrecautionText("痛みが出たら中止", 200, 8, 0.56, 3)).toBe(
       "• 痛みが出たら中止"
     );
   });
 
   it("狭い幅で 3 行に収まらない注意点は末尾を「…」で切り詰める", () => {
     // 4列縦（幅 91.8pt・10pt 文字）は 1 行約 9 文字。50 文字は 3 行に収まらない
-    const result = getPdfCardPrecautionText("あ".repeat(50), 91.8, 10);
+    const result = getPdfCardPrecautionText("あ".repeat(50), 91.8, 10, 0.56, 3);
     expect(result).toMatch(/^• あ+…$/);
     expect(countPdfTextLines(result, 91.8, 10, 0.56)).toBeLessThanOrEqual(3);
+  });
+
+  it("行数の上限を減らすと、その行数で切り詰める", () => {
+    const result = getPdfCardPrecautionText("あ".repeat(50), 91.8, 10, 0.56, 1);
+    expect(result).toMatch(/^• あ+…$/);
+    expect(countPdfTextLines(result, 91.8, 10, 0.56)).toBe(1);
+  });
+});
+
+describe("getPdfHalfWidthRatio", () => {
+  it("太字なら太字用の広い比率を返す", () => {
+    expect(getPdfHalfWidthRatio(false)).toBe(PDF_HALF_WIDTH_CHAR_RATIO.regular);
+    expect(getPdfHalfWidthRatio(true)).toBe(PDF_HALF_WIDTH_CHAR_RATIO.bold);
   });
 });
 
@@ -212,6 +229,43 @@ describe("getPdfCardFontSizes（文字サイズ「大きめ」）", () => {
       precautionText: 13,
     });
     expect(getPdfCardFontSizes("slide")).toEqual(FONT_SIZES_SLIDE);
+  });
+});
+
+describe("getPdfCardFontSizes（カードごとの文字サイズ）", () => {
+  it.each([
+    // [レイアウト, 文字サイズの設定, 説明 標準/大/特大, 注意点 標準/大/特大]
+    ["grid2", "standard", [9, 11.25, 13.5], [8, 10, 12]],
+    ["grid3", "standard", [9, 11.25, 13.5], [8, 10, 12]],
+    ["grid4", "standard", [9, 11.25, 13.5], [8, 10, 12]],
+    ["grid2", "large", [11, 13.75, 16.5], [10, 12.5, 15]],
+    ["grid1", "standard", [16, 20, 24], [14, 17.5, 21]],
+    ["slide", "standard", [14, 17.5, 21], [13, 16.25, 19.5]],
+  ] as const)(
+    "%s（%s）の説明・注意点に、標準 1・大 1.25・特大 1.5 の倍率を掛ける",
+    (layoutType, textScale, descriptionSizes, precautionSizes) => {
+      const base = getPdfCardFontSizes(layoutType, textScale);
+      (["standard", "large", "xlarge"] as const).forEach((size, index) => {
+        expect(
+          getPdfCardFontSizes(layoutType, textScale, {
+            descriptionSize: size,
+            precautionSize: size,
+          })
+        ).toEqual({
+          ...base,
+          description: descriptionSizes[index],
+          precautionTitle: precautionSizes[index],
+          precautionText: precautionSizes[index],
+        });
+      });
+    }
+  );
+
+  it("説明と注意点の倍率は互いに影響しない", () => {
+    const base = getPdfCardFontSizes("grid2");
+    expect(
+      getPdfCardFontSizes("grid2", "standard", { descriptionSize: "xlarge" })
+    ).toEqual({ ...base, description: 13.5 });
   });
 });
 
@@ -355,6 +409,47 @@ describe("スライドの寸法", () => {
         getSlideTextLines(item, slideSettings({ printColorMode: "monochrome" }))
       ).toEqual({ descriptionLines: 3, precautionLines: 3 });
     });
+
+    it.each(["large", "xlarge"] as const)(
+      "文字を拡大（%s）すると行数を減らし、右の列の高さに収める",
+      (size) => {
+        const textStyle = {
+          descriptionSize: size,
+          descriptionBold: true,
+          precautionSize: size,
+          precautionBold: true,
+        } as const;
+        const item = createTestItem({
+          description: fullWidth(200),
+          precautions: precautions(5, fullWidth(50)),
+          textStyle,
+        });
+
+        const { descriptionLines, precautionLines } = getSlideTextLines(
+          item,
+          slideSettings({ printColorMode: "monochrome" })
+        );
+
+        expect(descriptionLines).toBeGreaterThanOrEqual(1);
+        expect(precautionLines).toBeLessThan(3);
+        // 説明 + 枠の上の余白 + 枠（余白・枠線・見出し・本文・項目の間隔）
+        const sizes = getPdfCardFontSizes("slide", "standard", textStyle);
+        const height =
+          descriptionLines *
+            sizes.description *
+            PDF_SPACING.descriptionLineHeight +
+          PDF_SLIDE.precautionMarginTop +
+          (PDF_SLIDE.precautionPadding + PDF_SPACING.precautionBorderWidth) * 2 +
+          sizes.precautionTitle * 1.448 +
+          PDF_SLIDE.precautionTitleMarginBottom +
+          5 *
+            precautionLines *
+            sizes.precautionText *
+            PDF_SPACING.precautionLineHeight +
+          4 * PDF_SLIDE.precautionItemGap;
+        expect(height).toBeLessThanOrEqual(getPdfSlideColumns().bodyHeight);
+      }
+    );
   });
 });
 

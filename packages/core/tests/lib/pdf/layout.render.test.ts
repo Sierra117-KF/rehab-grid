@@ -14,10 +14,12 @@ import type * as Constants from "@rehab-grid/core/lib/constants";
 import { CJK_PATTERN, PDF_FONT_FAMILY } from "@rehab-grid/core/lib/constants";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import {
+  type CardTextStyle,
   type EditorItem,
   type ProjectSettings,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
+import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 import { cloneElement } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -30,7 +32,7 @@ vi.mock("@rehab-grid/core/lib/constants", async (importOriginal) => ({
 const LAYOUT_DATA_KEY = "_INTERNAL__LAYOUT__DATA_";
 
 import { buildPdfDocument } from "@/lib/pdf/document";
-import { estimatePdfLayout } from "@/lib/pdf/layout";
+import { estimatePdfCardHeight, estimatePdfLayout } from "@/lib/pdf/layout";
 
 import { createTestItem, createTestMeta } from "./pdfTestUtils";
 
@@ -184,6 +186,24 @@ function createVariedItems(count: number, seed: number): EditorItem[] {
     });
   });
 }
+
+/** 説明・注意点を両方とも特大・太字にした見た目 */
+const XLARGE_BOLD: CardTextStyle = {
+  descriptionSize: "xlarge",
+  descriptionBold: true,
+  precautionSize: "xlarge",
+  precautionBold: true,
+};
+
+/** カードに順に割り当てる文字の見た目（標準のカードも混ぜる） */
+const TEXT_STYLES: (CardTextStyle | undefined)[] = [
+  XLARGE_BOLD,
+  undefined,
+  { descriptionSize: "large" },
+  { precautionSize: "xlarge" },
+  { descriptionBold: true, precautionBold: true },
+  { descriptionSize: "xlarge", precautionSize: "large", precautionBold: true },
+];
 
 const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
   { name: "2列", settings: { layoutType: "grid2" } },
@@ -435,11 +455,48 @@ describe("注意点の折り返し・省略（実際の PDF レンダリング�
   );
 });
 
-describe("スライドの最悪の入力（実際の PDF レンダリングでカードからはみ出さないこと）", () => {
-  it(
-    "日付印字・白黒・番号・用量・説明 200 文字・長い注意点 5 件でも、1 カード 1 ページでカードの中に収まる",
+describe("拡大したカード（実際の PDF レンダリングで 1 ページに収まること）", () => {
+  it.each(["grid1", "grid3"] as const)(
+    "最大入力・特大・太字のカードが 1 ページに収まり、中身がカードからはみ出さない（%s）",
     { timeout: 60_000 },
-    async () => {
+    async (layoutType) => {
+      const settings = resolveProjectSettings({ layoutType });
+      const item = createTestItem({
+        title: "カード1",
+        description: SAMPLE_TEXT.repeat(3).slice(0, 200),
+        dosages: { reps: "10回", sets: "3セット", frequency: "1日2回" },
+        precautions: Array.from({ length: 5 }, (_, i) => ({
+          id: `p-${String(i)}`,
+          value: SAMPLE_TEXT.slice(0, 50),
+        })),
+        textStyle: XLARGE_BOLD,
+      });
+
+      const layout = await computePdfLayoutTree([item], settings);
+
+      expect(layout.children).toHaveLength(1);
+      const card = layout.children.flatMap(collectCards)[0]!;
+      const cardHeight = card.box?.height ?? 0;
+      // ページに押し込まれて縮んでいない（見積もりどおりの高さで描かれている）
+      expect(cardHeight).toBeCloseTo(
+        estimatePdfCardHeight(item, calculatePdfCardWidth(layoutType), settings),
+        1
+      );
+      // 枠線 1 + 余白 8 の内側に収まる
+      expect(measureContentBottom(card)).toBeLessThanOrEqual(cardHeight - 9 + 0.01);
+      expectNoHorizontalOverflow(card);
+    }
+  );
+});
+
+describe("スライドの最悪の入力（実際の PDF レンダリングでカードからはみ出さないこと）", () => {
+  it.each([
+    { name: "標準", textStyle: undefined },
+    { name: "特大・太字", textStyle: XLARGE_BOLD },
+  ])(
+    "日付印字・白黒・番号・用量・説明 200 文字・長い注意点 5 件でも、1 カード 1 ページでカードの中に収まる（$name）",
+    { timeout: 60_000 },
+    async ({ textStyle }) => {
       const settings = resolveProjectSettings({
         layoutType: "slide",
         printColorMode: "monochrome",
@@ -463,6 +520,7 @@ describe("スライドの最悪の入力（実際の PDF レンダリングで�
             id: `p-${String(i)}-${String(j)}`,
             value: precautionText,
           })),
+          textStyle,
         });
       // 全角・半角混在・改行入り・空白なし長文半角・全角英字連続・幅広半角英大文字のパターン
       const items = [
@@ -514,6 +572,24 @@ describe("estimatePdfLayout と実際の PDF の一致", () => {
           firstCardIndexByPage: estimate.firstCardIndexByPage,
         });
       }
+    }
+  );
+
+  it.each(SCENARIOS)(
+    "$name：文字の見た目を変えたカードが混ざっていても一致する",
+    { timeout: 60_000 },
+    async ({ settings }) => {
+      const resolved = resolveProjectSettings(settings);
+      const items = createVariedItems(10, 10).map((item, i) => ({
+        ...item,
+        textStyle: TEXT_STYLES[i % TEXT_STYLES.length],
+      }));
+      const actual = await layOutWithReactPdf(items, resolved);
+      const estimate = estimatePdfLayout(items, resolved);
+      expect(actual).toEqual({
+        pageCount: estimate.pageCount,
+        firstCardIndexByPage: estimate.firstCardIndexByPage,
+      });
     }
   );
 });

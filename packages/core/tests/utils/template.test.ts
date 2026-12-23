@@ -10,7 +10,11 @@ import {
   TEMPLATE_LOAD_ERROR,
   TEMPLATE_NOT_FOUND_ERROR,
 } from "@rehab-grid/core/lib/constants";
-import { type ProjectFile, type TemplateMetadata } from "@rehab-grid/core/types";
+import {
+  type EditorItem,
+  type ProjectFile,
+  type TemplateMetadata,
+} from "@rehab-grid/core/types";
 import {
   afterAll,
   afterEach,
@@ -556,6 +560,22 @@ describe("cloneItemWithNewIds", () => {
 
     expect(copy.dosages).not.toBe(item.dosages);
     expect(copy.precautions).not.toBe(item.precautions);
+  });
+
+  it("文字の見た目を引き継ぎ、元のカードとオブジェクトを共有しない", () => {
+    const item: EditorItem = {
+      id: "orig",
+      order: 0,
+      title: "運動",
+      imageSource: "",
+      description: "",
+      textStyle: { descriptionSize: "xlarge", precautionBold: true },
+    };
+
+    const copy = cloneItemWithNewIds(item);
+
+    expect(copy.textStyle).toEqual(item.textStyle);
+    expect(copy.textStyle).not.toBe(item.textStyle);
   });
 });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CARD_TEXT_SCALES,
   FONT_SIZES_SLIDE,
   PDF_CARD_STYLE,
   PDF_CONTENT_SIZE_LANDSCAPE,
@@ -9,6 +10,8 @@ import {
   PDF_SPACING,
 } from "@rehab-grid/core/lib/constants";
 import {
+  getPdfCardFontSizes,
+  getPdfHalfWidthRatio,
   getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
   getPdfSlideColumns,
@@ -17,8 +20,11 @@ import {
   getSlideTextLines,
 } from "@rehab-grid/core/lib/pdf/metrics";
 import { cn } from "@rehab-grid/core/lib/utils";
-import type { PrintColorMode } from "@rehab-grid/core/types";
-import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
+import type { CardTextStyle, PrintColorMode } from "@rehab-grid/core/types";
+import {
+  getDosageBadgeLayout,
+  resolveCardTextStyle,
+} from "@rehab-grid/core/utils/editor";
 
 import { CardDosages } from "./CardDosages";
 import { CardImage } from "./CardImage";
@@ -66,7 +72,7 @@ const SLIDE_MIN_FONT_PX = {
 } as const;
 
 /**
- * スライドの各テキストの文字の大きさ（PDF のポイントをカードの幅に比例させる）
+ * スライドのタイトル・用量の文字の大きさ（PDF のポイントをカードの幅に比例させる）
  *
  * @remarks
  * 行の高さを指定していない要素は、PDF の既定の行の高さ（Noto Sans JP の自然な行の高さ）に揃える
@@ -75,13 +81,6 @@ const SLIDE_FONT_STYLE = {
   title: {
     fontSize: ptToSlideCqw(FONT_SIZES_SLIDE.title, SLIDE_MIN_FONT_PX.title),
     lineHeight: PDF_DEFAULT_LINE_HEIGHT,
-  },
-  description: {
-    fontSize: ptToSlideCqw(
-      FONT_SIZES_SLIDE.description,
-      SLIDE_MIN_FONT_PX.description
-    ),
-    lineHeight: PDF_SPACING.descriptionLineHeight,
   },
   dosageValue: {
     fontSize: ptToSlideCqw(
@@ -97,22 +96,47 @@ const SLIDE_FONT_STYLE = {
     ),
     lineHeight: PDF_DEFAULT_LINE_HEIGHT,
   },
-  precautionTitle: {
-    fontSize: ptToSlideCqw(
-      FONT_SIZES_SLIDE.precautionTitle,
-      SLIDE_MIN_FONT_PX.precautionTitle
-    ),
-    lineHeight: PDF_DEFAULT_LINE_HEIGHT,
-    marginBottom: ptToSlideCqw(PDF_SLIDE.precautionTitleMarginBottom),
-  },
-  precautionText: {
-    fontSize: ptToSlideCqw(
-      FONT_SIZES_SLIDE.precautionText,
-      SLIDE_MIN_FONT_PX.precautionText
-    ),
-    lineHeight: PDF_SPACING.precautionLineHeight,
-  },
 } as const satisfies Record<string, React.CSSProperties>;
+
+/**
+ * スライドの説明・注意点の文字の大きさを、カードごとの文字サイズに合わせて求める
+ *
+ * @remarks
+ * 下限の大きさにも同じ倍率を掛ける（掛けないと、文字が下限で止まる狭い画面でサイズの違いが見えない）
+ *
+ * @param textStyle - カードの文字の見た目
+ * @returns 説明・注意点の見出し・注意点の本文のスタイル
+ */
+function getSlideTextStyles(textStyle: CardTextStyle | undefined) {
+  const fontSizes = getPdfCardFontSizes("slide", "standard", textStyle);
+  const { descriptionSize, precautionSize } = resolveCardTextStyle(textStyle);
+  const descriptionScale = CARD_TEXT_SCALES[descriptionSize];
+  const precautionScale = CARD_TEXT_SCALES[precautionSize];
+  return {
+    description: {
+      fontSize: ptToSlideCqw(
+        fontSizes.description,
+        SLIDE_MIN_FONT_PX.description * descriptionScale
+      ),
+      lineHeight: PDF_SPACING.descriptionLineHeight,
+    },
+    precautionTitle: {
+      fontSize: ptToSlideCqw(
+        fontSizes.precautionTitle,
+        SLIDE_MIN_FONT_PX.precautionTitle * precautionScale
+      ),
+      lineHeight: PDF_DEFAULT_LINE_HEIGHT,
+      marginBottom: ptToSlideCqw(PDF_SLIDE.precautionTitleMarginBottom),
+    },
+    precautionText: {
+      fontSize: ptToSlideCqw(
+        fontSizes.precautionText,
+        SLIDE_MIN_FONT_PX.precautionText * precautionScale
+      ),
+      lineHeight: PDF_SPACING.precautionLineHeight,
+    },
+  } satisfies Record<string, React.CSSProperties>;
+}
 
 /** スライドの外枠の内側の余白（PDF のスライドカードの余白） */
 const SLIDE_PADDING = ptToSlideCqw(PDF_SLIDE.cardPadding);
@@ -202,8 +226,19 @@ export function SlideCardBody({
     printColorMode,
     PDF_SLIDE.precautionPadding
   );
+  const pdfFontSizes = getPdfCardFontSizes("slide", "standard", item.textStyle);
+  const { descriptionBold, precautionBold } = resolveCardTextStyle(
+    item.textStyle
+  );
+  const slideTextStyles = getSlideTextStyles(item.textStyle);
   const formatPrecaution = (value: string) =>
-    getPdfSlidePrecautionText(value, precautionLines, precautionTextWidth);
+    getPdfSlidePrecautionText(
+      value,
+      precautionLines,
+      precautionTextWidth,
+      pdfFontSizes.precautionText,
+      getPdfHalfWidthRatio(precautionBold)
+    );
 
   return (
     // 外枠は縦横比だけを決める（文字の下限で中身が溢れたときは縦に伸びる）
@@ -278,13 +313,18 @@ export function SlideCardBody({
           >
             {descriptionLines > 0 ? (
               <p
-                className="text-muted-foreground whitespace-pre-line wrap-break-word"
-                style={SLIDE_FONT_STYLE.description}
+                className={cn(
+                  "text-muted-foreground whitespace-pre-line wrap-break-word",
+                  descriptionBold && "font-bold"
+                )}
+                style={slideTextStyles.description}
               >
                 {getPdfSlideDescriptionText(
                   item.description,
                   descriptionLines,
-                  rightColumnWidth
+                  rightColumnWidth,
+                  pdfFontSizes.description,
+                  getPdfHalfWidthRatio(descriptionBold)
                 )}
               </p>
             ) : null}
@@ -303,8 +343,9 @@ export function SlideCardBody({
                 }}
                 // 見出しをブロック要素にし、狭い画面で文字を縮小しても親の line-height（16px）に引っ張られないようにする
                 titleClassName="block"
-                titleStyle={SLIDE_FONT_STYLE.precautionTitle}
-                textStyle={SLIDE_FONT_STYLE.precautionText}
+                titleStyle={slideTextStyles.precautionTitle}
+                textStyle={slideTextStyles.precautionText}
+                isBold={precautionBold}
                 itemGap={SLIDE_PRECAUTION_ITEM_GAP}
                 formatText={formatPrecaution}
               />

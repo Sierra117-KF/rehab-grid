@@ -157,8 +157,6 @@ export const PDF_SLIDE = {
   precautionItemGap: 2,
   /** 説明の最大行数 */
   descriptionMaxLines: 10,
-  /** 注意点の行数を減らしてでも確保したい説明の行数 */
-  descriptionMinLines: 3,
 } as const;
 
 /**
@@ -427,6 +425,14 @@ export const PDF_DEFAULT_LINE_HEIGHT = 1.448;
  * 文字の折り返しは概算のため、「収まる」と言って溢れるより「溢れる」と言って収まる側に倒す
  */
 export const PDF_PAGE_ESTIMATE_MARGIN = 8;
+
+/**
+ * 文字を拡大した縦型カードを 1 ページに収めるときの、ページ下端の余裕（ポイント単位）
+ *
+ * @remarks
+ * 描画テストは PDF_PAGE_ESTIMATE_MARGIN を 0 にして見積もりを確かめるため、描画する行数に関わる値は別に持つ
+ */
+export const PDF_CARD_FIT_MARGIN = 8;
 
 /**
  * PDFでサポートする画像形式のプレフィックス

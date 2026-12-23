@@ -6,6 +6,7 @@
 
 import {
   type BadgeType,
+  type CardTextSize,
   type CheckTableType,
   type LayoutType,
   type PageOrientation,
@@ -180,6 +181,18 @@ export const TEXT_SCALE_OPTIONS: readonly {
 }[] = [
   { value: "standard", label: "標準" },
   { value: "large", label: "大きめ" },
+];
+
+/**
+ * 説明・注意点の文字サイズの選択肢（プロパティパネル用）
+ */
+export const CARD_TEXT_SIZE_OPTIONS: readonly {
+  value: CardTextSize;
+  label: string;
+}[] = [
+  { value: "standard", label: "標準" },
+  { value: "large", label: "大" },
+  { value: "xlarge", label: "特大" },
 ];
 
 /**

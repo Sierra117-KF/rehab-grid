@@ -13,11 +13,19 @@ import {
   SHEET_SUMMARY_BUTTON_LABEL,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
+import { getPdfCardTextLimits } from "@rehab-grid/core/lib/pdf/layout";
 import {
   getPdfCardDescriptionText,
   getPdfCardFontSizes,
   getPdfCardImageSize,
+  getPdfCardLimitedDescriptionText,
+  getPdfCardPrecautionText,
+  getPdfHalfWidthRatio,
+  getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
+  getPdfSlideColumns,
+  getPdfSlideDescriptionText,
+  getSlideTextLines,
 } from "@rehab-grid/core/lib/pdf/metrics";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import { type EditorItem } from "@rehab-grid/core/types";
@@ -1224,6 +1232,126 @@ describe("Canvas", () => {
       const shown = screen.getByText(/^• 1行目/).textContent;
       expect(shown.endsWith("…")).toBeTruthy();
       expect(shown).not.toContain("4行目");
+    });
+  });
+
+  describe("カードごとの文字の見た目", () => {
+    const XLARGE_BOLD = {
+      descriptionSize: "xlarge",
+      descriptionBold: true,
+      precautionSize: "xlarge",
+      precautionBold: true,
+    } as const;
+    const styledItem = createTestItem({
+      description: "膝を伸ばす",
+      precautions: [{ id: "p1", value: "痛みが出たら中止" }],
+    });
+    const longItem = createTestItem({
+      description: "あ".repeat(TEXT_LIMITS.description),
+      dosages: { reps: "10回", sets: "3セット", frequency: "1日2回" },
+      precautions: Array.from({ length: 5 }, (_, i) => ({
+        id: `p${String(i)}`,
+        value: "い".repeat(TEXT_LIMITS.precaution),
+      })),
+      textStyle: XLARGE_BOLD,
+    });
+
+    it("縦型カードの説明・注意点（見出しを含む）を拡大し、本文を太字にする", () => {
+      setupCanvas({ items: [{ ...styledItem, textStyle: XLARGE_BOLD }] });
+
+      const description = screen.getByText("膝を伸ばす");
+      expect(description.style.fontSize).toBe("1.5em");
+      expect(description).toHaveClass("font-bold");
+      // em は親の文字サイズが基準なので、基準サイズのクラスは同じ要素に付けない
+      expect(description).not.toHaveClass("text-xs");
+
+      const precaution = screen.getByText("• 痛みが出たら中止");
+      expect(precaution.style.fontSize).toBe("1.5em");
+      expect(precaution).toHaveClass("font-bold");
+      expect(screen.getByText(LABELS.precautionTitle).style.fontSize).toBe(
+        "1.5em"
+      );
+    });
+
+    it("文字の見た目が未設定なら、拡大も太字も付けない", () => {
+      setupCanvas({ items: [styledItem] });
+
+      for (const text of [
+        "膝を伸ばす",
+        "• 痛みが出たら中止",
+        LABELS.precautionTitle,
+      ]) {
+        const element = screen.getByText(text);
+        expect(element.style.fontSize).toBe("");
+        expect(element).not.toHaveClass("font-bold");
+      }
+    });
+
+    it("スライドの説明・注意点は、下限の大きさ（px）にも倍率を掛ける", () => {
+      setupCanvas({
+        layoutType: "slide",
+        items: [
+          {
+            ...styledItem,
+            textStyle: { descriptionSize: "xlarge", precautionBold: true },
+          },
+        ],
+      });
+
+      // 21pt ÷ 761.89pt = 2.756cqw、下限 9px × 1.5
+      const description = screen.getByText("膝を伸ばす");
+      expect(description.style.fontSize).toBe("max(2.756cqw, 13.5px)");
+      expect(description).not.toHaveClass("font-bold");
+      const precaution = screen.getByText("• 痛みが出たら中止");
+      expect(precaution).toHaveClass("font-bold");
+      expect(precaution.style.fontSize).toBe("max(1.706cqw, 8px)");
+    });
+
+    it("特大の長文は、PDF と同じ位置で切り詰める（縦型カード）", () => {
+      setupCanvas({ items: [longItem], layoutType: "grid3" });
+
+      const settings = resolveProjectSettings({ layoutType: "grid3" });
+      const cardWidth = calculatePdfCardWidth("grid3");
+      const { width } = getPdfCardImageSize(cardWidth);
+      const sizes = getPdfCardFontSizes("grid3", "standard", XLARGE_BOLD);
+      const limits = getPdfCardTextLimits(longItem, cardWidth, settings);
+      const ratio = getPdfHalfWidthRatio(true);
+
+      expect(screen.getByText(/^あ+/).textContent).toBe(
+        getPdfCardLimitedDescriptionText(
+          longItem.description,
+          width,
+          sizes.description,
+          ratio,
+          limits.descriptionLines
+        )
+      );
+      const expectedPrecaution = getPdfCardPrecautionText(
+        "い".repeat(TEXT_LIMITS.precaution),
+        getPdfPrecautionTextWidth(width, "color"),
+        sizes.precautionText,
+        ratio,
+        limits.precautionLines
+      );
+      expect(expectedPrecaution.endsWith("…")).toBeTruthy();
+      expect(screen.getAllByText(expectedPrecaution)).toHaveLength(5);
+    });
+
+    it("特大の長文は、PDF と同じ位置で切り詰める（スライド）", () => {
+      setupCanvas({ items: [longItem], layoutType: "slide" });
+
+      const { descriptionLines } = getSlideTextLines(longItem, {
+        printColorMode: "color",
+      });
+      const expected = getPdfSlideDescriptionText(
+        longItem.description,
+        descriptionLines,
+        getPdfSlideColumns().rightColumnWidth,
+        21,
+        getPdfHalfWidthRatio(true)
+      );
+      expect(expected.endsWith("…")).toBeTruthy();
+      expect(screen.getByText(/^あ+/).textContent).toBe(expected);
     });
   });
 

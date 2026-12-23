@@ -254,6 +254,7 @@ const {
   duplicateItem, // 元カードの直後に複製を挿入して選択（上限時は null）
   applyDosagesToAll, // 全カードの用量を上書き（変わった枚数を返す）
   appendPrecautionsToAll, // 全カードに注意点を追記（{ updatedCount, skippedCount }）
+  applyTextStyleToAll, // 全カードの説明・注意点の文字の見た目を上書き（{} で標準に戻す。変わった枚数を返す）
   reorderItems,
   updateSettings, // updateSettings(partialSettings, { mergeKey? }) デザイン・印刷スタイル・PDFヘッダー・チェック表の更新
   setProjectTitle,

@@ -5,7 +5,10 @@
  * 一貫性と保守性を確保する
  */
 
-import { type LayoutType } from "@rehab-grid/core/types/editor";
+import {
+  type CardTextSize,
+  type LayoutType,
+} from "@rehab-grid/core/types/editor";
 
 /**
  * テキストフィールドの最大文字数
@@ -175,6 +178,18 @@ export const FONT_SIZES_LARGE = {
   /** 注意点テキストのフォントサイズ（8pt → 10pt） */
   precautionText: 10,
 } as const;
+
+/**
+ * 説明・注意点の文字サイズの倍率（列数ごとの基準サイズに掛ける）
+ */
+export const CARD_TEXT_SCALES = {
+  /** 標準 */
+  standard: 1,
+  /** 大 */
+  large: 1.25,
+  /** 特大 */
+  xlarge: 1.5,
+} as const satisfies Record<CardTextSize, number>;
 
 /**
  * カード番号バッジの大きさ（タイトルのフォントサイズに対する比率）

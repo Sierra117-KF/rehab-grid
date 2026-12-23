@@ -276,6 +276,55 @@ describe("generatePptx", () => {
     });
   });
 
+  describe("カードごとの文字の見た目", () => {
+    /** 指定した文字列を含む段落の、文字の書式（a:rPr）を取り出す */
+    const getRunProps = (xml: string, text: string) =>
+      /<a:rPr [^>]*>/.exec(
+        extractParagraphs(xml).find((p) => p.includes(text)) ?? ""
+      )?.[0] ?? "";
+    const item = createTestItem({
+      description: "背筋を伸ばして座ります。",
+      precautions: [{ id: "p1", value: "痛みが出たら中止" }],
+    });
+
+    it("選んだサイズと太字を説明・注意点に反映する", async () => {
+      const { slides } = await generateAndExtract(
+        createData([
+          {
+            ...item,
+            textStyle: {
+              descriptionSize: "xlarge",
+              descriptionBold: true,
+              precautionSize: "large",
+              precautionBold: true,
+            },
+          },
+        ])
+      );
+      const xml = slides[0] ?? "";
+
+      // 14pt × 1.5 = 21pt、13pt × 1.25 = 16.25pt
+      const description = getRunProps(xml, "背筋を伸ばして");
+      expect(description).toContain('sz="2100"');
+      expect(description).toContain('b="1"');
+      const precaution = getRunProps(xml, "痛みが出たら中止");
+      expect(precaution).toMatch(/sz="162[05]"/);
+      expect(precaution).toContain('b="1"');
+    });
+
+    it("未設定のカードは従来のサイズのまま、太字の指定を付けない", async () => {
+      const { slides } = await generateAndExtract(createData([item]));
+      const xml = slides[0] ?? "";
+
+      const description = getRunProps(xml, "背筋を伸ばして");
+      expect(description).toContain('sz="1400"');
+      expect(description).not.toContain("b=");
+      const precaution = getRunProps(xml, "痛みが出たら中止");
+      expect(precaution).toContain('sz="1300"');
+      expect(precaution).not.toContain("b=");
+    });
+  });
+
   describe("カードの中身", () => {
     it("用量（カスタムラベル）・カード番号バッジ・ヘッダーを出す", async () => {
       const item = createTestItem({
