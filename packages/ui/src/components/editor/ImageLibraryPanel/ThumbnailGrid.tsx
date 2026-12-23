@@ -84,7 +84,7 @@ type ThumbnailItemProps = {
   isMobile: boolean;
   /** この画像をドラッグ中かどうか */
   isDragging: boolean;
-  /** アニメーションインデックス */
+  /** アニメーションインデックス（サムネイル表示でのみ使う） */
   animationIndex: number;
   /** ドラッグ開始時のコールバック */
   onDragStart: (e: React.DragEvent<HTMLDivElement>, imageId: string) => void;
@@ -255,8 +255,11 @@ export const ThumbnailGrid = memo(function ThumbnailGridImpl({
           isUsedInOtherProjects={otherProjectImageIds.has(image.id)}
           isMobile={isMobile}
           isDragging={draggingImageId === image.id}
-          // 遅延は途中で頭打ちになるため、位置が変わっても遅延が同じ項目は再描画させない
-          animationIndex={Math.min(i, MAX_ANIMATION_STAGGER_INDEX)}
+          // 位置が変わっても見た目が同じ項目は再描画させない
+          // （一覧表示では使わず、サムネイル表示でも遅延は途中で頭打ちになる）
+          animationIndex={
+            isListView ? 0 : Math.min(i, MAX_ANIMATION_STAGGER_INDEX)
+          }
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
           onClick={handleCardClick}
