@@ -3,6 +3,7 @@ import "@rehab-grid/ui/styles/globals.css";
 import { DisclaimerModalProvider } from "@rehab-grid/ui/components/layout/DisclaimerModalProvider";
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 
 import { ServiceWorkerUpdater } from "@/components/ServiceWorkerUpdater";
 
@@ -87,25 +88,23 @@ export default function RootLayout({
     : "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'";
   const csp = `default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; ${scriptSrc}; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';`;
 
+  // フォントの先読み（URL は globals.css の @font-face と揃える。crossOrigin がないと二重に読み込まれる）
+  // JSX の <link rel="preload"> で書くと、React が先頭にも同じタグを出力して重複する
+  preload("/fonts/NotoSansJP-Regular.woff", {
+    as: "font",
+    type: "font/woff",
+    crossOrigin: "anonymous",
+  });
+  preload("/fonts/NotoSansJP-Bold.woff", {
+    as: "font",
+    type: "font/woff",
+    crossOrigin: "anonymous",
+  });
+
   return (
     <html lang="ja">
       <head>
         <meta httpEquiv="Content-Security-Policy" content={csp} />
-        {/* フォントの先読み（URL は globals.css の @font-face と揃える。crossOrigin がないと二重に読み込まれる） */}
-        <link
-          rel="preload"
-          href="/fonts/NotoSansJP-Regular.woff"
-          as="font"
-          type="font/woff"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/NotoSansJP-Bold.woff"
-          as="font"
-          type="font/woff"
-          crossOrigin="anonymous"
-        />
         {/* PWA / iOS Safari 対応メタタグ */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />

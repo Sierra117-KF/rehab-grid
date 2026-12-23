@@ -40,7 +40,7 @@ apps/web/
 │   └── templates/                  # テンプレートJSON（自動コピー）
 │
 ├── src/app/                        # Next.js App Router
-│   ├── layout.tsx                  # ルートレイアウト（PWA設定、CSP）
+│   ├── layout.tsx                  # ルートレイアウト（PWA設定、CSP、フォントの先読み）
 │   ├── page.tsx                    # トップページ（アプリ紹介）
 │   ├── manifest.ts                 # PWAマニフェスト
 │   ├── not-found.tsx               # 404エラーページ
@@ -251,7 +251,7 @@ form-action 'self';
 - **対象**: 同一オリジンの GET リクエストのみ（それ以外はブラウザに任せる）
 - **キャッシュ戦略**: `/_next/static/`（ハッシュ付き・不変）と `/images/samples/`・`/fonts/`・`/templates/`（大きく、ビルド間でほぼ変わらない）はキャッシュ優先、それ以外はネットワーク優先
 - **キャッシュ更新**: `CACHE_NAME` にビルドID（バージョン + ビルド日時）を含め、activate 時に旧ビルドのキャッシュを削除（キャッシュ優先のアセットもデプロイごとに 1 回取り直す）
-- **オフライン対応**: 静的ページ・PDF 用フォント・全 JS チャンクをインストール時にプリキャッシュ（デプロイ直後にオフラインでも PDF・PowerPoint の生成や ZIP 書き出しができる）。サンプル画像・テンプレートは一度表示したものだけキャッシュされる
+- **オフライン対応**: 静的ページ・画面と PDF 用のフォント・全 JS チャンクをインストール時にプリキャッシュ（デプロイ直後にオフラインでも PDF・PowerPoint の生成や ZIP 書き出しができる）。サンプル画像・テンプレートは一度表示したものだけキャッシュされる
 - **JS チャンクのプリキャッシュ**: ファイル名がビルドごとに変わるため、`postbuild`（`generate-sw.mjs --out`）が `out/_next/static/chunks/` の `.js` をすべて集めて `out/sw.js` に埋め込む（開発サーバー用の `public/sw.js` では空）。PDF Worker や動的 import のチャンク（`pptxgenjs`・`jszip`）は複数機能で共有されやすく、機能ごとに見分けると取りこぼすため、まとめて対象にしている。1 件も見つからなければビルドを失敗させる。PDF Worker はスクリプト URL のハッシュから起動設定を読むため、キャッシュから返すときは URL を持たないレスポンスに作り直している
 - **HTTP キャッシュとの関係**: Cloudflare Pages は `Cache-Control` 未指定でも 4 時間のキャッシュを付ける。SW はハッシュの付かないファイル（HTML・`/fonts/`・`/templates/`・`/images/samples/` など）をネットワークから取るとき `cache: "no-cache"` で再検証し、旧版を新しい `CACHE_NAME` に閉じ込めないようにしている（変わっていなければ 304 で済む）。`/_next/static/` はハッシュ付きなので HTTP キャッシュをそのまま使う。`/sw.js` は `_headers` で `no-cache`、登録時も `updateViaCache: "none"`
 - **更新の流れ**: 初回はインストール後そのまま有効。デプロイ後の新しい SW は `waiting` で待機し、`src/components/ServiceWorkerUpdater.tsx` が「新しいバージョンがあります」トーストを出す。「更新する」で保留中のオートセーブを保存 → `SKIP_WAITING` を送信 → `controllerchange` で再読み込み。「あとで」で閉じても、次にページを開いたときに再び通知する。タブに戻ったとき（`visibilitychange`）にも更新を確認する
