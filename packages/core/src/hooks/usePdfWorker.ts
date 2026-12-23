@@ -6,6 +6,7 @@
  * Web Workerを使用してメインスレッドをブロックせずにPDFを生成
  */
 
+import { useIsUnmountedRef } from "@rehab-grid/core/hooks/useIsUnmountedRef";
 import { WORKER_ERROR_MESSAGE } from "@rehab-grid/core/lib/constants";
 import {
   type PdfGenerationData,
@@ -60,7 +61,7 @@ export function usePdfWorker(): UsePdfWorkerReturn {
   const workerRef = useRef<Worker | null>(null);
   const resolveRef = useRef<((blob: Blob | null) => void) | null>(null);
   const rejectRef = useRef<((error: Error) => void) | null>(null);
-  const isUnmountedRef = useRef(false);
+  const isUnmountedRef = useIsUnmountedRef();
 
   /**
    * Workerを初期化
@@ -133,7 +134,7 @@ export function usePdfWorker(): UsePdfWorkerReturn {
         worker.postMessage({ type: "generate", data });
       });
     },
-    [initWorker]
+    [initWorker, isUnmountedRef]
   );
 
   /**
@@ -153,10 +154,7 @@ export function usePdfWorker(): UsePdfWorkerReturn {
   // useEffect例外: リソース解放（Worker はフォントを保持するため、画面を離れるときに終了する）
   // cancel() は Promise を null で解決し、離れた後に失敗のトーストが出るため使わない
   useEffect(() => {
-    // StrictMode の再マウントでも ref は保持されるため、マウントのたびに戻す
-    isUnmountedRef.current = false;
     return () => {
-      isUnmountedRef.current = true;
       workerRef.current?.terminate();
       workerRef.current = null;
       resolveRef.current = null;

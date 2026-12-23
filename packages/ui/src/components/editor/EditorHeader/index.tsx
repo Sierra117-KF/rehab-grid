@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsUnmountedRef } from "@rehab-grid/core/hooks/useIsUnmountedRef";
 import { useIsMobile } from "@rehab-grid/core/hooks/useMediaQuery";
 import { usePdfWorker } from "@rehab-grid/core/hooks/usePdfWorker";
 import {
@@ -208,6 +209,8 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
   // PDF生成フック
   const { state: pdfState, generatePdf } = usePdfWorker();
+  // PDF の準備中に画面を離れたら、移動先の画面に通知を出さずに中断する
+  const isUnmountedRef = useIsUnmountedRef();
 
   // PDF・PowerPoint の出力処理中かどうか（画像の準備中も含めて出力メニューを無効化し、二重実行・相互競合を防ぐ）
   const isRunningOutputRef = useRef(false);
@@ -263,7 +266,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         meta,
         currentSettings
       );
-      if (!pdfData) return;
+      if (!pdfData || isUnmountedRef.current) return;
 
       toast.info(PDF_PREVIEW_GENERATING);
 
@@ -275,6 +278,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         toast.error(PDF_GENERATE_FAILED);
       }
     } catch (error) {
+      if (isUnmountedRef.current) return;
       const message =
         error instanceof Error ? error.message : PDF_GENERATE_FAILED;
       toast.error(message);
@@ -282,7 +286,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       isRunningOutputRef.current = false;
       setIsRunningOutput(false);
     }
-  }, [generatePdf, pdfState.isGenerating]);
+  }, [generatePdf, isUnmountedRef, pdfState.isGenerating]);
 
   /**
    * PDFダウンロード
@@ -303,7 +307,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         meta,
         currentSettings
       );
-      if (!pdfData) return;
+      if (!pdfData || isUnmountedRef.current) return;
 
       toast.info(PDF_GENERATING_MESSAGE);
 
@@ -316,6 +320,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         toast.error(PDF_GENERATE_FAILED);
       }
     } catch (error) {
+      if (isUnmountedRef.current) return;
       const message =
         error instanceof Error ? error.message : PDF_GENERATE_FAILED;
       toast.error(message);
@@ -323,7 +328,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       isRunningOutputRef.current = false;
       setIsRunningOutput(false);
     }
-  }, [generatePdf, pdfState.isGenerating]);
+  }, [generatePdf, isUnmountedRef, pdfState.isGenerating]);
 
   /**
    * PowerPoint（.pptx）ダウンロード

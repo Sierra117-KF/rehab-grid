@@ -1561,6 +1561,51 @@ describe("EditorHeader", () => {
     });
   });
 
+  describe("PDFの準備中に画面を離れた場合", () => {
+    it.each([
+      { label: OUTPUT_PDF_PREVIEW_LABEL, outcome: "完了" },
+      { label: OUTPUT_PDF_PREVIEW_LABEL, outcome: "失敗" },
+      { label: OUTPUT_PDF_DOWNLOAD_LABEL, outcome: "完了" },
+      { label: OUTPUT_PDF_DOWNLOAD_LABEL, outcome: "失敗" },
+    ])(
+      "$label: 離れた後に準備が $outcome しても、通知も生成もしない",
+      async ({ label, outcome }) => {
+        mockStoreState.items = [createTestItem()];
+        let settlePreparation: () => void = () => {};
+        mockPreparePdfGenerationData.mockReturnValueOnce(
+          new Promise<Record<string, unknown>>((resolve, reject) => {
+            settlePreparation = () => {
+              if (outcome === "完了") {
+                resolve({});
+              } else {
+                reject(new Error("画像の準備に失敗"));
+              }
+            };
+          })
+        );
+        const user = userEvent.setup();
+        const { unmount } = render(<EditorHeader />);
+
+        await user.click(
+          screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+        );
+        await user.click(screen.getByRole("menuitem", { name: label }));
+        expect(mockPreparePdfGenerationData).toHaveBeenCalledTimes(1);
+
+        unmount();
+        await act(async () => {
+          settlePreparation();
+          // ハンドラの後続処理（await の後）まで進める
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(mockToastInfo).not.toHaveBeenCalled();
+        expect(mockToastError).not.toHaveBeenCalled();
+        expect(mockGeneratePdf).not.toHaveBeenCalled();
+      }
+    );
+  });
+
   describe("PDFプレビュー", () => {
     it("生成した PDF の Object URL でプレビューを開き、閉じると URL を解放する", async () => {
       const mockUrl = "blob:http://localhost/preview-pdf";

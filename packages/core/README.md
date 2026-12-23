@@ -86,12 +86,13 @@ import type { EditorItem, ProjectFile } from "@rehab-grid/core/types";
 packages/core/
 ├── src/
 │   ├── index.ts            # バレルエクスポート
-│   ├── hooks/              # カスタムフック（10個）
+│   ├── hooks/              # カスタムフック（11個）
 │   │   ├── useCanvasImages.ts
 │   │   ├── useCreateCardsFromFiles.ts
 │   │   ├── useEditorShortcuts.ts
 │   │   ├── useHasEditorHistory.ts
 │   │   ├── useImageUpload.ts
+│   │   ├── useIsUnmountedRef.ts
 │   │   ├── useMediaQuery.ts
 │   │   ├── useObjectUrls.ts
 │   │   ├── usePasteImage.ts
@@ -132,6 +133,7 @@ packages/core/
 | `useEditorShortcuts` | Undo / Redo のキーボードショートカット（Ctrl/Cmd+Z 等） | `void` |
 | `useHasEditorHistory` | LocalStorage からエディタ使用履歴を判定 | `boolean` |
 | `useImageUpload` | ファイル選択による画像アップロード | `{ openFilePicker, isUploading }` |
+| `useIsUnmountedRef` | 画面を離れたかどうかの判定（非同期処理の中断用） | `RefObject<boolean>` |
 | `useMediaQuery` | メディアクエリ監視 | `boolean` |
 | `useObjectUrls` | Blob → Object URL 変換・メモリ管理 | `Map<string, string>` |
 | `usePasteImage` | クリップボード貼り付け（Ctrl+V） | `void`（自動保存） |
