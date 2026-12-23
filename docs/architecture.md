@@ -136,8 +136,8 @@ Dexie の version 2 で `userTemplates`（`ProjectFile` を名前付きで保存
 
 1〜4 列の説明・注意点の行数は次のように決め、描画・ページ数の見積もり・キャンバスで同じ結果を使う。
 
-- 文字サイズが標準のカード: 説明は `getPdfCardDescriptionText`、注意点は 1 件 3 行で切り詰める。最大入力に近い長文は 1 ページに収まらないことがある
-- 説明か注意点を拡大したカード: さらに `getPdfCardTextLimits` で、カードが 1 ページ目に収まる行数まで減らして「…」で切る。行数の配分（注意点を 3 → 2 → 1 行と減らして説明を 3 行確保し、足りなければ説明を減らす）は `allocatePdfCardTextLines` をスライドと共用する
+- 表示する文字がすべて標準サイズのカード（文章のない側だけを拡大に設定したカードを含む）: 説明は `getPdfCardDescriptionText`、注意点は 1 件 3 行で切り詰める。最大入力に近い長文は 1 ページに収まらないことがある
+- 説明か注意点を拡大して表示するカード: さらに `getPdfCardTextLimits` で、カードが 1 ページ目に収まる行数まで減らして「…」で切る。行数の配分（注意点を 3 → 2 → 1 行と減らして説明を 3 行確保し、足りなければ説明を減らす）は `allocatePdfCardTextLines` をスライドと共用する
 - 太字は半角文字の幅が広いため、行数の見積もりに `getPdfHalfWidthRatio` の比率を使う（全角は太字でも 1em）
 
 CJK ハイフネーション問題は [react-pdf-renderer-hyphenation.md](./react-pdf-renderer-hyphenation.md) を参照。

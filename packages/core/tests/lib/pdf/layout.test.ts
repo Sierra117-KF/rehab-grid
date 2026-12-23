@@ -7,7 +7,7 @@
  */
 
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
-import { type ProjectSettings } from "@rehab-grid/core/types";
+import { type EditorItem, type ProjectSettings } from "@rehab-grid/core/types";
 import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 import { describe, expect, it } from "vitest";
 
@@ -78,6 +78,32 @@ describe("getPdfCardTextLimits", () => {
       expect(
         getPdfCardTextLimits({ ...MAX_ITEM, textStyle }, 515.28, settings)
       ).toEqual({ descriptionLines: null, precautionLines: 3 });
+    }
+  );
+
+  it.each([
+    [
+      "注意点がないカードの注意点",
+      { ...MAX_ITEM, precautions: [], textStyle: { precautionSize: "xlarge" } },
+    ],
+    [
+      "説明が空のカードの説明",
+      { ...MAX_ITEM, description: "", textStyle: { descriptionSize: "xlarge" } },
+    ],
+  ] satisfies [string, EditorItem][])(
+    "%sだけを拡大しても、表示する文字は標準のままなので制限を増やさない",
+    (_, item) => {
+      // 高さの余裕が小さく、拡大したカードとして扱うと説明・注意点のどちらも行数が減る設定
+      const settings = resolveProjectSettings({
+        layoutType: "grid2",
+        pageOrientation: "landscape",
+        printColorMode: "monochrome",
+      });
+      const cardWidth = calculatePdfCardWidth("grid2", "landscape");
+      expect(getPdfCardTextLimits(item, cardWidth, settings)).toEqual({
+        descriptionLines: null,
+        precautionLines: 3,
+      });
     }
   );
 

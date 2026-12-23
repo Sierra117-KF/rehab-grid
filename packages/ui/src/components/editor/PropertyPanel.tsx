@@ -139,7 +139,8 @@ function TextStyleControl({
         <Button
           variant="outline"
           size="sm"
-          className="gap-1.5 bg-white aria-pressed:border-orange-500 aria-pressed:bg-orange-50 aria-pressed:text-orange-700"
+          // 隣のサイズボタン（OptionButtonGroup）と高さ・枠線の太さをそろえる
+          className="h-9 gap-1.5 border-2 bg-white aria-pressed:border-orange-500 aria-pressed:bg-orange-50 aria-pressed:text-orange-700"
           aria-label={boldAriaLabel}
           aria-pressed={isBold}
           onClick={() => onBoldChange(!isBold)}

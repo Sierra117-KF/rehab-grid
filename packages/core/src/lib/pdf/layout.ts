@@ -245,8 +245,8 @@ function estimatePrecautionBoxHeight(
  * 1〜4 列のカードの説明・注意点に出す行数の上限を求める
  *
  * @remarks
- * 文字サイズが標準のカードは従来どおりの制限だけにする（ページに収まらない長文の扱いも変えない）。
- * 説明か注意点を拡大したカードは、カードが 1 ページ目（ヘッダーの下）に収まるよう行数を減らす。
+ * 表示する文字がすべて標準サイズのカードは従来どおりの制限だけにする（ページに収まらない長文の扱いも変えない）。
+ * 説明か注意点を拡大して表示するカードは、カードが 1 ページ目（ヘッダーの下）に収まるよう行数を減らす。
  * PDF の描画・高さの見積もり・キャンバスで同じ結果を使う。
  *
  * @param item - エディタアイテム
@@ -261,8 +261,13 @@ export function getPdfCardTextLimits(
 ): PdfCardTextLimits {
   const { descriptionSize, descriptionBold, precautionSize, precautionBold } =
     resolveCardTextStyle(item.textStyle);
-  // 既存の PDF の見た目を変えないため、拡大していないカードには追加の制限をかけない
-  if (descriptionSize === "standard" && precautionSize === "standard") {
+  const precautions = item.precautions ?? [];
+  // 「全カードに反映」などで、文章のない側だけが拡大の設定になっていることがある
+  const isEnlarged =
+    (item.description !== "" && descriptionSize !== "standard") ||
+    (precautions.length > 0 && precautionSize !== "standard");
+  // 既存の PDF の見た目を変えないため、拡大した文字がないカードには追加の制限をかけない
+  if (!isEnlarged) {
     return { descriptionLines: null, precautionLines: LINE_CLAMP.precaution };
   }
 
@@ -291,7 +296,7 @@ export function getPdfCardTextLimits(
     contentWidth,
     printColorMode
   );
-  const precautionLineCounts = (item.precautions ?? []).map((precaution) =>
+  const precautionLineCounts = precautions.map((precaution) =>
     countPdfTextLines(
       toPdfPrecautionLine(precaution.value),
       precautionTextWidth,
