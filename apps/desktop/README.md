@@ -24,7 +24,7 @@ Desktop版は、Web版と同じNext.jsコードベースをTauriでラップし�
 apps/desktop/
 ├── src/
 │   ├── app/                      # Next.js App Router
-│   │   ├── layout.tsx            # ルートレイアウト（CSP、フォント設定）
+│   │   ├── layout.tsx            # ルートレイアウト（CSP 設定）
 │   │   ├── page.tsx              # ルートページ（エディタ直接表示）
 │   │   ├── favicon.ico
 │   │   └── (info)/               # 情報ページグループ

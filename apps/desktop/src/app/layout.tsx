@@ -2,31 +2,9 @@ import "@rehab-grid/ui/styles/globals.css";
 
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 
 import { DesktopDisclaimerModalProvider } from "@/components/DesktopDisclaimerModalProvider";
 import { DesktopNavFooter } from "@/components/DesktopNavFooter";
-
-/**
- * Noto Sans JP ローカルフォント設定
- * サブセット化されたフォントファイルを使用（CSP準拠）
- */
-const notoSansJP = localFont({
-  src: [
-    {
-      path: "../../public/fonts/NotoSansJP-Regular.woff",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/NotoSansJP-Bold.woff",
-      weight: "700",
-      style: "normal",
-    },
-  ],
-  variable: "--font-noto-sans-jp",
-  display: "swap",
-});
 
 /**
  * アプリケーションのメタデータ（Desktop版）
@@ -81,7 +59,7 @@ export default function RootLayout({
         <meta httpEquiv="Content-Security-Policy" content={csp} />
         <meta name="theme-color" content="#f97316" />
       </head>
-      <body className={`${notoSansJP.variable} antialiased`}>
+      <body className="antialiased">
         <div className="grid h-screen grid-rows-[1fr_auto] overflow-hidden">
           <div className="min-h-0 overflow-hidden">{children}</div>
           <DesktopNavFooter />

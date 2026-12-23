@@ -22,7 +22,7 @@
  *
  * 注意:
  * - IndexedDBのデータはService Workerとは独立して永続化されます
- * - PDF 用フォントと全 JS チャンク（PDF Worker・PowerPoint 生成・ZIP 書き出し等の動的 import を含む）は
+ * - 画面・PDF 用フォントと全 JS チャンク（PDF Worker・PowerPoint 生成・ZIP 書き出し等の動的 import を含む）は
  *   インストール時にプリキャッシュするため、デプロイ直後にオフラインになっても PDF・PowerPoint を生成できます
  * - サンプル画像・テンプレートはプリキャッシュしません（使わない利用者にまで配らない）。
  *   オフラインで使えるのは一度表示したものだけです
@@ -48,7 +48,7 @@ const STATIC_ASSETS = [
   "/icons/icon-512x512.png",
   "/icons/apple-touch-icon.png",
   "/icons/logo.png",
-  // PDF 生成用フォント（packages/core の PDF_FONT_PATHS と揃える）
+  // 画面・PDF 生成用フォント（packages/core の PDF_FONT_PATHS と揃える）
   "/fonts/NotoSansJP-Regular.woff",
   "/fonts/NotoSansJP-Bold.woff",
 ];

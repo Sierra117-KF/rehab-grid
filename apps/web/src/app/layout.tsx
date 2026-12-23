@@ -3,7 +3,6 @@ import "@rehab-grid/ui/styles/globals.css";
 import { DisclaimerModalProvider } from "@rehab-grid/ui/components/layout/DisclaimerModalProvider";
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 
 import { ServiceWorkerUpdater } from "@/components/ServiceWorkerUpdater";
 
@@ -18,27 +17,6 @@ const OGP_DESCRIPTION =
   "Wordより圧倒的に速い自主トレ指導箋の作成体験。完全ローカル動作で安心。";
 /** OGP画像URL */
 const OGP_IMAGE_URL = `${SITE_URL}/images/og-image.png`;
-
-/**
- * Noto Sans JP ローカルフォント設定
- * サブセット化されたフォントファイルを使用（CSP準拠）
- */
-const notoSansJP = localFont({
-  src: [
-    {
-      path: "../../public/fonts/NotoSansJP-Regular.woff",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/NotoSansJP-Bold.woff",
-      weight: "700",
-      style: "normal",
-    },
-  ],
-  variable: "--font-noto-sans-jp",
-  display: "swap",
-});
 
 /**
  * アプリケーションのメタデータ
@@ -87,7 +65,7 @@ export const metadata: Metadata = {
  * ルートレイアウトコンポーネント
  *
  * アプリケーション全体の共通レイアウトを定義します。
- * フォント設定やテーマクラスの適用を行います。
+ * CSP・PWA 用メタタグ・フォントの先読みを設定します（フォントの定義は globals.css）。
  *
  * @param children - 子コンポーネント（ページコンテンツ）
  * @returns HTML構造を持つルートレイアウト
@@ -113,6 +91,21 @@ export default function RootLayout({
     <html lang="ja">
       <head>
         <meta httpEquiv="Content-Security-Policy" content={csp} />
+        {/* フォントの先読み（URL は globals.css の @font-face と揃える。crossOrigin がないと二重に読み込まれる） */}
+        <link
+          rel="preload"
+          href="/fonts/NotoSansJP-Regular.woff"
+          as="font"
+          type="font/woff"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/NotoSansJP-Bold.woff"
+          as="font"
+          type="font/woff"
+          crossOrigin="anonymous"
+        />
         {/* PWA / iOS Safari 対応メタタグ */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -120,7 +113,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="theme-color" content="#f97316" />
       </head>
-      <body className={`${notoSansJP.variable} antialiased`}>
+      <body className="antialiased">
         {children}
         <Toaster />
         <DisclaimerModalProvider />

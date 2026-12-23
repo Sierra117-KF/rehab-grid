@@ -6,7 +6,7 @@
 
 ```
 packages/assets/
-├── fonts/            # PDF 生成用日本語フォント
+├── fonts/            # 画面・PDF 生成用日本語フォント
 ├── icons/            # アプリケーションアイコン
 ├── images/           # サンプル画像
 │   └── samples/      # デモ用サンプル自主トレ画像
@@ -19,9 +19,9 @@ packages/assets/
 
 ---
 
-## `fonts/` - PDF 生成用フォント
+## `fonts/` - 画面・PDF 生成用フォント
 
-PDF 生成時に使用する日本語フォントを配置します。
+画面表示と PDF 生成で使用する日本語フォントを配置します。二重ダウンロードを防ぐため、どちらも同じ URL（`/fonts/`）から読み込みます。
 
 ### 現在のフォント
 
@@ -39,7 +39,10 @@ PDF 生成時に使用する日本語フォントを配置します。
 1. 新しいフォントの TTF ファイルを `fonts/originals/` に配置
 2. `scripts/` 内のサブセット生成スクリプトを使用して WOFF 形式に変換
 3. 生成されたサブセットフォントを `fonts/` に配置
-4. `packages/core/src/lib/constants/pdf.ts` でフォント登録を更新
+4. ファイル名を変えた場合は、次の URL をすべてそろえて更新
+   - PDF 生成: `packages/core/src/lib/constants/pdf.ts` の `PDF_FONT_PATHS`
+   - 画面: `packages/ui/src/styles/globals.css` の `@font-face`
+   - 先読み: `apps/web/src/app/layout.tsx` の preload、`apps/web/scripts/sw.template.js` の `STATIC_ASSETS`
 
 > **注意**: CDN からのフォント読み込みは CSP 違反となるため、必ずローカル配置してください。
 
