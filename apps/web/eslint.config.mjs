@@ -40,6 +40,11 @@ export default [
               message:
                 "バレルを読むとエディタのストアが初期化されます。@rehab-grid/ui/components/... の個別パスを使ってください。",
             },
+            {
+              name: "@rehab-grid/pages",
+              message:
+                "バレルを読むとエディタのストアが初期化されます。@rehab-grid/pages/privacy などの個別パスを使ってください。",
+            },
           ],
         },
       ],
