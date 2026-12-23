@@ -165,6 +165,7 @@ core/src/
 | `useObjectUrls` | Object URL のライフサイクル管理 |
 | `useMediaQuery` | レスポンシブ判定（モバイル検出） |
 | `usePdfWorker` | Web Worker による非同期PDF生成 |
+| `useIsUnmountedRef` | 画面を離れたかどうかの判定（非同期処理の中断用） |
 | `useHasEditorHistory` | 過去にエディタを使用したか（localStorage）の判定 |
 | `useEditorShortcuts` | エディタのキーボードショートカット（Undo / Redo） |
 

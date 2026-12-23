@@ -1,6 +1,7 @@
 import { useObjectUrls } from "@rehab-grid/core/hooks/useObjectUrls";
 import { type BlobRecord } from "@rehab-grid/core/types";
 import { renderHook } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -122,34 +123,13 @@ describe("useObjectUrls", () => {
 
       // img-2を削除した新しいrecordsでrerender
       const updatedRecords = [createTestBlobRecord("img-1")];
-      mockCreateObjectURL.mockReturnValueOnce("blob:http://localhost/img-1-new");
 
       rerender({ records: updatedRecords });
 
-      // 削除されたimg-2のURLが解放される
+      // 削除されたimg-2のURLだけが解放される
+      expect(mockRevokeObjectURL).toHaveBeenCalledTimes(1);
       expect(mockRevokeObjectURL).toHaveBeenCalledWith(
         "blob:http://localhost/img-2"
-      );
-    });
-
-    it("同じIDでblobが変わったとき古いURLが解放される", () => {
-      const initialRecord = createTestBlobRecord("img-1", "old-content");
-      mockCreateObjectURL.mockReturnValueOnce("blob:http://localhost/old-url");
-
-      const { rerender } = renderHook(
-        ({ records }: { records: BlobRecord[] }) => useObjectUrls(records),
-        { initialProps: { records: [initialRecord] } }
-      );
-
-      // 同じIDで新しいblobを持つrecordでrerender
-      const newRecord = createTestBlobRecord("img-1", "new-content");
-      mockCreateObjectURL.mockReturnValueOnce("blob:http://localhost/new-url");
-
-      rerender({ records: [newRecord] });
-
-      // 古いURLが解放される
-      expect(mockRevokeObjectURL).toHaveBeenCalledWith(
-        "blob:http://localhost/old-url"
       );
     });
 
@@ -218,25 +198,65 @@ describe("useObjectUrls", () => {
       expect(mockCreateObjectURL).toHaveBeenCalledTimes(1);
     });
 
-    it("recordsの参照が変わると新しいURLが生成される", () => {
-      const records1 = [createTestBlobRecord("img-1")];
-      mockCreateObjectURL.mockReturnValueOnce("blob:http://localhost/img-1");
-
-      const { rerender } = renderHook(
+    it("recordsの参照が変わっても同じIDのURLは使い回す", () => {
+      const { result, rerender } = renderHook(
         ({ data }: { data: BlobRecord[] }) => useObjectUrls(data),
-        { initialProps: { data: records1 } }
+        { initialProps: { data: [createTestBlobRecord("img-1")] } }
+      );
+
+      const initialMap = result.current;
+      expect(mockCreateObjectURL).toHaveBeenCalledTimes(1);
+
+      // 新しい参照のrecords（IDは同じ、Blobは別オブジェクト）
+      rerender({ data: [createTestBlobRecord("img-1")] });
+
+      expect(mockCreateObjectURL).toHaveBeenCalledTimes(1);
+      expect(mockRevokeObjectURL).not.toHaveBeenCalled();
+      // IDの集合が同じなら、URLだけでなくMapの参照も変わらない
+      expect(result.current).toBe(initialMap);
+    });
+
+    it("recordsが1件増えたとき、増えた分のURLだけが生成される", () => {
+      mockCreateObjectURL
+        .mockReturnValueOnce("blob:http://localhost/img-1")
+        .mockReturnValueOnce("blob:http://localhost/img-2");
+
+      const { result, rerender } = renderHook(
+        ({ data }: { data: BlobRecord[] }) => useObjectUrls(data),
+        { initialProps: { data: [createTestBlobRecord("img-1")] } }
       );
 
       expect(mockCreateObjectURL).toHaveBeenCalledTimes(1);
 
-      // 新しい参照のrecords（内容は同じ）
-      const records2 = [createTestBlobRecord("img-1")];
-      mockCreateObjectURL.mockReturnValueOnce("blob:http://localhost/img-1-new");
+      rerender({
+        data: [createTestBlobRecord("img-1"), createTestBlobRecord("img-2")],
+      });
 
-      rerender({ data: records2 });
-
-      // 新しいURLが生成される（参照が変わったため）
       expect(mockCreateObjectURL).toHaveBeenCalledTimes(2);
+      expect(mockRevokeObjectURL).not.toHaveBeenCalled();
+      expect(result.current.get("img-1")).toBe("blob:http://localhost/img-1");
+      expect(result.current.get("img-2")).toBe("blob:http://localhost/img-2");
+    });
+  });
+
+  describe("StrictMode", () => {
+    it("初期recordsを渡してマウントしても、解放済みのURLを返さない", () => {
+      let urlCount = 0;
+      mockCreateObjectURL.mockImplementation(() => {
+        urlCount += 1;
+        return `blob:http://localhost/${String(urlCount)}`;
+      });
+      const records = [createTestBlobRecord("img-1")];
+
+      const { result } = renderHook(() => useObjectUrls(records), {
+        wrapper: StrictMode,
+      });
+
+      // 仮想アンマウントで最初のURLが解放され、新しいURLに作り直される
+      expect(mockRevokeObjectURL).toHaveBeenCalled();
+      const url = result.current.get("img-1");
+      expect(url).toBeDefined();
+      expect(mockRevokeObjectURL).not.toHaveBeenCalledWith(url);
     });
   });
 });

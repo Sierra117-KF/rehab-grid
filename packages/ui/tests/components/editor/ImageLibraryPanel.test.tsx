@@ -33,8 +33,12 @@ import {
   SAMPLE_IMAGES,
 } from "@rehab-grid/core/lib/constants";
 import { ImageLibraryPanel } from "@rehab-grid/ui/components/editor/ImageLibraryPanel";
+import type * as ImageListRowModule from "@rehab-grid/ui/components/editor/ImageLibraryPanel/ImageListRow";
+import type * as ThumbnailCardModule from "@rehab-grid/ui/components/editor/ImageLibraryPanel/ThumbnailCard";
+import { ThumbnailGrid } from "@rehab-grid/ui/components/editor/ImageLibraryPanel/ThumbnailGrid";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // next/imageモック（動的インポートでホイスト問題を回避）
@@ -90,6 +94,36 @@ vi.mock("sonner", () => ({
   },
 }));
 
+// 1 件分の描画を画像IDで記録する（実物のコンポーネントをそのまま描画する）
+const { mockItemRender } = vi.hoisted(() => ({
+  mockItemRender: vi.fn<(imageId: string) => void>(),
+}));
+vi.mock(
+  "@rehab-grid/ui/components/editor/ImageLibraryPanel/ThumbnailCard",
+  async (importOriginal) => {
+    const { ThumbnailCard } =
+      await importOriginal<typeof ThumbnailCardModule>();
+    return {
+      ThumbnailCard: (props: Parameters<typeof ThumbnailCard>[0]) => {
+        mockItemRender(props.image.id);
+        return ThumbnailCard(props);
+      },
+    };
+  }
+);
+vi.mock(
+  "@rehab-grid/ui/components/editor/ImageLibraryPanel/ImageListRow",
+  async (importOriginal) => {
+    const { ImageListRow } = await importOriginal<typeof ImageListRowModule>();
+    return {
+      ImageListRow: (props: Parameters<typeof ImageListRow>[0]) => {
+        mockItemRender(props.image.id);
+        return ImageListRow(props);
+      },
+    };
+  }
+);
+
 /**
  * テスト用の画像データを生成
  */
@@ -137,9 +171,10 @@ function setupImageLibraryPanel(
 
   // デフォルトのモック戻り値を設定
   // 画像一覧は依存配列なし、他の指導箋の参照は [projectId] を依存配列に持つ
+  // 他の指導箋の参照は、オートセーブでの再実行と同じく毎回新しい配列を返す
   mockUseLiveQuery.mockImplementation(
     (_query: unknown, deps: unknown[] = []) =>
-      deps.length === 0 ? images : otherProjectImageIds
+      deps.length === 0 ? images : [...otherProjectImageIds]
   );
   mockUseObjectUrls.mockReturnValue(
     new Map(
@@ -161,8 +196,15 @@ function setupImageLibraryPanel(
     ...props,
   };
 
-  const { unmount } = render(<ImageLibraryPanel {...defaultProps} />);
-  return { ...defaultProps, unmount };
+  const { rerender, unmount } = render(<ImageLibraryPanel {...defaultProps} />);
+  return {
+    ...defaultProps,
+    unmount,
+    /** 一部の props だけを変えて再描画する */
+    rerenderPanel: (nextProps: Partial<typeof defaultProps>) => {
+      rerender(<ImageLibraryPanel {...defaultProps} {...nextProps} />);
+    },
+  };
 }
 
 describe("ImageLibraryPanel", () => {
@@ -1077,6 +1119,86 @@ describe("ImageLibraryPanel", () => {
         screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
       ).toHaveAttribute("aria-pressed", "true");
       expect(screen.getAllByRole("listitem")).toHaveLength(SAMPLE_IMAGES.length);
+    });
+  });
+
+  describe("再描画の抑制", () => {
+    const images = [
+      createTestImage({ id: "img-1", fileName: "shoulder_exercise" }),
+      createTestImage({ id: "img-2", fileName: "knee_exercise" }),
+      createTestImage({ id: "img-3", fileName: "ankle_exercise" }),
+    ];
+
+    /** 操作で描画し直された画像IDを返す */
+    function getRenderedIds() {
+      return mockItemRender.mock.calls.map(([imageId]) => imageId);
+    }
+
+    it("他の指導箋の参照が同じ内容の新しい配列になっても、一覧を再描画しない", () => {
+      // memo の中身を監視する（memo を外すと type がなくなり、このテストは失敗する）
+      const gridRender = vi.spyOn(
+        ThumbnailGrid as unknown as { type: () => ReactNode },
+        "type"
+      );
+      const { rerenderPanel } = setupImageLibraryPanel(
+        {},
+        { images, otherProjectImageIds: ["img-1", "img-2"] }
+      );
+      expect(gridRender).toHaveBeenCalled();
+      gridRender.mockClear();
+
+      // パネルだけに関わる props を変え、useLiveQuery から新しい配列を受け取らせる
+      rerenderPanel({ canAddCard: false });
+
+      expect(
+        screen.getByRole("button", { name: BUTTON_ADD_CARD })
+      ).toBeDisabled();
+      expect(gridRender).not.toHaveBeenCalled();
+    });
+
+    it("ドラッグの開始と終了では、ドラッグした画像だけを再描画する", () => {
+      setupImageLibraryPanel({}, { images });
+      const thumbnail = screen.getByAltText("knee_exercise");
+
+      mockItemRender.mockClear();
+      fireEvent.dragStart(thumbnail, {
+        dataTransfer: { setData: vi.fn(), effectAllowed: "" },
+      });
+      expect(getRenderedIds()).toEqual(["img-2"]);
+
+      mockItemRender.mockClear();
+      fireEvent.dragEnd(thumbnail);
+      expect(getRenderedIds()).toEqual(["img-2"]);
+    });
+
+    it("まとめて削除モードでの選択では、選択した画像だけを再描画する", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images });
+      await user.click(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_BULK_DELETE })
+      );
+
+      mockItemRender.mockClear();
+      await user.click(screen.getByAltText("knee_exercise"));
+
+      expect(getRenderedIds()).toEqual(["img-2"]);
+    });
+
+    it("一覧表示の検索で位置が変わっても、残った行を再描画しない", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images });
+      await user.click(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_VIEW_LIST })
+      );
+
+      mockItemRender.mockClear();
+      await user.type(
+        screen.getByRole("textbox", { name: IMAGE_LIBRARY_SEARCH_LABEL }),
+        "knee"
+      );
+
+      expect(screen.getAllByRole("listitem")).toHaveLength(1);
+      expect(getRenderedIds()).toEqual([]);
     });
   });
 });

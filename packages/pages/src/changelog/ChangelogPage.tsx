@@ -1,11 +1,10 @@
-import type { ChangelogCategory, ChangelogEntry } from "@rehab-grid/core";
+import { formatDate, getSortedEntries } from "@rehab-grid/core/lib/changelog";
 import {
   CATEGORY_COLOR_CLASSES,
   CATEGORY_LABELS,
   CATEGORY_ORDER,
-  formatDate,
-  getSortedEntries,
-} from "@rehab-grid/core";
+} from "@rehab-grid/core/lib/constants";
+import type { ChangelogCategory, ChangelogEntry } from "@rehab-grid/core/types";
 import { Sparkles, TrendingUp, Wrench } from "lucide-react";
 
 /** カテゴリごとのアイコン設定 */

@@ -14,13 +14,34 @@
  */
 
 import { type BlobRecord } from "@rehab-grid/core/types";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+/** 生成済み Object URL のキャッシュ（effect 内でだけ書き換える） */
+type UrlCache = {
+  /** 画面に反映済みの URL。次の計算で同じ ID の URL を使い回す */
+  committedUrls: Map<string, string>;
+  /** アンマウント時に解放した URL。再マウントされたときの検出に使う */
+  releasedUrls: Map<string, string> | null;
+};
+
+/** 空のキャッシュを作る */
+function createUrlCache(): UrlCache {
+  return { committedUrls: new Map(), releasedUrls: null };
+}
 
 /**
  * BlobレコードからObject URLのマップを生成・管理するフック
  *
  * @param records - idとblobを持つレコードの配列（undefinedも許容）
  * @returns 画像IDからObject URLへのMapオブジェクト
+ *
+ * @remarks
+ * 同じIDのBlobは変わらない前提で、recordsの参照が変わってもURLを使い回す
+ * （Dexieは読むたびに新しいBlobを返すため、Blobの参照では比較できない）。
+ * IDの集合が変わらなければ、返すMapの参照も変わらない。
+ *
+ * URLはレンダー中に生成するため、破棄されたレンダー（開発時のStrictModeの二重
+ * レンダーなど）で作られたURLは解放されず、ページを閉じるまで残る。
  *
  * @example
  * ```tsx
@@ -41,31 +62,56 @@ import { useEffect, useMemo } from "react";
 export function useObjectUrls(
   records: BlobRecord[] | undefined
 ): Map<string, string> {
-  // レコードからURLマップを生成（毎回新しいURLを作成）
+  // 差し替えると urlMap が空のキャッシュから計算し直される
+  const [cache, setCache] = useState(createUrlCache);
+
   const urlMap = useMemo(() => {
+    const prev = cache.committedUrls;
     const newMap = new Map<string, string>();
+    let hasNewUrl = false;
 
-    if (!records) {
-      return newMap;
+    for (const record of records ?? []) {
+      const existing = newMap.get(record.id) ?? prev.get(record.id);
+      if (existing !== undefined) {
+        newMap.set(record.id, existing);
+      } else {
+        newMap.set(record.id, URL.createObjectURL(record.blob));
+        hasNewUrl = true;
+      }
     }
 
-    for (const record of records) {
-      newMap.set(record.id, URL.createObjectURL(record.blob));
+    // ID 集合が変わっていなければ前の Map 参照を使い回し、下流の useMemo 再計算も防ぐ
+    if (!hasNewUrl && newMap.size === prev.size) {
+      return prev;
     }
-
     return newMap;
-  }, [records]);
+  }, [records, cache]);
 
-  // URLの解放のみを行う（生成ではなくクリーンアップのみ）
-  // useEffect例外: リソース解放はシステム制御として許可されている
+  // useEffect例外: リソース解放（使われなくなった URL だけを解放する）
   useEffect(() => {
-    // クリーンアップ: urlMap の差し替え時およびアンマウント時に全URLを解放
-    return () => {
-      for (const url of urlMap.values()) {
+    // StrictMode の仮想アンマウントで解放済みの URL を表示している場合は、すべて作り直す
+    if (cache.releasedUrls === urlMap) {
+      setCache(createUrlCache());
+      return;
+    }
+    for (const [id, url] of cache.committedUrls) {
+      if (urlMap.get(id) !== url) {
         URL.revokeObjectURL(url);
       }
+    }
+    cache.committedUrls = urlMap;
+  }, [cache, urlMap]);
+
+  // useEffect例外: リソース解放（アンマウント時に残りをすべて解放する）
+  useEffect(() => {
+    return () => {
+      for (const url of cache.committedUrls.values()) {
+        URL.revokeObjectURL(url);
+      }
+      cache.releasedUrls = cache.committedUrls;
+      cache.committedUrls = new Map();
     };
-  }, [urlMap]);
+  }, [cache]);
 
   return urlMap;
 }
