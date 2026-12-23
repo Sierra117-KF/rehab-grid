@@ -14,7 +14,20 @@
  */
 
 import { type BlobRecord } from "@rehab-grid/core/types";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+/** 生成済み Object URL のキャッシュ（effect 内でだけ書き換える） */
+type UrlCache = {
+  /** 画面に反映済みの URL。次の計算で同じ ID の URL を使い回す */
+  committedUrls: Map<string, string>;
+  /** アンマウント時に解放した URL。再マウントされたときの検出に使う */
+  releasedUrls: Map<string, string> | null;
+};
+
+/** 空のキャッシュを作る */
+function createUrlCache(): UrlCache {
+  return { committedUrls: new Map(), releasedUrls: null };
+}
 
 /**
  * BlobレコードからObject URLのマップを生成・管理するフック
@@ -26,6 +39,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
  * 同じIDのBlobは変わらない前提で、recordsの参照が変わってもURLを使い回す
  * （Dexieは読むたびに新しいBlobを返すため、Blobの参照では比較できない）。
  * IDの集合が変わらなければ、返すMapの参照も変わらない。
+ *
+ * URLはレンダー中に生成するため、破棄されたレンダー（開発時のStrictModeの二重
+ * レンダーなど）で作られたURLは解放されず、ページを閉じるまで残る。
  *
  * @example
  * ```tsx
@@ -46,19 +62,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 export function useObjectUrls(
   records: BlobRecord[] | undefined
 ): Map<string, string> {
-  // 画面に反映済みの URL。次の計算で同じ ID の URL を使い回す
-  const committedUrlsRef = useRef<Map<string, string>>(new Map());
-  // StrictMode の仮想アンマウントで解放済みの Map（再マウント時に再生成するため保持）
-  const releasedMapRef = useRef<Map<string, string> | null>(null);
-  const [revokedMap, setRevokedMap] = useState<Map<string, string> | null>(
-    null
-  );
+  // 差し替えると urlMap が空のキャッシュから計算し直される
+  const [cache, setCache] = useState(createUrlCache);
 
   const urlMap = useMemo(() => {
-    const prev =
-      committedUrlsRef.current === revokedMap
-        ? new Map<string, string>()
-        : committedUrlsRef.current;
+    const prev = cache.committedUrls;
     const newMap = new Map<string, string>();
     let hasNewUrl = false;
 
@@ -77,36 +85,33 @@ export function useObjectUrls(
       return prev;
     }
     return newMap;
-  }, [records, revokedMap]);
+  }, [records, cache]);
 
   // useEffect例外: リソース解放（使われなくなった URL だけを解放する）
   useEffect(() => {
-    // StrictMode の仮想アンマウントで既に解放された Map が再マウントされた場合は作り直す
-    if (releasedMapRef.current === urlMap) {
-      setRevokedMap(urlMap);
+    // StrictMode の仮想アンマウントで解放済みの URL を表示している場合は、すべて作り直す
+    if (cache.releasedUrls === urlMap) {
+      setCache(createUrlCache());
       return;
     }
-    for (const [id, url] of committedUrlsRef.current) {
+    for (const [id, url] of cache.committedUrls) {
       if (urlMap.get(id) !== url) {
         URL.revokeObjectURL(url);
       }
     }
-    committedUrlsRef.current = urlMap;
-  }, [urlMap]);
+    cache.committedUrls = urlMap;
+  }, [cache, urlMap]);
 
   // useEffect例外: リソース解放（アンマウント時に残りをすべて解放する）
   useEffect(() => {
     return () => {
-      const { current } = committedUrlsRef;
-      if (current.size > 0) {
-        for (const url of current.values()) {
-          URL.revokeObjectURL(url);
-        }
-        releasedMapRef.current = current;
+      for (const url of cache.committedUrls.values()) {
+        URL.revokeObjectURL(url);
       }
-      committedUrlsRef.current = new Map();
+      cache.releasedUrls = cache.committedUrls;
+      cache.committedUrls = new Map();
     };
-  }, []);
+  }, [cache]);
 
   return urlMap;
 }
