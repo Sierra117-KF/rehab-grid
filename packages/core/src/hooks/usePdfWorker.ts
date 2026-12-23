@@ -12,7 +12,7 @@ import {
   type PdfGenerationState,
   type PdfWorkerResponse,
 } from "@rehab-grid/core/types";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * usePdfWorker フックの戻り値
@@ -28,6 +28,10 @@ type UsePdfWorkerReturn = {
 
 /**
  * PDF生成Workerを呼び出すカスタムフック
+ *
+ * @remarks
+ * アンマウント時に Worker を終了し、生成中の PDF は破棄する。
+ * このとき `generatePdf` の Promise は解決も拒否もされない（離れた画面の結果を通知しないため）
  *
  * @example
  * ```tsx
@@ -56,6 +60,7 @@ export function usePdfWorker(): UsePdfWorkerReturn {
   const workerRef = useRef<Worker | null>(null);
   const resolveRef = useRef<((blob: Blob | null) => void) | null>(null);
   const rejectRef = useRef<((error: Error) => void) | null>(null);
+  const isUnmountedRef = useRef(false);
 
   /**
    * Workerを初期化
@@ -116,6 +121,10 @@ export function usePdfWorker(): UsePdfWorkerReturn {
   const generatePdf = useCallback(
     async (data: PdfGenerationData): Promise<Blob | null> => {
       return new Promise((resolve, reject) => {
+        // 画像の準備中に画面を離れた場合。ここで Worker を作ると終了する機会がなく残り続ける
+        if (isUnmountedRef.current) {
+          return;
+        }
         setState({ isGenerating: true, progress: 0, error: null });
         resolveRef.current = resolve;
         rejectRef.current = reject;
@@ -139,6 +148,20 @@ export function usePdfWorker(): UsePdfWorkerReturn {
     resolveRef.current?.(null);
     resolveRef.current = null;
     rejectRef.current = null;
+  }, []);
+
+  // useEffect例外: リソース解放（Worker はフォントを保持するため、画面を離れるときに終了する）
+  // cancel() は Promise を null で解決し、離れた後に失敗のトーストが出るため使わない
+  useEffect(() => {
+    // StrictMode の再マウントでも ref は保持されるため、マウントのたびに戻す
+    isUnmountedRef.current = false;
+    return () => {
+      isUnmountedRef.current = true;
+      workerRef.current?.terminate();
+      workerRef.current = null;
+      resolveRef.current = null;
+      rejectRef.current = null;
+    };
   }, []);
 
   return { state, generatePdf, cancel };

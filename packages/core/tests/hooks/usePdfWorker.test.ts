@@ -8,6 +8,7 @@
 import { WORKER_ERROR_MESSAGE } from "@rehab-grid/core/lib/constants";
 import { type PdfGenerationData, type PdfWorkerResponse } from "@rehab-grid/core/types";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -25,7 +26,7 @@ type MockWorkerInstanceType = {
 /**
  * vi.hoisted でモック関数を事前定義
  */
-const { MockWorkerClass, mockWorkerInstance } = vi.hoisted(() => {
+const { MockWorkerClass, mockWorkerInstance, resetMockWorkerInstance } = vi.hoisted(() => {
   // Worker インスタンスを保持（テスト間で参照可能にする）
   let currentInstance: MockWorkerInstanceType | null = null;
 
@@ -65,6 +66,9 @@ const { MockWorkerClass, mockWorkerInstance } = vi.hoisted(() => {
   return {
     MockWorkerClass: MockWorkerClassImpl,
     mockWorkerInstance: () => currentInstance,
+    resetMockWorkerInstance: () => {
+      currentInstance = null;
+    },
   };
 });
 
@@ -111,6 +115,7 @@ function createTestData(
 describe("usePdfWorker", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetMockWorkerInstance();
   });
 
   afterEach(() => {
@@ -436,6 +441,66 @@ describe("usePdfWorker", () => {
       // 新しいインスタンスが作成される（terminate 後は workerRef が null になるため）
       expect(firstWorker?.terminate).toHaveBeenCalled();
       expect(secondWorker).not.toBe(firstWorker);
+    });
+  });
+
+  describe("アンマウント", () => {
+    it("アンマウント時に Worker が terminate される", () => {
+      const { result, unmount } = renderHook(() => usePdfWorker());
+
+      act(() => {
+        void result.current.generatePdf(createTestData());
+      });
+      const worker = mockWorkerInstance();
+
+      unmount();
+
+      expect(worker?.terminate).toHaveBeenCalledTimes(1);
+    });
+
+    it("生成中にアンマウントしても Promise は解決も拒否もされない（離れた後にトーストを出さない）", async () => {
+      const { result, unmount } = renderHook(() => usePdfWorker());
+      const onSettled = vi.fn();
+
+      act(() => {
+        void result.current.generatePdf(createTestData()).then(onSettled, onSettled);
+      });
+
+      unmount();
+      await Promise.resolve();
+
+      expect(onSettled).not.toHaveBeenCalled();
+    });
+
+    it("Worker を作る前にアンマウントしてもエラーにならない", () => {
+      const { unmount } = renderHook(() => usePdfWorker());
+
+      expect(() => {
+        unmount();
+      }).not.toThrow();
+      expect(mockWorkerInstance()).toBeNull();
+    });
+
+    it("アンマウント後に generatePdf を呼んでも Worker は作られない（画像の準備中に画面を離れた場合）", () => {
+      const { result, unmount } = renderHook(() => usePdfWorker());
+      const { generatePdf } = result.current;
+
+      unmount();
+      void generatePdf(createTestData());
+
+      expect(mockWorkerInstance()).toBeNull();
+    });
+
+    it("StrictMode の再マウント後も PDF を生成できる", () => {
+      const { result } = renderHook(() => usePdfWorker(), {
+        wrapper: StrictMode,
+      });
+
+      act(() => {
+        void result.current.generatePdf(createTestData());
+      });
+
+      expect(mockWorkerInstance()?.postMessage).toHaveBeenCalledTimes(1);
     });
   });
 });
