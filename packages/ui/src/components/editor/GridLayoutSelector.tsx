@@ -4,7 +4,7 @@
  * グリッドレイアウト選択コンポーネント
  *
  * カードのレイアウト（1列/2列/3列/4列/スライド）をカード形式のボタンで選ぶ。
- * デザイン設定ダイアログの「レイアウト」セクションとして使う。
+ * デザイン設定の「レイアウト」セクションとして使う。
  */
 
 import { LAYOUT_OPTIONS } from "@rehab-grid/core/lib/constants";
@@ -96,7 +96,7 @@ function GridLayoutCard({
 /**
  * グリッドレイアウト選択コンポーネント
  *
- * 選んだレイアウトは即座に反映する（閉じる操作は呼び出し側のダイアログが持つ）
+ * 選んだレイアウトは即座に反映する
  */
 export function GridLayoutSelector({
   layoutType,

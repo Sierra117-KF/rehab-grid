@@ -871,10 +871,10 @@ export const DESIGN_SETTINGS_LABEL = "デザイン設定";
 export const DESIGN_SETTINGS_DESCRIPTION =
   "変更は指導箋全体にすぐ反映されます";
 
-/** デザイン設定ダイアログのレイアウトセクションの見出し */
+/** デザイン設定のレイアウトセクションの見出し */
 export const DESIGN_SETTINGS_LAYOUT_HEADING = "レイアウト";
 
-/** デザイン設定ダイアログの用紙の向きセクションの見出し */
+/** デザイン設定の用紙の向きセクションの見出し */
 export const DESIGN_SETTINGS_ORIENTATION_HEADING = "用紙の向き（PDF）";
 
 /** 用紙の向き「自動」の説明 */
@@ -892,7 +892,7 @@ export const PAGE_ORIENTATION_SLIDE_NOTE =
 export const PAGE_ORIENTATION_NARROW_NOTE =
   "4列を縦向きにするとカードが細くなり、回数などの数値が窮屈になります";
 
-/** デザイン設定ダイアログの文字の大きさセクションの見出し */
+/** デザイン設定の文字の大きさセクションの見出し */
 export const DESIGN_SETTINGS_TEXT_SCALE_HEADING = "文字の大きさ";
 
 /** 文字の大きさの選び方の目安（「標準」のときに表示） */
@@ -902,7 +902,7 @@ export const TEXT_SCALE_HINT = "高齢の方には「大」以上がおすすめ
 export const TEXT_SCALE_PPTX_NOTE =
   "PowerPoint では、文章が長いと枠に収まるよう自動で小さくなります";
 
-/** デザイン設定ダイアログの印刷・出力セクションの見出し */
+/** デザイン設定の印刷・出力セクションの見出し */
 export const DESIGN_SETTINGS_OUTPUT_HEADING = "印刷・出力";
 
 /** 氏名欄・日付・チェック表がキャンバスに出ないことの案内 */
@@ -916,7 +916,7 @@ export const MONOCHROME_TOGGLE_LABEL = "白黒印刷用にする";
 export const MONOCHROME_TOGGLE_DESCRIPTION =
   "注意点の塗りつぶしをなくします（画像はカラーのまま）";
 
-/** デザイン設定ダイアログの、折りたたんだ設定の見出し */
+/** デザイン設定の、折りたたんだ設定の見出し */
 export const DESIGN_SETTINGS_ADVANCED_LABEL = "くわしい設定";
 
 /** 折りたたんだ設定に何があるかの案内 */
@@ -930,7 +930,7 @@ export const SHEET_HEADER_SLIDE_NOTE =
 /** カード番号の表示切り替えのラベル */
 export const CARD_NUMBER_TOGGLE_LABEL = "カードに番号を付ける";
 
-/** デザイン設定ダイアログの用量ラベルセクションの見出し */
+/** デザイン設定の用量ラベルセクションの見出し */
 export const DESIGN_SETTINGS_DOSAGE_LABEL_HEADING = "用量のラベル";
 
 /** 用量ラベルの説明 */
@@ -1048,7 +1048,7 @@ export function createInlineDosageInputLabel(dosageLabel: string): string {
   return `${dosageLabel}（カード上で編集）`;
 }
 
-/** デザイン設定ダイアログのテーマカラーセクションの見出し */
+/** デザイン設定のテーマカラーセクションの見出し */
 export const DESIGN_SETTINGS_THEME_COLOR_HEADING = "テーマカラー";
 
 /** 白黒モード選択中にテーマカラーが反映されないことの案内 */

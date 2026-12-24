@@ -3,7 +3,7 @@
 /**
  * ON/OFF を切り替える設定 1 行（左に名前、右にスイッチ）
  *
- * デザイン設定ダイアログで使う。切り替えた時点で反映する。
+ * デザイン設定で使う。切り替えた時点で反映する。
  */
 
 import { cn } from "@rehab-grid/core/lib/utils";
@@ -21,7 +21,7 @@ type SettingsSwitchProps = {
   checked: boolean;
   /** 切り替えたときのハンドラ */
   onCheckedChange: (checked: boolean) => void;
-  /** スイッチの ref（ダイアログを開いたときにフォーカスするために使う） */
+  /** スイッチの ref（この設定を直接開くときのフォーカスに使う） */
   ref?: React.Ref<HTMLButtonElement>;
 };
 

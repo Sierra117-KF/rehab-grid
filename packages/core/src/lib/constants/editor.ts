@@ -148,7 +148,7 @@ export const LAYOUT_OPTIONS: {
 ];
 
 /**
- * 用紙の向きの選択肢（デザイン設定ダイアログ用）
+ * 用紙の向きの選択肢（デザイン設定用）
  */
 export const PAGE_ORIENTATION_OPTIONS: readonly {
   value: PageOrientation;
@@ -160,7 +160,7 @@ export const PAGE_ORIENTATION_OPTIONS: readonly {
 ];
 
 /**
- * 印刷の色づかいの選択肢（デザイン設定ダイアログ用）
+ * 印刷の色づかいの選択肢（デザイン設定用）
  */
 export const PRINT_COLOR_MODE_OPTIONS: readonly {
   value: PrintColorMode;
@@ -171,7 +171,7 @@ export const PRINT_COLOR_MODE_OPTIONS: readonly {
 ];
 
 /**
- * 文字サイズの選択肢（デザイン設定ダイアログ用）
+ * 文字サイズの選択肢（デザイン設定用）
  */
 export const TEXT_SCALE_OPTIONS: readonly {
   value: TextScale;
@@ -183,7 +183,7 @@ export const TEXT_SCALE_OPTIONS: readonly {
 ];
 
 /**
- * PDF ヘッダーの日付欄の選択肢（デザイン設定ダイアログ用）
+ * PDF ヘッダーの日付欄の選択肢（デザイン設定用）
  */
 export const SHEET_DATE_MODE_OPTIONS: readonly {
   value: SheetDateMode;
@@ -195,7 +195,7 @@ export const SHEET_DATE_MODE_OPTIONS: readonly {
 ];
 
 /**
- * 自主トレ実施チェック表の選択肢（デザイン設定ダイアログ用）
+ * 自主トレ実施チェック表の選択肢（デザイン設定用）
  */
 export const CHECK_TABLE_OPTIONS: readonly {
   value: CheckTableType;

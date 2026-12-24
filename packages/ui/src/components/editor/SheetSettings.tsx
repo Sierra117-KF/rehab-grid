@@ -4,7 +4,7 @@
  * ヘッダー・チェック表設定コンポーネント
  *
  * PDF・PowerPoint の先頭（ヘッダー）に出す氏名欄・日付と、自主トレ実施チェック表を設定する。
- * デザイン設定ダイアログの「印刷・出力」セクションで使う。
+ * デザイン設定の「印刷・出力」セクションで使う。
  */
 
 import {
@@ -35,7 +35,7 @@ type SheetSettingsProps = {
   onHeaderChange: (header: SheetHeaderSettings) => void;
   /** 実施チェック表の変更ハンドラ */
   onCheckTableChange: (checkTable: CheckTableType) => void;
-  /** 氏名欄のスイッチの ref（ダイアログをこの設定から開くときにフォーカスする） */
+  /** 氏名欄のスイッチの ref（この設定を直接開くときにフォーカスする） */
   firstControlRef?: React.Ref<HTMLButtonElement>;
 };
 
