@@ -173,6 +173,7 @@ const getInitialState = () => ({
   items: [],
   settings: createTestSettings(),
   selectedItemId: null,
+  rightPanelTab: "card" as const,
   past: [],
   future: [],
   lastHistoryCommit: null,
@@ -1110,6 +1111,133 @@ describe("useEditorStore", () => {
       useEditorStore.getState().setSelectedItemId(null);
 
       expect(useEditorStore.getState().selectedItemId).toBeNull();
+    });
+  });
+
+  describe("rightPanelTab", () => {
+    const getTab = () => useEditorStore.getState().rightPanelTab;
+
+    beforeEach(() => {
+      useEditorStore.setState({
+        items: [
+          createTestItem({ id: "a", order: 0 }),
+          createTestItem({ id: "b", order: 1 }),
+        ],
+        rightPanelTab: "design",
+      });
+    });
+
+    it("カードを選ぶと「カードの編集」、選択を外すと「デザイン設定」になる", () => {
+      const { setSelectedItemId } = useEditorStore.getState();
+
+      setSelectedItemId("a");
+      expect(getTab()).toBe("card");
+
+      setSelectedItemId(null);
+      expect(getTab()).toBe("design");
+    });
+
+    it("選択中のカードを選び直しても「カードの編集」に戻る", () => {
+      const { setSelectedItemId, setRightPanelTab } = useEditorStore.getState();
+      setSelectedItemId("a");
+      setRightPanelTab("design");
+
+      setSelectedItemId("a");
+
+      expect(getTab()).toBe("card");
+    });
+
+    it.each([
+      { name: "addNewItem", run: () => useEditorStore.getState().addNewItem() },
+      {
+        name: "addItem",
+        run: () =>
+          useEditorStore.getState().addItem(createTestItem({ id: "saved" })),
+      },
+      {
+        name: "addNewItemsWithImages",
+        run: () => useEditorStore.getState().addNewItemsWithImages(["img-1"]),
+      },
+      {
+        name: "duplicateItem",
+        run: () => useEditorStore.getState().duplicateItem("a"),
+      },
+    ])("$name でカードが増えると「カードの編集」になる", ({ run }) => {
+      run();
+
+      expect(getTab()).toBe("card");
+    });
+
+    it("選択中のカードを削除すると「デザイン設定」になり、最後の 1 枚なら「カードの編集」のままになる", () => {
+      const { setSelectedItemId, deleteItem } = useEditorStore.getState();
+
+      setSelectedItemId("a");
+      deleteItem("a");
+      expect(getTab()).toBe("design");
+
+      setSelectedItemId("b");
+      deleteItem("b");
+      expect(getTab()).toBe("card");
+    });
+
+    it("選択していないカードを削除してもタブは変わらない", () => {
+      const { setSelectedItemId, deleteItem } = useEditorStore.getState();
+      setSelectedItemId("a");
+
+      deleteItem("b");
+
+      expect(getTab()).toBe("card");
+    });
+
+    it("setRightPanelTab は選択も履歴も変えない", () => {
+      const { setSelectedItemId, setRightPanelTab } = useEditorStore.getState();
+      setSelectedItemId("a");
+
+      setRightPanelTab("design");
+
+      expect(getTab()).toBe("design");
+      expect(useEditorStore.getState().selectedItemId).toBe("a");
+      expect(useEditorStore.getState().past).toHaveLength(0);
+    });
+
+    it("Undo / Redo ではタブを変えない（履歴にも含めない）", () => {
+      const { setSelectedItemId, setRightPanelTab, updateSettings, addNewItem } =
+        useEditorStore.getState();
+      setSelectedItemId("a");
+      setRightPanelTab("design");
+      updateSettings({ layoutType: "grid4" });
+      expect(useEditorStore.getState().past[0]).not.toHaveProperty(
+        "rightPanelTab"
+      );
+
+      useEditorStore.getState().undo();
+      expect(getTab()).toBe("design");
+      useEditorStore.getState().redo();
+      expect(getTab()).toBe("design");
+
+      // 追加の取り消しで選択が外れたときも、タブはそのままにする
+      addNewItem();
+      useEditorStore.getState().undo();
+      expect(useEditorStore.getState().selectedItemId).toBeNull();
+      expect(getTab()).toBe("card");
+    });
+
+    it("カードのある指導箋を開くと「デザイン設定」、空の指導箋なら「カードの編集」になる", () => {
+      const { openProject } = useEditorStore.getState();
+      const project = {
+        meta: createTestMeta(),
+        settings: createTestSettings(),
+      };
+      useEditorStore.setState({ rightPanelTab: "card" });
+
+      openProject("project-b", {
+        ...project,
+        items: [createTestItem({ id: "c" })],
+      });
+      expect(getTab()).toBe("design");
+
+      openProject("project-c", { ...project, items: [] });
+      expect(getTab()).toBe("card");
     });
   });
 

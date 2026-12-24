@@ -28,6 +28,7 @@ import type {
   EditorItem,
   ProjectMeta,
   ResolvedProjectSettings,
+  RightPanelTab,
 } from "@rehab-grid/core/types";
 import { vi } from "vitest";
 
@@ -219,6 +220,7 @@ export function getInitialEditorState(
     items: EditorItem[];
     settings: ResolvedProjectSettings;
     selectedItemId: string | null;
+    rightPanelTab: RightPanelTab;
     mobileImageLibraryOpen: boolean;
     mobilePropertyPanelOpen: boolean;
     mobileImageLibraryTargetItemId: string | null;
@@ -233,6 +235,7 @@ export function getInitialEditorState(
     items: [] as EditorItem[],
     settings: DEFAULT_TEST_SETTINGS,
     selectedItemId: null,
+    rightPanelTab: "card" as const,
     // 編集履歴はテストごとに空から始める
     past: [],
     future: [],
