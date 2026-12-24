@@ -4,6 +4,8 @@ import {
   CHECK_TABLE_LABEL,
   DESIGN_SETTINGS_DESCRIPTION,
   DESIGN_SETTINGS_LABEL,
+  DESIGN_SETTINGS_PRINT_COLOR_HEADING,
+  ELDERLY_PRESET,
   PAGE_ORIENTATION_NARROW_NOTE,
   PAGE_ORIENTATION_SINGLE_COLUMN_NOTE,
   PAGE_ORIENTATION_SLIDE_NOTE,
@@ -319,6 +321,28 @@ describe("DesignSettingsDialog", () => {
         textScale: "large",
         showCardNumbers: true,
       });
+    });
+
+    it("「高齢者向け」は枠の中の説明文をクリックしても 1 回だけ切り替わる", async () => {
+      const user = userEvent.setup();
+      const { props } = setupDialog();
+
+      await user.click(screen.getByText(ELDERLY_PRESET.description));
+
+      expect(props.onSettingsChange).toHaveBeenCalledExactlyOnceWith(
+        ELDERLY_PRESET.onSettings
+      );
+    });
+
+    it("色の 2 択のグループ名は「印刷の色」で、「高齢者向け」を含まない", () => {
+      setupDialog();
+
+      const group = within(
+        screen.getByRole("region", { name: "用途別プリセット" })
+      ).getByRole("group", { name: DESIGN_SETTINGS_PRINT_COLOR_HEADING });
+
+      expect(within(group).getAllByRole("button")).toHaveLength(2);
+      expect(group).not.toContainElement(getElderlyCheckbox());
     });
 
     it("「高齢者向け」を OFF にすると、標準の文字・番号なしに戻す", async () => {

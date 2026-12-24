@@ -287,7 +287,7 @@ export function DesignSettingsDialog({
             {/* 印刷の色（2 択） */}
             <div
               role="group"
-              aria-labelledby={presetHeadingId}
+              aria-label={DESIGN_SETTINGS_PRINT_COLOR_HEADING}
               className="grid grid-cols-1 gap-2 sm:grid-cols-2"
             >
               {PRINT_COLOR_PRESETS.map(({ value, label, description }) => {
@@ -318,11 +318,14 @@ export function DesignSettingsDialog({
               htmlFor={elderlyToggleId}
               className={cn(
                 "flex cursor-pointer items-center gap-3 rounded-lg border-2 px-3 py-2 font-normal leading-normal transition-colors",
+                // 色の 2 択と同じく枠全体にフォーカスを表示する（中のチェックボックスには表示しない）
+                "has-focus-visible:ring-2 has-focus-visible:ring-orange-500 has-focus-visible:ring-offset-2",
                 getPresetCardClassName(isElderlyActive)
               )}
             >
               <Checkbox
                 id={elderlyToggleId}
+                className="focus-visible:ring-0"
                 checked={isElderlyActive}
                 onCheckedChange={(checked) =>
                   onSettingsChange(
