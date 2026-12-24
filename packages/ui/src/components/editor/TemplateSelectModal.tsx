@@ -67,6 +67,7 @@ import {
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
+import { TabList } from "./TabList";
 import { TemplatePreviewImage } from "./TemplatePreviewImage";
 import { UserTemplateThumbnail } from "./UserTemplateThumbnail";
 
@@ -490,9 +491,9 @@ function ConfirmationView({
 // ==============================================================================
 
 /** タブの一覧 */
-const TABS: readonly { source: TemplateSource; label: string }[] = [
-  { source: "official", label: TEMPLATE_TAB_OFFICIAL_LABEL },
-  { source: "user", label: TEMPLATE_TAB_USER_LABEL },
+const TABS: readonly { value: TemplateSource; label: string }[] = [
+  { value: "official", label: TEMPLATE_TAB_OFFICIAL_LABEL },
+  { value: "user", label: TEMPLATE_TAB_USER_LABEL },
 ];
 
 /**
@@ -658,32 +659,12 @@ export function TemplateSelectModal({
           ) : (
             <>
               {/* タブ */}
-              <div
-                role="tablist"
-                aria-label={TEMPLATE_MODAL_TITLE}
-                className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
-              >
-                {TABS.map((tab) => (
-                  <button
-                    key={tab.source}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === tab.source}
-                    onClick={() => {
-                      setActiveTab(tab.source);
-                    }}
-                    className={cn(
-                      "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
-                      activeTab === tab.source
-                        ? "bg-white text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+              <TabList
+                label={TEMPLATE_MODAL_TITLE}
+                tabs={TABS}
+                value={activeTab}
+                onChange={setActiveTab}
+              />
 
               <div
                 role="tabpanel"

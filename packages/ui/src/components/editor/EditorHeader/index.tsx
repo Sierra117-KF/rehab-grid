@@ -149,6 +149,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   const restoreBackup = useEditorStore((state) => state.restoreBackup);
   const deleteProject = useEditorStore((state) => state.deleteProject);
   const updateSettings = useEditorStore((state) => state.updateSettings);
+  const setRightPanelTab = useEditorStore((state) => state.setRightPanelTab);
   const undo = useEditorStore((state) => state.undo);
   const redo = useEditorStore((state) => state.redo);
   // 関数アクションではなくセレクタで購読し、履歴の増減でボタンを再描画する
@@ -183,7 +184,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   // プロジェクト削除関連の状態
   const [showDeleteProjectDialog, setShowDeleteProjectDialog] = useState(false);
 
-  // デザイン設定ダイアログの開閉（Canvas 等からも開けるようストアで管理）
+  // デザイン設定ダイアログ（モバイルのみ）の開閉（Canvas 等からも開けるようストアで管理）
   const isDesignSettingsOpen = useModalStore(
     (state) => state.isDesignSettingsOpen
   );
@@ -658,11 +659,15 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   }, []);
 
   /**
-   * デザイン設定ダイアログを開く
+   * デザイン設定を開く（モバイルはダイアログ、デスクトップは右パネルのタブ）
    */
   const handleOpenDesignSettings = useCallback(() => {
-    setDesignSettingsOpen(true);
-  }, [setDesignSettingsOpen]);
+    if (isMobile) {
+      setDesignSettingsOpen(true);
+    } else {
+      setRightPanelTab("design");
+    }
+  }, [isMobile, setDesignSettingsOpen, setRightPanelTab]);
 
   /**
    * モバイルメニューを開く
@@ -965,9 +970,9 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         onSaveCurrent={handleSaveAsUserTemplate}
       />
 
-      {/* デザイン設定ダイアログ */}
+      {/* デザイン設定ダイアログ（モバイルのみ。開いたまま画面幅が変わっても、右パネルと重ねて出さない） */}
       <DesignSettingsDialog
-        open={isDesignSettingsOpen}
+        open={isMobile ? isDesignSettingsOpen : false}
         onOpenChange={setDesignSettingsOpen}
         settings={settings}
         onSettingsChange={updateSettings}

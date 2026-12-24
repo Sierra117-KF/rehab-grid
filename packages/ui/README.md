@@ -169,14 +169,16 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | `EditorEmptyState` | 空のキャンバスの入口（「写真から始める」「おすすめテンプレートから始める」「白紙から始める」） | `PhotoStartSection`, `TemplateStartSection` |
 | `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー | `ExportMenu`, `ImportConfirmDialog`, `OutputMenu`, `ProjectInfo`, `MobileEditorMenu` |
 | `ImageLibraryPanel` | 画像アップロード・管理・検索・表示切替（サムネイル/一覧）・一括削除（取り込み画像を先頭に表示、他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDeleteButton`, `ImageDropzone`, `ImageListRow`, `ImageSearchInput`, `ImageViewModeToggle`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |
-| `DesignSettingsDialog` | デザイン設定（レイアウト（1〜4列・スライド）・文字の大きさ・テーマカラー・カード番号・白黒印刷・ヘッダーと実施チェック表。用紙の向き・用量ラベル・カラーコードは「くわしい設定」に折りたたむ）。開閉と初期セクションは `useModalStore` | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `SettingsSwitch`, `SettingsSelect`, `SheetSettings`, `DosageLabelSettings`, `ThemeColorHexInput` |
+| `DesignSettingsDialog` | デザイン設定のダイアログ（モバイル用）。開閉と初期セクションは `useModalStore` | `DesignSettingsForm` |
+| `DesignSettingsForm` | デザイン設定の本文。右パネルのタブとダイアログで共用する（レイアウト（1〜4列・スライド）・文字の大きさ・テーマカラー・カード番号・白黒印刷・ヘッダーと実施チェック表。用紙の向き・用量ラベル・カラーコードは「くわしい設定」に折りたたむ） | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `SettingsSwitch`, `SettingsSelect`, `SheetSettings`, `DosageLabelSettings`, `ThemeColorHexInput` |
+| `EditorSidePanel` | 右パネル（デスクトップ）。「カードの編集」「デザイン設定」のタブを切り替える。開いていない側も外さずに隠す | `TabList` |
 | `ImageEditModal` | カード画像の編集（左右反転・90°回転・5:3 トリミング・矢印/直線/丸/四角の注釈） | - |
 | `PdfPreviewModal` | PDFプレビュー表示 | - |
 | `ExerciseCardLibraryModal` | マイ運動（保存したカードの一覧・検索・追加・削除） | - |
 | `PrecautionSnippetDialog` | 注意点スニペット挿入（先頭の「マイ定型文」は登録・削除できる） | - |
 | `ProjectListModal` | マイ指導箋（保存した指導箋の一覧・タイトル検索・切り替え・新規作成・複製・削除） | - |
 | `PropertyPanel` | 選択カードの編集パネル | - |
-| `TemplateSelectModal` | 公式テンプレート（仕上がりサムネイル付き2列グリッド）／マイテンプレート（2×2サムネイル）のタブで選択（新しい指導箋で開く／上書きを選択）。開閉は `useModalStore`、適用は `applyTemplate` を使用 | `TemplatePreviewImage`, `UserTemplateThumbnail` |
+| `TemplateSelectModal` | 公式テンプレート（仕上がりサムネイル付き2列グリッド）／マイテンプレート（2×2サムネイル）のタブで選択（新しい指導箋で開く／上書きを選択）。開閉は `useModalStore`、適用は `applyTemplate` を使用 | `TabList`, `TemplatePreviewImage`, `UserTemplateThumbnail` |
 | `TwoPanelModal` | 取り込み画像 2 枚の左右 2 分割合成モーダル（コマごとのドラッグ位置合わせ・拡大・左右入替・インライン画像ピッカー） | `TwoPanelImagePicker` |
 
 #### Canvas

@@ -34,7 +34,8 @@ export function ThemeColorSelector({ value, onChange }: ThemeColorSelectorProps)
   );
 
   return (
-    <div className="flex flex-wrap gap-1.5">
+    // 右パネルの幅でも 1 行に収まるよう、丸は枠の幅に合わせて縮める
+    <div className="flex gap-1.5">
       {THEME_COLOR_PRESETS.map((preset) => {
         const isSelected = preset.value === normalizedValue;
         return (
@@ -46,7 +47,7 @@ export function ThemeColorSelector({ value, onChange }: ThemeColorSelectorProps)
             aria-label={preset.label}
             title={preset.label}
             className={cn(
-              "flex size-9 items-center justify-center rounded-full border-2 transition-transform",
+              "flex aspect-square max-w-9 flex-1 items-center justify-center rounded-full border-2 transition-transform",
               "hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
               isSelected ? "border-foreground" : "border-transparent"
             )}
@@ -60,7 +61,7 @@ export function ThemeColorSelector({ value, onChange }: ThemeColorSelectorProps)
       {/* ほかの色（透明にしたカラーピッカーを「＋」の丸に重ねる） */}
       <span
         className={cn(
-          "relative flex size-9 items-center justify-center rounded-full border-2 transition-transform hover:scale-110",
+          "relative flex aspect-square max-w-9 flex-1 items-center justify-center rounded-full border-2 transition-transform hover:scale-110",
           "has-focus-visible:ring-2 has-focus-visible:ring-orange-500 has-focus-visible:ring-offset-2",
           isCustomColor
             ? "border-foreground text-white"

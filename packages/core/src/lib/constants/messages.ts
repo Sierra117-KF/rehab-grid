@@ -864,7 +864,7 @@ export const SECURITY_DISCLAIMER_SCROLL_HINT =
   "▼ 全て表示されない場合は下にスクロールしてください";
 
 // デザイン設定関連
-/** デザイン設定ボタンのラベル（ダイアログのタイトルも兼ねる） */
+/** デザイン設定ボタンのラベル（右パネルのタブ・ダイアログのタイトルも兼ねる） */
 export const DESIGN_SETTINGS_LABEL = "デザイン設定";
 
 /** デザイン設定ダイアログの説明 */
@@ -1071,6 +1071,13 @@ export const BUTTON_CLOSE = "閉じる";
 // 画像アップロード関連
 /** 画像アップロード時の警告メッセージ */
 export const IMAGE_UPLOAD_WARNING = "患者様の画像は使用禁止";
+
+// 右パネル関連
+/** 右パネルのタブ全体の名前（支援技術向け） */
+export const RIGHT_PANEL_LABEL = "編集パネル";
+
+/** 右パネルの、選択中のカードを編集するタブのラベル */
+export const RIGHT_PANEL_CARD_TAB_LABEL = "カードの編集";
 
 // プロパティパネル関連
 /** プロパティパネルの個人情報入力禁止警告メッセージ */

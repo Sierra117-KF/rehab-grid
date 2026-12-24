@@ -81,7 +81,7 @@ function GridLayoutCard({
       {/* ラベル */}
       <span
         className={cn(
-          "whitespace-nowrap text-xs font-semibold transition-colors",
+          "whitespace-nowrap text-[11px] font-semibold transition-colors",
           isSelected
             ? "text-orange-700"
             : "text-foreground"

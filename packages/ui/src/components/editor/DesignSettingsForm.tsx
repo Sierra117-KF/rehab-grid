@@ -248,11 +248,13 @@ export function DesignSettingsForm({
       {/* 使う頻度の低い設定（折りたたみ） */}
       <details className="group border-t border-border/40 pt-1">
         <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 [&::-webkit-details-marker]:hidden">
-          <span className="shrink-0 font-semibold">
-            {DESIGN_SETTINGS_ADVANCED_LABEL}
-          </span>
-          <span className="ml-auto text-right text-xs text-muted-foreground">
-            {DESIGN_SETTINGS_ADVANCED_SUMMARY}
+          <span className="mr-auto">
+            <span className="block font-semibold">
+              {DESIGN_SETTINGS_ADVANCED_LABEL}
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              {DESIGN_SETTINGS_ADVANCED_SUMMARY}
+            </span>
           </span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
         </summary>

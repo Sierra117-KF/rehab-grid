@@ -1,32 +1,29 @@
 /**
- * デザイン設定ダイアログ 結合テスト（ブラウザモード）
+ * デザイン設定（右パネルのタブ）結合テスト（ブラウザモード）
  *
  * @remarks
- * 実ブラウザ（Vitest Browser Mode）上で、ヘッダーからデザイン設定ダイアログを開き、
+ * 実ブラウザ（Vitest Browser Mode）上で、ヘッダーから右パネルの「デザイン設定」タブを開き、
  * 以下が成立することを検証する。
- * - ダイアログが表示される
- * - レイアウト（grid1/grid2/grid3/grid4）を選ぶとストアと Canvas の表示（gridTemplateColumns）が更新され、
- *   ダイアログは開いたまま（「閉じる」で閉じる）
+ * - カードの選択・ヘッダー・キャンバス上部の要約に合わせてタブが切り替わる
+ * - レイアウト（grid1/grid2/grid3/grid4）を選ぶとストアと Canvas の表示（gridTemplateColumns）が更新される
  * - スライドを選ぶと Canvas が 1 列の横型カードになる
  * - テーマカラーを選ぶと Canvas のカードの枠線と用量の区切り線の色が変わり、元に戻すで戻る
  */
 
 import {
-  BUTTON_CLOSE,
   CARD_NUMBER_TOGGLE_LABEL,
   CHECK_TABLE_LABEL,
   DESIGN_SETTINGS_ADVANCED_LABEL,
-  DESIGN_SETTINGS_DESCRIPTION,
   DESIGN_SETTINGS_LABEL,
   LABELS,
   MONOCHROME_TOGGLE_LABEL,
   PATIENT_NAME_BOX_TOGGLE_LABEL,
+  RIGHT_PANEL_CARD_TAB_LABEL,
   SHEET_DATE_MODE_LABEL,
   SHEET_SUMMARY_BUTTON_LABEL,
   UNDO_TOOLTIP,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
-import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import type { LayoutType } from "@rehab-grid/core/types";
 import { EditorHeader } from "@rehab-grid/ui/components/editor/EditorHeader";
 import type { ReactNode } from "react";
@@ -182,7 +179,7 @@ function getDesignSettingsButton() {
  */
 function getThemeColors() {
   const card = page.getByTestId("card-item-1").element();
-  // ダイアログにも同じ文言の候補ボタンがあるため、カード内に絞って探す
+  // デザイン設定にも同じ文言の候補ボタンがあるため、カード内に絞って探す
   const label = page
     .getByTestId("card-item-1")
     .getByText(LABELS.reps, { exact: true })
@@ -215,29 +212,62 @@ describe("デザイン設定（browser）", () => {
         ],
       })
     );
-    useModalStore.setState({ isDesignSettingsOpen: false });
 
     vi.clearAllMocks();
   });
 
   afterEach(() => {
     useEditorStore.setState(getInitialEditorState());
-    useModalStore.setState({ isDesignSettingsOpen: false });
     vi.clearAllMocks();
   });
 
-  it("デザイン設定ダイアログが表示できる", async () => {
+  it("カードを選ぶ・ヘッダーを押す・余白を押す操作に合わせてタブが切り替わる", async () => {
+    await renderEditor();
+    const designTab = page.getByRole("tab", { name: DESIGN_SETTINGS_LABEL });
+    const cardTab = page.getByRole("tab", { name: RIGHT_PANEL_CARD_TAB_LABEL });
+
+    await userEvent.click(page.getByTestId("card-item-1"));
+    await expect.element(cardTab).toHaveAttribute("aria-selected", "true");
+    await expect.element(page.getByLabelText("運動名")).toBeVisible();
+
+    // ヘッダーから開いても、カードの選択はそのまま（ダイアログも出さない）
+    await userEvent.click(getDesignSettingsButton());
+    await expect.element(designTab).toHaveAttribute("aria-selected", "true");
+    expect(useEditorStore.getState().selectedItemId).toBe("item-1");
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+
+    // 選択中のカードをもう一度押すと、カードの編集に戻る
+    await userEvent.click(page.getByTestId("card-item-1"));
+    await expect.element(cardTab).toHaveAttribute("aria-selected", "true");
+
+    // 余白を押して選択を外すと、デザイン設定になる
+    page
+      .getByTestId("canvas")
+      .element()
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await expect.element(designTab).toHaveAttribute("aria-selected", "true");
+    expect(useEditorStore.getState().selectedItemId).toBeNull();
+  });
+
+  it("デザイン設定を変えて元に戻しても、カードのタブには移らない", async () => {
+    await renderEditor();
+    await userEvent.click(page.getByTestId("card-item-1"));
+    await userEvent.click(getDesignSettingsButton());
+
+    await userEvent.click(page.getByRole("button", { name: "4列" }));
+    await expectCanvasColumns(4);
+    await userEvent.click(page.getByRole("button", { name: UNDO_TOOLTIP }));
+
+    await expectCanvasColumns(2);
+    await expect
+      .element(page.getByRole("tab", { name: DESIGN_SETTINGS_LABEL }))
+      .toHaveAttribute("aria-selected", "true");
+  });
+
+  it("ヘッダーの「デザイン設定」でレイアウトの選択肢が表示される", async () => {
     await renderEditor();
 
     await userEvent.click(getDesignSettingsButton());
-
-    await expect.element(page.getByRole("dialog")).toBeInTheDocument();
-    await expect
-      .element(page.getByRole("heading", { name: DESIGN_SETTINGS_LABEL }))
-      .toBeInTheDocument();
-    await expect
-      .element(page.getByText(DESIGN_SETTINGS_DESCRIPTION))
-      .toBeInTheDocument();
 
     // 5つのレイアウトオプション（ラベル）を確認
     await expect
@@ -272,7 +302,6 @@ describe("デザイン設定（browser）", () => {
     // 用紙の向きの保存値は書き換えない（ほかのレイアウトに戻したとき元に戻す）
     expect(useEditorStore.getState().settings.pageOrientation).toBe("auto");
 
-    await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
     await expectCanvasColumns(1);
     await expect
       .element(page.getByTestId("card-item-1").getByTestId("slide-card-body"))
@@ -310,11 +339,6 @@ describe("デザイン設定（browser）", () => {
 
       // Canvas 表示が更新される
       await expectCanvasColumns(columns);
-
-      // 設定は即時反映し、ダイアログは「閉じる」まで開いたまま
-      await expect.element(page.getByRole("dialog")).toBeInTheDocument();
-      await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
-      await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     }
   );
 
@@ -346,7 +370,6 @@ describe("デザイン設定（browser）", () => {
     });
     expect(useEditorStore.getState().settings.themeColor).toBe("#059669");
 
-    await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
     await userEvent.click(page.getByRole("button", { name: UNDO_TOOLTIP }));
 
     await expect.poll(getThemeColors).toEqual(defaultColors);
@@ -378,7 +401,6 @@ describe("デザイン設定（browser）", () => {
       "monochrome"
     );
 
-    await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
     await userEvent.click(page.getByRole("button", { name: UNDO_TOOLTIP }));
 
     await expect.poll(getThemeColors).toEqual({
@@ -425,7 +447,6 @@ describe("デザイン設定（browser）", () => {
         .poll(getFontSizes)
         .toEqual(standardSizes.map((size) => Math.round(size * 1.5)));
 
-      await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
       await userEvent.click(page.getByRole("button", { name: UNDO_TOOLTIP }));
       await expect.poll(getFontSizes).toEqual(standardSizes);
     }
@@ -452,8 +473,6 @@ describe("デザイン設定（browser）", () => {
     await userEvent.click(
       page.getByRole("button", { name: "「回数」の欄を「秒数」にする" })
     );
-    // モーダル表示中は背後の Canvas が aria-hidden になりロールで探せないため、閉じてから確認する
-    await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
 
     await expect
       .element(card.getByRole("heading", { name: "1スクワット" }))
@@ -477,7 +496,7 @@ describe("デザイン設定（browser）", () => {
 
     await userEvent.click(summary);
 
-    // セクション指定で開くと、そのセクションの最初の入力（氏名欄）にフォーカスする
+    // 右パネルのタブが開き、氏名欄にフォーカスする
     const patientNameToggle = page.getByRole("switch", {
       name: PATIENT_NAME_BOX_TOGGLE_LABEL,
     });
@@ -497,8 +516,6 @@ describe("デザイン設定（browser）", () => {
       checkTable: "weekly",
     });
 
-    // モーダル表示中は背後の Canvas が aria-hidden になるため、閉じてから確認する
-    await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
     await expect
       .element(page.getByTitle(SHEET_SUMMARY_BUTTON_LABEL))
       .toHaveTextContent("出力時のみヘッダー：日付欄・氏名欄／チェック表：1週間");

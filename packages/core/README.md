@@ -282,9 +282,9 @@ const {
   openSecurityDisclaimer,
   closeSecurityDisclaimer,
   checkDisclaimerRequired,
-  isDesignSettingsOpen, // デザイン設定ダイアログ（ヘッダー以外からも開けるようストアで持つ）
+  isDesignSettingsOpen, // デザイン設定ダイアログ（モバイルのみ。デスクトップは useEditorStore の rightPanelTab）
   designSettingsSection, // 開いたときに表示するセクション（"sheet" = ヘッダー・チェック表）
-  setDesignSettingsOpen, // (open, section?) — キャンバスの要約からは setDesignSettingsOpen(true, "sheet")
+  setDesignSettingsOpen, // (open, section?) — モバイルのキャンバスの要約からは setDesignSettingsOpen(true, "sheet")
   isExerciseCardLibraryOpen, // マイ運動モーダル（左サイドバー・モバイルメニューから開く）
   setExerciseCardLibraryOpen,
   isTemplateSelectOpen, // テンプレート選択モーダル（ヘッダー・空のキャンバスの「すべて見る」から開く）

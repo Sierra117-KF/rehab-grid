@@ -48,7 +48,7 @@ export type ModalState = {
    * @param router - ルーターオブジェクト（Next.js の useRouter()）
    */
   tryNavigateToEditor: (router: RouterLike) => void;
-  /** デザイン設定ダイアログの開閉状態 */
+  /** デザイン設定ダイアログ（モバイルのみ。デスクトップは右パネルのタブ）の開閉状態 */
   isDesignSettingsOpen: boolean;
   /** デザイン設定ダイアログを開いたときに表示するセクション（null は先頭） */
   designSettingsSection: DesignSettingsSection | null;
