@@ -17,7 +17,7 @@
       "order": 0,
       "title": "腹式呼吸（仰向け）",
       "imageSource": "sample_lying_29",
-      "description": "仰向けで両膝を立て、胸とお腹に手を当てます。鼻から吸ってお腹を膨らませ、口からゆっくり吐きます。",
+      "description": "仰向けで両膝を立て、胸とお腹に手を当てます。**鼻から吸ってお腹を膨らませ**、**口からゆっくり吐きます**。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -26,24 +26,28 @@
       "precautions": [
         {
           "id": "respDiaphragmP01",
-          "value": "吸う時間の2倍ほどかけて長く吐く"
+          "value": "**吸う時間の2倍**ほどかけて長く吐く"
         },
         {
           "id": "respDiaphragmP02",
-          "value": "胸の手があまり動かないようにする"
+          "value": "**胸の手があまり動かない**ようにする"
         },
         {
           "id": "respDiaphragmP03",
-          "value": "めまいや息苦しさが出たら休む"
+          "value": "めまいや息苦しさが出たら**休む**"
         }
-      ]
+      ],
+      "textStyle": {
+        "descriptionSize": "xlarge",
+        "precautionSize": "xlarge"
+      }
     },
     {
       "id": "respPursedLip01",
       "order": 1,
       "title": "口すぼめ呼吸",
       "imageSource": "sample_sitting_20",
-      "description": "鼻から静かに息を吸い、ろうそくの火を揺らすように口をすぼめて細く長く息を吐き出します。",
+      "description": "**鼻から静かに息を吸い**、ろうそくの火を揺らすように**口をすぼめて細く長く**息を吐き出します。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -52,24 +56,28 @@
       "precautions": [
         {
           "id": "respPursedLipP01",
-          "value": "強く吹きすぎず、やさしく長く吐く"
+          "value": "強く吹きすぎず、**やさしく長く吐く**"
         },
         {
           "id": "respPursedLipP02",
-          "value": "肩の力を抜いてリラックスする"
+          "value": "**肩の力を抜いて**リラックスする"
         },
         {
           "id": "respPursedLipP03",
-          "value": "息切れを感じたときにも活用する"
+          "value": "**息切れを感じたとき**にも活用する"
         }
-      ]
+      ],
+      "textStyle": {
+        "descriptionSize": "xlarge",
+        "precautionSize": "xlarge"
+      }
     },
     {
       "id": "respDeepBreath01",
       "order": 2,
       "title": "深呼吸（バンザイ呼吸）",
       "imageSource": "sample_sitting_19",
-      "description": "椅子に座り、鼻から大きく息を吸いながら両腕を頭の上へ上げ、口からゆっくり吐きながら下ろします。",
+      "description": "椅子に座り、**鼻から大きく息を吸いながら**両腕を頭の上へ上げ、**口からゆっくり吐きながら**下ろします。",
       "dosages": {
         "reps": "5",
         "sets": "2",
@@ -78,24 +86,28 @@
       "precautions": [
         {
           "id": "respDeepBreathP01",
-          "value": "腕を上げるときに肩をすくめない"
+          "value": "腕を上げるときに**肩をすくめない**"
         },
         {
           "id": "respDeepBreathP02",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "respDeepBreathP03",
-          "value": "息切れやめまいがしたら休む"
+          "value": "息切れやめまいがしたら**休む**"
         }
-      ]
+      ],
+      "textStyle": {
+        "descriptionSize": "xlarge",
+        "precautionSize": "xlarge"
+      }
     },
     {
       "id": "respShrug01",
       "order": 3,
       "title": "肩すくめリラックス",
       "imageSource": "sample_sitting_17",
-      "description": "息を吸いながら両肩をぎゅっとすくめ、息を吐きながらストンと力を抜いて肩を落とします。",
+      "description": "**息を吸いながら**両肩をぎゅっとすくめ、**息を吐きながら**ストンと力を抜いて肩を落とします。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -104,24 +116,28 @@
       "precautions": [
         {
           "id": "respShrugP01",
-          "value": "息を吐くときにしっかり脱力する"
+          "value": "息を吐くときに**しっかり脱力**する"
         },
         {
           "id": "respShrugP02",
-          "value": "呼吸のリズムに合わせて行う"
+          "value": "**呼吸のリズム**に合わせて行う"
         },
         {
           "id": "respShrugP03",
-          "value": "背筋をまっすぐにする"
+          "value": "**背筋をまっすぐ**にする"
         }
-      ]
+      ],
+      "textStyle": {
+        "descriptionSize": "xlarge",
+        "precautionSize": "xlarge"
+      }
     },
     {
       "id": "respSideBend01",
       "order": 4,
       "title": "体側伸ばし（胸郭ストレッチ）",
       "imageSource": "sample_sitting_22",
-      "description": "椅子に座って片腕を上げ、息を吐きながら反対側へ体を傾けてわき腹と肋骨の間を伸ばします。",
+      "description": "椅子に座って片腕を上げ、**息を吐きながら**反対側へ体を傾けて**わき腹と肋骨の間**を伸ばします。",
       "dosages": {
         "reps": "5",
         "sets": "左右各2",
@@ -130,24 +146,28 @@
       "precautions": [
         {
           "id": "respSideBendP01",
-          "value": "お尻が椅子から浮かないようにする"
+          "value": "**お尻が椅子から浮かない**ようにする"
         },
         {
           "id": "respSideBendP02",
-          "value": "息を止めずに、ゆっくり呼吸する"
+          "value": "**息を止めずに**、ゆっくり呼吸する"
         },
         {
           "id": "respSideBendP03",
-          "value": "痛くない範囲で気持ちよく伸ばす"
+          "value": "**痛くない範囲**で気持ちよく伸ばす"
         }
-      ]
+      ],
+      "textStyle": {
+        "descriptionSize": "xlarge",
+        "precautionSize": "xlarge"
+      }
     },
     {
       "id": "respOpenBook01",
       "order": 5,
       "title": "胸郭開き（オープンブック）",
       "imageSource": "sample_lying_28",
-      "description": "横向きで両膝を曲げ、上側の腕を息を吐きながら反対側へ大きく開いて胸を広げます。",
+      "description": "横向きで両膝を曲げ、上側の腕を**息を吐きながら**反対側へ大きく開いて**胸を広げます**。",
       "dosages": {
         "reps": "5",
         "sets": "左右各2",
@@ -156,17 +176,21 @@
       "precautions": [
         {
           "id": "respOpenBookP01",
-          "value": "両膝が床から離れないように保つ"
+          "value": "**両膝が床から離れない**ように保つ"
         },
         {
           "id": "respOpenBookP02",
-          "value": "目線で開く方の手を追う"
+          "value": "**目線で開く方の手を追う**"
         },
         {
           "id": "respOpenBookP03",
-          "value": "痛みが出たら無理をしない"
+          "value": "痛みが出たら**無理をしない**"
         }
-      ]
+      ],
+      "textStyle": {
+        "descriptionSize": "xlarge",
+        "precautionSize": "xlarge"
+      }
     }
   ]
 }

@@ -16,7 +16,7 @@
       "order": 0,
       "title": "足首の曲げ伸ばし",
       "imageSource": "sample_lying_13",
-      "description": "仰向けになり、両足のつま先を大きく上げ下ろしします。血栓やむくみの予防になります。",
+      "description": "仰向けになり、両足のつま先を**大きく上げ下ろし**します。**血栓やむくみの予防**になります。",
       "dosages": {
         "reps": "20",
         "sets": "3",
@@ -25,11 +25,11 @@
       "precautions": [
         {
           "id": "qXkXeTgzoVcg-WM_RsfkZ",
-          "value": "反動をつけずに、ゆっくり大きく動かす"
+          "value": "**反動をつけずに**、ゆっくり大きく動かす"
         },
         {
           "id": "oABAkNOyT5HY6vPXcFlXu",
-          "value": "違和感があれば中止"
+          "value": "違和感があれば**中止**"
         }
       ]
     },
@@ -38,7 +38,7 @@
       "order": 1,
       "title": "足指じゃんけん",
       "imageSource": "sample_lying_14",
-      "description": "両足の指をぎゅっと曲げて「グー」の形にし、次に指を大きく広げて「パー」の形にします。",
+      "description": "両足の指をぎゅっと曲げて**「グー」**の形にし、次に指を大きく広げて**「パー」**の形にします。",
       "dosages": {
         "reps": "20",
         "sets": "3",
@@ -47,11 +47,11 @@
       "precautions": [
         {
           "id": "vWNjKRF8WdlU29v2W_UQA",
-          "value": "最初は小さく、徐々に大きく"
+          "value": "**最初は小さく**、徐々に大きく"
         },
         {
           "id": "orthoToeP02",
-          "value": "こむら返りが起きそうになったら中止"
+          "value": "こむら返りが起きそうになったら**中止**"
         }
       ]
     },
@@ -60,7 +60,7 @@
       "order": 2,
       "title": "クアドセッティング",
       "imageSource": "sample_lying_21",
-      "description": "膝の下に丸めたタオルを入れ、膝の裏でタオルを真下へぎゅっと押しつぶします。",
+      "description": "膝の下に丸めたタオルを入れ、**膝の裏でタオルを真下へ**ぎゅっと押しつぶします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -69,15 +69,15 @@
       "precautions": [
         {
           "id": "orthoQuadSettingP01",
-          "value": "力を入れたまま5秒キープ"
+          "value": "力を入れたまま**5秒キープ**"
         },
         {
           "id": "orthoQuadSettingP02",
-          "value": "太ももの前に力が入るのを確認する"
+          "value": "**太ももの前**に力が入るのを確認する"
         },
         {
           "id": "orthoQuadSettingP03",
-          "value": "息を止めずに呼吸する"
+          "value": "**息を止めずに**呼吸する"
         }
       ]
     },
@@ -86,7 +86,7 @@
       "order": 3,
       "title": "かかと滑り運動",
       "imageSource": "sample_lying_22",
-      "description": "仰向けでかかとをベッドにつけたまま滑らせ、膝をゆっくり曲げ伸ばしします。",
+      "description": "仰向けで**かかとをベッドにつけたまま**滑らせ、膝をゆっくり曲げ伸ばしします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -95,15 +95,15 @@
       "precautions": [
         {
           "id": "orthoHeelSlideP01",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "orthoHeelSlideP02",
-          "value": "最初は小さく、徐々に大きく"
+          "value": "**最初は小さく**、徐々に大きく"
         },
         {
           "id": "orthoHeelSlideP03",
-          "value": "股関節術後は主治医の制限角度を守る"
+          "value": "股関節術後は**主治医の制限角度を守る**"
         }
       ]
     },
@@ -112,7 +112,7 @@
       "order": 4,
       "title": "足上げ運動（SLR）",
       "imageSource": "sample_lying_02",
-      "description": "反対側の膝を立て、運動する脚は膝を伸ばしたまま45°ほど持ち上げてゆっくり下ろします。",
+      "description": "反対側の膝を立て、運動する脚は**膝を伸ばしたまま45°ほど**持ち上げてゆっくり下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -121,15 +121,15 @@
       "precautions": [
         {
           "id": "0h8ksHQPcXvPYwLHzVBWj",
-          "value": "膝が曲がらないように保つ"
+          "value": "**膝が曲がらない**ように保つ"
         },
         {
           "id": "aosQsUj9_XsBYecIJNrk9",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         },
         {
           "id": "51kKP0ikSRtyz7_J4qhd9",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         }
       ]
     },
@@ -138,7 +138,7 @@
       "order": 5,
       "title": "仰向け横足開き",
       "imageSource": "sample_lying_04",
-      "description": "仰向けで両手を腰に当て、脚をベッドに軽く擦るように外側へ開いてゆっくり戻します。",
+      "description": "仰向けで両手を腰に当て、脚を**ベッドに軽く擦るように**外側へ開いてゆっくり戻します。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -147,15 +147,15 @@
       "precautions": [
         {
           "id": "W98iLp-yaQA093fq9H-tf",
-          "value": "腰が動かないよう、手で押さえる"
+          "value": "**腰が動かない**よう、手で押さえる"
         },
         {
           "id": "yXdk8bHLjGlXGyTqbEtaS",
-          "value": "つま先が外へ倒れないよう天井に向ける"
+          "value": "つま先が外へ倒れないよう**天井に向ける**"
         },
         {
           "id": "Qm95RxMXihog6QOiTjuHm",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         }
       ]
     },
@@ -164,7 +164,7 @@
       "order": 6,
       "title": "お尻上げ（ブリッジ）",
       "imageSource": "sample_lying_01",
-      "description": "両膝を立てて仰向けになり、お尻をゆっくり持ち上げて下ろします。",
+      "description": "両膝を立てて仰向けになり、**お尻をゆっくり持ち上げて**下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -173,15 +173,15 @@
       "precautions": [
         {
           "id": "F8RZTp3B310Em30YzXeEc",
-          "value": "お腹に力を入れる"
+          "value": "**お腹に力を入れる**"
         },
         {
           "id": "yWC1ZB5Vq1DmikMvyKKq8",
-          "value": "腰を反らさない"
+          "value": "**腰を反らさない**"
         },
         {
           "id": "DHggVzfTMKnnoP84sX0gQ",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         }
       ]
     },
@@ -190,7 +190,7 @@
       "order": 7,
       "title": "太もも抱え膝伸ばし",
       "imageSource": "sample_lying_06",
-      "description": "運動する脚の太もも裏を両手で抱え、膝を天井方向へゆっくり伸ばして曲げます。",
+      "description": "運動する脚の太もも裏を両手で抱え、**膝を天井方向へ**ゆっくり伸ばして曲げます。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -199,15 +199,15 @@
       "precautions": [
         {
           "id": "qAr6uV9TU35kXEs3gTuNj",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "6a7MbSmGm8bpxykr3NLBx",
-          "value": "膝を曲げるときは足の重みを利用する"
+          "value": "膝を曲げるときは**足の重みを利用する**"
         },
         {
           "id": "4aHUY_yp-ynHxEX59t3Jo",
-          "value": "最初は小さく、徐々に大きく"
+          "value": "**最初は小さく**、徐々に大きく"
         }
       ]
     }

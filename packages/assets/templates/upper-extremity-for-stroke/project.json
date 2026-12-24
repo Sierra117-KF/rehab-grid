@@ -16,7 +16,7 @@
       "order": 0,
       "title": "両手伸ばし（仰向け）",
       "imageSource": "sample_lying_12",
-      "description": "仰向けで胸の前に両手を組み、肘を伸ばしながら両手を天井方向へ突き出します。",
+      "description": "仰向けで胸の前に両手を組み、**肘を伸ばしながら**両手を**天井方向へ**突き出します。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -25,15 +25,15 @@
       "precautions": [
         {
           "id": "JB7lUzcr8UjM1rsYxse9Y",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "OXWcavMQENapuz96xrv0z",
-          "value": "伸ばした位置で5秒キープ"
+          "value": "伸ばした位置で**5秒キープ**"
         },
         {
           "id": "7YrBSoIfa1X3yUaNvRlJg",
-          "value": "肩に痛みが出たら中止"
+          "value": "肩に痛みが出たら**中止**"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "order": 1,
       "title": "麻痺側の手挙げ練習",
       "imageSource": "sample_sitting_04",
-      "description": "椅子に座り、良い方の手で支えながら麻痺側の手をゆっくり持ち上げて下ろします。",
+      "description": "椅子に座り、**良い方の手で支えながら**麻痺側の手をゆっくり持ち上げて下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -51,15 +51,15 @@
       "precautions": [
         {
           "id": "sc1WMFEzJVxsZW1y2WRLe",
-          "value": "顔より高く上げすぎない"
+          "value": "**顔より高く上げすぎない**"
         },
         {
           "id": "JAnLcFevwl5aapyL7tk_5",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         },
         {
           "id": "UGsiiBECcD1264UPoJdBB",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         }
       ]
     },
@@ -68,7 +68,7 @@
       "order": 2,
       "title": "棒体操（両手挙げ）",
       "imageSource": "sample_sitting_09",
-      "description": "棒や杖を両手で握り、良い方の手で引き上げるように両腕をゆっくり持ち上げます。",
+      "description": "棒や杖を両手で握り、**良い方の手で引き上げるように**両腕をゆっくり持ち上げます。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -77,15 +77,15 @@
       "precautions": [
         {
           "id": "WNlhzwLNqYh5CfSNVfIwF",
-          "value": "背筋をまっすぐにする"
+          "value": "**背筋をまっすぐ**にする"
         },
         {
           "id": "RyKh_t35QpbW1pC4fWbFa",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "WzhwnVt248LY4D-c1LuB8",
-          "value": "肩をすくめないようにする"
+          "value": "**肩をすくめない**ようにする"
         }
       ]
     },
@@ -94,7 +94,7 @@
       "order": 3,
       "title": "テーブルタオル拭き",
       "imageSource": "sample_sitting_08",
-      "description": "机の上にタオルを置いて麻痺側の手を乗せ、肘を伸ばしながら前後・左右へ滑らせます。",
+      "description": "机の上にタオルを置いて麻痺側の手を乗せ、**肘を伸ばしながら**前後・左右へ滑らせます。",
       "dosages": {
         "reps": "20",
         "sets": "3",
@@ -103,15 +103,15 @@
       "precautions": [
         {
           "id": "dz6y-5Sp7zQdnlJmK2IaM",
-          "value": "最初は小さく、徐々に大きく"
+          "value": "**最初は小さく**、徐々に大きく"
         },
         {
           "id": "NDCazfSFtpiHnFueffIUj",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "oIARic6YR5FacZy6R6vVP",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "order": 4,
       "title": "手首の曲げ伸ばし",
       "imageSource": "sample_sitting_27",
-      "description": "机の上に前腕を乗せ、手首を手の甲側・手のひら側へゆっくり曲げ伸ばしします。",
+      "description": "机の上に前腕を乗せ、手首を**手の甲側・手のひら側へ**ゆっくり曲げ伸ばしします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -129,15 +129,15 @@
       "precautions": [
         {
           "id": "upperStrokeWristP01",
-          "value": "難しいときは良い方の手で支えて動かす"
+          "value": "難しいときは**良い方の手で支えて**動かす"
         },
         {
           "id": "upperStrokeWristP02",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "upperStrokeWristP03",
-          "value": "ゆっくり呼吸する"
+          "value": "ゆっくり**呼吸**する"
         }
       ]
     },
@@ -146,7 +146,7 @@
       "order": 5,
       "title": "手指のグーパー運動",
       "imageSource": "sample_sitting_26",
-      "description": "胸の前で指をしっかり握って「グー」にし、次に指を大きく開いて「パー」にします。",
+      "description": "胸の前で指をしっかり握って**「グー」**にし、次に指を大きく開いて**「パー」**にします。",
       "dosages": {
         "reps": "20",
         "sets": "3",
@@ -155,15 +155,15 @@
       "precautions": [
         {
           "id": "upperStrokeHandP01",
-          "value": "力を入れすぎず、ゆっくり開閉する"
+          "value": "**力を入れすぎず**、ゆっくり開閉する"
         },
         {
           "id": "upperStrokeHandP02",
-          "value": "指が開きにくいときは反対の手で助ける"
+          "value": "指が開きにくいときは**反対の手で助ける**"
         },
         {
           "id": "upperStrokeHandP03",
-          "value": "無理をしない"
+          "value": "**無理をしない**"
         }
       ]
     }
