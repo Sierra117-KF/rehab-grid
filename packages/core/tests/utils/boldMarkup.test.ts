@@ -52,6 +52,20 @@ describe("parseBoldMarkup", () => {
     });
   });
 
+  it.each([
+    ["半角かっこ", "膝を**(テスト)**伸ばす", "(テスト)"],
+    ["全角かっこ", "膝を**（テスト）**伸ばす", "（テスト）"],
+    ["かぎかっこ", "膝を**「テスト」**伸ばす", "「テスト」"],
+    ["句点", "膝を**伸ばす。**次に曲げる", "伸ばす。"],
+    ["空白", "膝を** 伸ばす **曲げる", " 伸ばす "],
+  ])(
+    "一般的な Markdown と違い、囲んだ端が%sでも太字にする",
+    (_name, source, expected) => {
+      expect(getBoldTexts(source)).toEqual([expected]);
+      expect(parseBoldMarkup(source).text).not.toContain("*");
+    }
+  );
+
   it("閉じ忘れの前にある太字は有効にする", () => {
     expect(getBoldTexts("**膝**を**伸ばす")).toEqual(["膝"]);
   });
@@ -91,6 +105,29 @@ describe("toBoldSegments", () => {
         { start: 2, end: 6 },
       ]).at(-1)
     ).toEqual({ text: "伸…", bold: false });
+  });
+
+  it.each([
+    [
+      "太字でない",
+      "あいう**…**えお",
+      [{ text: "あいう…", bold: false }],
+    ],
+    ["太字の", "**あいう**…えお", [{ text: "あいう…", bold: true }]],
+  ])(
+    "切り詰めた位置に元からの「…」があっても、%s直前の文字に太さを合わせる",
+    (_name, source, expected) => {
+      const { text, boldRanges } = parseBoldMarkup(source);
+      expect(toBoldSegments(text, "あいう…", boldRanges)).toEqual(expected);
+    }
+  );
+
+  it("切り詰めていなければ、文末の「…」は元の太さのままにする（末尾の空白だけ落ちた場合も）", () => {
+    const { text, boldRanges } = parseBoldMarkup("あいう**…** \n");
+    expect(toBoldSegments(text, "あいう…", boldRanges)).toEqual([
+      { text: "あいう", bold: false },
+      { text: "…", bold: true },
+    ]);
   });
 
   it("「…」だけになったときは太字にしない", () => {

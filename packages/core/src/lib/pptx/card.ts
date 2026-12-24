@@ -506,13 +506,13 @@ export function addPptxCard(
   );
   if (rightLayout.description) {
     const { text, boldRanges } = rightLayout.description;
-    const descriptionLines = splitIntoSegmentLines({ text, boldRanges });
     // 文中に太字がなければ、文字列のまま渡す（改行での段落分けは PptxGenJS に任せる）
     const descriptionText =
       boldRanges.length === 0
         ? text
-        : descriptionLines.flatMap((segments, index) =>
-            createLineRuns(segments, {}, index < descriptionLines.length - 1)
+        : splitIntoSegmentLines({ text, boldRanges }).flatMap(
+            (segments, index, lines) =>
+              createLineRuns(segments, {}, index < lines.length - 1)
           );
     slide.addText(descriptionText, {
       ...PPTX_BASE_TEXT_OPTIONS,

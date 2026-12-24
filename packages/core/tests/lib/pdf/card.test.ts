@@ -662,8 +662,11 @@ describe("createCard", () => {
         251.64
       );
 
-      const [text] = extractTextContent(card).filter((t) => t.startsWith("あ"));
-      expect(text).toMatch(/^あ+…$/);
+      // 太字の指定が付いた Text（外側の Text には付かないため、入れ子の Text だけが残る）
+      const boldTexts = findElementsByType(card, "Text")
+        .filter((el) => getStyle(el)?.fontWeight === "bold")
+        .map((el) => el.props?.children);
+      expect(boldTexts).toContainEqual(expect.stringMatching(/^あ+…$/));
       expect(JSON.stringify(card)).not.toContain("**");
     });
   });

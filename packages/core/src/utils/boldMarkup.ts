@@ -59,7 +59,7 @@ export function parseBoldMarkup(source: string): {
  * @remarks
  * 2 つの文章を先頭から照らし合わせる。表示する文章にだけある文字は次のように扱う。
  * - 長い半角語を折り返すための改行（breakPdfOverflowWords）: 元の文章の位置を進めない
- * - 末尾の「…」: 直前の文字と同じ太さにする
+ * - 切り詰めで末尾に付いた「…」: 直前の文字と同じ太さにする
  *
  * @param plainText - 記号を外した文章（parseBoldMarkup の text）
  * @param displayedText - 表示する文章（plainText を切り詰め、改行を挿入したもの）
@@ -74,12 +74,19 @@ export function toBoldSegments(
   if (boldRanges.length === 0) return [{ text: displayedText, bold: false }];
 
   const segments: TextSegment[] = [];
+  // 切り詰めなくても末尾の空白は落ちることがあるため、続きがあるかは空白を除いた最後の文字で判断する
+  const lastPlainIndex = plainText.trimEnd().length - 1;
   let plainIndex = 0;
   let isBold = false;
   // 太字の範囲と同じ UTF-16 の位置で照らし合わせる
   for (let i = 0; i < displayedText.length; i += 1) {
     const char = displayedText.charAt(i);
-    if (char === plainText.charAt(plainIndex)) {
+    // 元の文章に続きがあるのに「…」で終わるなら、切り詰めで付いた「…」（同じ位置に元からの「…」があっても区別する）
+    const isAddedEllipsis =
+      char === "…" &&
+      i === displayedText.length - 1 &&
+      plainIndex < lastPlainIndex;
+    if (!isAddedEllipsis && char === plainText.charAt(plainIndex)) {
       const position = plainIndex;
       isBold = boldRanges.some(
         ({ start, end }) => start <= position && position < end
