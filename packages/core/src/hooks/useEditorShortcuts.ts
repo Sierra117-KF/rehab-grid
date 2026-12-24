@@ -18,11 +18,12 @@ import { useEffect } from "react";
  *
  * @remarks
  * 入力欄の中の Ctrl+Z はブラウザ標準の文字単位の取り消しにする。
+ * ドロップダウンとカラーピッカーには標準の取り消しがないため、含めない
+ * （右パネルのデザイン設定を変えた直後の Ctrl+Z で元に戻せるようにする）。
  */
 const NATIVE_KEY_HANDLING_SELECTOR = [
-  "input",
+  'input:not([type="color"])',
   "textarea",
-  "select",
   '[contenteditable]:not([contenteditable="false"])',
 ].join(",");
 
@@ -61,7 +62,7 @@ function getShortcutAction(event: KeyboardEvent): "undo" | "redo" | null {
  * - `Ctrl/Cmd + Z`：元に戻す
  * - `Ctrl/Cmd + Shift + Z`、`Ctrl + Y`：やり直す
  *
- * IME 変換中、ダイアログ表示中、入力欄にフォーカスがあるときは何もしない。
+ * IME 変換中、ダイアログ表示中、文字の入力欄にフォーカスがあるときは何もしない。
  * 実行できる履歴があるときだけ `preventDefault()` する。
  *
  * @example

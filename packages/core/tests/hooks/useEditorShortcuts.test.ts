@@ -174,7 +174,6 @@ describe("useEditorShortcuts", () => {
     it.each([
       ["input", () => appendElement("input")],
       ["textarea", () => appendElement("textarea")],
-      ["select", () => appendElement("select")],
       [
         "contenteditable",
         () => appendElement("div", { contenteditable: "true" }),
@@ -206,13 +205,20 @@ describe("useEditorShortcuts", () => {
       }
     );
 
-    it("入力欄以外のボタンにフォーカスがあるときは実行する", () => {
-      renderHook(() => useEditorShortcuts());
+    it.each([
+      ["ボタン", () => appendElement("button")],
+      ["ドロップダウン", () => appendElement("select")],
+      ["カラーピッカー", () => appendElement("input", { type: "color" })],
+    ])(
+      "文字を入力しない%sにフォーカスがあるときは実行する",
+      (_, createTarget) => {
+        renderHook(() => useEditorShortcuts());
 
-      pressKey({ key: "z", ctrlKey: true }, appendElement("button"));
+        pressKey({ key: "z", ctrlKey: true }, createTarget());
 
-      expect(currentTitle()).toBe("変更前");
-    });
+        expect(currentTitle()).toBe("変更前");
+      }
+    );
 
     it("アンマウント後は反応しない", () => {
       const { unmount } = renderHook(() => useEditorShortcuts());
