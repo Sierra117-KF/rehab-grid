@@ -290,11 +290,30 @@ describe("DesignSettingsDialog", () => {
   });
 
   describe("用途別プリセット", () => {
-    it("「高齢者向け」で大きめの文字とカード番号をまとめて適用する", async () => {
+    /** 「高齢者向け」のチェックボックスを取得 */
+    function getElderlyCheckbox() {
+      return screen.getByRole("checkbox", { name: /高齢者向け/ });
+    }
+
+    it.each([
+      { name: /標準カラー/, printColorMode: "color" },
+      { name: /白黒・インク節約/, printColorMode: "monochrome" },
+    ])("色の 2 択（$name）は印刷の色だけを変える", async (preset) => {
       const user = userEvent.setup();
       const { props } = setupDialog();
 
-      await user.click(getSectionButton("用途別プリセット", /高齢者向け/));
+      await user.click(getSectionButton("用途別プリセット", preset.name));
+
+      expect(props.onSettingsChange).toHaveBeenCalledExactlyOnceWith({
+        printColorMode: preset.printColorMode,
+      });
+    });
+
+    it("「高齢者向け」を ON にすると、大きめの文字とカード番号をまとめて適用する", async () => {
+      const user = userEvent.setup();
+      const { props } = setupDialog();
+
+      await user.click(getElderlyCheckbox());
 
       expect(props.onSettingsChange).toHaveBeenCalledExactlyOnceWith({
         textScale: "large",
@@ -302,33 +321,52 @@ describe("DesignSettingsDialog", () => {
       });
     });
 
-    it("プリセットは列数・テーマカラー・用量ラベルを変えない", async () => {
+    it("「高齢者向け」を OFF にすると、標準の文字・番号なしに戻す", async () => {
       const user = userEvent.setup();
-      const { props } = setupDialog();
+      const { props } = setupDialog({
+        textScale: "large",
+        showCardNumbers: true,
+      });
 
-      for (const name of [/標準カラー/, /白黒・インク節約/, /高齢者向け/]) {
-        await user.click(getSectionButton("用途別プリセット", name));
-      }
+      await user.click(getElderlyCheckbox());
 
-      for (const [updates] of props.onSettingsChange.mock.calls as [
-        Partial<ResolvedProjectSettings>,
-      ][]) {
-        expect(updates).not.toHaveProperty("layoutType");
-        expect(updates).not.toHaveProperty("themeColor");
-        expect(updates).not.toHaveProperty("dosageLabels");
-      }
+      expect(props.onSettingsChange).toHaveBeenCalledExactlyOnceWith({
+        textScale: "standard",
+        showCardNumbers: false,
+      });
     });
 
-    it("現在の設定と一致するプリセットが選択状態になる", () => {
-      setupDialog({ printColorMode: "monochrome" });
+    it.each(["color", "monochrome"] as const)(
+      "印刷の色が %s のとき、色の選択状態は「高齢者向け」の ON/OFF に影響されない",
+      (printColorMode) => {
+        const { rerenderWith } = setupDialog({ printColorMode });
+        const expectColorSelection = () => {
+          expect(
+            getSectionButton("用途別プリセット", /標準カラー/)
+          ).toHaveAttribute("aria-pressed", String(printColorMode === "color"));
+          expect(
+            getSectionButton("用途別プリセット", /白黒・インク節約/)
+          ).toHaveAttribute(
+            "aria-pressed",
+            String(printColorMode === "monochrome")
+          );
+        };
+        expect(getElderlyCheckbox()).not.toBeChecked();
+        expectColorSelection();
 
-      expect(
-        getSectionButton("用途別プリセット", /白黒・インク節約/)
-      ).toHaveAttribute("aria-pressed", "true");
-      expect(getSectionButton("用途別プリセット", /標準カラー/)).toHaveAttribute(
-        "aria-pressed",
-        "false"
-      );
+        rerenderWith({ textScale: "large", showCardNumbers: true });
+
+        expect(getElderlyCheckbox()).toBeChecked();
+        expectColorSelection();
+      }
+    );
+
+    it("文字サイズとカード番号の片方だけがそろっているときは「高齢者向け」を OFF と表示する", () => {
+      const { rerenderWith } = setupDialog({ textScale: "large" });
+      expect(getElderlyCheckbox()).not.toBeChecked();
+
+      rerenderWith({ textScale: "standard", showCardNumbers: true });
+      expect(getElderlyCheckbox()).not.toBeChecked();
     });
   });
 

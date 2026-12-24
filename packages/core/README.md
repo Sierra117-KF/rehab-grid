@@ -325,7 +325,7 @@ const safeText = sanitizeText(userInput);
 |-----------|---------|
 | `app.ts` | `APP_NAME`, `APP_VERSION`, `AUTOSAVE_DELAY`, `LEGACY_PROJECT_ID`, `ACTIVE_PROJECT_ID_STORAGE_KEY` |
 | `changelog.ts` | 更新履歴のカテゴリ表示設定・ラベル |
-| `editor.ts` | `DEFAULT_PROJECT_TITLE`, `MAX_ITEM_COUNT`, `LAYOUT_OPTIONS`, `THEME_COLOR_PRESETS`, `DESIGN_PRESETS`, `DOSAGE_LABEL_SUGGESTIONS` |
+| `editor.ts` | `DEFAULT_PROJECT_TITLE`, `MAX_ITEM_COUNT`, `LAYOUT_OPTIONS`, `THEME_COLOR_PRESETS`, `PRINT_COLOR_PRESETS`, `ELDERLY_PRESET`, `DOSAGE_LABEL_SUGGESTIONS` |
 | `exerciseCards.ts` | マイ運動ライブラリ関連のラベル・メッセージ |
 | `externalLinks.ts` | `GITHUB_REPO_URL`, `GITHUB_ISSUES_URL`, `GITHUB_LICENSE_URL`, `FEEDBACK_FORM_URL`, `ALLOWED_EXTERNAL_URLS` |
 | `image.ts` | `MAX_FILE_SIZE`, `IMAGE_ACCEPT_TYPES`, `MAX_IMPORT_ZIP_SIZE`, 画像編集（注釈色・線幅・ズーム上限・刻み）、2分割画像の保存名 |

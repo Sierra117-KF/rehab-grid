@@ -13,6 +13,7 @@
 
 import {
   BUTTON_CLOSE,
+  CARD_NUMBER_TOGGLE_LABEL,
   CHECK_TABLE_LABEL,
   DESIGN_SETTINGS_DESCRIPTION,
   DESIGN_SETTINGS_LABEL,
@@ -384,6 +385,31 @@ describe("デザイン設定（browser）", () => {
     });
   });
 
+  it("「高齢者向け」を ON にしたまま、色の 2 択を切り替えられる", async () => {
+    await renderEditor();
+    await userEvent.click(getDesignSettingsButton());
+
+    await userEvent.click(page.getByRole("checkbox", { name: /高齢者向け/ }));
+    for (const [name, printColorMode] of [
+      [/白黒・インク節約/, "monochrome"],
+      [/標準カラー/, "color"],
+    ] as const) {
+      await userEvent.click(page.getByRole("button", { name }));
+
+      await expect
+        .element(page.getByRole("button", { name }))
+        .toHaveAttribute("aria-pressed", "true");
+      await expect
+        .element(page.getByRole("checkbox", { name: /高齢者向け/ }))
+        .toBeChecked();
+      expect(useEditorStore.getState().settings).toMatchObject({
+        printColorMode,
+        textScale: "large",
+        showCardNumbers: true,
+      });
+    }
+  });
+
   it("カード番号と用量のラベルの変更が Canvas に反映される", async () => {
     useEditorStore.setState({
       items: [
@@ -398,7 +424,9 @@ describe("デザイン設定（browser）", () => {
     const card = page.getByTestId("card-item-1");
 
     await userEvent.click(getDesignSettingsButton());
-    await userEvent.click(page.getByRole("checkbox", { name: /番号/ }));
+    await userEvent.click(
+      page.getByRole("checkbox", { name: CARD_NUMBER_TOGGLE_LABEL })
+    );
     await userEvent.click(
       page.getByRole("button", { name: "「回数」の欄を「秒数」にする" })
     );

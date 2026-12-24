@@ -11,7 +11,6 @@
 import {
   BUTTON_CLOSE,
   CARD_NUMBER_TOGGLE_LABEL,
-  DESIGN_PRESETS,
   DESIGN_SETTINGS_CARD_NUMBER_HEADING,
   DESIGN_SETTINGS_DESCRIPTION,
   DESIGN_SETTINGS_DOSAGE_LABEL_HEADING,
@@ -26,6 +25,7 @@ import {
   DESIGN_SETTINGS_TEXT_SCALE_HEADING,
   DESIGN_SETTINGS_THEME_COLOR_HEADING,
   DOSAGE_LABEL_DESCRIPTION,
+  ELDERLY_PRESET,
   PAGE_ORIENTATION_AUTO_HINT,
   PAGE_ORIENTATION_NARROW_NOTE,
   PAGE_ORIENTATION_OPTIONS,
@@ -33,6 +33,7 @@ import {
   PAGE_ORIENTATION_SLIDE_NOTE,
   PRINT_COLOR_MODE_OPTIONS,
   PRINT_COLOR_MONOCHROME_HINT,
+  PRINT_COLOR_PRESETS,
   SHEET_HEADER_SLIDE_NOTE,
   TEXT_SCALE_OPTIONS,
   TEXT_SCALE_SINGLE_COLUMN_NOTE,
@@ -136,19 +137,39 @@ function SettingsNote({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * プリセットの設定がすべて現在の設定と一致しているか
- *
- * @param preset - プリセットの設定
- * @param settings - 現在の設定
- * @returns 一致していれば true
+ * 用途別プリセットの枠の色（選択中かどうかで切り替える）
  */
-function isPresetActive(
-  preset: Partial<ResolvedProjectSettings>,
-  settings: ResolvedProjectSettings
-): boolean {
+function getPresetCardClassName(isActive: boolean): string {
+  return isActive
+    ? "border-orange-500 bg-orange-50"
+    : "border-border bg-card hover:border-orange-400/50 hover:bg-orange-50/50";
+}
+
+/**
+ * 用途別プリセットの名前と説明
+ */
+function PresetText({
+  label,
+  description,
+  isActive,
+}: {
+  label: string;
+  description: string;
+  isActive: boolean;
+}) {
   return (
-    Object.keys(preset) as (keyof ResolvedProjectSettings)[]
-  ).every((key) => Object.is(preset[key], settings[key]));
+    <span className="flex flex-col gap-0.5">
+      <span
+        className={cn(
+          "text-sm font-semibold",
+          isActive ? "text-orange-700" : "text-foreground"
+        )}
+      >
+        {label}
+      </span>
+      <span className="text-xs text-muted-foreground">{description}</span>
+    </span>
+  );
 }
 
 /**
@@ -165,6 +186,7 @@ export function DesignSettingsDialog({
   const layoutHeadingId = useId();
   const orientationHeadingId = useId();
   const presetHeadingId = useId();
+  const elderlyToggleId = useId();
   const themeColorHeadingId = useId();
   const printColorHeadingId = useId();
   const textScaleHeadingId = useId();
@@ -186,6 +208,10 @@ export function DesignSettingsDialog({
     sheetFirstControlRef.current?.focus();
   };
 
+  // 片方だけを個別に変えたときは OFF と表示する（もう一度押すと両方そろう）
+  const isElderlyActive =
+    settings.textScale === ELDERLY_PRESET.onSettings.textScale &&
+    settings.showCardNumbers === ELDERLY_PRESET.onSettings.showCardNumbers;
   const isSingleColumn = settings.layoutType === "grid1";
   const isSlide = settings.layoutType === "slide";
   // 1列は横向きにするとカードが 1 ページに収まらないため、横向きを選べなくする。
@@ -258,42 +284,60 @@ export function DesignSettingsDialog({
             heading={DESIGN_SETTINGS_PRESET_HEADING}
             description={DESIGN_SETTINGS_PRESET_DESCRIPTION}
           >
+            {/* 印刷の色（2 択） */}
             <div
               role="group"
               aria-labelledby={presetHeadingId}
-              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
             >
-              {DESIGN_PRESETS.map((preset) => {
-                const isActive = isPresetActive(preset.settings, settings);
+              {PRINT_COLOR_PRESETS.map(({ value, label, description }) => {
+                const isActive = settings.printColorMode === value;
                 return (
                   <button
-                    key={preset.id}
+                    key={value}
                     type="button"
-                    onClick={() => onSettingsChange(preset.settings)}
+                    onClick={() => onSettingsChange({ printColorMode: value })}
                     aria-pressed={isActive}
                     className={cn(
-                      "flex flex-col items-start gap-0.5 rounded-lg border-2 px-3 py-2 text-left transition-colors",
+                      "flex flex-col items-start rounded-lg border-2 px-3 py-2 text-left transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
-                      isActive
-                        ? "border-orange-500 bg-orange-50"
-                        : "border-border bg-card hover:border-orange-400/50 hover:bg-orange-50/50"
+                      getPresetCardClassName(isActive)
                     )}
                   >
-                    <span
-                      className={cn(
-                        "text-sm font-semibold",
-                        isActive ? "text-orange-700" : "text-foreground"
-                      )}
-                    >
-                      {preset.label}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {preset.description}
-                    </span>
+                    <PresetText
+                      label={label}
+                      description={description}
+                      isActive={isActive}
+                    />
                   </button>
                 );
               })}
             </div>
+            {/* 高齢者向け（ON/OFF）。2 択と見分けられるよう、チェックボックスにする */}
+            <Label
+              htmlFor={elderlyToggleId}
+              className={cn(
+                "flex cursor-pointer items-center gap-3 rounded-lg border-2 px-3 py-2 font-normal leading-normal transition-colors",
+                getPresetCardClassName(isElderlyActive)
+              )}
+            >
+              <Checkbox
+                id={elderlyToggleId}
+                checked={isElderlyActive}
+                onCheckedChange={(checked) =>
+                  onSettingsChange(
+                    checked === true
+                      ? ELDERLY_PRESET.onSettings
+                      : ELDERLY_PRESET.offSettings
+                  )
+                }
+              />
+              <PresetText
+                label={ELDERLY_PRESET.label}
+                description={ELDERLY_PRESET.description}
+                isActive={isElderlyActive}
+              />
+            </Label>
           </SettingsSection>
 
           {/* テーマカラー */}

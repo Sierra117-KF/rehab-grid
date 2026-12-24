@@ -911,7 +911,7 @@ export const DESIGN_SETTINGS_PRESET_HEADING = "用途別プリセット";
 
 /** 用途別プリセットの説明（どの設定が変わるか） */
 export const DESIGN_SETTINGS_PRESET_DESCRIPTION =
-  "よく使う組み合わせをまとめて設定します（レイアウト・色・用量のラベルは変わりません）";
+  "印刷の色と「高齢者向け」は自由に組み合わせられます（レイアウト・テーマカラー・用量のラベルは変わりません）";
 
 /** デザイン設定ダイアログの印刷の色セクションの見出し */
 export const DESIGN_SETTINGS_PRINT_COLOR_HEADING = "印刷の色";

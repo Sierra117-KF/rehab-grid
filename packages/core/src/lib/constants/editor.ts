@@ -275,41 +275,48 @@ export const DOSAGE_LABEL_SUGGESTIONS: Readonly<
 };
 
 /**
- * 用途別のデザインプリセット
+ * 用途別プリセットのうち、印刷の色の 2 択
  *
  * @remarks
- * レイアウト・テーマカラー・用量ラベルには触れない（利用者が個別に決めた値を上書きしない）。
- * 選ぶと updateSettings で一括適用する（履歴 1 件）。
+ * 高齢者向け（ELDERLY_PRESET）と自由に組み合わせられるよう、印刷の色だけを変える。
  */
-export const DESIGN_PRESETS: readonly {
-  id: string;
+export const PRINT_COLOR_PRESETS: readonly {
+  value: PrintColorMode;
   label: string;
   description: string;
-  settings: Partial<ResolvedProjectSettings>;
 }[] = [
   {
-    id: "standard",
+    value: "color",
     label: "標準カラー",
-    description: "カラー・標準の文字・番号なし",
-    settings: {
-      printColorMode: "color",
-      textScale: "standard",
-      showCardNumbers: false,
-    },
+    description: "カラーで印刷して配る",
   },
   {
-    id: "monochrome",
+    value: "monochrome",
     label: "白黒・インク節約",
     description: "白黒コピーで配る",
-    settings: { printColorMode: "monochrome" },
-  },
-  {
-    id: "elderly",
-    label: "高齢者向け",
-    description: "大きめの文字・カード番号",
-    settings: { textScale: "large", showCardNumbers: true },
   },
 ];
+
+/**
+ * 用途別プリセットのうち、高齢者向けの ON/OFF
+ *
+ * @remarks
+ * 印刷の色（PRINT_COLOR_PRESETS）と自由に組み合わせられるよう、印刷の色には触れない。
+ * ON/OFF どちらも updateSettings で一括適用する（履歴 1 件）。
+ */
+export const ELDERLY_PRESET: {
+  label: string;
+  description: string;
+  /** ON にしたときに適用する設定 */
+  onSettings: Pick<ResolvedProjectSettings, "textScale" | "showCardNumbers">;
+  /** OFF にしたときに適用する設定 */
+  offSettings: Pick<ResolvedProjectSettings, "textScale" | "showCardNumbers">;
+} = {
+  label: "高齢者向け",
+  description: "大きめの文字・カード番号",
+  onSettings: { textScale: "large", showCardNumbers: true },
+  offSettings: { textScale: "standard", showCardNumbers: false },
+};
 
 /**
  * 1列グリッド用エディタテキストスタイル設定
