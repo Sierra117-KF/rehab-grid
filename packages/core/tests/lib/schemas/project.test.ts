@@ -324,59 +324,6 @@ describe("lib/schemas/project", () => {
       expect(result.success).toBeTruthy();
       expect(result.data?.precautions).toHaveLength(MAX_PRECAUTIONS_COUNT);
     });
-
-    describe("textStyle（文字の見た目）", () => {
-      it("正しい値はそのまま残る", () => {
-        const textStyle = {
-          descriptionSize: "large",
-          descriptionBold: true,
-          precautionSize: "xlarge",
-          precautionBold: false,
-        };
-        const result = editorItemSchema.safeParse({
-          ...createValidEditorItem(),
-          textStyle,
-        });
-
-        expect(result.success).toBeTruthy();
-        expect(result.data?.textStyle).toEqual(textStyle);
-      });
-
-      it("不正な値のキーだけ未指定になり、ほかのキーは残る", () => {
-        const result = editorItemSchema.safeParse({
-          ...createValidEditorItem(),
-          textStyle: {
-            descriptionSize: "huge",
-            descriptionBold: "yes",
-            precautionSize: "large",
-            precautionBold: true,
-          },
-        });
-
-        expect(result.success).toBeTruthy();
-        expect(result.data?.textStyle).toEqual({
-          precautionSize: "large",
-          precautionBold: true,
-        });
-      });
-
-      it("オブジェクトでない値は未指定になり、パースは失敗しない", () => {
-        const result = editorItemSchema.safeParse({
-          ...createValidEditorItem(),
-          textStyle: "xlarge",
-        });
-
-        expect(result.success).toBeTruthy();
-        expect(result.data?.textStyle).toBeUndefined();
-      });
-
-      it("textStyle のない旧データも読める", () => {
-        const result = editorItemSchema.safeParse(createValidEditorItem());
-
-        expect(result.success).toBeTruthy();
-        expect(result.data?.textStyle).toBeUndefined();
-      });
-    });
   });
 
   describe("projectMetaSchema", () => {
@@ -549,6 +496,14 @@ describe("lib/schemas/project", () => {
         expect(result.success).toBeTruthy();
         expect(result.data?.printColorMode).toBeUndefined();
         expect(result.data?.dosageLabels).toBeUndefined();
+      });
+
+      it("文字サイズの「特大」も保持される", () => {
+        const data = { ...createValidProjectSettings(), textScale: "xlarge" };
+
+        expect(projectSettingsSchema.safeParse(data).data?.textScale).toBe(
+          "xlarge"
+        );
       });
 
       it("不正値・型違いはインポート全体を失敗させず、未指定として扱う", () => {

@@ -31,10 +31,7 @@ import {
   type EditorItem,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
-import {
-  getDosageBadgeLayout,
-  resolveCardTextStyle,
-} from "@rehab-grid/core/utils/editor";
+import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
 import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 
 import {
@@ -245,8 +242,8 @@ function estimatePrecautionBoxHeight(
  * 1〜4 列のカードの説明・注意点に出す行数の上限を求める
  *
  * @remarks
- * 表示する文字がすべて標準サイズのカードは従来どおりの制限だけにする（ページに収まらない長文の扱いも変えない）。
- * 説明か注意点を拡大して表示するカードは、カードが 1 ページ目（ヘッダーの下）に収まるよう行数を減らす。
+ * 1列の「大」「特大」と 2〜4列の「特大」は、カードが 1 ページ目（ヘッダーの下）に収まるよう行数を減らす。
+ * それ以外は従来どおりの制限だけにし、既存の指導箋の見た目を変えない（ページに収まらない長文の扱いも変えない）。
  * PDF の描画・高さの見積もり・キャンバスで同じ結果を使う。
  *
  * @param item - エディタアイテム
@@ -259,21 +256,16 @@ export function getPdfCardTextLimits(
   cardWidth: number,
   settings: PdfCardLayoutSettings
 ): PdfCardTextLimits {
-  const { descriptionSize, descriptionBold, precautionSize, precautionBold } =
-    resolveCardTextStyle(item.textStyle);
-  const precautions = item.precautions ?? [];
-  // 「全カードに反映」などで、文章のない側だけが拡大の設定になっていることがある
-  const isEnlarged =
-    (item.description !== "" && descriptionSize !== "standard") ||
-    (precautions.length > 0 && precautionSize !== "standard");
-  // 既存の PDF の見た目を変えないため、拡大した文字がないカードには追加の制限をかけない
-  if (!isEnlarged) {
+  const { layoutType, textScale, pageOrientation, printColorMode } = settings;
+  const shouldFitToPage =
+    textScale === "xlarge" ||
+    (layoutType === "grid1" && textScale === "large");
+  if (!shouldFitToPage) {
     return { descriptionLines: null, precautionLines: LINE_CLAMP.precaution };
   }
 
-  const { layoutType, textScale, pageOrientation, printColorMode } = settings;
   const { width: contentWidth } = getPdfCardImageSize(cardWidth);
-  const fontSizes = getPdfCardFontSizes(layoutType, textScale, item.textStyle);
+  const fontSizes = getPdfCardFontSizes(layoutType, textScale);
   const maxCardHeight =
     getPdfContentSize(layoutType, pageOrientation).height -
     PDF_HEADER_HEIGHT -
@@ -289,18 +281,15 @@ export function getPdfCardTextLimits(
         ),
         contentWidth,
         fontSizes.description,
-        parsePdfDescription(item.description, descriptionBold).halfWidthRatio
+        parsePdfDescription(item.description).halfWidthRatio
       )
     : 0;
   const precautionTextWidth = getPdfPrecautionTextWidth(
     contentWidth,
     printColorMode
   );
-  const precautionLineCounts = precautions.map((precaution) => {
-    const { text, halfWidthRatio } = parsePdfPrecaution(
-      precaution.value,
-      precautionBold
-    );
+  const precautionLineCounts = (item.precautions ?? []).map((precaution) => {
+    const { text, halfWidthRatio } = parsePdfPrecaution(precaution.value);
     return countPdfTextLines(
       text,
       precautionTextWidth,
@@ -338,19 +327,13 @@ export function estimatePdfCardHeight(
 ): number {
   const { layoutType, textScale, printColorMode } = settings;
   const { width: contentWidth } = getPdfCardImageSize(cardWidth);
-  const fontSizes = getPdfCardFontSizes(layoutType, textScale, item.textStyle);
-  const { descriptionBold, precautionBold } = resolveCardTextStyle(
-    item.textStyle
-  );
+  const fontSizes = getPdfCardFontSizes(layoutType, textScale);
   const limits = getPdfCardTextLimits(item, cardWidth, settings);
 
   let height = estimatePdfCardFixedHeight(item, cardWidth, settings, fontSizes);
 
   if (item.description) {
-    const { halfWidthRatio } = parsePdfDescription(
-      item.description,
-      descriptionBold
-    );
+    const { halfWidthRatio } = parsePdfDescription(item.description);
     const lines = countPdfTextLines(
       getPdfCardLimitedDescriptionText(
         item.description,
@@ -374,10 +357,7 @@ export function estimatePdfCardHeight(
   );
   height += estimatePrecautionBoxHeight(
     (item.precautions ?? []).map((precaution) => {
-      const { halfWidthRatio } = parsePdfPrecaution(
-        precaution.value,
-        precautionBold
-      );
+      const { halfWidthRatio } = parsePdfPrecaution(precaution.value);
       return countPdfTextLines(
         getPdfCardPrecautionText(
           precaution.value,

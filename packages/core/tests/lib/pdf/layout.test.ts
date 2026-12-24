@@ -7,7 +7,7 @@
  */
 
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
-import { type EditorItem, type ProjectSettings } from "@rehab-grid/core/types";
+import { type ProjectSettings } from "@rehab-grid/core/types";
 import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 import { describe, expect, it } from "vitest";
 
@@ -69,38 +69,17 @@ describe("getPdfCardTextLimits", () => {
     dosages: { reps: "10回", sets: "3セット", frequency: "1日2回" },
     precautions: LONG_PRECAUTIONS,
   });
-  const XLARGE = { descriptionSize: "xlarge", precautionSize: "xlarge" } as const;
-
-  it.each([undefined, { descriptionBold: true, precautionBold: true }])(
-    "文字サイズが標準なら、長文でも従来どおりの制限だけにする（%o）",
-    (textStyle) => {
-      const settings = resolveProjectSettings({ layoutType: "grid1" });
-      expect(
-        getPdfCardTextLimits({ ...MAX_ITEM, textStyle }, 515.28, settings)
-      ).toEqual({ descriptionLines: null, precautionLines: 3 });
-    }
-  );
 
   it.each([
-    [
-      "注意点がないカードの注意点",
-      { ...MAX_ITEM, precautions: [], textStyle: { precautionSize: "xlarge" } },
-    ],
-    [
-      "説明が空のカードの説明",
-      { ...MAX_ITEM, description: "", textStyle: { descriptionSize: "xlarge" } },
-    ],
-  ] satisfies [string, EditorItem][])(
-    "%sだけを拡大しても、表示する文字は標準のままなので制限を増やさない",
-    (_, item) => {
-      // 高さの余裕が小さく、拡大したカードとして扱うと説明・注意点のどちらも行数が減る設定
-      const settings = resolveProjectSettings({
-        layoutType: "grid2",
-        pageOrientation: "landscape",
-        printColorMode: "monochrome",
-      });
-      const cardWidth = calculatePdfCardWidth("grid2", "landscape");
-      expect(getPdfCardTextLimits(item, cardWidth, settings)).toEqual({
+    { layoutType: "grid1" },
+    { layoutType: "grid2" },
+    { layoutType: "grid2", textScale: "large" },
+  ] as const)(
+    "文字を拡大しない設定では、長文でも従来どおりの制限だけにする（%o）",
+    (overrides) => {
+      const settings = resolveProjectSettings(overrides);
+      const cardWidth = calculatePdfCardWidth(settings.layoutType);
+      expect(getPdfCardTextLimits(MAX_ITEM, cardWidth, settings)).toEqual({
         descriptionLines: null,
         precautionLines: 3,
       });
@@ -108,11 +87,13 @@ describe("getPdfCardTextLimits", () => {
   );
 
   it("短い文章なら、特大でも全文が入る", () => {
-    const settings = resolveProjectSettings({ layoutType: "grid2" });
+    const settings = resolveProjectSettings({
+      layoutType: "grid2",
+      textScale: "xlarge",
+    });
     const item = createTestItem({
       description: "膝を伸ばします",
       precautions: [{ id: "p1", value: "痛みが出たら中止" }],
-      textStyle: XLARGE,
     });
     expect(getPdfCardTextLimits(item, 251.64, settings)).toEqual({
       descriptionLines: 1,
@@ -122,32 +103,48 @@ describe("getPdfCardTextLimits", () => {
 
   it.each([
     // [設定, 1 ページ目に置けるカードの高さ]
-    [{ layoutType: "grid1" }, 706.89],
-    [{ layoutType: "grid2" }, 706.89],
-    [{ layoutType: "grid2", textScale: "large" }, 706.89],
-    [{ layoutType: "grid2", pageOrientation: "landscape" }, 460.28],
-    [{ layoutType: "grid3" }, 460.28],
-    [{ layoutType: "grid4" }, 460.28],
-  ] as const)("最大入力・特大のカードを 1 ページの高さに収める（%o）", (overrides, limit) => {
+    [{ layoutType: "grid1", textScale: "large" }, 706.89],
+    [{ layoutType: "grid1", textScale: "xlarge" }, 706.89],
+    [{ layoutType: "grid2", textScale: "xlarge" }, 706.89],
+    [{ layoutType: "grid3", textScale: "xlarge" }, 460.28],
+    [{ layoutType: "grid4", textScale: "xlarge" }, 460.28],
+  ] as const)("文字を拡大した最大入力のカードを 1 ページの高さに収める（%o）", (overrides, limit) => {
     const settings = resolveProjectSettings(overrides);
     const cardWidth = calculatePdfCardWidth(
       settings.layoutType,
       settings.pageOrientation
     );
-    const item = { ...MAX_ITEM, textStyle: XLARGE };
 
-    expect(estimatePdfCardHeight(item, cardWidth, settings)).toBeLessThanOrEqual(
+    expect(estimatePdfCardHeight(MAX_ITEM, cardWidth, settings)).toBeLessThanOrEqual(
       limit + 1e-6
     );
     expect(
-      getPdfCardTextLimits(item, cardWidth, settings).descriptionLines
+      getPdfCardTextLimits(MAX_ITEM, cardWidth, settings).descriptionLines
     ).toBeGreaterThanOrEqual(1);
   });
 
+  it("最低の行数でも高さを超える組み合わせでは、説明・注意点とも 1 行は残す", () => {
+    // 横向きの 2 列は画像が大きく、最大入力は標準サイズの時点で 1 ページの高さを超える
+    const settings = resolveProjectSettings({
+      layoutType: "grid2",
+      textScale: "xlarge",
+      pageOrientation: "landscape",
+    });
+    const cardWidth = calculatePdfCardWidth("grid2", "landscape");
+
+    expect(getPdfCardTextLimits(MAX_ITEM, cardWidth, settings)).toEqual({
+      descriptionLines: 1,
+      precautionLines: 1,
+    });
+  });
+
   it("説明が空でも、特大の注意点だけで高さを超えるなら注意点の行数を減らす", () => {
-    const settings = resolveProjectSettings({ layoutType: "grid4" });
+    const settings = resolveProjectSettings({
+      layoutType: "grid4",
+      textScale: "xlarge",
+    });
     const cardWidth = calculatePdfCardWidth("grid4", settings.pageOrientation);
-    const item = { ...MAX_ITEM, description: "", textStyle: XLARGE };
+    const item = { ...MAX_ITEM, description: "" };
 
     const limits = getPdfCardTextLimits(item, cardWidth, settings);
 

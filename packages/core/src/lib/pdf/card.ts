@@ -24,10 +24,7 @@ import {
   type TextSegment,
   toBoldSegments,
 } from "@rehab-grid/core/utils/boldMarkup";
-import {
-  getDosageBadgeLayout,
-  resolveCardTextStyle,
-} from "@rehab-grid/core/utils/editor";
+import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
 import { createElement, type ReactElement } from "react";
 
 import { getPdfCardColors, type PdfCardColors } from "./colors";
@@ -284,7 +281,7 @@ type PrecautionBoxSpacing = {
   itemGap?: number;
 };
 
-/** 太字のときだけ Text の style に足す指定（太字でないカードの要素は従来と同じにする） */
+/** 文中の太字の部分に付ける style */
 const BOLD_TEXT_STYLE = { fontWeight: "bold" } as const;
 
 /**
@@ -330,7 +327,6 @@ function createSegmentChildren(
  * @param boxWidth - 枠の幅（ポイント単位）
  * @param fontSizes - カード内のフォントサイズ
  * @param colors - カードの描画に使う色
- * @param isBold - 本文を太字にするか（見出しは常に太字）
  * @param spacing - 余白の上書き設定（省略時は縦型カードの既定値）
  * @returns 注意点の枠の要素
  */
@@ -339,7 +335,6 @@ function createPrecautionBox(
   boxWidth: number,
   fontSizes: PdfCardFontSizes,
   colors: PdfCardColors,
-  isBold: boolean,
   spacing: PrecautionBoxSpacing = {}
 ): ReactElement {
   const {
@@ -357,7 +352,6 @@ function createPrecautionBox(
           ...styles.precautionText,
           fontSize: fontSizes.precautionText,
           color: colors.precautionText,
-          ...(isBold ? BOLD_TEXT_STYLE : {}),
           ...(index > 0 && itemGap > 0 ? { marginTop: itemGap } : {}),
         },
       },
@@ -428,10 +422,7 @@ export function createCard(
     dosageLabels,
   } = resolvedSettings;
   const { width: imageWidth, height: imageHeight } = getPdfCardImageSize(width);
-  const fontSizes = getPdfCardFontSizes(layoutType, textScale, item.textStyle);
-  const { descriptionBold, precautionBold } = resolveCardTextStyle(
-    item.textStyle
-  );
+  const fontSizes = getPdfCardFontSizes(layoutType, textScale);
   const textLimits = getPdfCardTextLimits(item, width, resolvedSettings);
   const colors = getPdfCardColors(themeColor, printColorMode);
 
@@ -458,7 +449,7 @@ export function createCard(
 
   // 説明（行数制限 + 幅制限で折り返し）
   if (item.description) {
-    const description = parsePdfDescription(item.description, descriptionBold);
+    const description = parsePdfDescription(item.description);
     const descriptionSegments = createPdfSegments(
       description,
       getPdfCardLimitedDescriptionText(
@@ -480,7 +471,6 @@ export function createCard(
             ...styles.cardDescription,
             width: imageWidth,
             fontSize: fontSizes.description,
-            ...(descriptionBold ? BOLD_TEXT_STYLE : {}),
           },
         },
         ...createSegmentChildren(descriptionSegments)
@@ -507,7 +497,7 @@ export function createCard(
     children.push(
       createPrecautionBox(
         item.precautions.map((p) => {
-          const precaution = parsePdfPrecaution(p.value, precautionBold);
+          const precaution = parsePdfPrecaution(p.value);
           return {
             key: p.id,
             segments: createPdfSegments(
@@ -526,8 +516,7 @@ export function createCard(
         }),
         imageWidth,
         fontSizes,
-        colors,
-        precautionBold
+        colors
       )
     );
   }
@@ -552,7 +541,7 @@ export function createCard(
  *
  * @param item - カードに表示するエディタアイテム
  * @param imageUrl - 画像のBase64 data URL（省略可）
- * @param settings - プロジェクト設定（色・カード番号・用量ラベル）
+ * @param settings - プロジェクト設定（文字サイズ・色・カード番号・用量ラベル）
  * @param cardNumber - カード番号バッジに表示する番号
  * @returns カード要素
  */
@@ -562,8 +551,13 @@ export function createSlideCard(
   settings: ResolvedProjectSettings,
   cardNumber: number
 ): ReactElement {
-  const { themeColor, printColorMode, showCardNumbers, dosageLabels } =
-    settings;
+  const {
+    themeColor,
+    printColorMode,
+    textScale,
+    showCardNumbers,
+    dosageLabels,
+  } = settings;
   const cardSize = getPdfSlideCardSize();
   const { innerWidth, leftColumnWidth, imageHeight, rightColumnWidth } =
     getPdfSlideColumns();
@@ -571,10 +565,7 @@ export function createSlideCard(
     item,
     settings
   );
-  const fontSizes = getPdfCardFontSizes("slide", "standard", item.textStyle);
-  const { descriptionBold, precautionBold } = resolveCardTextStyle(
-    item.textStyle
-  );
+  const fontSizes = getPdfCardFontSizes("slide", textScale);
   const colors = getPdfCardColors(themeColor, printColorMode);
 
   const displayTitle = getPdfCardTitleText(
@@ -623,7 +614,7 @@ export function createSlideCard(
   // 右の列：説明と注意点（本体の高さの中で上下中央に配置。長文時は自動的に上下いっぱいに広がる）
   const rightChildren: ReactElement[] = [];
   if (descriptionLines > 0) {
-    const description = parsePdfDescription(item.description, descriptionBold);
+    const description = parsePdfDescription(item.description);
     const descriptionSegments = createPdfSegments(
       description,
       getPdfSlideDescriptionText(
@@ -645,7 +636,6 @@ export function createSlideCard(
             ...styles.cardDescription,
             width: rightColumnWidth,
             fontSize: fontSizes.description,
-            ...(descriptionBold ? BOLD_TEXT_STYLE : {}),
           },
         },
         ...createSegmentChildren(descriptionSegments)
@@ -661,7 +651,7 @@ export function createSlideCard(
     rightChildren.push(
       createPrecautionBox(
         item.precautions.map((p) => {
-          const precaution = parsePdfPrecaution(p.value, precautionBold);
+          const precaution = parsePdfPrecaution(p.value);
           return {
             key: p.id,
             segments: createPdfSegments(
@@ -681,7 +671,6 @@ export function createSlideCard(
         rightColumnWidth,
         fontSizes,
         colors,
-        precautionBold,
         {
           // 説明がないときは余白なしで置く
           marginTop: descriptionLines > 0 ? PDF_SLIDE.precautionMarginTop : 0,

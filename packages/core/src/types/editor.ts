@@ -60,25 +60,6 @@ export type Precaution = {
 };
 
 /**
- * 説明・注意点の文字サイズ（列数ごとの基準サイズに対する倍率で決まる）
- */
-export type CardTextSize = "standard" | "large" | "xlarge";
-
-/**
- * 説明・注意点の文字の見た目（未指定のキーは標準サイズ・太字なし）
- */
-export type CardTextStyle = {
-  /** 説明の文字サイズ */
-  descriptionSize?: CardTextSize;
-  /** 説明を太字にするか */
-  descriptionBold?: boolean;
-  /** 注意点の文字サイズ（見出しも同じ倍率で拡大する） */
-  precautionSize?: CardTextSize;
-  /** 注意点の本文を太字にするか */
-  precautionBold?: boolean;
-};
-
-/**
  * エディタカードのアイテム
  *
  * 1枚のカードに表示される運動指導の情報を保持
@@ -103,8 +84,6 @@ export type EditorItem = {
   dosages?: Dosages;
   /** 注意点のリスト（オプション） */
   precautions?: Precaution[];
-  /** 説明・注意点の文字の見た目（オプション） */
-  textStyle?: CardTextStyle;
 };
 
 /**

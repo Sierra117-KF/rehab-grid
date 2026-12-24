@@ -6,12 +6,10 @@
 
 import {
   type BadgeType,
-  type CardTextSize,
   type CheckTableType,
   type LayoutType,
   type PageOrientation,
   type PrintColorMode,
-  type ResolvedProjectSettings,
   type SheetDateMode,
   type TextScale,
 } from "@rehab-grid/core/types";
@@ -180,17 +178,6 @@ export const TEXT_SCALE_OPTIONS: readonly {
   label: string;
 }[] = [
   { value: "standard", label: "標準" },
-  { value: "large", label: "大きめ" },
-];
-
-/**
- * 説明・注意点の文字サイズの選択肢（プロパティパネル用）
- */
-export const CARD_TEXT_SIZE_OPTIONS: readonly {
-  value: CardTextSize;
-  label: string;
-}[] = [
-  { value: "standard", label: "標準" },
   { value: "large", label: "大" },
   { value: "xlarge", label: "特大" },
 ];
@@ -241,9 +228,9 @@ export const EDITOR_TEXT_STYLE = {
 } as const;
 
 /**
- * 文字サイズ「大きめ」用エディタテキストスタイル設定
+ * 文字サイズ「大」用エディタテキストスタイル設定
  *
- * 2〜4列（およびモバイル表示）で文字サイズ「大きめ」を選んだときに使う。
+ * 2〜4列（およびモバイル表示）で文字サイズ「大」を選んだときに使う。
  * PDF対応値は shared.ts の FONT_SIZES_LARGE を参照。
  */
 export const EDITOR_TEXT_STYLE_LARGE = {
@@ -262,6 +249,22 @@ export const EDITOR_TEXT_STYLE_LARGE = {
 } as const;
 
 /**
+ * 文字サイズ「特大」用エディタテキストスタイル設定
+ *
+ * 2〜4列（およびモバイル表示）で文字サイズ「特大」を選んだときに使う。
+ * PDF対応値は shared.ts の FONT_SIZES_XLARGE を参照。
+ */
+export const EDITOR_TEXT_STYLE_XLARGE = {
+  ...EDITOR_TEXT_STYLE_LARGE,
+  /** 説明文のフォントサイズ (PDF: 13.5pt) */
+  descriptionSize: "text-lg/6",
+  /** 注意点タイトルのフォントサイズ (PDF: 12pt) */
+  precautionTitleSize: "text-lg/6",
+  /** 注意点テキストのフォントサイズ (PDF: 12pt) */
+  precautionTextSize: "text-lg/6",
+} as const;
+
+/**
  * 用量ラベルの入力候補
  *
  * 先頭はデフォルト値（LABELS と同じ）。デザイン設定で候補から選ぶか自由に入力する
@@ -272,50 +275,6 @@ export const DOSAGE_LABEL_SUGGESTIONS: Readonly<
   reps: ["回数", "秒数", "時間", "距離"],
   sets: ["セット", "左右", "回"],
   frequency: ["頻度", "目安", "強度"],
-};
-
-/**
- * 用途別プリセットのうち、印刷の色の 2 択
- *
- * @remarks
- * 高齢者向け（ELDERLY_PRESET）と自由に組み合わせられるよう、印刷の色だけを変える。
- */
-export const PRINT_COLOR_PRESETS: readonly {
-  value: PrintColorMode;
-  label: string;
-  description: string;
-}[] = [
-  {
-    value: "color",
-    label: "標準カラー",
-    description: "カラーで印刷して配る",
-  },
-  {
-    value: "monochrome",
-    label: "白黒・インク節約",
-    description: "白黒コピーで配る",
-  },
-];
-
-/**
- * 用途別プリセットのうち、高齢者向けの ON/OFF
- *
- * @remarks
- * 印刷の色（PRINT_COLOR_PRESETS）と自由に組み合わせられるよう、印刷の色には触れない。
- * ON/OFF どちらも updateSettings で一括適用する（履歴 1 件）。
- */
-export const ELDERLY_PRESET: {
-  label: string;
-  description: string;
-  /** ON にしたときに適用する設定 */
-  onSettings: Pick<ResolvedProjectSettings, "textScale" | "showCardNumbers">;
-  /** OFF にしたときに適用する設定 */
-  offSettings: Pick<ResolvedProjectSettings, "textScale" | "showCardNumbers">;
-} = {
-  label: "高齢者向け",
-  description: "大きめの文字・カード番号",
-  onSettings: { textScale: "large", showCardNumbers: true },
-  offSettings: { textScale: "standard", showCardNumbers: false },
 };
 
 /**

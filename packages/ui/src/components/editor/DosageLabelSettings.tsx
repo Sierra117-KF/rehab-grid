@@ -67,7 +67,7 @@ function DosageLabelField({ type, value, onChange }: DosageLabelFieldProps) {
 
   // 入力中の値（空欄も保持する）
   const [draft, setDraft] = useState(value);
-  // 外部（候補ボタン・プリセット・Undo）でラベルが変わったら入力欄も追従させる。
+  // 外部（候補ボタン・Undo）でラベルが変わったら入力欄も追従させる。
   // useEffect ではなく、レンダー中に前回の値と比べて更新する。
   // 入力中の空欄（デフォルトのラベルとして反映済み）は上書きしない
   const [prevValue, setPrevValue] = useState(value);

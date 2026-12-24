@@ -33,6 +33,10 @@ function expectInside(inner: PptxRect, outer: PptxRect): void {
   expect(bottom(inner)).toBeLessThanOrEqual(bottom(outer) + epsilon);
 }
 
+/** 配置に使う設定 */
+const COLOR = { printColorMode: "color", textScale: "standard" } as const;
+const MONOCHROME = { ...COLOR, printColorMode: "monochrome" } as const;
+
 /** 注意点を作る */
 function precautions(values: string[]) {
   return values.map((value, index) => ({ id: `p-${String(index)}`, value }));
@@ -167,7 +171,7 @@ describe("computePptxRightColumnLayout", () => {
         ]),
       },
       rightColumn,
-      "color"
+      COLOR
     );
 
     expect(layout.scale).toBe(1);
@@ -204,7 +208,7 @@ describe("computePptxRightColumnLayout", () => {
           precautions: precautions(Array.from({ length: 5 }, () => longPrecaution)),
         },
         rightColumn,
-        printColorMode
+        { ...COLOR, printColorMode }
       );
 
       expect(layout.scale).toBeLessThan(1);
@@ -225,17 +229,11 @@ describe("computePptxRightColumnLayout", () => {
     }
   );
 
-  describe("カードごとの文字サイズ", () => {
+  describe("文字サイズの設定", () => {
     const SHORT_ITEM = {
       description: "背筋を伸ばして座ります。",
       precautions: precautions(["無理をしない"]),
     };
-    const XLARGE_BOLD = {
-      descriptionSize: "xlarge",
-      descriptionBold: true,
-      precautionSize: "xlarge",
-      precautionBold: true,
-    } as const;
     /** 右の列に収めるために縮小が必要な長文 */
     const LONG_ITEM = {
       description: "ゆっくり膝を伸ばして5秒止めます。".repeat(12).slice(0, 200),
@@ -246,55 +244,33 @@ describe("computePptxRightColumnLayout", () => {
       ),
     };
 
-    it("短い文章は選んだサイズのまま置き、注意点の見出しも同じ倍率にする", () => {
-      const layout = computePptxRightColumnLayout(
-        {
-          ...SHORT_ITEM,
-          textStyle: { descriptionSize: "large", precautionSize: "xlarge" },
-        },
-        rightColumn,
-        "color"
-      );
+    it.each([
+      // [文字サイズ, 倍率, 説明, 注意点]
+      ["large", 1.25, 17.5, 16.25],
+      ["xlarge", 1.5, 21, 19.5],
+    ] as const)(
+      "短い文章は選んだサイズ（%s）のまま置き、注意点の見出しも同じ倍率にする",
+      (textScale, scale, descriptionSize, precautionSize) => {
+        const layout = computePptxRightColumnLayout(SHORT_ITEM, rightColumn, {
+          ...COLOR,
+          textScale,
+        });
 
-      expect(layout.scale).toBe(1.5);
-      expect(layout.fits).toBeTruthy();
-      expect(layout.description?.fontSize).toBe(17.5);
-      expect(layout.precautions?.titleFontSize).toBe(19.5);
-      expect(layout.precautions?.textFontSize).toBe(19.5);
-    });
-
-    it("説明だけ特大なら、注意点は見出しも本文も標準サイズのままにする", () => {
-      const layout = computePptxRightColumnLayout(
-        { ...SHORT_ITEM, textStyle: { descriptionSize: "xlarge" } },
-        rightColumn,
-        "color"
-      );
-
-      expect(layout.description?.fontSize).toBe(21);
-      expect(layout.precautions?.titleFontSize).toBe(13);
-      expect(layout.precautions?.textFontSize).toBe(13);
-    });
-
-    it("標準を明示しても、未設定と同じ配置になる", () => {
-      expect(
-        computePptxRightColumnLayout(
-          {
-            ...LONG_ITEM,
-            textStyle: { descriptionSize: "standard", precautionBold: false },
-          },
-          rightColumn,
-          "color"
-        )
-      ).toEqual(computePptxRightColumnLayout(LONG_ITEM, rightColumn, "color"));
-    });
+        expect(layout.scale).toBe(scale);
+        expect(layout.fits).toBeTruthy();
+        expect(layout.description?.fontSize).toBe(descriptionSize);
+        expect(layout.precautions?.titleFontSize).toBe(precautionSize);
+        expect(layout.precautions?.textFontSize).toBe(precautionSize);
+      }
+    );
 
     it.each(["color", "monochrome"] as const)(
-      "最大入力の特大・太字でも、下限 0.72 までの縮小で切り詰めずに収める（%s）",
+      "最大入力の特大でも、下限 0.72 までの縮小で切り詰めずに収める（%s）",
       (printColorMode) => {
         const layout = computePptxRightColumnLayout(
-          { ...LONG_ITEM, textStyle: XLARGE_BOLD },
+          LONG_ITEM,
           rightColumn,
-          printColorMode
+          { printColorMode, textScale: "xlarge" }
         );
 
         expect(layout.fits).toBeTruthy();
@@ -311,7 +287,7 @@ describe("computePptxRightColumnLayout", () => {
         precautions: precautions(["痛みが出たら中止してください"]),
       },
       rightColumn,
-      "color"
+      COLOR
     );
 
     expect(layout.scale).toBe(minScale);
@@ -327,7 +303,7 @@ describe("computePptxRightColumnLayout", () => {
     const layout = computePptxRightColumnLayout(
       { description: "背筋を伸ばして座ります。" },
       rightColumn,
-      "color"
+      COLOR
     );
 
     expect(layout.precautions).toBeNull();
@@ -340,7 +316,7 @@ describe("computePptxRightColumnLayout", () => {
     const layout = computePptxRightColumnLayout(
       { description: "", precautions: precautions(["無理をしない"]) },
       rightColumn,
-      "monochrome"
+      MONOCHROME
     );
 
     expect(layout.description).toBeNull();
@@ -355,7 +331,7 @@ describe("computePptxRightColumnLayout", () => {
     const layout = computePptxRightColumnLayout(
       { description: "" },
       rightColumn,
-      "color"
+      COLOR
     );
 
     expect(layout.description).toBeNull();
@@ -369,7 +345,7 @@ describe("computePptxRightColumnLayout", () => {
         precautions: precautions(["注意1\n続き"]),
       },
       rightColumn,
-      "color"
+      COLOR
     );
     const crlfLayout = computePptxRightColumnLayout(
       {
@@ -377,7 +353,7 @@ describe("computePptxRightColumnLayout", () => {
         precautions: precautions(["注意1\r\n続き"]),
       },
       rightColumn,
-      "color"
+      COLOR
     );
 
     expect(crlfLayout.description?.text).toBe("1行目\n2行目");

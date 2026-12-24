@@ -3,50 +3,46 @@
 /**
  * デザイン設定ダイアログコンポーネント
  *
- * 指導箋の見た目と印刷に関する設定（レイアウト・用紙の向き・用途別プリセット・テーマカラー・
- * 印刷の色・文字サイズ・カード番号・用量のラベル・PDF のヘッダーと実施チェック表）をまとめて変更するダイアログ。
+ * 指導箋全体の見た目と印刷に関する設定をまとめて変更するダイアログ。
+ * よく使う設定（レイアウト・文字の大きさ・テーマカラー・カード番号・印刷と出力）を先に並べ、
+ * 使う頻度の低い設定（用紙の向き・用量のラベル・カラーコード）は「くわしい設定」に折りたたむ。
  * 設定は選んだ時点で反映し、ダイアログは「閉じる」で閉じる。
  */
 
 import {
   BUTTON_CLOSE,
   CARD_NUMBER_TOGGLE_LABEL,
-  DESIGN_SETTINGS_CARD_NUMBER_HEADING,
+  DESIGN_SETTINGS_ADVANCED_LABEL,
+  DESIGN_SETTINGS_ADVANCED_SUMMARY,
   DESIGN_SETTINGS_DESCRIPTION,
   DESIGN_SETTINGS_DOSAGE_LABEL_HEADING,
   DESIGN_SETTINGS_LABEL,
   DESIGN_SETTINGS_LAYOUT_HEADING,
   DESIGN_SETTINGS_ORIENTATION_HEADING,
-  DESIGN_SETTINGS_PRESET_DESCRIPTION,
-  DESIGN_SETTINGS_PRESET_HEADING,
-  DESIGN_SETTINGS_PRINT_COLOR_HEADING,
-  DESIGN_SETTINGS_SHEET_DESCRIPTION,
-  DESIGN_SETTINGS_SHEET_HEADING,
+  DESIGN_SETTINGS_OUTPUT_DESCRIPTION,
+  DESIGN_SETTINGS_OUTPUT_HEADING,
   DESIGN_SETTINGS_TEXT_SCALE_HEADING,
   DESIGN_SETTINGS_THEME_COLOR_HEADING,
   DOSAGE_LABEL_DESCRIPTION,
-  ELDERLY_PRESET,
+  MONOCHROME_TOGGLE_DESCRIPTION,
+  MONOCHROME_TOGGLE_LABEL,
   PAGE_ORIENTATION_AUTO_HINT,
   PAGE_ORIENTATION_NARROW_NOTE,
   PAGE_ORIENTATION_OPTIONS,
   PAGE_ORIENTATION_SINGLE_COLUMN_NOTE,
   PAGE_ORIENTATION_SLIDE_NOTE,
-  PRINT_COLOR_MODE_OPTIONS,
-  PRINT_COLOR_MONOCHROME_HINT,
-  PRINT_COLOR_PRESETS,
   SHEET_HEADER_SLIDE_NOTE,
+  TEXT_SCALE_HINT,
   TEXT_SCALE_OPTIONS,
-  TEXT_SCALE_SINGLE_COLUMN_NOTE,
-  TEXT_SCALE_SLIDE_NOTE,
-  THEME_COLOR_DESCRIPTION,
+  TEXT_SCALE_PPTX_NOTE,
   THEME_COLOR_MONOCHROME_NOTE,
 } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
 import {
   type DesignSettingsSection,
   type ResolvedProjectSettings,
+  type TextScale,
 } from "@rehab-grid/core/types";
-import { Checkbox } from "@rehab-grid/ui/components/ui/checkbox";
 import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 import {
   Dialog,
@@ -57,13 +53,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@rehab-grid/ui/components/wrapped/Dialog";
-import { Label } from "@rehab-grid/ui/components/wrapped/Label";
+import { ChevronDown } from "lucide-react";
 import { useId, useRef } from "react";
 
 import { DosageLabelSettings } from "./DosageLabelSettings";
 import { GridLayoutSelector } from "./GridLayoutSelector";
 import { OptionButtonGroup } from "./OptionButtonGroup";
+import { SettingsSwitch } from "./SettingsSwitch";
 import { SheetSettings } from "./SheetSettings";
+import { ThemeColorHexInput } from "./ThemeColorHexInput";
 import { ThemeColorSelector } from "./ThemeColorSelector";
 
 /**
@@ -72,6 +70,25 @@ import { ThemeColorSelector } from "./ThemeColorSelector";
  * カラーピッカーのドラッグ中は値が連続して変わるため、1 件の履歴にまとめる
  */
 const THEME_COLOR_MERGE_KEY = "settings:themeColor";
+
+/** 文字の大きさの選択肢に付ける見本「あ」の大きさ */
+const TEXT_SCALE_SAMPLE_CLASS_NAMES: Record<TextScale, string> = {
+  standard: "text-xs",
+  large: "text-base",
+  xlarge: "text-xl",
+};
+
+/** 文字の大きさの選択肢（見本付き） */
+const TEXT_SCALE_SAMPLE_OPTIONS = TEXT_SCALE_OPTIONS.map((option) => ({
+  ...option,
+  sample: (
+    <span
+      className={cn("font-bold", TEXT_SCALE_SAMPLE_CLASS_NAMES[option.value])}
+    >
+      あ
+    </span>
+  ),
+}));
 
 /**
  * 設定変更のオプション
@@ -101,75 +118,44 @@ type DesignSettingsDialogProps = {
 };
 
 /**
- * ダイアログ内の 1 セクション（見出し＋説明＋中身）
+ * ダイアログ内の 1 セクション（見出し＋中身）
  */
 function SettingsSection({
   headingId,
   heading,
-  description,
+  className,
   children,
 }: {
   headingId: string;
   heading: string;
-  description?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2">
-      <div>
-        <h3 id={headingId} className="text-sm font-semibold">
-          {heading}
-        </h3>
-        {description !== undefined ? (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        ) : null}
-      </div>
+    <section
+      aria-labelledby={headingId}
+      className={cn("flex flex-col gap-2", className)}
+    >
+      <h3 id={headingId} className="text-sm font-semibold">
+        {heading}
+      </h3>
       {children}
     </section>
   );
 }
 
 /**
- * 設定の補足（選んだ組み合わせに応じた注意など）
+ * 設定の補足（選び方の目安など）
+ */
+function SettingsHint({ children }: { children: React.ReactNode }) {
+  return <p className="text-xs text-muted-foreground">{children}</p>;
+}
+
+/**
+ * 設定の注意（選んだ組み合わせに応じて出すもの）
  */
 function SettingsNote({ children }: { children: React.ReactNode }) {
   return <p className="text-xs text-amber-700">{children}</p>;
-}
-
-/**
- * 用途別プリセットの枠の色（選択中かどうかで切り替える）
- */
-function getPresetCardClassName(isActive: boolean): string {
-  return isActive
-    ? "border-orange-500 bg-orange-50"
-    : "border-border bg-card hover:border-orange-400/50 hover:bg-orange-50/50";
-}
-
-/**
- * 用途別プリセットの名前と説明
- */
-function PresetText({
-  label,
-  description,
-  isActive,
-}: {
-  label: string;
-  description: string;
-  isActive: boolean;
-}) {
-  return (
-    <span className="flex flex-col gap-0.5">
-      <span
-        className={cn(
-          "text-sm font-semibold",
-          isActive ? "text-orange-700" : "text-foreground"
-        )}
-      >
-        {label}
-      </span>
-      <span className="text-xs text-muted-foreground">{description}</span>
-    </span>
-  );
 }
 
 /**
@@ -184,16 +170,11 @@ export function DesignSettingsDialog({
 }: DesignSettingsDialogProps) {
   const sheetFirstControlRef = useRef<HTMLButtonElement>(null);
   const layoutHeadingId = useId();
-  const orientationHeadingId = useId();
-  const presetHeadingId = useId();
-  const elderlyToggleId = useId();
-  const themeColorHeadingId = useId();
-  const printColorHeadingId = useId();
   const textScaleHeadingId = useId();
-  const cardNumberHeadingId = useId();
-  const cardNumberToggleId = useId();
+  const themeColorHeadingId = useId();
+  const outputHeadingId = useId();
+  const orientationHeadingId = useId();
   const dosageLabelHeadingId = useId();
-  const sheetHeadingId = useId();
 
   /**
    * ダイアログを開いたときのフォーカス先
@@ -208,10 +189,9 @@ export function DesignSettingsDialog({
     sheetFirstControlRef.current?.focus();
   };
 
-  // 片方だけを個別に変えたときは OFF と表示する（もう一度押すと両方そろう）
-  const isElderlyActive =
-    settings.textScale === ELDERLY_PRESET.onSettings.textScale &&
-    settings.showCardNumbers === ELDERLY_PRESET.onSettings.showCardNumbers;
+  const handleThemeColorChange = (themeColor: string) =>
+    onSettingsChange({ themeColor }, { mergeKey: THEME_COLOR_MERGE_KEY });
+
   const isSingleColumn = settings.layoutType === "grid1";
   const isSlide = settings.layoutType === "slide";
   // 1列は横向きにするとカードが 1 ページに収まらないため、横向きを選べなくする。
@@ -226,11 +206,11 @@ export function DesignSettingsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/*
-        項目が多いため、本文だけを縦スクロールにする（見出しと「閉じる」は常に見える）。
+        画面が低いときは、本文だけを縦スクロールにする（見出しと「閉じる」は常に見える）。
         grid だと max-height だけでは 1fr の行が縮まないため、flex の縦並びにする
       */}
       <DialogContent
-        className="flex max-h-[90dvh] flex-col sm:max-w-lg"
+        className="flex max-h-[90dvh] flex-col sm:max-w-md"
         onOpenAutoFocus={handleOpenAutoFocus}
       >
         <DialogHeader>
@@ -238,8 +218,7 @@ export function DesignSettingsDialog({
           <DialogDescription>{DESIGN_SETTINGS_DESCRIPTION}</DialogDescription>
         </DialogHeader>
 
-        <div className="-mx-6 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-1">
-          {/* レイアウト */}
+        <div className="-mx-6 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-1">
           <SettingsSection
             headingId={layoutHeadingId}
             heading={DESIGN_SETTINGS_LAYOUT_HEADING}
@@ -250,196 +229,58 @@ export function DesignSettingsDialog({
             />
           </SettingsSection>
 
-          {/* 用紙の向き */}
-          <SettingsSection
-            headingId={orientationHeadingId}
-            heading={DESIGN_SETTINGS_ORIENTATION_HEADING}
-            description={PAGE_ORIENTATION_AUTO_HINT}
-          >
-            <OptionButtonGroup
-              options={orientationOptions}
-              // スライドは常に横で表示する。保存値は書き換えない（ほかのレイアウトに戻したとき元の向きに戻す）
-              value={isSlide ? "landscape" : settings.pageOrientation}
-              onChange={(pageOrientation) => {
-                if (isSlide) return;
-                onSettingsChange({ pageOrientation });
-              }}
-              labelledBy={orientationHeadingId}
-            />
-            {isSingleColumn ? (
-              <SettingsNote>{PAGE_ORIENTATION_SINGLE_COLUMN_NOTE}</SettingsNote>
-            ) : null}
-            {isSlide ? (
-              <SettingsNote>{PAGE_ORIENTATION_SLIDE_NOTE}</SettingsNote>
-            ) : null}
-            {settings.layoutType === "grid4" &&
-            settings.pageOrientation === "portrait" ? (
-              <SettingsNote>{PAGE_ORIENTATION_NARROW_NOTE}</SettingsNote>
-            ) : null}
-          </SettingsSection>
-
-          {/* 用途別プリセット */}
-          <SettingsSection
-            headingId={presetHeadingId}
-            heading={DESIGN_SETTINGS_PRESET_HEADING}
-            description={DESIGN_SETTINGS_PRESET_DESCRIPTION}
-          >
-            {/* 印刷の色（2 択） */}
-            <div
-              role="group"
-              aria-label={DESIGN_SETTINGS_PRINT_COLOR_HEADING}
-              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-            >
-              {PRINT_COLOR_PRESETS.map(({ value, label, description }) => {
-                const isActive = settings.printColorMode === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => onSettingsChange({ printColorMode: value })}
-                    aria-pressed={isActive}
-                    className={cn(
-                      "flex flex-col items-start rounded-lg border-2 px-3 py-2 text-left transition-colors",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
-                      getPresetCardClassName(isActive)
-                    )}
-                  >
-                    <PresetText
-                      label={label}
-                      description={description}
-                      isActive={isActive}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-            {/* 高齢者向け（ON/OFF）。2 択と見分けられるよう、チェックボックスにする */}
-            <Label
-              htmlFor={elderlyToggleId}
-              className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-lg border-2 px-3 py-2 font-normal leading-normal transition-colors",
-                // 色の 2 択と同じく枠全体にフォーカスを表示する（中のチェックボックスには表示しない）
-                "has-focus-visible:ring-2 has-focus-visible:ring-orange-500 has-focus-visible:ring-offset-2",
-                getPresetCardClassName(isElderlyActive)
-              )}
-            >
-              <Checkbox
-                id={elderlyToggleId}
-                className="focus-visible:ring-0"
-                checked={isElderlyActive}
-                onCheckedChange={(checked) =>
-                  onSettingsChange(
-                    checked === true
-                      ? ELDERLY_PRESET.onSettings
-                      : ELDERLY_PRESET.offSettings
-                  )
-                }
-              />
-              <PresetText
-                label={ELDERLY_PRESET.label}
-                description={ELDERLY_PRESET.description}
-                isActive={isElderlyActive}
-              />
-            </Label>
-          </SettingsSection>
-
-          {/* テーマカラー */}
-          <SettingsSection
-            headingId={themeColorHeadingId}
-            heading={DESIGN_SETTINGS_THEME_COLOR_HEADING}
-            description={THEME_COLOR_DESCRIPTION}
-          >
-            <ThemeColorSelector
-              value={settings.themeColor}
-              onChange={(themeColor) =>
-                onSettingsChange(
-                  { themeColor },
-                  { mergeKey: THEME_COLOR_MERGE_KEY }
-                )
-              }
-            />
-            {settings.printColorMode === "monochrome" ? (
-              <SettingsNote>{THEME_COLOR_MONOCHROME_NOTE}</SettingsNote>
-            ) : null}
-          </SettingsSection>
-
-          {/* 印刷の色 */}
-          <SettingsSection
-            headingId={printColorHeadingId}
-            heading={DESIGN_SETTINGS_PRINT_COLOR_HEADING}
-            description={PRINT_COLOR_MONOCHROME_HINT}
-          >
-            <OptionButtonGroup
-              options={PRINT_COLOR_MODE_OPTIONS}
-              value={settings.printColorMode}
-              onChange={(printColorMode) =>
-                onSettingsChange({ printColorMode })
-              }
-              labelledBy={printColorHeadingId}
-            />
-          </SettingsSection>
-
-          {/* 文字サイズ */}
           <SettingsSection
             headingId={textScaleHeadingId}
             heading={DESIGN_SETTINGS_TEXT_SCALE_HEADING}
           >
             <OptionButtonGroup
-              options={TEXT_SCALE_OPTIONS}
+              options={TEXT_SCALE_SAMPLE_OPTIONS}
               value={settings.textScale}
               onChange={(textScale) => onSettingsChange({ textScale })}
               labelledBy={textScaleHeadingId}
             />
-            {isSingleColumn ? (
-              <SettingsNote>{TEXT_SCALE_SINGLE_COLUMN_NOTE}</SettingsNote>
-            ) : null}
-            {isSlide ? (
-              <SettingsNote>{TEXT_SCALE_SLIDE_NOTE}</SettingsNote>
-            ) : null}
+            <SettingsHint>
+              {settings.textScale === "standard"
+                ? TEXT_SCALE_HINT
+                : TEXT_SCALE_PPTX_NOTE}
+            </SettingsHint>
           </SettingsSection>
 
-          {/* カード番号 */}
           <SettingsSection
-            headingId={cardNumberHeadingId}
-            heading={DESIGN_SETTINGS_CARD_NUMBER_HEADING}
+            headingId={themeColorHeadingId}
+            heading={DESIGN_SETTINGS_THEME_COLOR_HEADING}
           >
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id={cardNumberToggleId}
-                checked={settings.showCardNumbers}
-                onCheckedChange={(checked) =>
-                  onSettingsChange({ showCardNumbers: checked === true })
-                }
-              />
-              <Label
-                htmlFor={cardNumberToggleId}
-                className="text-sm font-normal"
-              >
-                {CARD_NUMBER_TOGGLE_LABEL}
-              </Label>
-            </div>
-          </SettingsSection>
-
-          {/* 用量のラベル */}
-          <SettingsSection
-            headingId={dosageLabelHeadingId}
-            heading={DESIGN_SETTINGS_DOSAGE_LABEL_HEADING}
-            description={DOSAGE_LABEL_DESCRIPTION}
-          >
-            <DosageLabelSettings
-              labels={settings.dosageLabels}
-              onChange={(dosageLabels, options) =>
-                onSettingsChange({ dosageLabels }, options)
+            <ThemeColorSelector
+              value={settings.themeColor}
+              onChange={handleThemeColorChange}
+            />
+            {settings.printColorMode === "monochrome" ? (
+              <SettingsNote>{THEME_COLOR_MONOCHROME_NOTE}</SettingsNote>
+            ) : null}
+            <SettingsSwitch
+              label={CARD_NUMBER_TOGGLE_LABEL}
+              checked={settings.showCardNumbers}
+              onCheckedChange={(showCardNumbers) =>
+                onSettingsChange({ showCardNumbers })
               }
             />
           </SettingsSection>
 
-          {/* ヘッダー・チェック表（PDF・PowerPoint） */}
           <SettingsSection
-            headingId={sheetHeadingId}
-            heading={DESIGN_SETTINGS_SHEET_HEADING}
-            description={DESIGN_SETTINGS_SHEET_DESCRIPTION}
+            headingId={outputHeadingId}
+            heading={DESIGN_SETTINGS_OUTPUT_HEADING}
+            className="border-t border-border/40 pt-3"
           >
+            <SettingsSwitch
+              label={MONOCHROME_TOGGLE_LABEL}
+              description={MONOCHROME_TOGGLE_DESCRIPTION}
+              checked={settings.printColorMode === "monochrome"}
+              onCheckedChange={(isMonochrome) =>
+                onSettingsChange({
+                  printColorMode: isMonochrome ? "monochrome" : "color",
+                })
+              }
+            />
             <SheetSettings
               header={settings.header}
               checkTable={settings.checkTable}
@@ -449,10 +290,74 @@ export function DesignSettingsDialog({
               }
               firstControlRef={sheetFirstControlRef}
             />
+            <SettingsHint>{DESIGN_SETTINGS_OUTPUT_DESCRIPTION}</SettingsHint>
             {isSlide ? (
               <SettingsNote>{SHEET_HEADER_SLIDE_NOTE}</SettingsNote>
             ) : null}
           </SettingsSection>
+
+          {/* 使う頻度の低い設定（折りたたみ） */}
+          <details className="group border-t border-border/40 pt-1">
+            <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 [&::-webkit-details-marker]:hidden">
+              <span className="shrink-0 font-semibold">
+                {DESIGN_SETTINGS_ADVANCED_LABEL}
+              </span>
+              <span className="ml-auto text-right text-xs text-muted-foreground">
+                {DESIGN_SETTINGS_ADVANCED_SUMMARY}
+              </span>
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="flex flex-col gap-5 pt-3">
+              <SettingsSection
+                headingId={orientationHeadingId}
+                heading={DESIGN_SETTINGS_ORIENTATION_HEADING}
+              >
+                <OptionButtonGroup
+                  options={orientationOptions}
+                  // スライドは常に横で表示する。保存値は書き換えない（ほかのレイアウトに戻したとき元の向きに戻す）
+                  value={isSlide ? "landscape" : settings.pageOrientation}
+                  onChange={(pageOrientation) => {
+                    if (isSlide) return;
+                    onSettingsChange({ pageOrientation });
+                  }}
+                  labelledBy={orientationHeadingId}
+                />
+                {isSingleColumn ? (
+                  <SettingsNote>
+                    {PAGE_ORIENTATION_SINGLE_COLUMN_NOTE}
+                  </SettingsNote>
+                ) : null}
+                {isSlide ? (
+                  <SettingsNote>{PAGE_ORIENTATION_SLIDE_NOTE}</SettingsNote>
+                ) : null}
+                {!isSingleColumn && !isSlide ? (
+                  <SettingsHint>{PAGE_ORIENTATION_AUTO_HINT}</SettingsHint>
+                ) : null}
+                {settings.layoutType === "grid4" &&
+                settings.pageOrientation === "portrait" ? (
+                  <SettingsNote>{PAGE_ORIENTATION_NARROW_NOTE}</SettingsNote>
+                ) : null}
+              </SettingsSection>
+
+              <SettingsSection
+                headingId={dosageLabelHeadingId}
+                heading={DESIGN_SETTINGS_DOSAGE_LABEL_HEADING}
+              >
+                <SettingsHint>{DOSAGE_LABEL_DESCRIPTION}</SettingsHint>
+                <DosageLabelSettings
+                  labels={settings.dosageLabels}
+                  onChange={(dosageLabels, options) =>
+                    onSettingsChange({ dosageLabels }, options)
+                  }
+                />
+              </SettingsSection>
+
+              <ThemeColorHexInput
+                value={settings.themeColor}
+                onChange={handleThemeColorChange}
+              />
+            </div>
+          </details>
         </div>
 
         <DialogFooter>

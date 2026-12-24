@@ -904,113 +904,6 @@ describe("useEditorStore", () => {
     });
   });
 
-  describe("文字の見た目（textStyle）", () => {
-    it("updateItem で変更でき、Undo / Redo で行き来できる", () => {
-      useEditorStore.setState({ items: [createTestItem({ id: "a" })] });
-
-      useEditorStore
-        .getState()
-        .updateItem("a", { textStyle: { descriptionSize: "xlarge" } });
-      expect(useEditorStore.getState().past).toHaveLength(1);
-
-      useEditorStore.getState().undo();
-      expect(useEditorStore.getState().items[0]?.textStyle).toBeUndefined();
-
-      useEditorStore.getState().redo();
-      expect(useEditorStore.getState().items[0]?.textStyle).toEqual({
-        descriptionSize: "xlarge",
-      });
-    });
-
-    it("同じ値を選び直しても履歴を積まない", () => {
-      useEditorStore.setState({
-        items: [createTestItem({ id: "a", textStyle: { precautionBold: true } })],
-      });
-
-      useEditorStore
-        .getState()
-        .updateItem("a", { textStyle: { precautionBold: true } });
-
-      expect(useEditorStore.getState().past).toHaveLength(0);
-    });
-
-    it("未指定のカードで「標準・太字なし」を選んでも履歴を積まない", () => {
-      useEditorStore.setState({ items: [createTestItem({ id: "a" })] });
-
-      useEditorStore.getState().updateItem("a", {
-        textStyle: { descriptionSize: "standard", descriptionBold: false },
-      });
-
-      expect(useEditorStore.getState().past).toHaveLength(0);
-    });
-  });
-
-  describe("applyTextStyleToAll", () => {
-    const textStyle = {
-      descriptionSize: "large",
-      precautionBold: true,
-    } as const;
-
-    it("見た目が変わるカードだけ上書きし、履歴 1 件で戻せる", () => {
-      const items = [
-        createTestItem({ id: "a", order: 0, textStyle }),
-        createTestItem({ id: "b", order: 1 }),
-        createTestItem({
-          id: "c",
-          order: 2,
-          textStyle: { precautionSize: "xlarge" },
-        }),
-      ];
-      useEditorStore.setState({ items });
-
-      expect(useEditorStore.getState().applyTextStyleToAll(textStyle)).toBe(2);
-
-      const state = useEditorStore.getState();
-      for (const item of state.items) {
-        expect(item.textStyle).toEqual(textStyle);
-      }
-      // カード間で同じオブジェクトを共有しない
-      expect(state.items[1]?.textStyle).not.toBe(state.items[2]?.textStyle);
-      expect(state.past).toHaveLength(1);
-
-      useEditorStore.getState().undo();
-      expect(useEditorStore.getState().items).toBe(items);
-    });
-
-    it("空のオブジェクトを渡すと、全カードが標準に戻る（履歴 1 件）", () => {
-      useEditorStore.setState({
-        items: [
-          createTestItem({ id: "a", order: 0 }),
-          createTestItem({ id: "b", order: 1, textStyle }),
-          createTestItem({ id: "c", order: 2, textStyle: { ...textStyle } }),
-        ],
-      });
-
-      expect(useEditorStore.getState().applyTextStyleToAll({})).toBe(2);
-
-      const state = useEditorStore.getState();
-      expect(state.items[1]?.textStyle).toEqual({});
-      expect(state.items[2]?.textStyle).toEqual({});
-      expect(state.past).toHaveLength(1);
-    });
-
-    it("変わるカードがなければ 0 を返し、履歴を積まない", () => {
-      useEditorStore.setState({
-        items: [
-          createTestItem({ id: "a", order: 0 }),
-          createTestItem({
-            id: "b",
-            order: 1,
-            textStyle: { descriptionSize: "standard" },
-          }),
-        ],
-      });
-
-      expect(useEditorStore.getState().applyTextStyleToAll({})).toBe(0);
-      expect(useEditorStore.getState().past).toHaveLength(0);
-    });
-  });
-
   describe("appendPrecautionsToAll", () => {
     it("全カードに注意点を追加し、カードごとに別の ID を振る", () => {
       useEditorStore.setState({
@@ -2299,11 +2192,6 @@ describe("useEditorStore", () => {
         useEditorStore
           .getState()
           .applyDosagesToAll({ reps: "10回", sets: "3セット", frequency: "毎日" })
-      ).toBe(0);
-      expect(
-        useEditorStore
-          .getState()
-          .applyTextStyleToAll({ descriptionSize: "xlarge" })
       ).toBe(0);
       expect(
         useEditorStore.getState().appendPrecautionsToAll(["無理をしない"])

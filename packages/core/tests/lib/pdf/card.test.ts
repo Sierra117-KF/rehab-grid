@@ -540,7 +540,7 @@ describe("createCard", () => {
     });
   });
 
-  describe("カードごとの文字の見た目", () => {
+  describe("文字サイズの設定", () => {
     const STYLED_ITEM = createTestItem({
       ...FULL_ITEM,
       description: "膝を曲げる",
@@ -552,31 +552,17 @@ describe("createCard", () => {
       );
     }
 
-    it("説明・注意点に選んだサイズと太字を反映し、見出しも注意点と同じ倍率にする", () => {
+    it("「特大」を説明・注意点に反映し、見出しも注意点と同じ大きさにする", () => {
       const card = createCard(
-        {
-          ...STYLED_ITEM,
-          textStyle: {
-            descriptionSize: "large",
-            descriptionBold: true,
-            precautionSize: "xlarge",
-            precautionBold: true,
-          },
-        },
-        251.64
+        STYLED_ITEM,
+        251.64,
+        undefined,
+        createSettings({ textScale: "xlarge" })
       );
 
-      expect(getTextStyle(card, "膝を曲げる")).toMatchObject({
-        fontSize: 11.25,
-        fontWeight: "bold",
-      });
+      expect(getTextStyle(card, "膝を曲げる")?.fontSize).toBe(13.5);
       expect(getTextStyle(card, LABELS.precautionTitle)?.fontSize).toBe(12);
-      expect(getTextStyle(card, "• 痛みが出たら中止")).toMatchObject({
-        fontSize: 12,
-        fontWeight: "bold",
-      });
-      // タイトルは変わらない
-      expect(getTextStyle(card, "スクワット")?.fontSize).toBe(14);
+      expect(getTextStyle(card, "• 痛みが出たら中止")?.fontSize).toBe(12);
     });
 
     it("太字でないカードには fontWeight の指定を付けない", () => {
@@ -586,22 +572,6 @@ describe("createCard", () => {
       expect(getTextStyle(card, "• 痛みが出たら中止")).not.toHaveProperty(
         "fontWeight"
       );
-    });
-
-    it("「標準・太字なし」を明示したカードは、未設定のカードと同じ要素になる", () => {
-      const longItem = createTestItem({
-        ...FULL_ITEM,
-        description: "あ".repeat(TEXT_LIMITS.description),
-      });
-      const explicit = createCard(
-        {
-          ...longItem,
-          textStyle: { descriptionSize: "standard", precautionBold: false },
-        },
-        251.64
-      );
-
-      expect(explicit).toEqual(createCard(longItem, 251.64));
     });
   });
 
@@ -640,21 +610,6 @@ describe("createCard", () => {
         ["• ", ["痛み", "bold"], "が出たら中止"],
       ]);
     });
-
-    it.each(cards)(
-      "カード全体が太字なら、記号を外した 1 つの文字列にする（%s）",
-      (_name, create) => {
-        const card = create({
-          ...MARKUP_ITEM,
-          textStyle: { descriptionBold: true, precautionBold: true },
-        });
-
-        expect(getMixedChildren(card)).toEqual([]);
-        expect(extractTextContent(card)).toEqual(
-          expect.arrayContaining(["膝をゆっくり曲げる", "• 痛みが出たら中止"])
-        );
-      }
-    );
 
     it("太字の途中で切り詰めても、記号を残さず「…」まで太字にする", () => {
       const card = createCard(
@@ -918,15 +873,11 @@ describe("createSlideCard", () => {
     });
   });
 
-  it("説明・注意点に、カードごとの文字サイズと太字を反映する", () => {
+  it("説明・注意点に、文字サイズの設定を反映する", () => {
     const card = createSlideCard(
-      createTestItem({
-        ...FULL_ITEM,
-        description: "膝を曲げる",
-        textStyle: { descriptionSize: "xlarge", precautionBold: true },
-      }),
+      createTestItem({ ...FULL_ITEM, description: "膝を曲げる" }),
       undefined,
-      slideSettings(),
+      slideSettings({ textScale: "xlarge" }),
       1
     );
     const findText = (text: string) =>
@@ -935,11 +886,7 @@ describe("createSlideCard", () => {
       );
 
     expect(findText("膝を曲げる")?.fontSize).toBe(21);
-    expect(findText("膝を曲げる")).not.toHaveProperty("fontWeight");
-    expect(findText("• 痛みが出たら中止")).toMatchObject({
-      fontSize: 13,
-      fontWeight: "bold",
-    });
+    expect(findText("• 痛みが出たら中止")?.fontSize).toBe(19.5);
   });
 
   it("用量は左の列に 3 列で並べる", () => {

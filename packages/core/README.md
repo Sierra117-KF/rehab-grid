@@ -254,7 +254,6 @@ const {
   duplicateItem, // 元カードの直後に複製を挿入して選択（上限時は null）
   applyDosagesToAll, // 全カードの用量を上書き（変わった枚数を返す）
   appendPrecautionsToAll, // 全カードに注意点を追記（{ updatedCount, skippedCount }）
-  applyTextStyleToAll, // 全カードの説明・注意点の文字の見た目を上書き（{} で標準に戻す。変わった枚数を返す）
   reorderItems,
   updateSettings, // updateSettings(partialSettings, { mergeKey? }) デザイン・印刷スタイル・PDFヘッダー・チェック表の更新
   setProjectTitle,
@@ -325,7 +324,7 @@ const safeText = sanitizeText(userInput);
 |-----------|---------|
 | `app.ts` | `APP_NAME`, `APP_VERSION`, `AUTOSAVE_DELAY`, `LEGACY_PROJECT_ID`, `ACTIVE_PROJECT_ID_STORAGE_KEY` |
 | `changelog.ts` | 更新履歴のカテゴリ表示設定・ラベル |
-| `editor.ts` | `DEFAULT_PROJECT_TITLE`, `MAX_ITEM_COUNT`, `LAYOUT_OPTIONS`, `THEME_COLOR_PRESETS`, `PRINT_COLOR_PRESETS`, `ELDERLY_PRESET`, `DOSAGE_LABEL_SUGGESTIONS` |
+| `editor.ts` | `DEFAULT_PROJECT_TITLE`, `MAX_ITEM_COUNT`, `LAYOUT_OPTIONS`, `THEME_COLOR_PRESETS`, `TEXT_SCALE_OPTIONS`, `DOSAGE_LABEL_SUGGESTIONS` |
 | `exerciseCards.ts` | マイ運動ライブラリ関連のラベル・メッセージ |
 | `externalLinks.ts` | `GITHUB_REPO_URL`, `GITHUB_ISSUES_URL`, `GITHUB_LICENSE_URL`, `FEEDBACK_FORM_URL`, `ALLOWED_EXTERNAL_URLS` |
 | `image.ts` | `MAX_FILE_SIZE`, `IMAGE_ACCEPT_TYPES`, `MAX_IMPORT_ZIP_SIZE`, 画像編集（注釈色・線幅・ズーム上限・刻み）、2分割画像の保存名 |
@@ -541,7 +540,7 @@ type ProjectSettings = {
   layoutType: LayoutType;
   themeColor: string;
   printColorMode?: PrintColorMode;       // "color" | "monochrome"
-  textScale?: TextScale;                 // "standard" | "large"
+  textScale?: TextScale;                 // "standard" | "large" | "xlarge"
   pageOrientation?: PageOrientation;     // "auto" | "portrait" | "landscape"
   showCardNumbers?: boolean;
   dosageLabels?: Partial<DosageLabels>;  // { reps, sets, frequency }

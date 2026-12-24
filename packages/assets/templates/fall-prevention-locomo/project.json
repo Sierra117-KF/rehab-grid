@@ -9,6 +9,7 @@
   "settings": {
     "layoutType": "slide",
     "themeColor": "#3b82f6",
+    "textScale": "xlarge",
     "showCardNumbers": true
   },
   "items": [
@@ -36,11 +37,7 @@
           "id": "locomoSquatP03",
           "value": "膝に痛みが出たら**浅めに行う**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "locomoSingleLeg01",
@@ -66,11 +63,7 @@
           "id": "locomoSingleLegP03",
           "value": "ふらついたら**すぐに足をつく**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "locomoCalfRaise01",
@@ -96,11 +89,7 @@
           "id": "locomoCalfRaiseP03",
           "value": "こむら返りが起きそうになったら**中止**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "locomoMarching01",
@@ -126,11 +115,7 @@
           "id": "locomoMarchingP03",
           "value": "**反動をつけずに**、ゆっくり動かす"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "locomoHipAbd01",
@@ -156,11 +141,7 @@
           "id": "locomoHipAbdP03",
           "value": "**痛くない範囲**で動かす"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "locomoToeRaise01",
@@ -186,11 +167,7 @@
           "id": "locomoToeRaiseP03",
           "value": "**すねの前側を意識**して動かす"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     }
   ]
 }

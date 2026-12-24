@@ -73,28 +73,6 @@ export const layoutTypeSchema = z.enum([
   "slide",
 ]);
 
-/** 説明・注意点の文字サイズのスキーマ（不正な値は未指定として扱う） */
-const cardTextSizeSchema = z
-  .enum(["standard", "large", "xlarge"])
-  .optional()
-  .catch(undefined);
-
-/**
- * 説明・注意点の文字の見た目のスキーマ
- *
- * キーごとに不正な値を未指定として扱い、ほかのキーは残す
- */
-const cardTextStyleSchema = z.object({
-  /** 説明の文字サイズ */
-  descriptionSize: cardTextSizeSchema,
-  /** 説明を太字にするか */
-  descriptionBold: z.boolean().optional().catch(undefined),
-  /** 注意点の文字サイズ */
-  precautionSize: cardTextSizeSchema,
-  /** 注意点の本文を太字にするか */
-  precautionBold: z.boolean().optional().catch(undefined),
-});
-
 /**
  * エディタアイテムスキーマ
  *
@@ -127,8 +105,6 @@ export const editorItemSchema = z.object({
     .array(precautionSchema)
     .transform((arr) => arr.slice(0, MAX_PRECAUTIONS_COUNT))
     .optional(),
-  /** 説明・注意点の文字の見た目（オプション、不正な値は未指定として扱う） */
-  textStyle: cardTextStyleSchema.optional().catch(undefined),
 });
 
 /**
@@ -206,7 +182,10 @@ export const projectSettingsSchema = z.object({
     .optional()
     .catch(undefined),
   /** カード内の文字サイズ */
-  textScale: z.enum(["standard", "large"]).optional().catch(undefined),
+  textScale: z
+    .enum(["standard", "large", "xlarge"])
+    .optional()
+    .catch(undefined),
   /** PDF の用紙の向き */
   pageOrientation: z
     .enum(["auto", "portrait", "landscape"])

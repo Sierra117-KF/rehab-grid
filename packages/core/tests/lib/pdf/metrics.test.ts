@@ -148,14 +148,6 @@ describe("parsePdfDescription / parsePdfPrecaution", () => {
     });
   });
 
-  it("カード全体が太字なら、記号を外すだけで範囲は持たない", () => {
-    expect(parsePdfDescription("膝を**伸ばす**", true)).toEqual({
-      text: "膝を伸ばす",
-      boldRanges: [],
-      halfWidthRatio: PDF_HALF_WIDTH_CHAR_RATIO.bold,
-    });
-  });
-
   it("太字がなければ、通常の幅の比率にする", () => {
     expect(parsePdfDescription("膝を伸ばす").halfWidthRatio).toBe(
       PDF_HALF_WIDTH_CHAR_RATIO.regular
@@ -227,7 +219,7 @@ describe("getPdfCardFontSizes", () => {
   );
 });
 
-describe("getPdfCardFontSizes（文字サイズ「大きめ」）", () => {
+describe("getPdfCardFontSizes（文字サイズの設定）", () => {
   it.each(["grid2", "grid3", "grid4"] as const)(
     "%s では約1.25倍のサイズを返す",
     (layoutType) => {
@@ -242,45 +234,28 @@ describe("getPdfCardFontSizes（文字サイズ「大きめ」）", () => {
     }
   );
 
-  it("1列では「大きめ」でも 1 列用の拡大サイズを返す", () => {
-    expect(getPdfCardFontSizes("grid1", "large").title).toBe(
-      FONT_SIZES_SINGLE_COLUMN.title
-    );
-  });
+  it.each(["grid2", "grid3", "grid4"] as const)(
+    "%s の「特大」は、説明と注意点だけを「大」より大きくする",
+    (layoutType) => {
+      expect(getPdfCardFontSizes(layoutType, "xlarge")).toEqual({
+        ...getPdfCardFontSizes(layoutType, "large"),
+        description: 13.5,
+        precautionTitle: 12,
+        precautionText: 12,
+      });
+    }
+  );
 
-  it("スライドでは「大きめ」でもスライド用のサイズを返す", () => {
-    expect(getPdfCardFontSizes("slide", "large")).toEqual({
-      title: 24,
-      description: 14,
-      dosageValue: 28,
-      dosageLabel: 12,
-      precautionTitle: 13,
-      precautionText: 13,
-    });
-    expect(getPdfCardFontSizes("slide")).toEqual(FONT_SIZES_SLIDE);
-  });
-});
-
-describe("getPdfCardFontSizes（カードごとの文字サイズ）", () => {
   it.each([
-    // [レイアウト, 文字サイズの設定, 説明 標準/大/特大, 注意点 標準/大/特大]
-    ["grid2", "standard", [9, 11.25, 13.5], [8, 10, 12]],
-    ["grid3", "standard", [9, 11.25, 13.5], [8, 10, 12]],
-    ["grid4", "standard", [9, 11.25, 13.5], [8, 10, 12]],
-    ["grid2", "large", [11, 13.75, 16.5], [10, 12.5, 15]],
-    ["grid1", "standard", [16, 20, 24], [14, 17.5, 21]],
-    ["slide", "standard", [14, 17.5, 21], [13, 16.25, 19.5]],
+    // [レイアウト, 説明 標準/大/特大, 注意点 標準/大/特大]
+    ["grid1", [16, 20, 24], [14, 17.5, 21]],
+    ["slide", [14, 17.5, 21], [13, 16.25, 19.5]],
   ] as const)(
-    "%s（%s）の説明・注意点に、標準 1・大 1.25・特大 1.5 の倍率を掛ける",
-    (layoutType, textScale, descriptionSizes, precautionSizes) => {
-      const base = getPdfCardFontSizes(layoutType, textScale);
-      (["standard", "large", "xlarge"] as const).forEach((size, index) => {
-        expect(
-          getPdfCardFontSizes(layoutType, textScale, {
-            descriptionSize: size,
-            precautionSize: size,
-          })
-        ).toEqual({
+    "%s は専用の基準サイズの説明・注意点に、標準 1・大 1.25・特大 1.5 の倍率を掛ける",
+    (layoutType, descriptionSizes, precautionSizes) => {
+      const base = getPdfCardFontSizes(layoutType);
+      (["standard", "large", "xlarge"] as const).forEach((textScale, index) => {
+        expect(getPdfCardFontSizes(layoutType, textScale)).toEqual({
           ...base,
           description: descriptionSizes[index],
           precautionTitle: precautionSizes[index],
@@ -290,11 +265,8 @@ describe("getPdfCardFontSizes（カードごとの文字サイズ）", () => {
     }
   );
 
-  it("説明と注意点の倍率は互いに影響しない", () => {
-    const base = getPdfCardFontSizes("grid2");
-    expect(
-      getPdfCardFontSizes("grid2", "standard", { descriptionSize: "xlarge" })
-    ).toEqual({ ...base, description: 13.5 });
+  it("スライドの標準は、スライド用のサイズをそのまま返す", () => {
+    expect(getPdfCardFontSizes("slide")).toEqual(FONT_SIZES_SLIDE);
   });
 });
 
@@ -441,28 +413,21 @@ describe("スライドの寸法", () => {
 
     it.each(["large", "xlarge"] as const)(
       "文字を拡大（%s）すると行数を減らし、右の列の高さに収める",
-      (size) => {
-        const textStyle = {
-          descriptionSize: size,
-          descriptionBold: true,
-          precautionSize: size,
-          precautionBold: true,
-        } as const;
+      (textScale) => {
         const item = createTestItem({
           description: fullWidth(200),
           precautions: precautions(5, fullWidth(50)),
-          textStyle,
         });
 
         const { descriptionLines, precautionLines } = getSlideTextLines(
           item,
-          slideSettings({ printColorMode: "monochrome" })
+          slideSettings({ printColorMode: "monochrome", textScale })
         );
 
         expect(descriptionLines).toBeGreaterThanOrEqual(1);
         expect(precautionLines).toBeLessThan(3);
         // 説明 + 枠の上の余白 + 枠（余白・枠線・見出し・本文・項目の間隔）
-        const sizes = getPdfCardFontSizes("slide", "standard", textStyle);
+        const sizes = getPdfCardFontSizes("slide", textScale);
         const height =
           descriptionLines *
             sizes.description *

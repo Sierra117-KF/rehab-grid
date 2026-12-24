@@ -2,19 +2,16 @@
 
 import {
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
-  APPLY_TEXT_STYLE_TO_ALL_TOOLTIP,
   APPLY_TO_ALL_LABEL,
-  BOLD_BUTTON_LABEL,
-  CARD_TEXT_SIZE_OPTIONS,
-  CARD_TEXT_STYLE_LABEL,
-  CARD_TEXT_STYLE_NOTE,
   createApplyDosagesToAllTooltip,
+  DELETE_CARD_BUTTON_LABEL,
+  DELETE_CARD_BUTTON_SHORT_LABEL,
   DELETE_CONFIRM_DESCRIPTION,
   DELETE_CONFIRM_TITLE,
-  DESCRIPTION_BOLD_BUTTON_ARIA_LABEL,
   DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
-  DESCRIPTION_TEXT_STYLE_LABEL,
+  DOSAGE_SECTION_LABEL,
   DUPLICATE_BUTTON_LABEL,
+  DUPLICATE_BUTTON_SHORT_LABEL,
   EXERCISE_CARD_SAVE_LABEL,
   EXERCISE_CARD_SAVE_TOOLTIP,
   getSampleExercisePreset,
@@ -22,9 +19,7 @@ import {
   isSampleImage,
   LABELS,
   MAX_PRECAUTIONS_COUNT,
-  PRECAUTION_BOLD_BUTTON_ARIA_LABEL,
   PRECAUTION_SELECTION_BOLD_ARIA_LABEL,
-  PRECAUTION_TEXT_STYLE_LABEL,
   PROPERTY_PANEL_WARNING,
   SAMPLE_PRESET_APPLY_BUTTON_LABEL,
   SAMPLE_PRESET_APPLY_TOOLTIP,
@@ -34,17 +29,15 @@ import {
   TWO_PANEL_LABEL,
   TWO_PANEL_TOOLTIP,
 } from "@rehab-grid/core/lib/constants";
+import { cn } from "@rehab-grid/core/lib/utils";
 import {
-  type CardTextSize,
-  type CardTextStyle,
+  type BadgeType,
   type DosageLabels,
   type Dosages,
   type EditorItem,
   type Precaution,
 } from "@rehab-grid/core/types";
 import { toggleBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
-import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
-import { OptionButtonGroup } from "@rehab-grid/ui/components/editor/OptionButtonGroup";
 import { PrecautionSnippetDialog } from "@rehab-grid/ui/components/editor/PrecautionSnippetDialog";
 import {
   AlertDialog,
@@ -76,8 +69,107 @@ import {
   X,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useId, useRef, useState } from "react";
+import Image from "next/image";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+
+/** 用量の欄（表示順） */
+const DOSAGE_FIELDS: readonly BadgeType[] = ["reps", "sets", "frequency"];
+
+/** 残りがこの文字数以下になったら、入力していないときも残り文字数を出す */
+const REMAINING_COUNT_THRESHOLD = 3;
+
+/** 画像の横に縦に並べる操作ボタンのクラス */
+const IMAGE_ACTION_CLASS_NAME =
+  "h-auto min-h-7 max-w-full justify-start gap-1.5 whitespace-normal px-2 py-1 text-left text-xs";
+
+/** 各項目の見出しのクラス（入力欄の名前として目に入りやすくする） */
+const FIELD_LABEL_CLASS_NAME = "text-[13px] font-semibold text-foreground";
+
+/**
+ * 残り文字数（入力中か、残りが少ないときだけ見せる）
+ *
+ * @remarks
+ * 入力欄の上の見出しの行に置く。下に置くと、フォーカスが外れて消えた瞬間に後ろのボタンの位置が
+ * ずれ、押したはずのクリックが外れてしまう。親の要素に `group/field` を付けて使う
+ */
+function RemainingCount({
+  length,
+  maxLength,
+}: {
+  length: number;
+  maxLength: number;
+}) {
+  const remaining = maxLength - length;
+  return (
+    <p
+      className={cn(
+        "whitespace-nowrap text-[10px] text-muted-foreground",
+        remaining > REMAINING_COUNT_THRESHOLD &&
+          "hidden group-focus-within/field:block"
+      )}
+    >
+      残り {remaining} 文字
+    </p>
+  );
+}
+
+/**
+ * 残りが少ないときだけ、欄の下に出す残り文字数（見出しの行に置く幅がない注意点・用量用）
+ *
+ * @remarks
+ * フォーカスの有無では切り替えない（消えたときに下のボタンの位置がずれるため）
+ */
+function NearLimitCount({
+  length,
+  maxLength,
+}: {
+  length: number;
+  maxLength: number;
+}) {
+  const remaining = maxLength - length;
+  if (remaining > REMAINING_COUNT_THRESHOLD) return null;
+  return (
+    <p className="text-[10px] text-muted-foreground">残り {remaining} 文字</p>
+  );
+}
+
+/**
+ * パネルの下端に固定するカード操作のボタン（アイコンの下に短いラベル）
+ */
+function CardActionButton({
+  icon,
+  label,
+  shortLabel = label,
+  title,
+  className,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  /** ボタンの名前（支援技術向け） */
+  label: string;
+  /** 表示するラベル（省略時は label） */
+  shortLabel?: string;
+  title?: string;
+  className?: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      className={cn(
+        "h-auto flex-1 flex-col gap-1 px-1 py-2 text-[11px] font-medium",
+        className
+      )}
+      title={title}
+      aria-label={label}
+      onClick={onClick}
+    >
+      {icon}
+      {shortLabel}
+    </Button>
+  );
+}
 
 /**
  * 「全カードに反映」ボタン（見出しの横に置く小さなボタン）
@@ -97,7 +189,7 @@ function ApplyToAllButton({
       size="sm"
       className="h-6 gap-1 px-2 text-[11px] text-muted-foreground"
       title={title}
-      // 用量・注意点・文字の見た目の 3 つのボタンを支援技術で区別できるよう、ツールチップと同じ名前にする
+      // 用量と注意点のボタンを支援技術で区別できるよう、ツールチップと同じ名前にする
       aria-label={title}
       disabled={disabled}
       onClick={onClick}
@@ -109,56 +201,6 @@ function ApplyToAllButton({
 }
 
 /**
- * 文字サイズ（標準 / 大 / 特大）と太字を選ぶ 1 行（説明用と注意点用で共通）
- */
-function TextStyleControl({
-  label,
-  boldAriaLabel,
-  size,
-  isBold,
-  onSizeChange,
-  onBoldChange,
-}: {
-  /** 小見出し */
-  label: string;
-  /** 太字ボタンの名前（説明用と注意点用を支援技術で区別できるようにする） */
-  boldAriaLabel: string;
-  size: CardTextSize;
-  isBold: boolean;
-  onSizeChange: (size: CardTextSize) => void;
-  onBoldChange: (isBold: boolean) => void;
-}) {
-  const labelId = useId();
-  return (
-    <div className="space-y-1">
-      <p id={labelId} className="text-xs font-medium">
-        {label}
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <OptionButtonGroup
-          options={CARD_TEXT_SIZE_OPTIONS}
-          value={size}
-          onChange={onSizeChange}
-          labelledBy={labelId}
-        />
-        <Button
-          variant="outline"
-          size="sm"
-          // 隣のサイズボタン（OptionButtonGroup）と高さ・枠線の太さをそろえる
-          className="h-9 gap-1.5 border-2 bg-white aria-pressed:border-orange-500 aria-pressed:bg-orange-50 aria-pressed:text-orange-700"
-          aria-label={boldAriaLabel}
-          aria-pressed={isBold}
-          onClick={() => onBoldChange(!isBold)}
-        >
-          <Bold className="size-3.5" />
-          {BOLD_BUTTON_LABEL}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-/**
  * 入力欄の選択範囲を `**` で囲んで太字にするボタン（太字の部分を選んでいれば外す）
  */
 function SelectionBoldButton({
@@ -166,6 +208,7 @@ function SelectionBoldButton({
   inputRef,
   maxLength,
   disabled,
+  className,
   onChange,
 }: {
   /** ボタンの名前（どの入力欄のものかを支援技術で区別できるようにする） */
@@ -175,6 +218,7 @@ function SelectionBoldButton({
   /** 入力欄の最大文字数 */
   maxLength: number;
   disabled: boolean;
+  className?: string;
   /** 太字を切り替えた文章を受け取る（選択がない・囲めないときは呼ばれない） */
   onChange: (value: string) => void;
 }) {
@@ -197,7 +241,7 @@ function SelectionBoldButton({
     <Button
       variant="ghost"
       size="icon"
-      className="size-7 shrink-0 text-muted-foreground"
+      className={cn("size-7 shrink-0 text-muted-foreground", className)}
       title={SELECTION_BOLD_TOOLTIP}
       aria-label={ariaLabel}
       disabled={disabled}
@@ -211,7 +255,7 @@ function SelectionBoldButton({
 }
 
 /**
- * 注意点 1 件の入力欄（選択範囲の太字ボタン・削除ボタン・残り文字数付き）
+ * 注意点 1 件の入力欄（削除ボタン付き。太字ボタンは入力中だけ、残り文字数は残りが少ないときだけ出す）
  */
 function PrecautionField({
   value,
@@ -228,7 +272,7 @@ function PrecautionField({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   return (
-    <div className="space-y-0.5">
+    <div className="group/precaution space-y-0.5">
       <div className="flex items-center gap-1">
         <Input
           ref={inputRef}
@@ -243,6 +287,7 @@ function PrecautionField({
           inputRef={inputRef}
           maxLength={TEXT_LIMITS.precaution}
           disabled={value === ""}
+          className="hidden group-focus-within/precaution:inline-flex"
           onChange={onBoldToggle}
         />
         <Button
@@ -255,9 +300,10 @@ function PrecautionField({
           <X className="size-4" />
         </Button>
       </div>
-      <p className="text-[10px] text-muted-foreground/60 text-right pr-17">
-        残り {TEXT_LIMITS.precaution - value.length} 文字
-      </p>
+      <NearLimitCount
+        length={value.length}
+        maxLength={TEXT_LIMITS.precaution}
+      />
     </div>
   );
 }
@@ -268,6 +314,8 @@ function PrecautionField({
 export type PropertyPanelProps = {
   /** 選択中のアイテム */
   selectedItem: EditorItem | null;
+  /** 選択中のアイテムの画像の URL（読み込み前・画像なしは undefined） */
+  imageUrl?: string;
   /**
    * アイテム変更時のコールバック
    *
@@ -300,14 +348,6 @@ export type PropertyPanelProps = {
    */
   onApplyPrecautionsToAll?: (values: string[]) => void;
   /**
-   * 説明・注意点の文字の見た目を全カードに反映するコールバック
-   *
-   * @remarks
-   * 未指定なら反映ボタンを表示しない（カードが 1 枚のときは渡さない）。
-   * 標準のカードからは空のオブジェクトを渡し、ほかのカードを標準に戻せるようにする
-   */
-  onApplyTextStyleToAll?: (textStyle: CardTextStyle) => void;
-  /**
    * 画像の編集ボタンが押されたときのコールバック
    *
    * @remarks
@@ -339,19 +379,20 @@ export type PropertyPanelProps = {
  * プロパティパネル（右サイドバー）
  *
  * 選択したカードの編集フォームを提供。
- * タイトル・説明・回数/セット/頻度・注意点・文字の見た目の編集が可能
+ * タイトル・説明・回数/セット/頻度・注意点の編集が可能。
+ * 文字サイズなど指導箋全体の見た目は、デザイン設定（DesignSettingsDialog）で変える
  *
  * @param props - プロパティパネルの props
  */
 export function PropertyPanel({
   selectedItem,
+  imageUrl,
   onItemChange,
   onItemDelete,
   onItemDuplicate,
   onSaveAsExerciseCard,
   onApplyDosagesToAll,
   onApplyPrecautionsToAll,
-  onApplyTextStyleToAll,
   onImageEdit,
   onTwoPanelEdit,
   onApplySamplePreset,
@@ -398,10 +439,7 @@ export function PropertyPanel({
   /**
    * dosagesフィールドの更新ヘルパー
    */
-  const handleDosageChange = (
-    field: "reps" | "sets" | "frequency",
-    value: string
-  ) => {
+  const handleDosageChange = (field: BadgeType, value: string) => {
     if (!selectedItem) return;
     onItemChange(
       selectedItem.id,
@@ -415,16 +453,6 @@ export function PropertyPanel({
       },
       { mergeKey: `${selectedItem.id}:dosages` }
     );
-  };
-
-  /**
-   * 説明・注意点の文字の見た目を変更（1 クリックを 1 件の履歴にするため mergeKey は付けない）
-   */
-  const handleTextStyleChange = (updates: CardTextStyle) => {
-    if (!selectedItem) return;
-    onItemChange(selectedItem.id, {
-      textStyle: { ...selectedItem.textStyle, ...updates },
-    });
   };
 
   /**
@@ -491,7 +519,6 @@ export function PropertyPanel({
   const precautionValues = (selectedItem?.precautions ?? [])
     .map((precaution) => precaution.value)
     .filter((value) => value.trim() !== "");
-  const textStyle = resolveCardTextStyle(selectedItem?.textStyle);
   const canTwoPanelEdit =
     selectedItem !== null &&
     onTwoPanelEdit !== undefined &&
@@ -512,57 +539,77 @@ export function PropertyPanel({
       {selectedItem ? (
         /* 編集フォーム */
         <div className="flex-1 overflow-y-auto p-4">
-          <div className="space-y-3">
+          <div className="space-y-4">
             {/* 画像の編集・2分割で並べる・サンプル画像の標準テキスト読み込み */}
             {(selectedItem.imageSource !== "" &&
               (onImageEdit !== undefined || canApplySamplePreset)) ||
             canTwoPanelEdit ? (
-              <div className="space-y-1">
-                <Label>画像</Label>
-                {selectedItem.imageSource !== "" &&
-                onImageEdit !== undefined ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-1.5 bg-white"
-                    disabled={isImageProcessing}
-                    onClick={() => onImageEdit(selectedItem.id)}
-                  >
-                    <SquarePen className="size-3.5" />
-                    {IMAGE_EDIT_LABEL}
-                  </Button>
+              <div className="flex items-center gap-2">
+                {imageUrl !== undefined ? (
+                  <Image
+                    src={imageUrl}
+                    alt=""
+                    width={80}
+                    height={56}
+                    className="h-14 w-20 shrink-0 rounded-md border border-border/40 bg-white object-contain"
+                    unoptimized
+                    draggable={false}
+                  />
                 ) : null}
-                {canTwoPanelEdit ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-1.5 bg-white"
-                    disabled={isImageProcessing}
-                    title={TWO_PANEL_TOOLTIP}
-                    onClick={() => onTwoPanelEdit(selectedItem.id)}
-                  >
-                    <Columns2 className="size-3.5" />
-                    {TWO_PANEL_LABEL}
-                  </Button>
-                ) : null}
-                {canApplySamplePreset ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-1.5 bg-white"
-                    title={SAMPLE_PRESET_APPLY_TOOLTIP}
-                    onClick={() => onApplySamplePreset(selectedItem.id)}
-                  >
-                    <BookOpen className="size-3.5" />
-                    {SAMPLE_PRESET_APPLY_BUTTON_LABEL}
-                  </Button>
-                ) : null}
+                <div className="flex min-w-0 flex-col items-start">
+                  {selectedItem.imageSource !== "" &&
+                  onImageEdit !== undefined ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={IMAGE_ACTION_CLASS_NAME}
+                      disabled={isImageProcessing}
+                      onClick={() => onImageEdit(selectedItem.id)}
+                    >
+                      <SquarePen className="size-3.5" />
+                      {IMAGE_EDIT_LABEL}
+                    </Button>
+                  ) : null}
+                  {canTwoPanelEdit ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={IMAGE_ACTION_CLASS_NAME}
+                      disabled={isImageProcessing}
+                      title={TWO_PANEL_TOOLTIP}
+                      onClick={() => onTwoPanelEdit(selectedItem.id)}
+                    >
+                      <Columns2 className="size-3.5" />
+                      {TWO_PANEL_LABEL}
+                    </Button>
+                  ) : null}
+                  {canApplySamplePreset ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={IMAGE_ACTION_CLASS_NAME}
+                      title={SAMPLE_PRESET_APPLY_TOOLTIP}
+                      onClick={() => onApplySamplePreset(selectedItem.id)}
+                    >
+                      <BookOpen className="size-3.5 shrink-0" />
+                      {SAMPLE_PRESET_APPLY_BUTTON_LABEL}
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             ) : null}
 
             {/* タイトル */}
-            <div className="space-y-1">
-              <Label htmlFor="item-title">運動名</Label>
+            <div className="group/field space-y-1">
+              <div className="flex min-h-5 items-center justify-between gap-2">
+                <Label htmlFor="item-title" className={FIELD_LABEL_CLASS_NAME}>
+                  運動名
+                </Label>
+                <RemainingCount
+                  length={selectedItem.title.length}
+                  maxLength={TEXT_LIMITS.title}
+                />
+              </div>
               <Input
                 id="item-title"
                 value={selectedItem.title}
@@ -576,15 +623,21 @@ export function PropertyPanel({
                 placeholder="運動名を入力"
                 maxLength={TEXT_LIMITS.title}
               />
-              <p className="text-[10px] text-muted-foreground/60 text-right">
-                残り {TEXT_LIMITS.title - selectedItem.title.length} 文字
-              </p>
             </div>
 
             {/* 説明 */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="item-description">説明</Label>
+            <div className="group/field space-y-1">
+              <div className="flex items-center gap-2">
+                <Label
+                  htmlFor="item-description"
+                  className={cn(FIELD_LABEL_CLASS_NAME, "mr-auto")}
+                >
+                  説明
+                </Label>
+                <RemainingCount
+                  length={selectedItem.description.length}
+                  maxLength={TEXT_LIMITS.description}
+                />
                 <SelectionBoldButton
                   ariaLabel={DESCRIPTION_SELECTION_BOLD_ARIA_LABEL}
                   inputRef={descriptionRef}
@@ -611,19 +664,12 @@ export function PropertyPanel({
                 rows={3}
                 maxLength={TEXT_LIMITS.description}
               />
-              <p className="text-[10px] text-muted-foreground/60 text-right">
-                残り {TEXT_LIMITS.description - selectedItem.description.length}{" "}
-                文字
-              </p>
             </div>
 
-            {/* 回数・セット・頻度（ラベルはデザイン設定の用量ラベルに合わせる） */}
+            {/* 用量（各欄のラベルはデザイン設定の用量ラベルに合わせる） */}
             <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <Label>
-                  {dosageLabels.reps}・{dosageLabels.sets}・
-                  {dosageLabels.frequency}
-                </Label>
+              <div className="flex min-h-6 items-center justify-between gap-2">
+                <p className={FIELD_LABEL_CLASS_NAME}>{DOSAGE_SECTION_LABEL}</p>
                 {onApplyDosagesToAll ? (
                   <ApplyToAllButton
                     title={createApplyDosagesToAllTooltip(dosageLabels)}
@@ -637,69 +683,36 @@ export function PropertyPanel({
                 ) : null}
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <div className="space-y-1">
-                  <Label htmlFor="dosage-reps" className="text-xs">
-                    {dosageLabels.reps}
-                  </Label>
-                  <Input
-                    id="dosage-reps"
-                    value={selectedItem.dosages?.reps ?? ""}
-                    onChange={(e) => handleDosageChange("reps", e.target.value)}
-                    className="h-8 text-xs"
-                    maxLength={TEXT_LIMITS.reps}
-                  />
-                  <p className="text-[10px] text-muted-foreground/60 text-right">
-                    残り{" "}
-                    {TEXT_LIMITS.reps -
-                      (selectedItem.dosages?.reps ?? "").length}{" "}
-                    文字
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="dosage-sets" className="text-xs">
-                    {dosageLabels.sets}
-                  </Label>
-                  <Input
-                    id="dosage-sets"
-                    value={selectedItem.dosages?.sets ?? ""}
-                    onChange={(e) => handleDosageChange("sets", e.target.value)}
-                    className="h-8 text-xs"
-                    maxLength={TEXT_LIMITS.sets}
-                  />
-                  <p className="text-[10px] text-muted-foreground/60 text-right">
-                    残り{" "}
-                    {TEXT_LIMITS.sets -
-                      (selectedItem.dosages?.sets ?? "").length}{" "}
-                    文字
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="dosage-frequency" className="text-xs">
-                    {dosageLabels.frequency}
-                  </Label>
-                  <Input
-                    id="dosage-frequency"
-                    value={selectedItem.dosages?.frequency ?? ""}
-                    onChange={(e) =>
-                      handleDosageChange("frequency", e.target.value)
-                    }
-                    className="h-8 text-xs"
-                    maxLength={TEXT_LIMITS.frequency}
-                  />
-                  <p className="text-[10px] text-muted-foreground/60 text-right">
-                    残り{" "}
-                    {TEXT_LIMITS.frequency -
-                      (selectedItem.dosages?.frequency ?? "").length}{" "}
-                    文字
-                  </p>
-                </div>
+                {DOSAGE_FIELDS.map((field) => {
+                  const value = selectedItem.dosages?.[field] ?? "";
+                  return (
+                    <div key={field} className="space-y-1">
+                      <Label htmlFor={`dosage-${field}`}>
+                        {dosageLabels[field]}
+                      </Label>
+                      <Input
+                        id={`dosage-${field}`}
+                        value={value}
+                        onChange={(e) =>
+                          handleDosageChange(field, e.target.value)
+                        }
+                        className="h-8 text-xs"
+                        maxLength={TEXT_LIMITS[field]}
+                      />
+                      <NearLimitCount
+                        length={value.length}
+                        maxLength={TEXT_LIMITS[field]}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
             {/* 注意点 */}
             <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <Label>注意点</Label>
+              <div className="flex min-h-6 items-center justify-between gap-2">
+                <p className={FIELD_LABEL_CLASS_NAME}>注意点</p>
                 {onApplyPrecautionsToAll ? (
                   <ApplyToAllButton
                     title={APPLY_PRECAUTIONS_TO_ALL_TOOLTIP}
@@ -762,90 +775,6 @@ export function PropertyPanel({
                 </div>
               </div>
             </div>
-
-            {/* 文字の見た目（説明・注意点の文字サイズと太字） */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <Label>{CARD_TEXT_STYLE_LABEL}</Label>
-                {onApplyTextStyleToAll ? (
-                  <ApplyToAllButton
-                    title={APPLY_TEXT_STYLE_TO_ALL_TOOLTIP}
-                    // 標準のカードからも、ほかのカードを標準に戻せるようにする
-                    disabled={false}
-                    onClick={() =>
-                      onApplyTextStyleToAll(selectedItem.textStyle ?? {})
-                    }
-                  />
-                ) : null}
-              </div>
-              <TextStyleControl
-                label={DESCRIPTION_TEXT_STYLE_LABEL}
-                boldAriaLabel={DESCRIPTION_BOLD_BUTTON_ARIA_LABEL}
-                size={textStyle.descriptionSize}
-                isBold={textStyle.descriptionBold}
-                onSizeChange={(descriptionSize) =>
-                  handleTextStyleChange({ descriptionSize })
-                }
-                onBoldChange={(descriptionBold) =>
-                  handleTextStyleChange({ descriptionBold })
-                }
-              />
-              <TextStyleControl
-                label={PRECAUTION_TEXT_STYLE_LABEL}
-                boldAriaLabel={PRECAUTION_BOLD_BUTTON_ARIA_LABEL}
-                size={textStyle.precautionSize}
-                isBold={textStyle.precautionBold}
-                onSizeChange={(precautionSize) =>
-                  handleTextStyleChange({ precautionSize })
-                }
-                onBoldChange={(precautionBold) =>
-                  handleTextStyleChange({ precautionBold })
-                }
-              />
-              <p className="text-[10px] text-muted-foreground">
-                {CARD_TEXT_STYLE_NOTE}
-              </p>
-            </div>
-
-            {/* マイ運動に保存・複製・削除ボタン */}
-            {onSaveAsExerciseCard || onItemDuplicate || onItemDelete ? (
-              <div className="mt-4 space-y-2 border-t border-border/40 pt-3">
-                {onSaveAsExerciseCard ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-2 bg-white"
-                    title={EXERCISE_CARD_SAVE_TOOLTIP}
-                    onClick={() => onSaveAsExerciseCard(selectedItem)}
-                  >
-                    <BookmarkPlus className="size-4 text-teal-600" />
-                    {EXERCISE_CARD_SAVE_LABEL}
-                  </Button>
-                ) : null}
-                {onItemDuplicate ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-2 bg-white"
-                    onClick={() => onItemDuplicate(selectedItem.id)}
-                  >
-                    <Copy className="size-4" />
-                    {DUPLICATE_BUTTON_LABEL}
-                  </Button>
-                ) : null}
-                {onItemDelete ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-2 bg-white border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    onClick={handleDeleteClick}
-                  >
-                    <Trash2 className="size-4" />
-                    このカードを削除
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
           </div>
         </div>
       ) : (
@@ -864,6 +793,38 @@ export function PropertyPanel({
           </div>
         </div>
       )}
+
+      {/* マイ運動に保存・複製・削除（スクロールしても見えるよう下端に固定する） */}
+      {selectedItem &&
+      (onSaveAsExerciseCard ?? onItemDuplicate ?? onItemDelete) ? (
+        <div className="flex shrink-0 gap-1 border-t border-border/40 px-2 py-1">
+          {onSaveAsExerciseCard ? (
+            <CardActionButton
+              icon={<BookmarkPlus className="size-4 text-teal-600" />}
+              label={EXERCISE_CARD_SAVE_LABEL}
+              title={EXERCISE_CARD_SAVE_TOOLTIP}
+              onClick={() => onSaveAsExerciseCard(selectedItem)}
+            />
+          ) : null}
+          {onItemDuplicate ? (
+            <CardActionButton
+              icon={<Copy className="size-4" />}
+              label={DUPLICATE_BUTTON_LABEL}
+              shortLabel={DUPLICATE_BUTTON_SHORT_LABEL}
+              onClick={() => onItemDuplicate(selectedItem.id)}
+            />
+          ) : null}
+          {onItemDelete ? (
+            <CardActionButton
+              icon={<Trash2 className="size-4" />}
+              label={DELETE_CARD_BUTTON_LABEL}
+              shortLabel={DELETE_CARD_BUTTON_SHORT_LABEL}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={handleDeleteClick}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       {/* 削除確認ダイアログ */}
       <AlertDialog

@@ -432,7 +432,11 @@ export const SortableCard = memo(function SortableCardImpl({
 
       {/* カードコンテンツ */}
       {isSlide ? (
-        <SlideCardBody {...cardBodyProps} printColorMode={printColorMode} />
+        <SlideCardBody
+          {...cardBodyProps}
+          textScale={textScale}
+          printColorMode={printColorMode}
+        />
       ) : (
         <VerticalCardBody
           {...cardBodyProps}

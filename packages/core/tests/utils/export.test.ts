@@ -800,31 +800,6 @@ describe("export.ts", () => {
         expect(result.project.items[0]?.imageSource).toBe("");
         expect(result.images.size).toBe(0);
       });
-
-      it("文字の見た目は、書き出して読み込んでも保持される", async () => {
-        const textStyle = {
-          descriptionSize: "xlarge",
-          descriptionBold: true,
-          precautionSize: "large",
-        } as const;
-        const project = createTestProject({
-          items: [
-            {
-              id: "item-1",
-              order: 0,
-              title: "スクワット",
-              imageSource: "",
-              description: "膝を曲げる",
-              textStyle,
-            },
-          ],
-        });
-        const file = createTestFile("project.json", exportToJSON(project));
-
-        const result = await importProject(file);
-
-        expect(result.project.items[0]?.textStyle).toEqual(textStyle);
-      });
     });
 
     describe("ZIPインポート", () => {

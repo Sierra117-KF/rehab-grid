@@ -5,6 +5,7 @@ import {
   DUPLICATE_TOOLTIP,
   EDITOR_TEXT_STYLE_LARGE,
   EDITOR_TEXT_STYLE_SINGLE_COLUMN,
+  EDITOR_TEXT_STYLE_XLARGE,
   IMAGE_DRAG_TYPE,
   INLINE_EDIT_TITLE_LABEL,
   LABELS,
@@ -1235,14 +1236,8 @@ describe("Canvas", () => {
     });
   });
 
-  describe("カードごとの文字の見た目", () => {
-    const XLARGE_BOLD = {
-      descriptionSize: "xlarge",
-      descriptionBold: true,
-      precautionSize: "xlarge",
-      precautionBold: true,
-    } as const;
-    const styledItem = createTestItem({
+  describe("文字サイズの設定", () => {
+    const shortItem = createTestItem({
       description: "膝を伸ばす",
       precautions: [{ id: "p1", value: "痛みが出たら中止" }],
     });
@@ -1253,69 +1248,83 @@ describe("Canvas", () => {
         id: `p${String(i)}`,
         value: "い".repeat(TEXT_LIMITS.precaution),
       })),
-      textStyle: XLARGE_BOLD,
     });
+    const SHORT_TEXTS = [
+      "膝を伸ばす",
+      "• 痛みが出たら中止",
+      LABELS.precautionTitle,
+    ];
+    /** 説明の基準サイズのクラスが付く、外側の要素 */
+    const getDescriptionWrapper = () =>
+      screen.getByText(
+        (_content, node) =>
+          node?.tagName === "DIV" && node.textContent === "膝を伸ばす"
+      );
 
-    it("縦型カードの説明・注意点（見出しを含む）を拡大し、本文を太字にする", () => {
-      setupCanvas({ items: [{ ...styledItem, textStyle: XLARGE_BOLD }] });
+    it("1列の「特大」は、専用の大きな文字を基準に、説明・注意点（見出しを含む）を拡大する", () => {
+      setupCanvas({
+        items: [shortItem],
+        layoutType: "grid1",
+        textScale: "xlarge",
+      });
 
-      const description = screen.getByText("膝を伸ばす");
-      expect(description.style.fontSize).toBe("1.5em");
-      expect(description).toHaveClass("font-bold");
-      // em は親の文字サイズが基準なので、基準サイズのクラスは同じ要素に付けない
-      expect(description).not.toHaveClass("text-xs");
-
-      const precaution = screen.getByText("• 痛みが出たら中止");
-      expect(precaution.style.fontSize).toBe("1.5em");
-      expect(precaution).toHaveClass("font-bold");
-      expect(screen.getByText(LABELS.precautionTitle).style.fontSize).toBe(
-        "1.5em"
+      for (const text of SHORT_TEXTS) {
+        expect(screen.getByText(text).style.fontSize).toBe("1.5em");
+      }
+      // em は親の文字サイズが基準なので、基準サイズのクラスは親の要素に付ける
+      expect(getDescriptionWrapper()).toHaveClass(
+        EDITOR_TEXT_STYLE_SINGLE_COLUMN.descriptionSize
       );
     });
 
-    it("文字の見た目が未設定なら、拡大も太字も付けない", () => {
-      setupCanvas({ items: [styledItem] });
+    it("2〜4列の「特大」は、専用のクラスで大きくし、倍率は掛けない", () => {
+      setupCanvas({
+        items: [shortItem],
+        layoutType: "grid2",
+        textScale: "xlarge",
+      });
 
-      for (const text of [
-        "膝を伸ばす",
-        "• 痛みが出たら中止",
-        LABELS.precautionTitle,
-      ]) {
-        const element = screen.getByText(text);
-        expect(element.style.fontSize).toBe("");
-        expect(element).not.toHaveClass("font-bold");
+      expect(getDescriptionWrapper()).toHaveClass(
+        EDITOR_TEXT_STYLE_XLARGE.descriptionSize
+      );
+      for (const text of SHORT_TEXTS) {
+        expect(screen.getByText(text).style.fontSize).toBe("");
       }
     });
 
     it("スライドの説明・注意点は、下限の大きさ（px）にも倍率を掛ける", () => {
       setupCanvas({
+        items: [shortItem],
         layoutType: "slide",
-        items: [
-          {
-            ...styledItem,
-            textStyle: { descriptionSize: "xlarge", precautionBold: true },
-          },
-        ],
+        textScale: "xlarge",
       });
 
       // 21pt ÷ 761.89pt = 2.756cqw、下限 9px × 1.5
-      const description = screen.getByText("膝を伸ばす");
-      expect(description.style.fontSize).toBe("max(2.756cqw, 13.5px)");
-      expect(description).not.toHaveClass("font-bold");
-      const precaution = screen.getByText("• 痛みが出たら中止");
-      expect(precaution).toHaveClass("font-bold");
-      expect(precaution.style.fontSize).toBe("max(1.706cqw, 8px)");
+      expect(screen.getByText("膝を伸ばす").style.fontSize).toBe(
+        "max(2.756cqw, 13.5px)"
+      );
+      // 19.5pt ÷ 761.89pt = 2.559cqw、下限 8px × 1.5
+      expect(screen.getByText("• 痛みが出たら中止").style.fontSize).toBe(
+        "max(2.559cqw, 12px)"
+      );
     });
 
     it("特大の長文は、PDF と同じ位置で切り詰める（縦型カード）", () => {
-      setupCanvas({ items: [longItem], layoutType: "grid3" });
+      setupCanvas({
+        items: [longItem],
+        layoutType: "grid3",
+        textScale: "xlarge",
+      });
 
-      const settings = resolveProjectSettings({ layoutType: "grid3" });
+      const settings = resolveProjectSettings({
+        layoutType: "grid3",
+        textScale: "xlarge",
+      });
       const cardWidth = calculatePdfCardWidth("grid3");
       const { width } = getPdfCardImageSize(cardWidth);
-      const sizes = getPdfCardFontSizes("grid3", "standard", XLARGE_BOLD);
+      const sizes = getPdfCardFontSizes("grid3", "xlarge");
       const limits = getPdfCardTextLimits(longItem, cardWidth, settings);
-      const ratio = getPdfHalfWidthRatio(true);
+      const ratio = getPdfHalfWidthRatio(false);
 
       expect(screen.getByText(/^あ+/).textContent).toBe(
         getPdfCardLimitedDescriptionText(
@@ -1338,17 +1347,22 @@ describe("Canvas", () => {
     });
 
     it("特大の長文は、PDF と同じ位置で切り詰める（スライド）", () => {
-      setupCanvas({ items: [longItem], layoutType: "slide" });
+      setupCanvas({
+        items: [longItem],
+        layoutType: "slide",
+        textScale: "xlarge",
+      });
 
       const { descriptionLines } = getSlideTextLines(longItem, {
         printColorMode: "color",
+        textScale: "xlarge",
       });
       const expected = getPdfSlideDescriptionText(
         longItem.description,
         descriptionLines,
         getPdfSlideColumns().rightColumnWidth,
         21,
-        getPdfHalfWidthRatio(true)
+        getPdfHalfWidthRatio(false)
       );
       expect(expected.endsWith("…")).toBeTruthy();
       expect(screen.getByText(/^あ+/).textContent).toBe(expected);
@@ -1378,21 +1392,6 @@ describe("Canvas", () => {
         }
       }
     );
-
-    it("カード全体が太字なら、記号を外した 1 つの文字列で表示する", () => {
-      setupCanvas({
-        items: [
-          {
-            ...markupItem,
-            textStyle: { descriptionBold: true, precautionBold: true },
-          },
-        ],
-      });
-
-      expect(screen.getByText("膝をゆっくり曲げる")).toHaveClass("font-bold");
-      expect(screen.getByText("• 痛みが出たら中止")).toHaveClass("font-bold");
-      expect(screen.queryByText("ゆっくり")).not.toBeInTheDocument();
-    });
 
     it("太字の途中で切り詰めると、「…」まで太字になり記号は残らない", () => {
       setupCanvas({

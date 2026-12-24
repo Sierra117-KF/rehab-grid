@@ -9,6 +9,7 @@
   "settings": {
     "layoutType": "slide",
     "themeColor": "#3b82f6",
+    "textScale": "xlarge",
     "showCardNumbers": true
   },
   "items": [
@@ -36,11 +37,7 @@
           "id": "respDiaphragmP03",
           "value": "めまいや息苦しさが出たら**休む**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "respPursedLip01",
@@ -66,11 +63,7 @@
           "id": "respPursedLipP03",
           "value": "**息切れを感じたとき**にも活用する"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "respDeepBreath01",
@@ -96,11 +89,7 @@
           "id": "respDeepBreathP03",
           "value": "息切れやめまいがしたら**休む**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "respShrug01",
@@ -126,11 +115,7 @@
           "id": "respShrugP03",
           "value": "**背筋をまっすぐ**にする"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "respSideBend01",
@@ -156,11 +141,7 @@
           "id": "respSideBendP03",
           "value": "**痛くない範囲**で気持ちよく伸ばす"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "respOpenBook01",
@@ -186,11 +167,7 @@
           "id": "respOpenBookP03",
           "value": "痛みが出たら**無理をしない**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     }
   ]
 }

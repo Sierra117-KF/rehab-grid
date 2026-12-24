@@ -9,6 +9,7 @@
   "settings": {
     "layoutType": "slide",
     "themeColor": "#3b82f6",
+    "textScale": "xlarge",
     "showCardNumbers": true
   },
   "items": [
@@ -36,11 +37,7 @@
           "id": "swallowDeepBreathP03",
           "value": "めまいがしたら**休む**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "swallowNeck01",
@@ -66,11 +63,7 @@
           "id": "swallowNeckP03",
           "value": "めまいがしたら**休む**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "swallowShrug01",
@@ -96,11 +89,7 @@
           "id": "swallowShrugP03",
           "value": "**背筋をまっすぐ**にする"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "3Mt8o8ZJVo6TevRMoRdyT",
@@ -122,11 +111,7 @@
           "id": "swallowLipP02",
           "value": "**呼吸を止めない**ようにする"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "B55NdgLy0PmAHer5mRoC2",
@@ -148,11 +133,7 @@
           "id": "swallowTongue1P02",
           "value": "疲れたら少し**休む**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "4-ksyvjXrxAFqRBiV0Wzw",
@@ -174,11 +155,7 @@
           "id": "swallowTongue2P02",
           "value": "**無理をしない**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     }
   ]
 }

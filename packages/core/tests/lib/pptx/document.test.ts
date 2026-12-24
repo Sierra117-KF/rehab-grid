@@ -276,7 +276,7 @@ describe("generatePptx", () => {
     });
   });
 
-  describe("カードごとの文字の見た目", () => {
+  describe("文字サイズの設定", () => {
     /** 指定した文字列を含む段落の、文字の書式（a:rPr）を取り出す */
     const getRunProps = (xml: string, text: string) =>
       /<a:rPr [^>]*>/.exec(
@@ -287,32 +287,18 @@ describe("generatePptx", () => {
       precautions: [{ id: "p1", value: "痛みが出たら中止" }],
     });
 
-    it("選んだサイズと太字を説明・注意点に反映する", async () => {
+    it("「大」を説明・注意点に反映する", async () => {
       const { slides } = await generateAndExtract(
-        createData([
-          {
-            ...item,
-            textStyle: {
-              descriptionSize: "xlarge",
-              descriptionBold: true,
-              precautionSize: "large",
-              precautionBold: true,
-            },
-          },
-        ])
+        createData([item], { textScale: "large" })
       );
       const xml = slides[0] ?? "";
 
-      // 14pt × 1.5 = 21pt、13pt × 1.25 = 16.25pt
-      const description = getRunProps(xml, "背筋を伸ばして");
-      expect(description).toContain('sz="2100"');
-      expect(description).toContain('b="1"');
-      const precaution = getRunProps(xml, "痛みが出たら中止");
-      expect(precaution).toMatch(/sz="162[05]"/);
-      expect(precaution).toContain('b="1"');
+      // 14pt × 1.25 = 17.5pt、13pt × 1.25 = 16.25pt
+      expect(getRunProps(xml, "背筋を伸ばして")).toContain('sz="1750"');
+      expect(getRunProps(xml, "痛みが出たら中止")).toMatch(/sz="162[05]"/);
     });
 
-    it("未設定のカードは従来のサイズのまま、太字の指定を付けない", async () => {
+    it("「標準」は従来のサイズのまま、太字の指定を付けない", async () => {
       const { slides } = await generateAndExtract(createData([item]));
       const xml = slides[0] ?? "";
 
@@ -359,21 +345,6 @@ describe("generatePptx", () => {
         ["が出たら中止", false],
       ]);
       expect(xml).not.toContain("**");
-    });
-
-    it("カード全体が太字なら、記号を外して 1 つの run にする", async () => {
-      const { slides } = await generateAndExtract(
-        createData([
-          {
-            ...markupItem,
-            textStyle: { descriptionBold: true, precautionBold: true },
-          },
-        ])
-      );
-      const xml = slides[0] ?? "";
-
-      expect(findRuns(xml, "ゆっくり")).toEqual([["膝をゆっくり曲げる", true]]);
-      expect(findRuns(xml, "痛み")).toEqual([["• 痛みが出たら中止", true]]);
     });
 
     it("改行・空行・太字で始まる行があっても、記号なしのときと段落の数・区切りが変わらない", async () => {

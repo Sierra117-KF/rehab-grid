@@ -46,7 +46,7 @@ import {
 } from "@rehab-grid/core/lib/constants";
 import { saveExerciseCard } from "@rehab-grid/core/lib/db";
 import { estimatePdfLayout } from "@rehab-grid/core/lib/pdf/layout";
-import { type CardTextStyle, type EditorItem } from "@rehab-grid/core/types";
+import { type EditorItem } from "@rehab-grid/core/types";
 import {
   createEditedImageBlob,
   type ImageEditSource,
@@ -305,9 +305,6 @@ export function TrainingPage() {
   const appendPrecautionsToAll = useEditorStore(
     (state) => state.appendPrecautionsToAll
   );
-  const applyTextStyleToAll = useEditorStore(
-    (state) => state.applyTextStyleToAll
-  );
   const reorderItems = useEditorStore((state) => state.reorderItems);
   const setSelectedItemId = useEditorStore((state) => state.setSelectedItemId);
   const setDesignSettingsOpen = useModalStore(
@@ -364,6 +361,10 @@ export function TrainingPage() {
     selectedItemId !== null
       ? (items.find((item) => item.id === selectedItemId) ?? null)
       : null;
+  const selectedImageUrl =
+    selectedItem !== null
+      ? cardImageUrls.get(selectedItem.imageSource)
+      : undefined;
 
   /**
    * 新しいカードを追加
@@ -580,21 +581,6 @@ export function TrainingPage() {
       );
     },
     [appendPrecautionsToAll]
-  );
-
-  /**
-   * 選択中カードの文字の見た目を全カードに反映し、「元に戻す」付きのトーストを表示
-   */
-  const handleApplyTextStyleToAll = useCallback(
-    (textStyle: CardTextStyle) => {
-      const updatedCount = applyTextStyleToAll(textStyle);
-      if (updatedCount === 0) {
-        toast.info(APPLY_TO_ALL_NO_TARGET_MESSAGE);
-        return;
-      }
-      showUndoableToast(createApplyToAllSuccessMessage(updatedCount));
-    },
-    [applyTextStyleToAll]
   );
 
   /**
@@ -862,6 +848,7 @@ export function TrainingPage() {
       <aside className="hidden desktop:block w-72 border-l border-border/40 bg-background">
         <PropertyPanel
           selectedItem={selectedItem}
+          imageUrl={selectedImageUrl}
           onItemChange={handleItemChange}
           onItemDelete={handleItemDelete}
           onItemDuplicate={handleItemDuplicate}
@@ -871,9 +858,6 @@ export function TrainingPage() {
           }
           onApplyPrecautionsToAll={
             canApplyToAll ? handleApplyPrecautionsToAll : undefined
-          }
-          onApplyTextStyleToAll={
-            canApplyToAll ? handleApplyTextStyleToAll : undefined
           }
           onImageEdit={handleImageEditClick}
           onTwoPanelEdit={handleTwoPanelClick}
@@ -909,6 +893,7 @@ export function TrainingPage() {
       >
         <PropertyPanel
           selectedItem={selectedItem}
+          imageUrl={selectedImageUrl}
           onItemChange={handleItemChange}
           onItemDelete={handleItemDelete}
           onItemDuplicate={handleItemDuplicate}
@@ -918,9 +903,6 @@ export function TrainingPage() {
           }
           onApplyPrecautionsToAll={
             canApplyToAll ? handleApplyPrecautionsToAll : undefined
-          }
-          onApplyTextStyleToAll={
-            canApplyToAll ? handleApplyTextStyleToAll : undefined
           }
           onImageEdit={handleImageEditClick}
           onTwoPanelEdit={handleTwoPanelClick}

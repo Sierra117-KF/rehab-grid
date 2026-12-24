@@ -7,11 +7,11 @@
 
 import {
   CARD_NUMBER_BADGE_RATIO,
-  CARD_TEXT_SCALES,
   CJK_PATTERN,
   FONT_SIZES_LARGE,
   FONT_SIZES_SINGLE_COLUMN,
   FONT_SIZES_SLIDE,
+  FONT_SIZES_XLARGE,
   getPdfContentSize,
   LABELS,
   LINE_CLAMP,
@@ -25,9 +25,9 @@ import {
   PDF_SPACING,
   PDF_TEXT_STYLE,
   TEXT_LIMITS,
+  TEXT_SCALE_RATIOS,
 } from "@rehab-grid/core/lib/constants";
 import {
-  type CardTextStyle,
   type EditorItem,
   type LayoutType,
   type PrintColorMode,
@@ -38,7 +38,6 @@ import {
   type BoldRange,
   parseBoldMarkup,
 } from "@rehab-grid/core/utils/boldMarkup";
-import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 import { truncateToLines } from "@rehab-grid/core/utils/pdf";
 
 /**
@@ -76,24 +75,50 @@ export function getPdfCardImageSize(cardWidth: number): {
 }
 
 /**
- * レイアウトと文字サイズの設定から、カードごとの倍率を掛ける前の基準サイズを求める
+ * 説明と注意点だけを拡大したフォントサイズを求める（1列・スライド用）
  *
- * @param layoutType - レイアウトタイプ（未指定は通常サイズ）
+ * @param base - 標準の文字サイズでのフォントサイズ
  * @param textScale - 文字サイズの設定
- * @returns カード内の各テキストの基準のフォントサイズ
+ * @returns カード内の各テキストのフォントサイズ
  */
-function getPdfCardBaseFontSizes(
-  layoutType: LayoutType | undefined,
+function scalePdfBodyFontSizes(
+  base: PdfCardFontSizes,
   textScale: TextScale
 ): PdfCardFontSizes {
+  const ratio = TEXT_SCALE_RATIOS[textScale];
+  return {
+    ...base,
+    description: base.description * ratio,
+    precautionTitle: base.precautionTitle * ratio,
+    precautionText: base.precautionText * ratio,
+  };
+}
+
+/**
+ * レイアウトと文字サイズの設定に応じたカード内のフォントサイズを取得する
+ *
+ * 1列とスライドは専用の大きさを基準に、説明と注意点だけを文字サイズの設定に合わせて拡大する。
+ * 2〜4列は文字サイズの設定ごとに決めたサイズの組を使う。
+ *
+ * @param layoutType - レイアウトタイプ（省略時は通常サイズ）
+ * @param textScale - 文字サイズの設定（省略時は "standard"）
+ * @returns カード内の各テキストのフォントサイズ
+ */
+export function getPdfCardFontSizes(
+  layoutType?: LayoutType,
+  textScale: TextScale = "standard"
+): PdfCardFontSizes {
   if (layoutType === "grid1") {
-    return { ...FONT_SIZES_SINGLE_COLUMN };
+    return scalePdfBodyFontSizes(FONT_SIZES_SINGLE_COLUMN, textScale);
   }
   if (layoutType === "slide") {
-    return { ...FONT_SIZES_SLIDE };
+    return scalePdfBodyFontSizes(FONT_SIZES_SLIDE, textScale);
   }
   if (textScale === "large") {
     return { ...FONT_SIZES_LARGE };
+  }
+  if (textScale === "xlarge") {
+    return { ...FONT_SIZES_XLARGE };
   }
   return {
     title: PDF_TEXT_STYLE.titleSize,
@@ -102,35 +127,6 @@ function getPdfCardBaseFontSizes(
     dosageLabel: PDF_TEXT_STYLE.dosageLabelSize,
     precautionTitle: PDF_TEXT_STYLE.precautionTitleSize,
     precautionText: PDF_TEXT_STYLE.precautionTextSize,
-  };
-}
-
-/**
- * レイアウトと文字サイズの設定に応じたカード内のフォントサイズを取得する
- *
- * 1列レイアウトは高齢者向けの拡大表示サイズを使う（文字サイズの設定に関わらず）。
- * スライドはスライド専用のサイズを使う（文字サイズの設定に関わらず）。
- * 2〜4列で「大きめ」を選んだ場合は約1.25倍のサイズを使う。
- * 説明・注意点には、さらにカードごとの文字サイズの倍率を掛ける。
- *
- * @param layoutType - レイアウトタイプ（省略時は通常サイズ）
- * @param textScale - 文字サイズの設定（省略時は "standard"）
- * @param textStyle - カードごとの説明・注意点の文字の見た目（省略時は標準サイズ）
- * @returns カード内の各テキストのフォントサイズ
- */
-export function getPdfCardFontSizes(
-  layoutType?: LayoutType,
-  textScale: TextScale = "standard",
-  textStyle?: CardTextStyle
-): PdfCardFontSizes {
-  const base = getPdfCardBaseFontSizes(layoutType, textScale);
-  const { descriptionSize, precautionSize } = resolveCardTextStyle(textStyle);
-  const precautionScale = CARD_TEXT_SCALES[precautionSize];
-  return {
-    ...base,
-    description: base.description * CARD_TEXT_SCALES[descriptionSize],
-    precautionTitle: base.precautionTitle * precautionScale,
-    precautionText: base.precautionText * precautionScale,
   };
 }
 
@@ -152,7 +148,7 @@ export function getPdfHalfWidthRatio(isBold: boolean): number {
 export type PdfMarkupText = {
   /** 記号を外した文章（最大文字数で切ったもの。注意点は行頭の「•」付き） */
   text: string;
-  /** text の中の太字の範囲（カード全体が太字のときは、分けて描く必要がないため空） */
+  /** text の中の太字の範囲（文中に太字がなければ空） */
   boldRanges: BoldRange[];
   /** 行数の見積もりに使う半角 1 文字の幅（一部でも太字なら、はみ出さないよう全体を太字の幅にする） */
   halfWidthRatio: number;
@@ -163,19 +159,14 @@ export type PdfMarkupText = {
  *
  * @param source - 記号付きの文章
  * @param maxLength - 最大文字数（記号も数える）
- * @param isBold - カード全体が太字か
  * @returns 記号を外した文章
  */
-function parsePdfMarkupText(
-  source: string,
-  maxLength: number,
-  isBold: boolean
-): PdfMarkupText {
+function parsePdfMarkupText(source: string, maxLength: number): PdfMarkupText {
   const { text, boldRanges } = parseBoldMarkup(source.slice(0, maxLength));
   return {
     text,
-    boldRanges: isBold ? [] : boldRanges,
-    halfWidthRatio: getPdfHalfWidthRatio(isBold || boldRanges.length > 0),
+    boldRanges,
+    halfWidthRatio: getPdfHalfWidthRatio(boldRanges.length > 0),
   };
 }
 
@@ -183,14 +174,10 @@ function parsePdfMarkupText(
  * 説明から文中の `**太字**` の記号を外す（PowerPoint 出力でも使う）
  *
  * @param description - 説明（記号付き）
- * @param isBold - カードの説明全体が太字か
  * @returns 記号を外した説明
  */
-export function parsePdfDescription(
-  description: string,
-  isBold = false
-): PdfMarkupText {
-  return parsePdfMarkupText(description, TEXT_LIMITS.description, isBold);
+export function parsePdfDescription(description: string): PdfMarkupText {
+  return parsePdfMarkupText(description, TEXT_LIMITS.description);
 }
 
 /** 注意点の行頭に付ける記号 */
@@ -200,17 +187,12 @@ const PRECAUTION_BULLET = "• ";
  * 注意点 1 件から文中の `**太字**` の記号を外し、行頭の「•」を付ける（PowerPoint 出力でも同じ表記を使う）
  *
  * @param value - 注意点（記号付き）
- * @param isBold - カードの注意点全体が太字か
  * @returns 「• 注意点」形式の文章
  */
-export function parsePdfPrecaution(
-  value: string,
-  isBold = false
-): PdfMarkupText {
+export function parsePdfPrecaution(value: string): PdfMarkupText {
   const { text, boldRanges, halfWidthRatio } = parsePdfMarkupText(
     value,
-    TEXT_LIMITS.precaution,
-    isBold
+    TEXT_LIMITS.precaution
   );
   return {
     text: `${PRECAUTION_BULLET}${text}`,
@@ -881,23 +863,20 @@ export function getPdfPrecautionTextWidth(
  * （配分の順は allocatePdfCardTextLines）。
  * PDF とキャンバスの両方で同じ結果を使う。
  *
- * @param item - エディタアイテム（説明・注意点・文字の見た目）
- * @param settings - プロジェクト設定（印刷の色づかい）
+ * @param item - エディタアイテム（説明・注意点）
+ * @param settings - プロジェクト設定（印刷の色づかい・文字サイズ）
  * @returns 説明と注意点 1 件あたりの行数
  */
 export function getSlideTextLines(
-  item: Pick<EditorItem, "description" | "precautions" | "textStyle">,
-  settings: Pick<ResolvedProjectSettings, "printColorMode">
+  item: Pick<EditorItem, "description" | "precautions">,
+  settings: Pick<ResolvedProjectSettings, "printColorMode" | "textScale">
 ): PdfCardTextLines {
   const { bodyHeight, rightColumnWidth } = getPdfSlideColumns();
-  const fontSizes = getPdfCardFontSizes("slide", "standard", item.textStyle);
-  const { descriptionBold, precautionBold } = resolveCardTextStyle(
-    item.textStyle
-  );
+  const fontSizes = getPdfCardFontSizes("slide", settings.textScale);
   const descriptionLineHeight =
     fontSizes.description * PDF_SPACING.descriptionLineHeight;
   const hasDescription = item.description !== "";
-  const description = parsePdfDescription(item.description, descriptionBold);
+  const description = parsePdfDescription(item.description);
   const actualDescriptionLines = hasDescription
     ? countPdfTextLines(
         description.text,
@@ -914,7 +893,7 @@ export function getSlideTextLines(
     PDF_SLIDE.precautionPadding
   );
   const precautionLineCounts = precautions.map((p) => {
-    const { text, halfWidthRatio } = parsePdfPrecaution(p.value, precautionBold);
+    const { text, halfWidthRatio } = parsePdfPrecaution(p.value);
     return countPdfTextLines(
       text,
       precautionTextWidth,

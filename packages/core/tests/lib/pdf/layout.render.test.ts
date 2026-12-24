@@ -14,7 +14,6 @@ import type * as Constants from "@rehab-grid/core/lib/constants";
 import { CJK_PATTERN, PDF_FONT_FAMILY } from "@rehab-grid/core/lib/constants";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import {
-  type CardTextStyle,
   type EditorItem,
   type ProjectSettings,
   type ResolvedProjectSettings,
@@ -201,24 +200,6 @@ function collectTextValues(node: LayoutNode): string[] {
   ];
 }
 
-/** 説明・注意点を両方とも特大・太字にした見た目 */
-const XLARGE_BOLD: CardTextStyle = {
-  descriptionSize: "xlarge",
-  descriptionBold: true,
-  precautionSize: "xlarge",
-  precautionBold: true,
-};
-
-/** カードに順に割り当てる文字の見た目（標準のカードも混ぜる） */
-const TEXT_STYLES: (CardTextStyle | undefined)[] = [
-  XLARGE_BOLD,
-  undefined,
-  { descriptionSize: "large" },
-  { precautionSize: "xlarge" },
-  { descriptionBold: true, precautionBold: true },
-  { descriptionSize: "xlarge", precautionSize: "large", precautionBold: true },
-];
-
 const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
   { name: "2列", settings: { layoutType: "grid2" } },
   { name: "1列", settings: { layoutType: "grid1" } },
@@ -260,6 +241,22 @@ const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
     settings: { layoutType: "grid3", checkTable: "monthly" },
   },
   { name: "スライド", settings: { layoutType: "slide" } },
+  { name: "1列 × 大", settings: { layoutType: "grid1", textScale: "large" } },
+  { name: "1列 × 特大", settings: { layoutType: "grid1", textScale: "xlarge" } },
+  { name: "2列 × 特大", settings: { layoutType: "grid2", textScale: "xlarge" } },
+  {
+    name: "4列 × 縦向き × 特大 × 白黒",
+    settings: {
+      layoutType: "grid4",
+      pageOrientation: "portrait",
+      printColorMode: "monochrome",
+      textScale: "xlarge",
+    },
+  },
+  {
+    name: "スライド × 特大 × 1週間",
+    settings: { layoutType: "slide", textScale: "xlarge", checkTable: "weekly" },
+  },
   {
     name: "スライド × 日付記入欄 × 白黒 × 番号 × 1週間",
     settings: {
@@ -471,10 +468,13 @@ describe("注意点の折り返し・省略（実際の PDF レンダリング�
 
 describe("拡大したカード（実際の PDF レンダリングで 1 ページに収まること）", () => {
   it.each(["grid1", "grid3"] as const)(
-    "最大入力・特大・太字のカードが 1 ページに収まり、中身がカードからはみ出さない（%s）",
+    "最大入力・特大のカードが 1 ページに収まり、中身がカードからはみ出さない（%s）",
     { timeout: 60_000 },
     async (layoutType) => {
-      const settings = resolveProjectSettings({ layoutType });
+      const settings = resolveProjectSettings({
+        layoutType,
+        textScale: "xlarge",
+      });
       const item = createTestItem({
         title: "カード1",
         description: SAMPLE_TEXT.repeat(3).slice(0, 200),
@@ -483,7 +483,6 @@ describe("拡大したカード（実際の PDF レンダリングで 1 ペー�
           id: `p-${String(i)}`,
           value: SAMPLE_TEXT.slice(0, 50),
         })),
-        textStyle: XLARGE_BOLD,
       });
 
       const layout = await computePdfLayoutTree([item], settings);
@@ -505,14 +504,15 @@ describe("拡大したカード（実際の PDF レンダリングで 1 ペー�
 
 describe("スライドの最悪の入力（実際の PDF レンダリングでカードからはみ出さないこと）", () => {
   it.each([
-    { name: "標準", textStyle: undefined },
-    { name: "特大・太字", textStyle: XLARGE_BOLD },
-  ])(
+    { name: "標準", textScale: "standard" },
+    { name: "特大", textScale: "xlarge" },
+  ] as const)(
     "日付印字・白黒・番号・用量・説明 200 文字・長い注意点 5 件でも、1 カード 1 ページでカードの中に収まる（$name）",
     { timeout: 60_000 },
-    async ({ textStyle }) => {
+    async ({ textScale }) => {
       const settings = resolveProjectSettings({
         layoutType: "slide",
+        textScale,
         printColorMode: "monochrome",
         showCardNumbers: true,
         header: {
@@ -534,7 +534,6 @@ describe("スライドの最悪の入力（実際の PDF レンダリングで�
             id: `p-${String(i)}-${String(j)}`,
             value: precautionText,
           })),
-          textStyle,
         });
       // 全角・半角混在・改行入り・空白なし長文半角・全角英字連続・幅広半角英大文字のパターン
       const items = [
@@ -590,37 +589,17 @@ describe("estimatePdfLayout と実際の PDF の一致", () => {
   );
 
   it.each(SCENARIOS)(
-    "$name：文字の見た目を変えたカードが混ざっていても一致する",
-    { timeout: 60_000 },
-    async ({ settings }) => {
-      const resolved = resolveProjectSettings(settings);
-      const items = createVariedItems(10, 10).map((item, i) => ({
-        ...item,
-        textStyle: TEXT_STYLES[i % TEXT_STYLES.length],
-      }));
-      const actual = await layOutWithReactPdf(items, resolved);
-      const estimate = estimatePdfLayout(items, resolved);
-      expect(actual).toEqual({
-        pageCount: estimate.pageCount,
-        firstCardIndexByPage: estimate.firstCardIndexByPage,
-      });
-    }
-  );
-
-  it.each(SCENARIOS)(
     "$name：文中の **太字** が混ざっていても一致し、記号が残らない",
     { timeout: 60_000 },
     async ({ settings }) => {
       const resolved = resolveProjectSettings(settings);
-      // 全体の太字・拡大との組み合わせも混ぜる
-      const items = createVariedItems(10, 10).map((item, i) => ({
+      const items = createVariedItems(10, 10).map((item) => ({
         ...item,
         description: addBoldMarkup(item.description),
         precautions: item.precautions?.map((p) => ({
           ...p,
           value: addBoldMarkup(p.value),
         })),
-        textStyle: TEXT_STYLES[i % TEXT_STYLES.length],
       }));
       const actual = await layOutWithReactPdf(items, resolved);
       const estimate = estimatePdfLayout(items, resolved);
@@ -665,7 +644,10 @@ describe("文中の **太字**（実際の PDF レンダリングで枠からは
   );
 
   it("最大入力・特大のカードでも 1 ページに収まり、見積もりどおりの高さになる", { timeout: 60_000 }, async () => {
-    const settings = resolveProjectSettings({ layoutType: "grid3" });
+    const settings = resolveProjectSettings({
+      layoutType: "grid3",
+      textScale: "xlarge",
+    });
     const item = createTestItem({
       title: "カード1",
       description: addBoldMarkup(SAMPLE_TEXT.repeat(3)).slice(0, 200),
@@ -673,7 +655,6 @@ describe("文中の **太字**（実際の PDF レンダリングで枠からは
         id: `p-${String(i)}`,
         value: addBoldMarkup(SAMPLE_TEXT.slice(0, 46)),
       })),
-      textStyle: { descriptionSize: "xlarge", precautionSize: "xlarge" },
     });
 
     const layout = await computePdfLayoutTree([item], settings);

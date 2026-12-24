@@ -3,7 +3,6 @@ import { type Dosages, type EditorItem, type LayoutType } from "@rehab-grid/core
 import {
   getDosageBadgeLayout,
   reorderEditorItems,
-  resolveCardTextStyle,
 } from "@rehab-grid/core/utils/editor";
 import { describe, expect, it } from "vitest";
 
@@ -207,28 +206,6 @@ describe("reorderEditorItems", () => {
       expect(result?.[9]?.id).toBe("item-0");
       // order が連番であること
       expect(result?.every((item, i) => item.order === i)).toBeTruthy();
-    });
-  });
-});
-
-describe("resolveCardTextStyle", () => {
-  it.each([undefined, {}])("未設定（%o）なら標準サイズ・太字なしにする", (input) => {
-    expect(resolveCardTextStyle(input)).toEqual({
-      descriptionSize: "standard",
-      descriptionBold: false,
-      precautionSize: "standard",
-      precautionBold: false,
-    });
-  });
-
-  it("指定したキーは残し、未指定のキーだけ既定値で補う", () => {
-    expect(
-      resolveCardTextStyle({ descriptionSize: "xlarge", precautionBold: true })
-    ).toEqual({
-      descriptionSize: "xlarge",
-      descriptionBold: false,
-      precautionSize: "standard",
-      precautionBold: true,
     });
   });
 });

@@ -76,9 +76,12 @@ packages/ui/
 │   │   │   ├── PrecautionSnippetDialog.tsx
 │   │   │   ├── ProjectListModal.tsx
 │   │   │   ├── PropertyPanel.tsx
+│   │   │   ├── SettingsSelect.tsx
+│   │   │   ├── SettingsSwitch.tsx
 │   │   │   ├── SheetSettings.tsx
 │   │   │   ├── TemplatePreviewImage.tsx
 │   │   │   ├── TemplateSelectModal.tsx
+│   │   │   ├── ThemeColorHexInput.tsx
 │   │   │   ├── ThemeColorSelector.tsx
 │   │   │   └── UserTemplateThumbnail.tsx
 │   │   ├── layout/                 # レイアウトUI
@@ -166,7 +169,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | `EditorEmptyState` | 空のキャンバスの入口（「写真から始める」「おすすめテンプレートから始める」「白紙から始める」） | `PhotoStartSection`, `TemplateStartSection` |
 | `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー | `ExportMenu`, `ImportConfirmDialog`, `OutputMenu`, `ProjectInfo`, `MobileEditorMenu` |
 | `ImageLibraryPanel` | 画像アップロード・管理・検索・表示切替（サムネイル/一覧）・一括削除（取り込み画像を先頭に表示、他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDeleteButton`, `ImageDropzone`, `ImageListRow`, `ImageSearchInput`, `ImageViewModeToggle`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |
-| `DesignSettingsDialog` | デザイン設定（レイアウト（1〜4列・スライド）・用紙の向き・プリセット・テーマカラー・印刷の色・文字サイズ・カード番号・用量ラベル・ヘッダーと実施チェック表）。開閉と初期セクションは `useModalStore` | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `DosageLabelSettings`, `SheetSettings` |
+| `DesignSettingsDialog` | デザイン設定（レイアウト（1〜4列・スライド）・文字の大きさ・テーマカラー・カード番号・白黒印刷・ヘッダーと実施チェック表。用紙の向き・用量ラベル・カラーコードは「くわしい設定」に折りたたむ）。開閉と初期セクションは `useModalStore` | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `SettingsSwitch`, `SettingsSelect`, `SheetSettings`, `DosageLabelSettings`, `ThemeColorHexInput` |
 | `ImageEditModal` | カード画像の編集（左右反転・90°回転・5:3 トリミング・矢印/直線/丸/四角の注釈） | - |
 | `PdfPreviewModal` | PDFプレビュー表示 | - |
 | `ExerciseCardLibraryModal` | マイ運動（保存したカードの一覧・検索・追加・削除） | - |

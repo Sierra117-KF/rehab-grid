@@ -36,8 +36,6 @@ type CardPrecautionsProps = {
   textStyle?: React.CSSProperties;
   /** 見出しと本文の文字サイズの倍率（クラスで決まる基準サイズに掛ける。省略時は 1） */
   scale?: number;
-  /** 本文を太字にするか（見出しは常に太字） */
-  isBold?: boolean;
   /** 2 件目以降の項目の上の間隔（スライドで PDF の間隔に合わせる） */
   itemGap?: string;
   /** 注意点 1 件の表示を作る（PDF と同じ位置で切り詰め、文中の太字を反映する） */
@@ -57,7 +55,6 @@ export function CardPrecautions({
   textClassName,
   textStyle,
   scale = 1,
-  isBold = false,
   itemGap,
   formatText,
 }: CardPrecautionsProps) {
@@ -85,10 +82,7 @@ export function CardPrecautions({
         {precautions.map((precaution, index) => (
           <p
             key={precaution.id}
-            className={cn(
-              "text-precaution-text whitespace-pre-line wrap-break-word",
-              isBold && "font-bold"
-            )}
+            className="text-precaution-text whitespace-pre-line wrap-break-word"
             style={{
               ...textStyle,
               ...scaleStyle,

@@ -8,7 +8,6 @@ import {
   APPLY_DOSAGES_TO_ALL_TOOLTIP,
   APPLY_PRECAUTIONS_ALL_AT_LIMIT_MESSAGE,
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
-  APPLY_TEXT_STYLE_TO_ALL_TOOLTIP,
   BUTTON_ADD_CARD,
   createApplyToAllSuccessMessage,
   createCardsFromImagesMessage,
@@ -17,7 +16,6 @@ import {
   DELETE_CONFIRM_TITLE,
   DELETE_SUCCESS_MESSAGE,
   DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
-  DESCRIPTION_TEXT_STYLE_LABEL,
   DUPLICATE_BUTTON_LABEL,
   EMPTY_STATE_PHOTO_HEADING,
   EMPTY_STATE_TEMPLATE_HEADING,
@@ -722,37 +720,6 @@ describe("TrainingEditorPage", () => {
         .toEqual([dosages, undefined, undefined]);
     });
 
-    it("説明を「特大」にするとキャンバスの文字が大きくなり、元に戻す 1 回で戻る", async () => {
-      useEditorStore.setState({
-        ...getInitialEditorState(),
-        items: [
-          createTestItem({
-            id: "item-1",
-            title: "スクワット",
-            description: "膝を曲げる",
-          }),
-        ],
-        selectedItemId: "item-1",
-      });
-      await renderPage();
-
-      const description = getCanvas().getByText("膝を曲げる");
-      const getFontSize = () =>
-        Number.parseFloat(getComputedStyle(description.element()).fontSize);
-      const standardSize = getFontSize();
-
-      await userEvent.click(
-        page
-          .getByRole("group", { name: DESCRIPTION_TEXT_STYLE_LABEL })
-          .getByRole("button", { name: "特大" })
-      );
-      await expect.poll(getFontSize).toBeCloseTo(standardSize * 1.5, 1);
-
-      await userEvent.keyboard("{Control>}z{/Control}");
-      await expect.poll(getFontSize).toBeCloseTo(standardSize, 1);
-      expect(useEditorStore.getState().past).toHaveLength(0);
-    });
-
     it("説明の一部を選んで太字にするとキャンバスに反映され、元に戻す 1 回で戻る", async () => {
       useEditorStore.setState({
         ...getInitialEditorState(),
@@ -794,37 +761,6 @@ describe("TrainingEditorPage", () => {
         .element(getCanvas().getByText("膝をゆっくり曲げる", { exact: true }))
         .toBeInTheDocument();
       expect(useEditorStore.getState().past).toHaveLength(0);
-    });
-
-    it("文字の見た目の「全カードに反映」は、トーストの「元に戻す」で全カードが元に戻る", async () => {
-      const textStyle = { precautionSize: "large" } as const;
-      useEditorStore.setState({
-        ...getInitialEditorState(),
-        items: [
-          createTestItem({ id: "item-1", title: "スクワット", textStyle }),
-          createTestItem({ id: "item-2", order: 1, title: "腕立て伏せ" }),
-        ],
-        selectedItemId: "item-1",
-      });
-      await renderPageWithToaster();
-
-      await userEvent.click(
-        page.getByRole("button", { name: APPLY_TEXT_STYLE_TO_ALL_TOOLTIP })
-      );
-      await expect
-        .element(page.getByText(createApplyToAllSuccessMessage(1)))
-        .toBeInTheDocument();
-      expect(
-        useEditorStore.getState().items.map((item) => item.textStyle)
-      ).toEqual([textStyle, textStyle]);
-
-      await userEvent.click(page.getByRole("button", { name: UNDO_LABEL }));
-
-      await expect
-        .poll(() =>
-          useEditorStore.getState().items.map((item) => item.textStyle)
-        )
-        .toEqual([textStyle, undefined]);
     });
 
     it("反映後に別の操作をしていたら、トーストの「元に戻す」は何も取り消さない", async () => {

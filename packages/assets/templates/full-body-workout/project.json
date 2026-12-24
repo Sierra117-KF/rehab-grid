@@ -9,6 +9,7 @@
   "settings": {
     "layoutType": "grid1",
     "themeColor": "#3b82f6",
+    "textScale": "xlarge",
     "showCardNumbers": true
   },
   "items": [
@@ -36,11 +37,7 @@
           "id": "7ejpKNimPti2xOAUYNwoh",
           "value": "**反動をつけずに**、ゆっくり動かす"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "PTnkdIWaCm3be_eF-ZSBZ",
@@ -66,11 +63,7 @@
           "id": "RhEdEexD-EQSIJviZw-FR",
           "value": "めまいがしたら**休む**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "fullBodyKneeExt01",
@@ -96,11 +89,7 @@
           "id": "fullBodyKneeExtP03",
           "value": "片方が終われば**反対側も**行う"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "Ty7H8bnLAJ4GPs8aFa-r8",
@@ -126,11 +115,7 @@
           "id": "Gj2-vTgxDqsxXGbFfmhEN",
           "value": "めまいがしたら**休む**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "lmhT-UTgyfW0AynxvhA8g",
@@ -156,11 +141,7 @@
           "id": "fullBodyStandP03",
           "value": "**安定したテーブル**を使う"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     },
     {
       "id": "wh7HTcnkgSbHep1gT2dBX",
@@ -186,11 +167,7 @@
           "id": "lt53u6PTANv0gO1S6Wmr4",
           "value": "こむら返りが起きそうになったら**中止**"
         }
-      ],
-      "textStyle": {
-        "descriptionSize": "xlarge",
-        "precautionSize": "xlarge"
-      }
+      ]
     }
   ]
 }

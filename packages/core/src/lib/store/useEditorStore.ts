@@ -36,7 +36,6 @@ import {
   type BackupCategorySelection,
   type BackupRestoreMode,
   type BackupRestoreSummary,
-  type CardTextStyle,
   type Dosages,
   type EditorItem,
   type ImportOpenMode,
@@ -48,7 +47,6 @@ import {
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
 import { debounce } from "@rehab-grid/core/utils/debounce";
-import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 import {
   applyBackupToDB,
   applyImportResult,
@@ -291,12 +289,6 @@ type EditorActions = {
    * 全アイテムに注意点を追記する（同じ文言・空文字は追加しない）
    */
   appendPrecautionsToAll: (values: string[]) => AppendPrecautionsResult;
-  /**
-   * 全アイテムの説明・注意点の文字の見た目を上書きする（空のオブジェクトなら標準に戻す）
-   *
-   * @returns 見た目が変わったアイテムの枚数（0 なら履歴を積まない）
-   */
-  applyTextStyleToAll: (textStyle: CardTextStyle) => number;
   /** アイテムを並び替え */
   reorderItems: (items: EditorItem[]) => void;
   /**
@@ -403,16 +395,6 @@ function isSamePrecautions(
 }
 
 /**
- * 文字の見た目が同じ値かどうか（未指定と「標準サイズ・太字なし」は同じとみなす）
- */
-function isSameTextStyle(
-  a: CardTextStyle | undefined,
-  b: CardTextStyle | undefined
-) {
-  return shallow(resolveCardTextStyle(a), resolveCardTextStyle(b));
-}
-
-/**
  * アイテム 1 件が同じ値かどうか
  */
 function isSameItem(a: EditorItem, b: EditorItem) {
@@ -424,8 +406,7 @@ function isSameItem(a: EditorItem, b: EditorItem) {
     a.imageSource === b.imageSource &&
     a.description === b.description &&
     isSameDosages(a.dosages, b.dosages) &&
-    isSamePrecautions(a.precautions, b.precautions) &&
-    isSameTextStyle(a.textStyle, b.textStyle)
+    isSamePrecautions(a.precautions, b.precautions)
   );
 }
 
@@ -489,9 +470,6 @@ function isSameSnapshot(a: EditorSnapshot, b: EditorSnapshot) {
 function hasItemChanges(item: EditorItem, updates: Partial<EditorItem>) {
   return (Object.keys(updates) as (keyof EditorItem)[]).some((key) => {
     if (key === "dosages") return !isSameDosages(item.dosages, updates.dosages);
-    if (key === "textStyle") {
-      return !isSameTextStyle(item.textStyle, updates.textStyle);
-    }
     return !Object.is(item[key], updates[key]);
   });
 }
@@ -1097,21 +1075,6 @@ export const useEditorStore = create<EditorState & EditorActions>()(
 
         if (updatedCount > 0) commit({ items: nextItems });
         return { updatedCount, skippedCount };
-      },
-
-      applyTextStyleToAll: (textStyle) => {
-        const { items, editLock } = get();
-        if (editLock === "held-elsewhere") return 0;
-        let updatedCount = 0;
-        const nextItems = items.map((item) => {
-          if (isSameTextStyle(item.textStyle, textStyle)) return item;
-          updatedCount += 1;
-          // 参照を共有しないよう、カードごとに新しいオブジェクトにする
-          return { ...item, textStyle: { ...textStyle } };
-        });
-
-        if (updatedCount > 0) commit({ items: nextItems });
-        return updatedCount;
       },
 
       reorderItems: (items) => commit({ items }),

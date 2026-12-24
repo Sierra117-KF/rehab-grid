@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  CARD_TEXT_SCALES,
   EDITOR_TEXT_STYLE,
   EDITOR_TEXT_STYLE_LARGE,
   EDITOR_TEXT_STYLE_SINGLE_COLUMN,
+  EDITOR_TEXT_STYLE_XLARGE,
+  TEXT_SCALE_RATIOS,
 } from "@rehab-grid/core/lib/constants";
 import { getPdfCardTextLimits } from "@rehab-grid/core/lib/pdf/layout";
 import {
@@ -16,14 +17,11 @@ import {
   parsePdfDescription,
   parsePdfPrecaution,
 } from "@rehab-grid/core/lib/pdf/metrics";
-import { cn } from "@rehab-grid/core/lib/utils";
 import type {
-  LayoutType,
   PageOrientation,
   PrintColorMode,
   TextScale,
 } from "@rehab-grid/core/types";
-import { resolveCardTextStyle } from "@rehab-grid/core/utils/editor";
 import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 
 import { BoldMarkupText } from "./BoldMarkupText";
@@ -34,31 +32,12 @@ import { getTextScaleStyle } from "./cardTextScale";
 import { CardTitle } from "./CardTitle";
 import { type CardBodyProps } from "./cardTypes";
 
-/**
- * カード内の文字サイズを選ぶ
- *
- * @remarks
- * デスクトップの 1 列は常に拡大スタイル（文字サイズの設定に関わらず）。
- * モバイルは 1 列表示でも拡大スタイルを使わないため、「大きめ」なら 2〜4 列向けの大きめスタイルにする。
- *
- * @param layoutType - レイアウトタイプ
- * @param textScale - 文字サイズの設定
- * @param isMobile - モバイル表示かどうか
- * @returns Tailwind のクラス名の組
- */
-function getCardTextStyle(
-  layoutType: LayoutType | undefined,
-  textScale: TextScale,
-  isMobile: boolean
-):
-  | typeof EDITOR_TEXT_STYLE
-  | typeof EDITOR_TEXT_STYLE_LARGE
-  | typeof EDITOR_TEXT_STYLE_SINGLE_COLUMN {
-  if (layoutType === "grid1" && !isMobile) {
-    return EDITOR_TEXT_STYLE_SINGLE_COLUMN;
-  }
-  return textScale === "large" ? EDITOR_TEXT_STYLE_LARGE : EDITOR_TEXT_STYLE;
-}
+/** 2〜4 列（およびモバイル表示）の、文字サイズの設定ごとのスタイル */
+const MULTI_COLUMN_TEXT_STYLES = {
+  standard: EDITOR_TEXT_STYLE,
+  large: EDITOR_TEXT_STYLE_LARGE,
+  xlarge: EDITOR_TEXT_STYLE_XLARGE,
+} as const satisfies Record<TextScale, unknown>;
 
 /**
  * VerticalCardBody コンポーネントの Props
@@ -90,9 +69,13 @@ export function VerticalCardBody({
   inlineEdit,
   touchHandlers,
 }: VerticalCardBodyProps) {
-  const textStyle = getCardTextStyle(layoutType, textScale, isMobile);
-  const { descriptionSize, descriptionBold, precautionSize, precautionBold } =
-    resolveCardTextStyle(item.textStyle);
+  // デスクトップの 1 列は専用の大きなスタイルを基準にし、説明と注意点だけを倍率で拡大する。
+  // モバイルは 1 列表示でも大きなスタイルを使わないため、2〜4 列と同じスタイルにする
+  const isSingleColumn = layoutType === "grid1" && !isMobile;
+  const textStyle = isSingleColumn
+    ? EDITOR_TEXT_STYLE_SINGLE_COLUMN
+    : MULTI_COLUMN_TEXT_STYLES[textScale];
+  const bodyScale = isSingleColumn ? TEXT_SCALE_RATIOS[textScale] : 1;
   // 説明と注意点は PDF と同じ設定・位置で切り詰めた文字列を出し、キャンバス上で「…」による省略を目視確認できるようにする
   const pdfLayoutType = layoutType ?? "grid2";
   const pdfCardWidth = calculatePdfCardWidth(pdfLayoutType, pageOrientation);
@@ -101,11 +84,7 @@ export function VerticalCardBody({
     pdfContentWidth,
     printColorMode
   );
-  const pdfFontSizes = getPdfCardFontSizes(
-    pdfLayoutType,
-    textScale,
-    item.textStyle
-  );
+  const pdfFontSizes = getPdfCardFontSizes(pdfLayoutType, textScale);
   const pdfTextLimits = getPdfCardTextLimits(item, pdfCardWidth, {
     layoutType: pdfLayoutType,
     textScale,
@@ -114,9 +93,9 @@ export function VerticalCardBody({
     showCardNumbers: cardNumber !== undefined,
     dosageLabels,
   });
-  const description = parsePdfDescription(item.description, descriptionBold);
+  const description = parsePdfDescription(item.description);
   const formatPrecaution = (value: string) => {
-    const precaution = parsePdfPrecaution(value, precautionBold);
+    const precaution = parsePdfPrecaution(value);
     return (
       <BoldMarkupText
         markup={precaution}
@@ -155,11 +134,8 @@ export function VerticalCardBody({
         {item.description ? (
           <div className={textStyle.descriptionSize}>
             <p
-              className={cn(
-                "text-muted-foreground whitespace-pre-line wrap-break-word",
-                descriptionBold && "font-bold"
-              )}
-              style={getTextScaleStyle(CARD_TEXT_SCALES[descriptionSize])}
+              className="text-muted-foreground whitespace-pre-line wrap-break-word"
+              style={getTextScaleStyle(bodyScale)}
             >
               <BoldMarkupText
                 markup={description}
@@ -192,8 +168,7 @@ export function VerticalCardBody({
           touchHandlers={touchHandlers}
           titleClassName={textStyle.precautionTitleSize}
           textClassName={textStyle.precautionTextSize}
-          scale={CARD_TEXT_SCALES[precautionSize]}
-          isBold={precautionBold}
+          scale={bodyScale}
           formatText={formatPrecaution}
         />
       ) : null}

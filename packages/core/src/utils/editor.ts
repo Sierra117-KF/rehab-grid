@@ -2,7 +2,6 @@ import {
   type BadgeInfo,
   type BadgeRow,
   type BadgeType,
-  type CardTextStyle,
   type Dosages,
   type EditorItem,
   type LayoutType,
@@ -42,23 +41,6 @@ export function reorderEditorItems(
     ...item,
     order: index,
   }));
-}
-
-/**
- * 説明・注意点の文字の見た目の、未指定のキーに既定値（標準サイズ・太字なし）を補う
- *
- * @param textStyle - カードの文字の見た目（未設定なら undefined）
- * @returns 全キーがそろった文字の見た目
- */
-export function resolveCardTextStyle(
-  textStyle: CardTextStyle | undefined
-): Required<CardTextStyle> {
-  return {
-    descriptionSize: textStyle?.descriptionSize ?? "standard",
-    descriptionBold: textStyle?.descriptionBold ?? false,
-    precautionSize: textStyle?.precautionSize ?? "standard",
-    precautionBold: textStyle?.precautionBold ?? false,
-  };
 }
 
 /**

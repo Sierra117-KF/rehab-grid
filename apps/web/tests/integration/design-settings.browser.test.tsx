@@ -15,9 +15,11 @@ import {
   BUTTON_CLOSE,
   CARD_NUMBER_TOGGLE_LABEL,
   CHECK_TABLE_LABEL,
+  DESIGN_SETTINGS_ADVANCED_LABEL,
   DESIGN_SETTINGS_DESCRIPTION,
   DESIGN_SETTINGS_LABEL,
   LABELS,
+  MONOCHROME_TOGGLE_LABEL,
   PATIENT_NAME_BOX_TOGGLE_LABEL,
   SHEET_DATE_MODE_LABEL,
   SHEET_SUMMARY_BUTTON_LABEL,
@@ -351,7 +353,7 @@ describe("デザイン設定（browser）", () => {
     expect(useEditorStore.getState().settings.themeColor).toBe("#3b82f6");
   });
 
-  it("プリセット「白黒・インク節約」で Canvas がテーマカラーの代わりに slate 系の色になり、元に戻すで戻る", async () => {
+  it("「白黒印刷用にする」で Canvas がテーマカラーの代わりに slate 系の色になり、元に戻すで戻る", async () => {
     useEditorStore.setState({
       items: [
         createTestItem({
@@ -364,7 +366,7 @@ describe("デザイン設定（browser）", () => {
 
     await userEvent.click(getDesignSettingsButton());
     await userEvent.click(
-      page.getByRole("button", { name: /白黒・インク節約/ })
+      page.getByRole("switch", { name: MONOCHROME_TOGGLE_LABEL })
     );
 
     // 枠線 slate-500・区切り線 slate-300
@@ -385,30 +387,49 @@ describe("デザイン設定（browser）", () => {
     });
   });
 
-  it("「高齢者向け」を ON にしたまま、色の 2 択を切り替えられる", async () => {
-    await renderEditor();
-    await userEvent.click(getDesignSettingsButton());
+  // 2〜4 列の大きさは Tailwind のクラスで決まり、この環境では CSS を読み込まないため、
+  // 倍率（インラインスタイル）で拡大する 1 列で確かめる
+  it(
+    "文字の大きさ「特大」で全カードの説明と注意点が大きくなり、元に戻す 1 回で戻る（1列）",
+    async () => {
+      useEditorStore.setState((state) => ({
+        settings: { ...state.settings, layoutType: "grid1" },
+        items: ["item-1", "item-2"].map((id, order) =>
+          createTestItem({
+            id,
+            order,
+            description: "膝を曲げる",
+            precautions: [{ id: `p-${id}`, value: "痛みが出たら中止" }],
+          })
+        ),
+      }));
+      await renderEditor();
+      const getFontSizes = () =>
+        ["item-1", "item-2"].flatMap((id) =>
+          ["膝を曲げる", "• 痛みが出たら中止"].map((text) =>
+            Math.round(
+              Number.parseFloat(
+                getComputedStyle(
+                  page.getByTestId(`card-${id}`).getByText(text).element()
+                ).fontSize
+              )
+            )
+          )
+        );
+      const standardSizes = getFontSizes();
 
-    await userEvent.click(page.getByRole("checkbox", { name: /高齢者向け/ }));
-    for (const [name, printColorMode] of [
-      [/白黒・インク節約/, "monochrome"],
-      [/標準カラー/, "color"],
-    ] as const) {
-      await userEvent.click(page.getByRole("button", { name }));
+      await userEvent.click(getDesignSettingsButton());
+      await userEvent.click(page.getByRole("button", { name: "特大" }));
 
       await expect
-        .element(page.getByRole("button", { name }))
-        .toHaveAttribute("aria-pressed", "true");
-      await expect
-        .element(page.getByRole("checkbox", { name: /高齢者向け/ }))
-        .toBeChecked();
-      expect(useEditorStore.getState().settings).toMatchObject({
-        printColorMode,
-        textScale: "large",
-        showCardNumbers: true,
-      });
+        .poll(getFontSizes)
+        .toEqual(standardSizes.map((size) => Math.round(size * 1.5)));
+
+      await userEvent.click(page.getByRole("button", { name: BUTTON_CLOSE }));
+      await userEvent.click(page.getByRole("button", { name: UNDO_TOOLTIP }));
+      await expect.poll(getFontSizes).toEqual(standardSizes);
     }
-  });
+  );
 
   it("カード番号と用量のラベルの変更が Canvas に反映される", async () => {
     useEditorStore.setState({
@@ -425,8 +446,9 @@ describe("デザイン設定（browser）", () => {
 
     await userEvent.click(getDesignSettingsButton());
     await userEvent.click(
-      page.getByRole("checkbox", { name: CARD_NUMBER_TOGGLE_LABEL })
+      page.getByRole("switch", { name: CARD_NUMBER_TOGGLE_LABEL })
     );
+    await userEvent.click(page.getByText(DESIGN_SETTINGS_ADVANCED_LABEL));
     await userEvent.click(
       page.getByRole("button", { name: "「回数」の欄を「秒数」にする" })
     );
@@ -456,20 +478,18 @@ describe("デザイン設定（browser）", () => {
     await userEvent.click(summary);
 
     // セクション指定で開くと、そのセクションの最初の入力（氏名欄）にフォーカスする
-    const patientNameToggle = page.getByRole("checkbox", {
+    const patientNameToggle = page.getByRole("switch", {
       name: PATIENT_NAME_BOX_TOGGLE_LABEL,
     });
     await expect.element(patientNameToggle).toHaveFocus();
 
-    await userEvent.click(
-      page
-        .getByRole("group", { name: SHEET_DATE_MODE_LABEL })
-        .getByRole("button", { name: "記入欄" })
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: SHEET_DATE_MODE_LABEL }),
+      "記入欄"
     );
-    await userEvent.click(
-      page.getByRole("group", { name: CHECK_TABLE_LABEL }).getByRole("button", {
-        name: "1週間",
-      })
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: CHECK_TABLE_LABEL }),
+      "1週間"
     );
 
     expect(useEditorStore.getState().settings).toMatchObject({

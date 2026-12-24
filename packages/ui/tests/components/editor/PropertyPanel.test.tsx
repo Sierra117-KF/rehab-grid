@@ -1,20 +1,17 @@
 import {
   APPLY_DOSAGES_TO_ALL_TOOLTIP,
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
-  APPLY_TEXT_STYLE_TO_ALL_TOOLTIP,
   createApplyDosagesToAllTooltip,
+  DELETE_CARD_BUTTON_LABEL,
   DELETE_CONFIRM_DESCRIPTION,
   DELETE_CONFIRM_TITLE,
-  DESCRIPTION_BOLD_BUTTON_ARIA_LABEL,
   DESCRIPTION_SELECTION_BOLD_ARIA_LABEL,
-  DESCRIPTION_TEXT_STYLE_LABEL,
+  DOSAGE_SECTION_LABEL,
   DUPLICATE_BUTTON_LABEL,
   EXERCISE_CARD_SAVE_LABEL,
   IMAGE_EDIT_LABEL,
   MAX_PRECAUTIONS_COUNT,
-  PRECAUTION_BOLD_BUTTON_ARIA_LABEL,
   PRECAUTION_SELECTION_BOLD_ARIA_LABEL,
-  PRECAUTION_TEXT_STYLE_LABEL,
   SAMPLE_IMAGES,
   SAMPLE_PRESET_APPLY_BUTTON_LABEL,
   SAMPLE_PRESET_APPLY_TOOLTIP,
@@ -27,7 +24,7 @@ import {
   PropertyPanel,
   type PropertyPanelProps,
 } from "@rehab-grid/ui/components/editor/PropertyPanel";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -113,7 +110,7 @@ describe("PropertyPanel", () => {
       expect(screen.getByText("注意点")).toBeInTheDocument();
     });
 
-    it("用量の入力欄と見出しは、デザイン設定の用量ラベルで表示される", () => {
+    it("用量の入力欄は、デザイン設定の用量ラベルで表示される", () => {
       setupPropertyPanel({
         selectedItem: createTestItem(),
         dosageLabels: { reps: "秒数", sets: "左右", frequency: "目安" },
@@ -122,7 +119,7 @@ describe("PropertyPanel", () => {
       expect(screen.getByLabelText("秒数")).toBeInTheDocument();
       expect(screen.getByLabelText("左右")).toBeInTheDocument();
       expect(screen.getByLabelText("目安")).toBeInTheDocument();
-      expect(screen.getByText("秒数・左右・目安")).toBeInTheDocument();
+      expect(screen.getByText(DOSAGE_SECTION_LABEL)).toBeInTheDocument();
       expect(screen.queryByText("回数")).not.toBeInTheDocument();
     });
 
@@ -186,6 +183,37 @@ describe("PropertyPanel", () => {
       expect(
         screen.getByText(`残り ${expectedRemaining} 文字`)
       ).toBeInTheDocument();
+    });
+
+    it("注意点と用量の残り文字数は、残りが少ないときだけ表示する", () => {
+      const nearLimit = "あ".repeat(TEXT_LIMITS.precaution - 1);
+      setupPropertyPanel({
+        selectedItem: createTestItem({
+          precautions: [
+            { id: "p1", value: "痛みが出たら中止" },
+            { id: "p2", value: nearLimit },
+          ],
+          dosages: { reps: "", sets: "", frequency: "" },
+        }),
+      });
+
+      expect(screen.getByText("残り 1 文字")).toBeInTheDocument();
+      // 運動名・説明の見出しの行（CSS で隠す）と、上限に近い注意点の分だけ
+      expect(screen.getAllByText(/^残り \d+ 文字$/)).toHaveLength(3);
+    });
+
+    it("カード操作のボタンは短いラベルで表示し、名前では対象がカードだと分かる", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem(),
+        onItemDuplicate: vi.fn(),
+      });
+
+      expect(
+        screen.getByRole("button", { name: DUPLICATE_BUTTON_LABEL })
+      ).toHaveTextContent(/^複製$/);
+      expect(
+        screen.getByRole("button", { name: DELETE_CARD_BUTTON_LABEL })
+      ).toHaveTextContent(/^削除$/);
     });
   });
 
@@ -682,148 +710,6 @@ describe("PropertyPanel", () => {
     });
   });
 
-  describe("文字の見た目", () => {
-    /** 説明用・注意点用のサイズのボタンを取り出す */
-    const getSizeButton = (group: string, name: string) =>
-      within(screen.getByRole("group", { name: group })).getByRole("button", {
-        name,
-      });
-
-    it("未設定のカードは、標準サイズ・太字なしが選択状態になる", () => {
-      setupPropertyPanel({ selectedItem: createTestItem() });
-
-      for (const group of [
-        DESCRIPTION_TEXT_STYLE_LABEL,
-        PRECAUTION_TEXT_STYLE_LABEL,
-      ]) {
-        expect(getSizeButton(group, "標準")).toHaveAttribute(
-          "aria-pressed",
-          "true"
-        );
-        expect(getSizeButton(group, "特大")).toHaveAttribute(
-          "aria-pressed",
-          "false"
-        );
-      }
-      for (const name of [
-        DESCRIPTION_BOLD_BUTTON_ARIA_LABEL,
-        PRECAUTION_BOLD_BUTTON_ARIA_LABEL,
-      ]) {
-        expect(screen.getByRole("button", { name })).toHaveAttribute(
-          "aria-pressed",
-          "false"
-        );
-      }
-    });
-
-    it("カードの設定が、説明と注意点で別々に選択状態へ反映される", () => {
-      setupPropertyPanel({
-        selectedItem: createTestItem({
-          textStyle: { descriptionSize: "xlarge", precautionBold: true },
-        }),
-      });
-
-      expect(getSizeButton(DESCRIPTION_TEXT_STYLE_LABEL, "特大")).toHaveAttribute(
-        "aria-pressed",
-        "true"
-      );
-      expect(getSizeButton(PRECAUTION_TEXT_STYLE_LABEL, "標準")).toHaveAttribute(
-        "aria-pressed",
-        "true"
-      );
-      expect(
-        screen.getByRole("button", { name: DESCRIPTION_BOLD_BUTTON_ARIA_LABEL })
-      ).toHaveAttribute("aria-pressed", "false");
-      expect(
-        screen.getByRole("button", { name: PRECAUTION_BOLD_BUTTON_ARIA_LABEL })
-      ).toHaveAttribute("aria-pressed", "true");
-    });
-
-    it("サイズを選ぶと、ほかのキーを残したまま mergeKey なしで渡す", async () => {
-      const user = userEvent.setup();
-      const props = setupPropertyPanel({
-        selectedItem: createTestItem({
-          textStyle: { descriptionBold: true, precautionSize: "large" },
-        }),
-      });
-
-      await user.click(getSizeButton(DESCRIPTION_TEXT_STYLE_LABEL, "特大"));
-
-      expect(vi.mocked(props.onItemChange).mock.calls).toEqual([
-        [
-          "test-item-1",
-          {
-            textStyle: {
-              descriptionSize: "xlarge",
-              descriptionBold: true,
-              precautionSize: "large",
-            },
-          },
-        ],
-      ]);
-    });
-
-    it("太字ボタンを押すたびに、太字の ON / OFF が切り替わる値を渡す", async () => {
-      const user = userEvent.setup();
-      const props = setupPropertyPanel({
-        selectedItem: createTestItem({ textStyle: { precautionBold: true } }),
-      });
-
-      await user.click(
-        screen.getByRole("button", { name: DESCRIPTION_BOLD_BUTTON_ARIA_LABEL })
-      );
-      expect(props.onItemChange).toHaveBeenLastCalledWith("test-item-1", {
-        textStyle: { descriptionBold: true, precautionBold: true },
-      });
-
-      await user.click(
-        screen.getByRole("button", { name: PRECAUTION_BOLD_BUTTON_ARIA_LABEL })
-      );
-      expect(props.onItemChange).toHaveBeenLastCalledWith("test-item-1", {
-        textStyle: { precautionBold: false },
-      });
-    });
-
-    it("コールバックが渡されない場合（カード 1 枚）は「全カードに反映」を表示しない", () => {
-      setupPropertyPanel({ selectedItem: createTestItem() });
-
-      expect(
-        screen.queryByRole("button", { name: APPLY_TEXT_STYLE_TO_ALL_TOOLTIP })
-      ).not.toBeInTheDocument();
-    });
-
-    it("「全カードに反映」で選択中カードの設定を渡す", async () => {
-      const user = userEvent.setup();
-      const onApplyTextStyleToAll = vi.fn();
-      const textStyle = { descriptionSize: "large" } as const;
-      setupPropertyPanel({
-        selectedItem: createTestItem({ textStyle }),
-        onApplyTextStyleToAll,
-      });
-
-      await user.click(
-        screen.getByRole("button", { name: APPLY_TEXT_STYLE_TO_ALL_TOOLTIP })
-      );
-
-      expect(onApplyTextStyleToAll).toHaveBeenCalledWith(textStyle);
-    });
-
-    it("標準のカードでも「全カードに反映」を押せて、空の設定を渡す", async () => {
-      const user = userEvent.setup();
-      const onApplyTextStyleToAll = vi.fn();
-      setupPropertyPanel({
-        selectedItem: createTestItem(),
-        onApplyTextStyleToAll,
-      });
-
-      await user.click(
-        screen.getByRole("button", { name: APPLY_TEXT_STYLE_TO_ALL_TOOLTIP })
-      );
-
-      expect(onApplyTextStyleToAll).toHaveBeenCalledWith({});
-    });
-  });
-
   describe("全カードに反映", () => {
     const getDosagesButton = () =>
       screen.getByRole("button", { name: APPLY_DOSAGES_TO_ALL_TOOLTIP });
@@ -1003,13 +889,12 @@ describe("PropertyPanel", () => {
       expect(onApplySamplePreset).toHaveBeenCalledWith("sample-card-1");
     });
 
-    it("onImageEdit を渡さず onApplySamplePreset だけ渡したときも画像セクションとボタンが表示される", () => {
+    it("onImageEdit を渡さず onApplySamplePreset だけ渡したときもボタンが表示される", () => {
       setupPropertyPanel({
         selectedItem: createTestItem({ imageSource: sampleImageId }),
         onApplySamplePreset: vi.fn(),
       });
 
-      expect(screen.getByText("画像")).toBeInTheDocument();
       expect(getApplyPresetButton()).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: IMAGE_EDIT_LABEL })
@@ -1085,7 +970,6 @@ describe("PropertyPanel", () => {
         onTwoPanelEdit: vi.fn(),
       });
 
-      expect(screen.getByText("画像")).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: IMAGE_EDIT_LABEL })
       ).not.toBeInTheDocument();

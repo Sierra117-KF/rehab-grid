@@ -75,26 +75,20 @@ export const UNDO_STALE_MESSAGE =
 /** カード複製ボタンのラベル */
 export const DUPLICATE_BUTTON_LABEL = "このカードを複製";
 
+/** 複製ボタンに表示する短いラベル（ボタンの名前は DUPLICATE_BUTTON_LABEL） */
+export const DUPLICATE_BUTTON_SHORT_LABEL = "複製";
+
+/** プロパティパネルの削除ボタンの名前 */
+export const DELETE_CARD_BUTTON_LABEL = "このカードを削除";
+
+/** 削除ボタンに表示する短いラベル（ボタンの名前は DELETE_CARD_BUTTON_LABEL） */
+export const DELETE_CARD_BUTTON_SHORT_LABEL = "削除";
+
 /** カード上の複製ボタンのツールチップ */
 export const DUPLICATE_TOOLTIP = "カードを複製";
 
-/** 説明・注意点の文字サイズと太字を選ぶ欄の見出し */
-export const CARD_TEXT_STYLE_LABEL = "文字の見た目";
-
-/** 説明の文字サイズ・太字の小見出し */
-export const DESCRIPTION_TEXT_STYLE_LABEL = "説明の文字";
-
-/** 注意点の文字サイズ・太字の小見出し */
-export const PRECAUTION_TEXT_STYLE_LABEL = "注意点の文字";
-
-/** 太字ボタンのラベル */
-export const BOLD_BUTTON_LABEL = "太字";
-
-/** 説明の太字ボタンの名前（支援技術向け） */
-export const DESCRIPTION_BOLD_BUTTON_ARIA_LABEL = "説明を太字にする";
-
-/** 注意点の太字ボタンの名前（支援技術向け） */
-export const PRECAUTION_BOLD_BUTTON_ARIA_LABEL = "注意点を太字にする";
+/** 用量（回数・セット・頻度）の入力欄の見出し */
+export const DOSAGE_SECTION_LABEL = "用量";
 
 /** 説明の入力欄で、選択範囲を太字にするボタンの名前（支援技術向け） */
 export const DESCRIPTION_SELECTION_BOLD_ARIA_LABEL =
@@ -107,10 +101,6 @@ export const PRECAUTION_SELECTION_BOLD_ARIA_LABEL =
 /** 選択範囲を太字にするボタンのツールチップ */
 export const SELECTION_BOLD_TOOLTIP =
   "選択範囲を太字にする（前後に ** を付けます。もう一度押すと外れます）";
-
-/** 文字の見た目の欄の注記 */
-export const CARD_TEXT_STYLE_NOTE =
-  "PowerPoint では、文章が長いと枠に収まるよう自動で小さくなります";
 
 /** 全カードに反映ボタンのラベル */
 export const APPLY_TO_ALL_LABEL = "全カードに反映";
@@ -137,10 +127,6 @@ export const APPLY_DOSAGES_TO_ALL_TOOLTIP = createApplyDosagesToAllTooltip();
 /** 注意点の全カード反映ボタンのツールチップ */
 export const APPLY_PRECAUTIONS_TO_ALL_TOOLTIP =
   "このカードの注意点を全カードに追加";
-
-/** 文字の見た目の全カード反映ボタンのツールチップ */
-export const APPLY_TEXT_STYLE_TO_ALL_TOOLTIP =
-  "このカードの文字の見た目を全カードに反映";
 
 /** 一括適用で値が変わるカードがなかった場合のメッセージ */
 export const APPLY_TO_ALL_NO_TARGET_MESSAGE = "反映するカードがありません";
@@ -883,7 +869,7 @@ export const DESIGN_SETTINGS_LABEL = "デザイン設定";
 
 /** デザイン設定ダイアログの説明 */
 export const DESIGN_SETTINGS_DESCRIPTION =
-  "指導箋の見た目と印刷の設定を変更できます。変更はすぐに反映されます";
+  "変更は指導箋全体にすぐ反映されます";
 
 /** デザイン設定ダイアログのレイアウトセクションの見出し */
 export const DESIGN_SETTINGS_LAYOUT_HEADING = "レイアウト";
@@ -906,40 +892,43 @@ export const PAGE_ORIENTATION_SLIDE_NOTE =
 export const PAGE_ORIENTATION_NARROW_NOTE =
   "4列を縦向きにするとカードが細くなり、回数などの数値が窮屈になります";
 
-/** デザイン設定ダイアログの用途別プリセットセクションの見出し */
-export const DESIGN_SETTINGS_PRESET_HEADING = "用途別プリセット";
+/** デザイン設定ダイアログの文字の大きさセクションの見出し */
+export const DESIGN_SETTINGS_TEXT_SCALE_HEADING = "文字の大きさ";
 
-/** 用途別プリセットの説明（どの設定が変わるか） */
-export const DESIGN_SETTINGS_PRESET_DESCRIPTION =
-  "印刷の色と「高齢者向け」は自由に組み合わせられます（レイアウト・テーマカラー・用量のラベルは変わりません）";
+/** 文字の大きさの選び方の目安（「標準」のときに表示） */
+export const TEXT_SCALE_HINT = "高齢の方には「大」以上がおすすめです";
 
-/** デザイン設定ダイアログの印刷の色セクションの見出し */
-export const DESIGN_SETTINGS_PRINT_COLOR_HEADING = "印刷の色";
+/** PowerPoint では縮むことがある旨の案内（「大」「特大」のときに表示） */
+export const TEXT_SCALE_PPTX_NOTE =
+  "PowerPoint では、文章が長いと枠に収まるよう自動で小さくなります";
+
+/** デザイン設定ダイアログの印刷・出力セクションの見出し */
+export const DESIGN_SETTINGS_OUTPUT_HEADING = "印刷・出力";
+
+/** 氏名欄・日付・チェック表がキャンバスに出ないことの案内 */
+export const DESIGN_SETTINGS_OUTPUT_DESCRIPTION =
+  "氏名欄・日付・チェック表は、PDF・PowerPoint だけに表示されます";
+
+/** 白黒・インク節約モードの切り替えのラベル */
+export const MONOCHROME_TOGGLE_LABEL = "白黒印刷用にする";
 
 /** 白黒・インク節約モードの説明 */
-export const PRINT_COLOR_MONOCHROME_HINT =
-  "白黒：注意点の塗りつぶしをなくし、白黒コピーでも読みやすくします（画像はカラーのまま）";
+export const MONOCHROME_TOGGLE_DESCRIPTION =
+  "注意点の塗りつぶしをなくします（画像はカラーのまま）";
 
-/** デザイン設定ダイアログの文字サイズセクションの見出し */
-export const DESIGN_SETTINGS_TEXT_SCALE_HEADING = "文字サイズ";
+/** デザイン設定ダイアログの、折りたたんだ設定の見出し */
+export const DESIGN_SETTINGS_ADVANCED_LABEL = "くわしい設定";
 
-/** 1列のときに文字サイズが変わらない理由 */
-export const TEXT_SCALE_SINGLE_COLUMN_NOTE =
-  "1列は常に大きめの文字で表示されます";
-
-/** スライドのときに文字サイズが変わらない理由 */
-export const TEXT_SCALE_SLIDE_NOTE =
-  "スライドは専用の文字サイズで表示されます";
+/** 折りたたんだ設定に何があるかの案内 */
+export const DESIGN_SETTINGS_ADVANCED_SUMMARY =
+  "用紙の向き・用量のラベル・カラーコード";
 
 /** スライドのときのヘッダーの扱い */
 export const SHEET_HEADER_SLIDE_NOTE =
   "スライドではヘッダーが全ページに表示されます";
 
-/** デザイン設定ダイアログのカード番号セクションの見出し */
-export const DESIGN_SETTINGS_CARD_NUMBER_HEADING = "カード番号";
-
 /** カード番号の表示切り替えのラベル */
-export const CARD_NUMBER_TOGGLE_LABEL = "運動名の左に番号（①②…）を表示する";
+export const CARD_NUMBER_TOGGLE_LABEL = "カードに番号を付ける";
 
 /** デザイン設定ダイアログの用量ラベルセクションの見出し */
 export const DESIGN_SETTINGS_DOSAGE_LABEL_HEADING = "用量のラベル";
@@ -957,27 +946,20 @@ export const DOSAGE_LABEL_DESCRIPTION =
 export const createDosageLabelInputLabel = (defaultLabel: string): string =>
   `「${defaultLabel}」の欄`;
 
-/** デザイン設定ダイアログのヘッダー・チェック表セクションの見出し */
-export const DESIGN_SETTINGS_SHEET_HEADING =
-  "ヘッダー・チェック表（PDF・PowerPoint）";
-
-/** ヘッダー・チェック表セクションの説明 */
-export const DESIGN_SETTINGS_SHEET_DESCRIPTION =
-  "PDF・PowerPoint に出力するヘッダー項目と、自主トレ実施チェック表を設定します（キャンバスには表示されません）";
-
 /** 氏名欄の表示切り替えのラベル */
-export const PATIENT_NAME_BOX_TOGGLE_LABEL =
-  "氏名欄（印刷後に手書きする空欄）を表示する";
+export const PATIENT_NAME_BOX_TOGGLE_LABEL = "氏名の記入欄（手書き用）";
 
 /** ヘッダーの日付欄の見出し */
 export const SHEET_DATE_MODE_LABEL = "日付";
 
 /** 実施チェック表の見出し */
-export const CHECK_TABLE_LABEL = "自主トレ実施チェック表";
+export const CHECK_TABLE_LABEL = "実施チェック表";
 
-/** 実施チェック表の出力先の説明 */
-export const CHECK_TABLE_DESCRIPTION =
-  "1週間：カードの後ろに追加／1か月：A4横の別ページに追加（月と日付は手書き）";
+/** 実施チェック表の出力先の説明（選んだ種類の分だけ表示する） */
+export const CHECK_TABLE_NOTES = {
+  weekly: "カードの後ろに追加します",
+  monthly: "A4横の別ページに追加します（月と日付は手書き）",
+} as const;
 
 /** キャンバス上部のヘッダー・チェック表の要約の見出し */
 export const SHEET_SUMMARY_LABEL = "出力時のみ";
@@ -1069,16 +1051,12 @@ export function createInlineDosageInputLabel(dosageLabel: string): string {
 /** デザイン設定ダイアログのテーマカラーセクションの見出し */
 export const DESIGN_SETTINGS_THEME_COLOR_HEADING = "テーマカラー";
 
-/** テーマカラーの説明（どこに反映されるか） */
-export const THEME_COLOR_DESCRIPTION =
-  "運動カードの枠線・用量の区切り線・カード番号の色に使われます";
-
 /** 白黒モード選択中にテーマカラーが反映されないことの案内 */
 export const THEME_COLOR_MONOCHROME_NOTE =
-  "印刷の色が「白黒」のときは反映されません";
+  "白黒印刷用のあいだは使われません";
 
 /** テーマカラーのカラーピッカーのラベル */
-export const THEME_COLOR_PICKER_LABEL = "色を選ぶ";
+export const THEME_COLOR_PICKER_LABEL = "ほかの色を選ぶ";
 
 /** テーマカラーのカラーコード入力欄のラベル */
 export const THEME_COLOR_HEX_LABEL = "カラーコード";

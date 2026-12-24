@@ -5,10 +5,8 @@
  * 一貫性と保守性を確保する
  */
 
-import {
-  type CardTextSize,
-  type LayoutType,
-} from "@rehab-grid/core/types/editor";
+import { type LayoutType } from "@rehab-grid/core/types/editor";
+import { type TextScale } from "@rehab-grid/core/types/project";
 
 /**
  * テキストフィールドの最大文字数
@@ -140,7 +138,7 @@ export const FONT_SIZES_SINGLE_COLUMN = {
 /**
  * スライド用フォントサイズ定義（ポイント単位）
  *
- * A4 横 1 ページに横長カード 1 枚を置く slide レイアウト時のみ使用（文字サイズの設定は使わない）。
+ * A4 横 1 ページに横長カード 1 枚を置く slide レイアウト時のみ使用。
  * 説明と注意点は右の列に収めるため、1 列より少し小さくしている
  */
 export const FONT_SIZES_SLIDE = {
@@ -159,10 +157,10 @@ export const FONT_SIZES_SLIDE = {
 } as const;
 
 /**
- * 「大きめ」の文字サイズ定義（ポイント単位）
+ * 「大」の文字サイズ定義（ポイント単位）
  *
- * 2〜4列で文字サイズ「大きめ」を選んだときに使う（標準の約1.25倍）。
- * 1列は FONT_SIZES_SINGLE_COLUMN で拡大済みのため使わない。
+ * 2〜4列で文字サイズ「大」を選んだときに使う（標準の約1.25倍）。
+ * 1列・スライドは専用の基準サイズに TEXT_SCALE_RATIOS を掛けるため使わない。
  */
 export const FONT_SIZES_LARGE = {
   /** タイトルのフォントサイズ（14pt → 18pt） */
@@ -180,16 +178,34 @@ export const FONT_SIZES_LARGE = {
 } as const;
 
 /**
- * 説明・注意点の文字サイズの倍率（列数ごとの基準サイズに掛ける）
+ * 「特大」の文字サイズ定義（ポイント単位）
+ *
+ * 2〜4列で文字サイズ「特大」を選んだときに使う（説明・注意点は標準の1.5倍）。
+ * タイトルと用量は、狭い列でも 1 行に収まるよう「大」と同じ大きさにする。
  */
-export const CARD_TEXT_SCALES = {
+export const FONT_SIZES_XLARGE = {
+  ...FONT_SIZES_LARGE,
+  /** 説明文のフォントサイズ（9pt → 13.5pt） */
+  description: 13.5,
+  /** 注意点タイトルのフォントサイズ（8pt → 12pt） */
+  precautionTitle: 12,
+  /** 注意点テキストのフォントサイズ（8pt → 12pt） */
+  precautionText: 12,
+} as const;
+
+/**
+ * 1列・スライド・PowerPoint で、説明と注意点の基準サイズに掛ける倍率
+ *
+ * タイトルと用量はもともと十分に大きいため拡大しない
+ */
+export const TEXT_SCALE_RATIOS = {
   /** 標準 */
   standard: 1,
   /** 大 */
   large: 1.25,
   /** 特大 */
   xlarge: 1.5,
-} as const satisfies Record<CardTextSize, number>;
+} as const satisfies Record<TextScale, number>;
 
 /**
  * カード番号バッジの大きさ（タイトルのフォントサイズに対する比率）

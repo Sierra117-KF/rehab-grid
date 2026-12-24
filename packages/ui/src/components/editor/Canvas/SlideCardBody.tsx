@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  CARD_TEXT_SCALES,
   FONT_SIZES_SLIDE,
   PDF_CARD_STYLE,
   PDF_CONTENT_SIZE_LANDSCAPE,
   PDF_DEFAULT_LINE_HEIGHT,
   PDF_SLIDE,
   PDF_SPACING,
+  TEXT_SCALE_RATIOS,
 } from "@rehab-grid/core/lib/constants";
 import {
   getPdfCardFontSizes,
@@ -21,11 +21,8 @@ import {
   parsePdfPrecaution,
 } from "@rehab-grid/core/lib/pdf/metrics";
 import { cn } from "@rehab-grid/core/lib/utils";
-import type { CardTextStyle, PrintColorMode } from "@rehab-grid/core/types";
-import {
-  getDosageBadgeLayout,
-  resolveCardTextStyle,
-} from "@rehab-grid/core/utils/editor";
+import type { PrintColorMode, TextScale } from "@rehab-grid/core/types";
+import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
 
 import { BoldMarkupText } from "./BoldMarkupText";
 import { CardDosages } from "./CardDosages";
@@ -101,31 +98,29 @@ const SLIDE_FONT_STYLE = {
 } as const satisfies Record<string, React.CSSProperties>;
 
 /**
- * スライドの説明・注意点の文字の大きさを、カードごとの文字サイズに合わせて求める
+ * スライドの説明・注意点の文字の大きさを、文字サイズの設定に合わせて求める
  *
  * @remarks
  * 下限の大きさにも同じ倍率を掛ける（掛けないと、文字が下限で止まる狭い画面でサイズの違いが見えない）
  *
- * @param textStyle - カードの文字の見た目
+ * @param textScale - 文字サイズの設定
  * @returns 説明・注意点の見出し・注意点の本文のスタイル
  */
-function getSlideTextStyles(textStyle: CardTextStyle | undefined) {
-  const fontSizes = getPdfCardFontSizes("slide", "standard", textStyle);
-  const { descriptionSize, precautionSize } = resolveCardTextStyle(textStyle);
-  const descriptionScale = CARD_TEXT_SCALES[descriptionSize];
-  const precautionScale = CARD_TEXT_SCALES[precautionSize];
+function getSlideTextStyles(textScale: TextScale) {
+  const fontSizes = getPdfCardFontSizes("slide", textScale);
+  const ratio = TEXT_SCALE_RATIOS[textScale];
   return {
     description: {
       fontSize: ptToSlideCqw(
         fontSizes.description,
-        SLIDE_MIN_FONT_PX.description * descriptionScale
+        SLIDE_MIN_FONT_PX.description * ratio
       ),
       lineHeight: PDF_SPACING.descriptionLineHeight,
     },
     precautionTitle: {
       fontSize: ptToSlideCqw(
         fontSizes.precautionTitle,
-        SLIDE_MIN_FONT_PX.precautionTitle * precautionScale
+        SLIDE_MIN_FONT_PX.precautionTitle * ratio
       ),
       lineHeight: PDF_DEFAULT_LINE_HEIGHT,
       marginBottom: ptToSlideCqw(PDF_SLIDE.precautionTitleMarginBottom),
@@ -133,7 +128,7 @@ function getSlideTextStyles(textStyle: CardTextStyle | undefined) {
     precautionText: {
       fontSize: ptToSlideCqw(
         fontSizes.precautionText,
-        SLIDE_MIN_FONT_PX.precautionText * precautionScale
+        SLIDE_MIN_FONT_PX.precautionText * ratio
       ),
       lineHeight: PDF_SPACING.precautionLineHeight,
     },
@@ -184,6 +179,8 @@ const SLIDE_PRECAUTION_ITEM_GAP = ptToSlideCqw(PDF_SLIDE.precautionItemGap);
  * SlideCardBody コンポーネントの Props
  */
 type SlideCardBodyProps = CardBodyProps & {
+  /** 文字サイズの設定 */
+  textScale: TextScale;
   /** 印刷の色づかい（白黒モードの注意点枠線幅を含めた行数計算に使う） */
   printColorMode: PrintColorMode;
 };
@@ -206,6 +203,7 @@ export function SlideCardBody({
   dosageLabels,
   inlineEdit,
   touchHandlers,
+  textScale,
   printColorMode,
 }: SlideCardBodyProps) {
   const cardSize = getPdfSlideCardSize();
@@ -216,6 +214,7 @@ export function SlideCardBody({
   );
   const { descriptionLines, precautionLines } = getSlideTextLines(item, {
     printColorMode,
+    textScale,
   });
   const hasPrecautions =
     item.precautions !== undefined && item.precautions.length > 0;
@@ -228,14 +227,11 @@ export function SlideCardBody({
     printColorMode,
     PDF_SLIDE.precautionPadding
   );
-  const pdfFontSizes = getPdfCardFontSizes("slide", "standard", item.textStyle);
-  const { descriptionBold, precautionBold } = resolveCardTextStyle(
-    item.textStyle
-  );
-  const slideTextStyles = getSlideTextStyles(item.textStyle);
-  const description = parsePdfDescription(item.description, descriptionBold);
+  const pdfFontSizes = getPdfCardFontSizes("slide", textScale);
+  const slideTextStyles = getSlideTextStyles(textScale);
+  const description = parsePdfDescription(item.description);
   const formatPrecaution = (value: string) => {
-    const precaution = parsePdfPrecaution(value, precautionBold);
+    const precaution = parsePdfPrecaution(value);
     return (
       <BoldMarkupText
         markup={precaution}
@@ -323,10 +319,7 @@ export function SlideCardBody({
           >
             {descriptionLines > 0 ? (
               <p
-                className={cn(
-                  "text-muted-foreground whitespace-pre-line wrap-break-word",
-                  descriptionBold && "font-bold"
-                )}
+                className="text-muted-foreground whitespace-pre-line wrap-break-word"
                 style={slideTextStyles.description}
               >
                 <BoldMarkupText
@@ -358,7 +351,6 @@ export function SlideCardBody({
                 titleClassName="block"
                 titleStyle={slideTextStyles.precautionTitle}
                 textStyle={slideTextStyles.precautionText}
-                isBold={precautionBold}
                 itemGap={SLIDE_PRECAUTION_ITEM_GAP}
                 formatText={formatPrecaution}
               />
