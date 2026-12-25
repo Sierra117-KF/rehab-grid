@@ -69,7 +69,6 @@ import {
   X,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import Image from "next/image";
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -79,9 +78,8 @@ const DOSAGE_FIELDS: readonly BadgeType[] = ["reps", "sets", "frequency"];
 /** 残りがこの文字数以下になったら、入力していないときも残り文字数を出す */
 const REMAINING_COUNT_THRESHOLD = 3;
 
-/** 画像の横に縦に並べる操作ボタンのクラス */
-const IMAGE_ACTION_CLASS_NAME =
-  "h-auto min-h-7 max-w-full justify-start gap-1.5 whitespace-normal px-2 py-1 text-left text-xs";
+/** 先頭に置く画像の操作ボタンのクラス */
+const IMAGE_ACTION_CLASS_NAME = "h-9 flex-1 gap-1.5 bg-white";
 
 /** 各項目の見出しのクラス（入力欄の名前として目に入りやすくする） */
 const FIELD_LABEL_CLASS_NAME = "text-[13px] font-semibold text-foreground";
@@ -315,8 +313,6 @@ function PrecautionField({
 export type PropertyPanelProps = {
   /** 選択中のアイテム */
   selectedItem: EditorItem | null;
-  /** 選択中のアイテムの画像の URL（読み込み前・画像なしは undefined） */
-  imageUrl?: string;
   /**
    * アイテム変更時のコールバック
    *
@@ -387,7 +383,6 @@ export type PropertyPanelProps = {
  */
 export function PropertyPanel({
   selectedItem,
-  imageUrl,
   onItemChange,
   onItemDelete,
   onItemDuplicate,
@@ -547,58 +542,46 @@ export function PropertyPanel({
             {(selectedItem.imageSource !== "" &&
               (onImageEdit !== undefined || canApplySamplePreset)) ||
             canTwoPanelEdit ? (
-              <div className="flex items-center gap-2">
-                {imageUrl !== undefined ? (
-                  <Image
-                    src={imageUrl}
-                    alt=""
-                    width={80}
-                    height={56}
-                    className="h-14 w-20 shrink-0 rounded-md border border-border/40 bg-white object-contain"
-                    unoptimized
-                    draggable={false}
-                  />
+              // 短いボタンは横に並べ、入りきらない長いボタンは次の行で幅いっぱいにする
+              <div className="flex flex-wrap gap-2">
+                {selectedItem.imageSource !== "" &&
+                onImageEdit !== undefined ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className={IMAGE_ACTION_CLASS_NAME}
+                    disabled={isImageProcessing}
+                    onClick={() => onImageEdit(selectedItem.id)}
+                  >
+                    <SquarePen className="size-4 text-orange-600" />
+                    {IMAGE_EDIT_LABEL}
+                  </Button>
                 ) : null}
-                <div className="flex min-w-0 flex-col items-start">
-                  {selectedItem.imageSource !== "" &&
-                  onImageEdit !== undefined ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={IMAGE_ACTION_CLASS_NAME}
-                      disabled={isImageProcessing}
-                      onClick={() => onImageEdit(selectedItem.id)}
-                    >
-                      <SquarePen className="size-3.5" />
-                      {IMAGE_EDIT_LABEL}
-                    </Button>
-                  ) : null}
-                  {canTwoPanelEdit ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={IMAGE_ACTION_CLASS_NAME}
-                      disabled={isImageProcessing}
-                      title={TWO_PANEL_TOOLTIP}
-                      onClick={() => onTwoPanelEdit(selectedItem.id)}
-                    >
-                      <Columns2 className="size-3.5" />
-                      {TWO_PANEL_LABEL}
-                    </Button>
-                  ) : null}
-                  {canApplySamplePreset ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={IMAGE_ACTION_CLASS_NAME}
-                      title={SAMPLE_PRESET_APPLY_TOOLTIP}
-                      onClick={() => onApplySamplePreset(selectedItem.id)}
-                    >
-                      <BookOpen className="size-3.5 shrink-0" />
-                      {SAMPLE_PRESET_APPLY_BUTTON_LABEL}
-                    </Button>
-                  ) : null}
-                </div>
+                {canTwoPanelEdit ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className={IMAGE_ACTION_CLASS_NAME}
+                    disabled={isImageProcessing}
+                    title={TWO_PANEL_TOOLTIP}
+                    onClick={() => onTwoPanelEdit(selectedItem.id)}
+                  >
+                    <Columns2 className="size-4 text-orange-600" />
+                    {TWO_PANEL_LABEL}
+                  </Button>
+                ) : null}
+                {canApplySamplePreset ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className={IMAGE_ACTION_CLASS_NAME}
+                    title={SAMPLE_PRESET_APPLY_TOOLTIP}
+                    onClick={() => onApplySamplePreset(selectedItem.id)}
+                  >
+                    <BookOpen className="size-4 text-orange-600" />
+                    {SAMPLE_PRESET_APPLY_BUTTON_LABEL}
+                  </Button>
+                ) : null}
               </div>
             ) : null}
 

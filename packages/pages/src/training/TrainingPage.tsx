@@ -369,10 +369,6 @@ export function TrainingPage() {
     selectedItemId !== null
       ? (items.find((item) => item.id === selectedItemId) ?? null)
       : null;
-  const selectedImageUrl =
-    selectedItem !== null
-      ? cardImageUrls.get(selectedItem.imageSource)
-      : undefined;
 
   /**
    * 新しいカードを追加
@@ -817,7 +813,6 @@ export function TrainingPage() {
   const propertyPanel = (
     <PropertyPanel
       selectedItem={selectedItem}
-      imageUrl={selectedImageUrl}
       onItemChange={handleItemChange}
       onItemDelete={handleItemDelete}
       onItemDuplicate={handleItemDuplicate}
