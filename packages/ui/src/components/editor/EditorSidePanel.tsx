@@ -41,7 +41,7 @@ type EditorSidePanelProps = {
  *
  * @remarks
  * 開いていないタブの中身も外さずに隠す。カードを選ぶたびにタブが切り替わるため、
- * 外すと「くわしい設定」の開閉がそのつど元に戻ってしまう
+ * 外すと「詳細設定」の開閉がそのつど元に戻ってしまう
  */
 export function EditorSidePanel({
   activeTab,

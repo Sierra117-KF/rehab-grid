@@ -20,9 +20,9 @@ import {
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import { type ResolvedProjectSettings } from "@rehab-grid/core/types";
 import { DesignSettingsForm } from "@rehab-grid/ui/components/editor/DesignSettingsForm";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * DesignSettingsForm をレンダリングし、コールバックと再描画関数を返す
@@ -58,7 +58,21 @@ function getHexInput() {
   return screen.getByRole("textbox", { name: THEME_COLOR_HEX_LABEL });
 }
 
+// jsdom にないため用意する（「詳細設定」を開いたときのスクロールで使う）
+const mockScrollIntoView = vi.fn();
+const mockMatchMedia = vi.fn();
+
 describe("DesignSettingsForm", () => {
+  beforeEach(() => {
+    mockMatchMedia.mockReturnValue({ matches: false });
+    vi.stubGlobal("matchMedia", mockMatchMedia);
+    Element.prototype.scrollIntoView = mockScrollIntoView;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("各セクションが表示される", () => {
     setupForm();
 
@@ -70,7 +84,7 @@ describe("DesignSettingsForm", () => {
     ).toBeInTheDocument();
   });
 
-  it("使う頻度の低い設定は、「くわしい設定」を開くまで隠す", async () => {
+  it("使う頻度の低い設定は、「詳細設定」を開くまで隠す", async () => {
     const user = userEvent.setup();
     setupForm();
     const getOrientationRegion = () =>
@@ -83,6 +97,38 @@ describe("DesignSettingsForm", () => {
     expect(getOrientationRegion()).toBeVisible();
     expect(getHexInput()).toBeVisible();
   });
+
+  it.each([
+    { name: "なめらかに", prefersReducedMotion: false, behavior: "smooth" },
+    {
+      name: "動きを減らす設定ならすぐに",
+      prefersReducedMotion: true,
+      behavior: "auto",
+    },
+  ])(
+    "「詳細設定」を開くと、中身が見える位置まで$nameスクロールする（閉じるときは動かさない）",
+    async ({ prefersReducedMotion, behavior }) => {
+      mockMatchMedia.mockReturnValue({ matches: prefersReducedMotion });
+      const user = userEvent.setup();
+      setupForm();
+      const summary = screen.getByText(DESIGN_SETTINGS_ADVANCED_LABEL);
+
+      await user.click(summary);
+      await waitFor(() => {
+        expect(mockScrollIntoView).toHaveBeenCalledExactlyOnceWith({
+          behavior,
+          block: "nearest",
+        });
+      });
+
+      await user.click(summary);
+      // toggle イベントは開閉のあとに非同期で届く
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      });
+      expect(mockScrollIntoView).toHaveBeenCalledTimes(1);
+    }
+  );
 
   describe("レイアウト", () => {
     it("現在の列数が選択状態になり、枠線色のクラスが切り替わる", () => {

@@ -20,7 +20,7 @@ function setupPanel(activeTab: RightPanelTab) {
       cardPanel={<p>カードの中身</p>}
       designPanel={
         <details>
-          <summary>くわしい設定</summary>
+          <summary>詳細設定</summary>
           設定の中身
         </details>
       }
@@ -59,10 +59,10 @@ describe("EditorSidePanel", () => {
     expect(onTabChange).toHaveBeenCalledExactlyOnceWith("design");
   });
 
-  it("タブを行き来しても、開いた「くわしい設定」は開いたままになる", async () => {
+  it("タブを行き来しても、開いた「詳細設定」は開いたままになる", async () => {
     const user = userEvent.setup();
     const { showTab } = setupPanel("design");
-    await user.click(screen.getByText("くわしい設定"));
+    await user.click(screen.getByText("詳細設定"));
 
     showTab("card");
     expect(screen.getByText("設定の中身")).not.toBeVisible();

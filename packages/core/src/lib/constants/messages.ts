@@ -917,7 +917,7 @@ export const MONOCHROME_TOGGLE_DESCRIPTION =
   "注意点の塗りつぶしをなくします（画像はカラーのまま）";
 
 /** デザイン設定の、折りたたんだ設定の見出し */
-export const DESIGN_SETTINGS_ADVANCED_LABEL = "くわしい設定";
+export const DESIGN_SETTINGS_ADVANCED_LABEL = "詳細設定";
 
 /** 折りたたんだ設定に何があるかの案内 */
 export const DESIGN_SETTINGS_ADVANCED_SUMMARY =

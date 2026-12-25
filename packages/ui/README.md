@@ -174,7 +174,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー | `ExportMenu`, `ImportConfirmDialog`, `OutputMenu`, `ProjectInfo`, `MobileEditorMenu` |
 | `ImageLibraryPanel` | 画像アップロード・管理・検索・表示切替（サムネイル/一覧）・一括削除（取り込み画像を先頭に表示、他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDeleteButton`, `ImageDropzone`, `ImageListRow`, `ImageSearchInput`, `ImageViewModeToggle`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |
 | `DesignSettingsDialog` | デザイン設定のダイアログ（モバイル用）。開閉と初期セクションは `useModalStore` | `DesignSettingsForm` |
-| `DesignSettingsForm` | デザイン設定の本文。右パネルのタブとダイアログで共用する（レイアウト（1〜4列・スライド）・文字の大きさ・テーマカラー・カード番号・白黒印刷・ヘッダーと実施チェック表。用紙の向き・用量ラベル・カラーコードは「くわしい設定」に折りたたむ） | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `SettingsSwitch`, `SettingsSelect`, `SheetSettings`, `DosageLabelSettings`, `ThemeColorHexInput` |
+| `DesignSettingsForm` | デザイン設定の本文。右パネルのタブとダイアログで共用する（レイアウト（1〜4列・スライド）・文字の大きさ・テーマカラー・カード番号・白黒印刷・ヘッダーと実施チェック表。用紙の向き・用量ラベル・カラーコードは「詳細設定」に折りたたむ） | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `SettingsSwitch`, `SettingsSelect`, `SheetSettings`, `DosageLabelSettings`, `ThemeColorHexInput` |
 | `EditorSidePanel` | 右パネル（デスクトップ）。「カードの編集」「デザイン設定」のタブを切り替える。開いていない側も外さずに隠す | `TabList` |
 | `ImageEditModal` | カード画像の編集（左右反転・90°回転・5:3 トリミング・矢印/直線/丸/四角の注釈） | - |
 | `PdfPreviewModal` | PDFプレビュー表示 | - |

@@ -6,7 +6,7 @@
  * 指導箋全体の見た目と印刷に関する設定をまとめたもの。置く場所を選ばないよう、
  * 外側の余白とスクロールは置く側で付ける。
  * よく使う設定（レイアウト・文字の大きさ・テーマカラー・カード番号・印刷と出力）を先に並べ、
- * 使う頻度の低い設定（用紙の向き・用量のラベル・カラーコード）は「くわしい設定」に折りたたむ。
+ * 使う頻度の低い設定（用紙の向き・用量のラベル・カラーコード）は「詳細設定」に折りたたむ。
  * 設定は選んだ時点で反映する。
  */
 
@@ -142,6 +142,24 @@ function SettingsNote({ children }: { children: React.ReactNode }) {
 }
 
 /**
+ * 折りたたみを開いたとき、中身が見える位置までスクロールする
+ *
+ * @remarks
+ * 画面の下端にあると、開いても中身が見えず、開いたことに気づけないため。
+ * 全体が収まるなら必要な分だけ動かし、収まらないなら見出しを上端に揃える（block: "nearest"）
+ */
+function handleAdvancedToggle(event: React.ToggleEvent<HTMLDetailsElement>) {
+  if (!event.currentTarget.open) return;
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  event.currentTarget.scrollIntoView({
+    behavior: prefersReducedMotion ? "auto" : "smooth",
+    block: "nearest",
+  });
+}
+
+/**
  * デザイン設定の本文コンポーネント
  */
 export function DesignSettingsForm({
@@ -246,7 +264,10 @@ export function DesignSettingsForm({
       </SettingsSection>
 
       {/* 使う頻度の低い設定（折りたたみ） */}
-      <details className="group border-t border-border/40 pt-1">
+      <details
+        className="group scroll-mb-4 border-t border-border/40 pt-1"
+        onToggle={handleAdvancedToggle}
+      >
         <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 [&::-webkit-details-marker]:hidden">
           <span className="mr-auto">
             <span className="block font-semibold">
