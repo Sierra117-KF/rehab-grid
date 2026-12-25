@@ -8,11 +8,13 @@
 import {
   ACTIVE_PROJECT_ID_STORAGE_KEY,
   AUTOSAVE_DELAY,
+  BACKUP_REPLACE_LOCKED_MESSAGE,
   DEFAULT_ITEM_TITLE,
   HISTORY_LIMIT,
   HISTORY_MERGE_WINDOW_MS,
   MAX_ITEM_COUNT,
   MAX_PRECAUTIONS_COUNT,
+  PROJECT_DELETE_LOCKED_MESSAGE,
   PROJECT_SWITCH_FAILED_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import {
@@ -29,6 +31,7 @@ import { registerAutosaveFlusher } from "@rehab-grid/core/lib/store/autosaveFlus
 import {
   acquireProjectLock,
   type EditLockStatus,
+  listProjectIdsHeldElsewhere,
   releaseProjectLock,
   waitUntilLockSettled,
 } from "@rehab-grid/core/lib/store/projectEditLock";
@@ -218,6 +221,7 @@ type EditorActions = {
    * @remarks
    * replace 時は保留中のオートセーブを破棄してから全テーブルを入れ替え、復元後の最新指導箋を開く。
    * merge 時は保留中のオートセーブを確定してから追加し、現在開いている指導箋を維持する。
+   * 別のタブが 1 件でも指導箋を編集中なら、replace は何も変えずに reject する。
    *
    * @param backup - 検証済みの一括バックアップ
    * @param selection - 復元対象とするカテゴリの選択状態
@@ -318,7 +322,8 @@ type EditorActions = {
    * プロジェクトを削除する（省略時は編集中のプロジェクト）
    *
    * @remarks
-   * 編集中のプロジェクトを削除した場合は、残りのうち最新のもの（なければ新しい空のプロジェクト）を開く
+   * 編集中のプロジェクトを削除した場合は、残りのうち最新のもの（なければ新しい空のプロジェクト）を開く。
+   * 別のタブが編集中のプロジェクトは削除せずに reject する
    */
   deleteProject: (projectId?: string) => Promise<void>;
   /** 画像を削除し、関連するアイテムのimageSourceをクリア */
@@ -890,6 +895,14 @@ export const useEditorStore = create<EditorState & EditorActions>()(
 
       restoreBackup: async (backup, selection, mode) =>
         runProjectTransition(async () => {
+          // 別のタブが編集中のまま全データを消すと、相手のオートセーブで画像の欠けた指導箋が復活する
+          if (
+            mode === "replace" &&
+            (await listProjectIdsHeldElsewhere()).length > 0
+          ) {
+            throw new Error(BACKUP_REPLACE_LOCKED_MESSAGE);
+          }
+
           // 置換でも追加でも、先に未保存の編集を確定しておく
           // （置換が失敗しても直前の編集や failedSave を失わない。成功すれば全消去される）
           await flushPendingAutosave();
@@ -1176,6 +1189,12 @@ export const useEditorStore = create<EditorState & EditorActions>()(
 
       deleteProject: async (projectId = get().projectId) => {
         await runProjectTransition(async () => {
+          // 別のタブが編集中の指導箋を消すと、相手のオートセーブで復活する。
+          // 断ったときに編集を失わないよう、保留中の保存を捨てる前に判定する
+          if ((await listProjectIdsHeldElsewhere()).includes(projectId)) {
+            throw new Error(PROJECT_DELETE_LOCKED_MESSAGE);
+          }
+
           if (projectId !== get().projectId) {
             await deleteProjectFromDB(projectId);
             return;

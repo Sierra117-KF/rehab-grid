@@ -382,6 +382,14 @@ export const EDIT_LOCK_OPEN_OTHER_LABEL = "別の指導箋を開く";
 /** 再確認しても、まだ別のタブが編集中だったときのメッセージ */
 export const EDIT_LOCK_STILL_HELD_MESSAGE = "まだ別のタブで編集中です";
 
+/** 別のタブが編集中の指導箋を削除しようとしたときのメッセージ */
+export const PROJECT_DELETE_LOCKED_MESSAGE =
+  "この指導箋は別のタブで編集中のため削除できません。もう一方のタブを閉じるか別の指導箋に移ってから、もう一度お試しください";
+
+/** 別のタブが指導箋を編集中に、全置換の復元をしようとしたときのメッセージ */
+export const BACKUP_REPLACE_LOCKED_MESSAGE =
+  "別のタブで指導箋を編集中のため、すべて置き換えることはできません。ほかのタブを閉じてから、もう一度お試しください";
+
 // PDF出力関連メッセージ
 /** 出力対象のカードがない場合のエラーメッセージ（PDF・PowerPoint 共通） */
 export const PDF_NO_CARDS_ERROR = "出力するカードがありません";

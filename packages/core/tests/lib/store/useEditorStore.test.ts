@@ -1,10 +1,12 @@
 import {
   ACTIVE_PROJECT_ID_STORAGE_KEY,
   AUTOSAVE_DELAY,
+  BACKUP_REPLACE_LOCKED_MESSAGE,
   DEFAULT_ITEM_TITLE,
   HISTORY_LIMIT,
   HISTORY_MERGE_WINDOW_MS,
   MAX_ITEM_COUNT,
+  PROJECT_DELETE_LOCKED_MESSAGE,
   PROJECT_SWITCH_FAILED_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import { flushRegisteredAutosave } from "@rehab-grid/core/lib/store/autosaveFlusher";
@@ -63,6 +65,7 @@ const {
   mockAcquireProjectLock,
   mockReleaseProjectLock,
   mockWaitUntilLockSettled,
+  mockListProjectIdsHeldElsewhere,
 } = vi.hoisted(() => ({
   // 既定では Web Locks API が無い環境（従来どおり編集・保存できる）として振る舞う
   mockAcquireProjectLock: vi.fn(
@@ -73,6 +76,10 @@ const {
   ),
   mockReleaseProjectLock: vi.fn(),
   mockWaitUntilLockSettled: vi.fn(async (): Promise<void> => Promise.resolve()),
+  // 既定では、ほかのタブは何も編集していない
+  mockListProjectIdsHeldElsewhere: vi.fn(
+    async (): Promise<string[]> => Promise.resolve([])
+  ),
   mockSaveProject: vi.fn(),
   // loadProject / listProjects はモジュール読み込み時に呼び出されるため、
   // デフォルトで空の結果を返す Promise を返す
@@ -120,6 +127,7 @@ vi.mock("@/lib/store/projectEditLock", () => ({
   acquireProjectLock: mockAcquireProjectLock,
   releaseProjectLock: mockReleaseProjectLock,
   waitUntilLockSettled: mockWaitUntilLockSettled,
+  listProjectIdsHeldElsewhere: mockListProjectIdsHeldElsewhere,
 }));
 
 /**
@@ -2247,6 +2255,39 @@ describe("useEditorStore", () => {
       );
       expect(useEditorStore.getState().projectId).toBe("project-editing");
     });
+
+    it("別のタブが指導箋を編集中なら、replace は何も変えずに断る", async () => {
+      mockListProjectIdsHeldElsewhere.mockResolvedValueOnce(["project-b"]);
+
+      await expect(
+        useEditorStore
+          .getState()
+          .restoreBackup(dummyBackup, selection, "replace")
+      ).rejects.toThrow(BACKUP_REPLACE_LOCKED_MESSAGE);
+
+      expect(mockApplyBackupToDB).not.toHaveBeenCalled();
+      const state = useEditorStore.getState();
+      expect(state.projectId).toBe("project-a");
+      expect(state.isSwitchingProject).toBeFalsy();
+    });
+
+    it("merge は既存の指導箋を書き換えないため、ほかのタブが編集中かを確認せずに実行する", async () => {
+      mockApplyBackupToDB.mockResolvedValueOnce({
+        summary: undefined,
+        latestProjectId: undefined,
+      });
+
+      await useEditorStore
+        .getState()
+        .restoreBackup(dummyBackup, selection, "merge");
+
+      expect(mockListProjectIdsHeldElsewhere).not.toHaveBeenCalled();
+      expect(mockApplyBackupToDB).toHaveBeenCalledWith(
+        dummyBackup,
+        selection,
+        "merge"
+      );
+    });
   });
 
   describe("編集ロック（複数タブ）", () => {
@@ -2413,6 +2454,36 @@ describe("useEditorStore", () => {
         );
 
       expect(mockApplyImportResult).not.toHaveBeenCalled();
+    });
+
+    it("別のタブが編集中の指導箋は削除を断り、保留中の保存も捨てない", async () => {
+      // オートセーブは初期読み込みの完了後にだけ予約される
+      useEditorStore.setState({ isLoaded: true });
+      useEditorStore.getState().setProjectTitle("未保存のタイトル");
+      mockListProjectIdsHeldElsewhere.mockResolvedValueOnce(["project-a"]);
+
+      await expect(useEditorStore.getState().deleteProject()).rejects.toThrow(
+        PROJECT_DELETE_LOCKED_MESSAGE
+      );
+
+      expect(mockDeleteProject).not.toHaveBeenCalled();
+      expect(useEditorStore.getState().projectId).toBe("project-a");
+
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      expect(mockSaveProject).toHaveBeenCalledWith(
+        "project-a",
+        expect.objectContaining({
+          meta: expect.objectContaining({ title: "未保存のタイトル" }),
+        })
+      );
+    });
+
+    it("別のタブが編集しているのが違う指導箋なら、削除できる", async () => {
+      mockListProjectIdsHeldElsewhere.mockResolvedValueOnce(["project-b"]);
+
+      await useEditorStore.getState().deleteProject("project-c");
+
+      expect(mockDeleteProject).toHaveBeenCalledWith("project-c");
     });
 
     it("別のタブが編集中の指導箋を複製するときは、古い内容で上書きせず DB の内容を複製する", async () => {

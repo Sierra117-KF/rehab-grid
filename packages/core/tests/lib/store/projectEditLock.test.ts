@@ -38,7 +38,14 @@ function createMockLockManager() {
       }
     }
   );
-  return { heldNames, request };
+  const query = vi.fn(
+    async (): Promise<LockManagerSnapshot> =>
+      Promise.resolve({
+        held: [...heldNames].map((name) => ({ name })),
+        pending: [],
+      })
+  );
+  return { heldNames, request, query };
 }
 
 /** テスト対象のモジュール（ロックの保持状態をテストごとに初期化するため毎回読み込み直す） */
@@ -216,5 +223,61 @@ describe("projectEditLock", () => {
     await flush();
 
     expect(lockManager.heldNames.has(lockName("project-a"))).toBeFalsy();
+  });
+
+  describe("listProjectIdsHeldElsewhere", () => {
+    it("自分のロックは含めず、別のタブが持つロックの指導箋だけを返す", async () => {
+      lockManager.heldNames.add(lockName("project-b"));
+      lockModule.acquireProjectLock("project-a", vi.fn());
+      await flush();
+
+      await expect(lockModule.listProjectIdsHeldElsewhere()).resolves.toEqual([
+        "project-b",
+      ]);
+    });
+
+    it("自分の要求が判定中なら、終わるまで待ってから自分のロックを除く", async () => {
+      lockModule.acquireProjectLock("project-a", vi.fn());
+
+      await expect(lockModule.listProjectIdsHeldElsewhere()).resolves.toEqual(
+        []
+      );
+      expect(lockManager.heldNames.has(lockName("project-a"))).toBeTruthy();
+    });
+
+    it("開こうとして取れなかった指導箋は、別のタブのものとして返す", async () => {
+      lockManager.heldNames.add(lockName("project-a"));
+      lockModule.acquireProjectLock("project-a", vi.fn());
+      await flush();
+
+      await expect(lockModule.listProjectIdsHeldElsewhere()).resolves.toEqual([
+        "project-a",
+      ]);
+    });
+
+    it("指導箋のものではないロックは無視する", async () => {
+      lockManager.heldNames.add("other-app:project-a");
+
+      await expect(lockModule.listProjectIdsHeldElsewhere()).resolves.toEqual(
+        []
+      );
+    });
+
+    it("問い合わせに失敗したときは、処理を止めないよう空を返す", async () => {
+      lockManager.heldNames.add(lockName("project-b"));
+      lockManager.query.mockRejectedValueOnce(new Error("SecurityError"));
+
+      await expect(lockModule.listProjectIdsHeldElsewhere()).resolves.toEqual(
+        []
+      );
+    });
+
+    it("navigator.locks が無い環境では空を返す", async () => {
+      Reflect.deleteProperty(navigator, "locks");
+
+      await expect(lockModule.listProjectIdsHeldElsewhere()).resolves.toEqual(
+        []
+      );
+    });
   });
 });
