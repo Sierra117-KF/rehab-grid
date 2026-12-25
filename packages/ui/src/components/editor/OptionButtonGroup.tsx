@@ -3,8 +3,8 @@
 /**
  * 選択肢ボタングループコンポーネント
  *
- * 用紙の向き・印刷の色・文字サイズなど、少数の選択肢から 1 つを選ぶ設定に使う。
- * 選んだ値は即座に反映する（デザイン設定ダイアログ用）。
+ * 用紙の向き・文字の大きさなど、少数の選択肢から 1 つを選ぶ設定に使う（デザイン設定用）。
+ * 1 つの帯の中に選択肢を等幅で並べ、選んだ値は即座に反映する。
  */
 
 import { cn } from "@rehab-grid/core/lib/utils";
@@ -17,6 +17,8 @@ type Option<T extends string> = {
   value: T;
   /** 表示ラベル */
   label: string;
+  /** ラベルの前に出す見本（支援技術には読ませない） */
+  sample?: React.ReactNode;
   /** 選べないかどうか */
   disabled?: boolean;
 };
@@ -51,7 +53,7 @@ export function OptionButtonGroup<T extends string>({
     <div
       role="group"
       aria-labelledby={labelledBy}
-      className="flex flex-wrap gap-2"
+      className="flex gap-0.5 rounded-lg bg-zinc-300 p-1"
     >
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -63,14 +65,17 @@ export function OptionButtonGroup<T extends string>({
             aria-pressed={isSelected}
             disabled={option.disabled}
             className={cn(
-              "min-w-16 rounded-lg border-2 px-3 py-1.5 text-sm font-medium transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
+              "flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md text-sm transition-colors",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
               "disabled:cursor-not-allowed disabled:opacity-40",
               isSelected
-                ? "border-orange-500 bg-orange-50 text-orange-700"
-                : "border-border bg-card text-foreground hover:enabled:border-orange-400/50 hover:enabled:bg-orange-50/50"
+                ? "bg-white font-semibold text-orange-700 shadow-sm"
+                : "text-foreground hover:enabled:bg-white/50"
             )}
           >
+            {option.sample !== undefined ? (
+              <span aria-hidden="true">{option.sample}</span>
+            ) : null}
             {option.label}
           </button>
         );

@@ -17,8 +17,10 @@ import {
   SAMPLE_PRESET_APPLY_ACTION_LABEL,
   SAMPLE_PRESET_APPLY_BUTTON_LABEL,
   SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE,
+  SHEET_SUMMARY_BUTTON_LABEL,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import { toast } from "sonner";
 import {
@@ -270,6 +272,7 @@ describe("TrainingEditorPage（モバイルUI）", () => {
   beforeEach(() => {
     // ストアを初期状態にリセット
     useEditorStore.setState(getInitialEditorState());
+    useModalStore.setState({ isDesignSettingsOpen: false });
 
     // useLiveQuery のモックをリセット
     mockUseLiveQuery.mockReturnValue([]);
@@ -595,7 +598,7 @@ describe("TrainingEditorPage（モバイルUI）", () => {
       await userEvent.click(settingsButton);
 
       // 運動名入力欄が表示される
-      const titleInput = page.getByLabelText("運動名");
+      const titleInput = getSidebarBody().getByLabelText("運動名");
       await expect.element(titleInput).toBeInTheDocument();
       await expect.element(titleInput).toHaveValue("スクワット");
 
@@ -751,6 +754,23 @@ describe("TrainingEditorPage（モバイルUI）", () => {
   });
 
   describe("モバイル固有のインタラクション", () => {
+    // ダイアログ自体はヘッダー側にあるため、ここでは開く指示が出ることを確かめる
+    it("キャンバス上部の要約は、右パネルのタブではなくデザイン設定のダイアログを開く", async () => {
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [createTestItem({ id: "item-1", title: "スクワット" })],
+      });
+      await renderPage();
+
+      await userEvent.click(page.getByTitle(SHEET_SUMMARY_BUTTON_LABEL));
+
+      expect(useModalStore.getState()).toMatchObject({
+        isDesignSettingsOpen: true,
+        designSettingsSection: "sheet",
+      });
+      expect(useEditorStore.getState().rightPanelTab).toBe("card");
+    });
+
     it("別のカードの設定アイコンをタップすると選択が切り替わる", async () => {
       useEditorStore.setState({
         ...getInitialEditorState(),
@@ -767,7 +787,7 @@ describe("TrainingEditorPage（モバイルUI）", () => {
       await userEvent.click(settingsButton1);
 
       // 運動名が「スクワット」
-      let titleInput = page.getByLabelText("運動名");
+      let titleInput = getSidebarBody().getByLabelText("運動名");
       await expect.element(titleInput).toHaveValue("スクワット");
 
       // サイドバーを閉じる
@@ -787,7 +807,7 @@ describe("TrainingEditorPage（モバイルUI）", () => {
       await userEvent.click(settingsButton2);
 
       // 運動名が「腕立て伏せ」に切り替わる
-      titleInput = page.getByLabelText("運動名");
+      titleInput = getSidebarBody().getByLabelText("運動名");
       await expect.element(titleInput).toHaveValue("腕立て伏せ");
     });
   });

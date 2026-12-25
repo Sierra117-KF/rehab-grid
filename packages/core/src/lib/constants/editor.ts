@@ -10,7 +10,6 @@ import {
   type LayoutType,
   type PageOrientation,
   type PrintColorMode,
-  type ResolvedProjectSettings,
   type SheetDateMode,
   type TextScale,
 } from "@rehab-grid/core/types";
@@ -149,7 +148,7 @@ export const LAYOUT_OPTIONS: {
 ];
 
 /**
- * 用紙の向きの選択肢（デザイン設定ダイアログ用）
+ * 用紙の向きの選択肢（デザイン設定用）
  */
 export const PAGE_ORIENTATION_OPTIONS: readonly {
   value: PageOrientation;
@@ -161,7 +160,7 @@ export const PAGE_ORIENTATION_OPTIONS: readonly {
 ];
 
 /**
- * 印刷の色づかいの選択肢（デザイン設定ダイアログ用）
+ * 印刷の色づかいの選択肢（デザイン設定用）
  */
 export const PRINT_COLOR_MODE_OPTIONS: readonly {
   value: PrintColorMode;
@@ -172,18 +171,19 @@ export const PRINT_COLOR_MODE_OPTIONS: readonly {
 ];
 
 /**
- * 文字サイズの選択肢（デザイン設定ダイアログ用）
+ * 文字サイズの選択肢（デザイン設定用）
  */
 export const TEXT_SCALE_OPTIONS: readonly {
   value: TextScale;
   label: string;
 }[] = [
   { value: "standard", label: "標準" },
-  { value: "large", label: "大きめ" },
+  { value: "large", label: "大" },
+  { value: "xlarge", label: "特大" },
 ];
 
 /**
- * PDF ヘッダーの日付欄の選択肢（デザイン設定ダイアログ用）
+ * PDF ヘッダーの日付欄の選択肢（デザイン設定用）
  */
 export const SHEET_DATE_MODE_OPTIONS: readonly {
   value: SheetDateMode;
@@ -195,7 +195,7 @@ export const SHEET_DATE_MODE_OPTIONS: readonly {
 ];
 
 /**
- * 自主トレ実施チェック表の選択肢（デザイン設定ダイアログ用）
+ * 自主トレ実施チェック表の選択肢（デザイン設定用）
  */
 export const CHECK_TABLE_OPTIONS: readonly {
   value: CheckTableType;
@@ -228,9 +228,9 @@ export const EDITOR_TEXT_STYLE = {
 } as const;
 
 /**
- * 文字サイズ「大きめ」用エディタテキストスタイル設定
+ * 文字サイズ「大」用エディタテキストスタイル設定
  *
- * 2〜4列（およびモバイル表示）で文字サイズ「大きめ」を選んだときに使う。
+ * 2〜4列（およびモバイル表示）で文字サイズ「大」を選んだときに使う。
  * PDF対応値は shared.ts の FONT_SIZES_LARGE を参照。
  */
 export const EDITOR_TEXT_STYLE_LARGE = {
@@ -249,6 +249,22 @@ export const EDITOR_TEXT_STYLE_LARGE = {
 } as const;
 
 /**
+ * 文字サイズ「特大」用エディタテキストスタイル設定
+ *
+ * 2〜4列（およびモバイル表示）で文字サイズ「特大」を選んだときに使う。
+ * PDF対応値は shared.ts の FONT_SIZES_XLARGE を参照。
+ */
+export const EDITOR_TEXT_STYLE_XLARGE = {
+  ...EDITOR_TEXT_STYLE_LARGE,
+  /** 説明文のフォントサイズ (PDF: 13.5pt) */
+  descriptionSize: "text-lg/6",
+  /** 注意点タイトルのフォントサイズ (PDF: 12pt) */
+  precautionTitleSize: "text-lg/6",
+  /** 注意点テキストのフォントサイズ (PDF: 12pt) */
+  precautionTextSize: "text-lg/6",
+} as const;
+
+/**
  * 用量ラベルの入力候補
  *
  * 先頭はデフォルト値（LABELS と同じ）。デザイン設定で候補から選ぶか自由に入力する
@@ -260,43 +276,6 @@ export const DOSAGE_LABEL_SUGGESTIONS: Readonly<
   sets: ["セット", "左右", "回"],
   frequency: ["頻度", "目安", "強度"],
 };
-
-/**
- * 用途別のデザインプリセット
- *
- * @remarks
- * レイアウト・テーマカラー・用量ラベルには触れない（利用者が個別に決めた値を上書きしない）。
- * 選ぶと updateSettings で一括適用する（履歴 1 件）。
- */
-export const DESIGN_PRESETS: readonly {
-  id: string;
-  label: string;
-  description: string;
-  settings: Partial<ResolvedProjectSettings>;
-}[] = [
-  {
-    id: "standard",
-    label: "標準カラー",
-    description: "カラー・標準の文字・番号なし",
-    settings: {
-      printColorMode: "color",
-      textScale: "standard",
-      showCardNumbers: false,
-    },
-  },
-  {
-    id: "monochrome",
-    label: "白黒・インク節約",
-    description: "白黒コピーで配る",
-    settings: { printColorMode: "monochrome" },
-  },
-  {
-    id: "elderly",
-    label: "高齢者向け",
-    description: "大きめの文字・カード番号",
-    settings: { textScale: "large", showCardNumbers: true },
-  },
-];
 
 /**
  * 1列グリッド用エディタテキストスタイル設定

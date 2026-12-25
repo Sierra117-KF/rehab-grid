@@ -7,6 +7,7 @@ import {
 import {
   buildItemUpdatesFromPreset,
   isItemMatchingPreset,
+  isItemUnchangedFromPreset,
   isItemUnedited,
 } from "@rehab-grid/core/utils/samplePreset";
 import { describe, expect, it } from "vitest";
@@ -95,11 +96,14 @@ describe("isItemUnedited", () => {
         field: "frequency",
         dosages: { reps: "", sets: "", frequency: "1日2回" },
       },
-    ])("dosages.$field のみ入力されている場合は false を返す", ({ dosages }) => {
-      const item = createTargetItem({ dosages });
+    ])(
+      "dosages.$field のみ入力されている場合は false を返す",
+      ({ dosages }) => {
+        const item = createTargetItem({ dosages });
 
-      expect(isItemUnedited(item)).toBeFalsy();
-    });
+        expect(isItemUnedited(item)).toBeFalsy();
+      }
+    );
 
     it("precautions に1件でも非空白の入力がある場合は false を返す", () => {
       const item = createTargetItem({
@@ -241,6 +245,43 @@ describe("isItemMatchingPreset", () => {
 
     expect(isItemMatchingPreset(changedTextItem, preset)).toBeFalsy();
     expect(isItemMatchingPreset(swappedOrderItem, preset)).toBeFalsy();
+  });
+});
+
+describe("isItemUnchangedFromPreset", () => {
+  const preset = createSamplePreset({
+    description: "**足を肩幅に開き**、ゆっくり膝を曲げます。",
+    precautions: ["痛みが出たら**中止**", "**息を止めずに**行う"],
+  });
+  const updates = buildItemUpdatesFromPreset(preset);
+  /** 太字の記号がなかった頃のプリセットを読み込んだカード */
+  const plainItem: PresetTargetItem = {
+    ...updates,
+    description: "足を肩幅に開き、ゆっくり膝を曲げます。",
+    precautions: [
+      { id: "p1", value: "痛みが出たら中止" },
+      { id: "p2", value: "息を止めずに行う" },
+    ],
+  };
+
+  it("今のプリセットのままなら true を返す", () => {
+    expect(isItemUnchangedFromPreset(updates, preset)).toBeTruthy();
+  });
+
+  it("太字の記号がなかった頃のプリセットのままでも true を返す", () => {
+    expect(isItemMatchingPreset(plainItem, preset)).toBeFalsy();
+    expect(isItemUnchangedFromPreset(plainItem, preset)).toBeTruthy();
+  });
+
+  it("利用者が自分で太字を付けたカードや、文章を変えたカードでは false を返す", () => {
+    const boldEditedItem = {
+      ...plainItem,
+      description: "足を肩幅に開き、**ゆっくり**膝を曲げます。",
+    };
+    const textEditedItem = { ...plainItem, description: "膝を曲げます。" };
+
+    expect(isItemUnchangedFromPreset(boldEditedItem, preset)).toBeFalsy();
+    expect(isItemUnchangedFromPreset(textEditedItem, preset)).toBeFalsy();
   });
 });
 

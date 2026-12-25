@@ -11,7 +11,6 @@ import {
   BUTTON_CANCEL,
   BUTTON_DELETE,
   createBackupRestoreSuccessMessage,
-  DESIGN_SETTINGS_LABEL,
   EXPORT_FAILED_MESSAGE,
   HOME_LINK_TOOLTIP,
   IMPORT_FAILED_MESSAGE,
@@ -99,7 +98,6 @@ import {
   LayoutTemplate,
   Loader2,
   Menu,
-  Palette,
   Redo2,
   Trash2,
   Undo2,
@@ -183,7 +181,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   // プロジェクト削除関連の状態
   const [showDeleteProjectDialog, setShowDeleteProjectDialog] = useState(false);
 
-  // デザイン設定ダイアログの開閉（Canvas 等からも開けるようストアで管理）
+  // デザイン設定ダイアログ（モバイルのみ）の開閉（Canvas 等からも開けるようストアで管理）
   const isDesignSettingsOpen = useModalStore(
     (state) => state.isDesignSettingsOpen
   );
@@ -658,7 +656,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   }, []);
 
   /**
-   * デザイン設定ダイアログを開く
+   * デザイン設定のダイアログを開く（モバイルのメニューから。デスクトップは右パネルのタブで開く）
    */
   const handleOpenDesignSettings = useCallback(() => {
     setDesignSettingsOpen(true);
@@ -844,19 +842,6 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
               {/* セパレーター */}
               <div className="mx-1 h-6 w-px bg-border" />
               {/* ヘッダーに余裕のない幅（xl 未満）ではアイコンのみ（ツールチップで補う） */}
-              {/* デザイン設定ボタン */}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-muted-foreground hover:text-foreground"
-                onClick={handleOpenDesignSettings}
-                title={DESIGN_SETTINGS_LABEL}
-                aria-label={DESIGN_SETTINGS_LABEL}
-              >
-                <Palette className="size-4 text-sky-500" />
-                <span className="hidden xl:inline">{DESIGN_SETTINGS_LABEL}</span>
-              </Button>
-
               {/* テンプレートボタン */}
               <Button
                 variant="ghost"
@@ -965,9 +950,9 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         onSaveCurrent={handleSaveAsUserTemplate}
       />
 
-      {/* デザイン設定ダイアログ */}
+      {/* デザイン設定ダイアログ（モバイルのみ。開いたまま画面幅が変わっても、右パネルと重ねて出さない） */}
       <DesignSettingsDialog
-        open={isDesignSettingsOpen}
+        open={isMobile ? isDesignSettingsOpen : false}
         onOpenChange={setDesignSettingsOpen}
         settings={settings}
         onSettingsChange={updateSettings}

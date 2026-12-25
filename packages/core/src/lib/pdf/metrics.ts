@@ -11,6 +11,7 @@ import {
   FONT_SIZES_LARGE,
   FONT_SIZES_SINGLE_COLUMN,
   FONT_SIZES_SLIDE,
+  FONT_SIZES_XLARGE,
   getPdfContentSize,
   LABELS,
   LINE_CLAMP,
@@ -24,6 +25,7 @@ import {
   PDF_SPACING,
   PDF_TEXT_STYLE,
   TEXT_LIMITS,
+  TEXT_SCALE_RATIOS,
 } from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,
@@ -32,6 +34,10 @@ import {
   type ResolvedProjectSettings,
   type TextScale,
 } from "@rehab-grid/core/types";
+import {
+  type BoldRange,
+  parseBoldMarkup,
+} from "@rehab-grid/core/utils/boldMarkup";
 import { truncateToLines } from "@rehab-grid/core/utils/pdf";
 
 /**
@@ -69,11 +75,30 @@ export function getPdfCardImageSize(cardWidth: number): {
 }
 
 /**
+ * 説明と注意点だけを拡大したフォントサイズを求める（1列・スライド用）
+ *
+ * @param base - 標準の文字サイズでのフォントサイズ
+ * @param textScale - 文字サイズの設定
+ * @returns カード内の各テキストのフォントサイズ
+ */
+function scalePdfBodyFontSizes(
+  base: PdfCardFontSizes,
+  textScale: TextScale
+): PdfCardFontSizes {
+  const ratio = TEXT_SCALE_RATIOS[textScale];
+  return {
+    ...base,
+    description: base.description * ratio,
+    precautionTitle: base.precautionTitle * ratio,
+    precautionText: base.precautionText * ratio,
+  };
+}
+
+/**
  * レイアウトと文字サイズの設定に応じたカード内のフォントサイズを取得する
  *
- * 1列レイアウトは高齢者向けの拡大表示サイズを使う（文字サイズの設定に関わらず）。
- * スライドはスライド専用のサイズを使う（文字サイズの設定に関わらず）。
- * 2〜4列で「大きめ」を選んだ場合は約1.25倍のサイズを使う。
+ * 1列とスライドは専用の大きさを基準に、説明と注意点だけを文字サイズの設定に合わせて拡大する。
+ * 2〜4列は文字サイズの設定ごとに決めたサイズの組を使う。
  *
  * @param layoutType - レイアウトタイプ（省略時は通常サイズ）
  * @param textScale - 文字サイズの設定（省略時は "standard"）
@@ -84,20 +109,16 @@ export function getPdfCardFontSizes(
   textScale: TextScale = "standard"
 ): PdfCardFontSizes {
   if (layoutType === "grid1") {
-    return {
-      title: FONT_SIZES_SINGLE_COLUMN.title,
-      description: FONT_SIZES_SINGLE_COLUMN.description,
-      dosageValue: FONT_SIZES_SINGLE_COLUMN.dosageValue,
-      dosageLabel: FONT_SIZES_SINGLE_COLUMN.dosageLabel,
-      precautionTitle: FONT_SIZES_SINGLE_COLUMN.precautionTitle,
-      precautionText: FONT_SIZES_SINGLE_COLUMN.precautionText,
-    };
+    return scalePdfBodyFontSizes(FONT_SIZES_SINGLE_COLUMN, textScale);
   }
   if (layoutType === "slide") {
-    return { ...FONT_SIZES_SLIDE };
+    return scalePdfBodyFontSizes(FONT_SIZES_SLIDE, textScale);
   }
   if (textScale === "large") {
     return { ...FONT_SIZES_LARGE };
+  }
+  if (textScale === "xlarge") {
+    return { ...FONT_SIZES_XLARGE };
   }
   return {
     title: PDF_TEXT_STYLE.titleSize,
@@ -106,6 +127,80 @@ export function getPdfCardFontSizes(
     dosageLabel: PDF_TEXT_STYLE.dosageLabelSize,
     precautionTitle: PDF_TEXT_STYLE.precautionTitleSize,
     precautionText: PDF_TEXT_STYLE.precautionTextSize,
+  };
+}
+
+/**
+ * 太字かどうかに応じた、半角 1 文字の幅の比率を返す
+ *
+ * @param isBold - 太字か
+ * @returns フォントサイズに対する幅の比率（`PDF_HALF_WIDTH_CHAR_RATIO`）
+ */
+export function getPdfHalfWidthRatio(isBold: boolean): number {
+  return isBold
+    ? PDF_HALF_WIDTH_CHAR_RATIO.bold
+    : PDF_HALF_WIDTH_CHAR_RATIO.regular;
+}
+
+/**
+ * 文中の `**太字**` の記号を外した説明・注意点（1 件分）
+ */
+export type PdfMarkupText = {
+  /** 記号を外した文章（最大文字数で切ったもの。注意点は行頭の「•」付き） */
+  text: string;
+  /** text の中の太字の範囲（文中に太字がなければ空） */
+  boldRanges: BoldRange[];
+  /** 行数の見積もりに使う半角 1 文字の幅（一部でも太字なら、はみ出さないよう全体を太字の幅にする） */
+  halfWidthRatio: number;
+};
+
+/**
+ * 最大文字数で切った文章から `**太字**` の記号を外し、太字の範囲と見積もりに使う幅を求める
+ *
+ * @param source - 記号付きの文章
+ * @param maxLength - 最大文字数（記号も数える）
+ * @returns 記号を外した文章
+ */
+function parsePdfMarkupText(source: string, maxLength: number): PdfMarkupText {
+  const { text, boldRanges } = parseBoldMarkup(source.slice(0, maxLength));
+  return {
+    text,
+    boldRanges,
+    halfWidthRatio: getPdfHalfWidthRatio(boldRanges.length > 0),
+  };
+}
+
+/**
+ * 説明から文中の `**太字**` の記号を外す（PowerPoint 出力でも使う）
+ *
+ * @param description - 説明（記号付き）
+ * @returns 記号を外した説明
+ */
+export function parsePdfDescription(description: string): PdfMarkupText {
+  return parsePdfMarkupText(description, TEXT_LIMITS.description);
+}
+
+/** 注意点の行頭に付ける記号 */
+const PRECAUTION_BULLET = "• ";
+
+/**
+ * 注意点 1 件から文中の `**太字**` の記号を外し、行頭の「•」を付ける（PowerPoint 出力でも同じ表記を使う）
+ *
+ * @param value - 注意点（記号付き）
+ * @returns 「• 注意点」形式の文章
+ */
+export function parsePdfPrecaution(value: string): PdfMarkupText {
+  const { text, boldRanges, halfWidthRatio } = parsePdfMarkupText(
+    value,
+    TEXT_LIMITS.precaution
+  );
+  return {
+    text: `${PRECAUTION_BULLET}${text}`,
+    boldRanges: boldRanges.map(({ start, end }) => ({
+      start: start + PRECAUTION_BULLET.length,
+      end: end + PRECAUTION_BULLET.length,
+    })),
+    halfWidthRatio,
   };
 }
 
@@ -461,9 +556,9 @@ export function getPdfCardTitleText(
 }
 
 /**
- * カードの説明に出す文字列を作る（行数の上限で切り詰める）
+ * カードの説明に出す文字列を作る（`**太字**` の記号を外し、行数の上限で切り詰める）
  *
- * @param description - 説明
+ * @param description - 説明（記号付き）
  * @param contentWidth - カード内コンテンツの幅（ポイント単位）
  * @param fontSize - 説明のフォントサイズ（ポイント単位）
  * @returns 表示する文字列
@@ -474,10 +569,33 @@ export function getPdfCardDescriptionText(
   fontSize: number
 ): string {
   return truncateToLines(
-    description.slice(0, TEXT_LIMITS.description),
+    parsePdfDescription(description).text,
     LINE_CLAMP.description,
     estimateCharsPerLine(contentWidth, fontSize, PDF_CHAR_WIDTH_RATIO.body)
   );
+}
+
+/**
+ * 拡大したカードの説明に出す文字列を作る（ページに収まる行数でさらに切り詰める）
+ *
+ * @param description - 説明（記号付き）
+ * @param contentWidth - カード内コンテンツの幅（ポイント単位）
+ * @param fontSize - 説明のフォントサイズ（ポイント単位）
+ * @param halfWidthRatio - 半角 1 文字の幅（parsePdfDescription）
+ * @param maxLines - 行数の上限（getPdfCardTextLimits。null は追加の制限なし）
+ * @returns 表示する文字列
+ */
+export function getPdfCardLimitedDescriptionText(
+  description: string,
+  contentWidth: number,
+  fontSize: number,
+  halfWidthRatio: number,
+  maxLines: number | null
+): string {
+  const text = getPdfCardDescriptionText(description, contentWidth, fontSize);
+  return maxLines === null
+    ? text
+    : fitPdfTextToLines(text, maxLines, contentWidth, fontSize, halfWidthRatio);
 }
 
 /**
@@ -544,24 +662,28 @@ export function breakPdfOverflowWords(
 }
 
 /**
- * カードの注意点 1 件に出す文字列を作る（行頭の「•」付き、行数の上限で切り詰める）
+ * カードの注意点 1 件に出す文字列を作る（`**太字**` の記号を外して行頭に「•」を付け、行数の上限で切り詰める）
  *
- * @param value - 注意点
+ * @param value - 注意点（記号付き）
  * @param textWidth - 注意点の枠の中の幅（ポイント単位。getPdfPrecautionTextWidth）
  * @param fontSize - 注意点のフォントサイズ（ポイント単位）
+ * @param halfWidthRatio - 半角 1 文字の幅（parsePdfPrecaution）
+ * @param maxLines - 行数の上限（getPdfCardTextLimits）
  * @returns 表示する文字列
  */
 export function getPdfCardPrecautionText(
   value: string,
   textWidth: number,
-  fontSize: number
+  fontSize: number,
+  halfWidthRatio: number,
+  maxLines: number
 ): string {
   return fitPdfTextToLines(
-    toPdfPrecautionLine(value),
-    LINE_CLAMP.precaution,
+    parsePdfPrecaution(value).text,
+    maxLines,
     textWidth,
     fontSize,
-    PDF_HALF_WIDTH_CHAR_RATIO.regular
+    halfWidthRatio
   );
 }
 
@@ -592,9 +714,9 @@ export type PdfSlideColumns = {
 };
 
 /**
- * スライドの説明・注意点に出す行数の上限
+ * 説明・注意点に出す行数の上限
  */
-export type PdfSlideTextLines = {
+export type PdfCardTextLines = {
   /** 説明の行数（説明が空なら 0） */
   descriptionLines: number;
   /** 注意点 1 件あたりの行数 */
@@ -612,8 +734,57 @@ export const PDF_SLIDE_TITLE_ROW_HEIGHT =
     FONT_SIZES_SLIDE.title * CARD_NUMBER_BADGE_RATIO.size
   ) + PDF_SLIDE.titleMarginBottom;
 
-/** スライドで注意点の行数を減らすときの順（最初は縦型カードと同じ上限） */
-const PDF_SLIDE_PRECAUTION_LINE_STEPS = [LINE_CLAMP.precaution, 2, 1] as const;
+/** 注意点 1 件あたりの行数を減らすときの順 */
+const PDF_PRECAUTION_LINE_STEPS = [LINE_CLAMP.precaution, 2, 1] as const;
+
+/** 注意点の行数を減らしてでも確保したい説明の行数 */
+const PDF_DESCRIPTION_MIN_LINES = 3;
+
+/**
+ * 決まった高さに収まるよう、説明と注意点に行数を配分する
+ *
+ * @remarks
+ * 次の順で行数を決める。スライドと、文字を拡大した縦型カードの両方で使う。
+ * 1. 注意点 1 件あたり 3 行で、残りの高さに入るだけ説明を出す
+ * 2. 説明が 3 行（説明がそれより短ければその行数）に届かなければ、注意点を 2 行、1 行と減らす
+ *    （説明が空でも、注意点だけで高さを超えるなら減らす）
+ * 3. それでも届かなければ、説明を 1 行まで減らす
+ *
+ * @param availableHeight - 説明と注意点を置ける高さ（ポイント単位）
+ * @param descriptionLines - 説明をすべて出したときの行数（説明が空なら 0）
+ * @param descriptionLineHeight - 説明 1 行の高さ（ポイント単位）
+ * @param getPrecautionHeight - 注意点 1 件あたりの行数の上限から、注意点の枠の高さ（上の余白を含む）を求める関数
+ * @returns 説明と注意点 1 件あたりの行数
+ */
+export function allocatePdfCardTextLines(
+  availableHeight: number,
+  descriptionLines: number,
+  descriptionLineHeight: number,
+  getPrecautionHeight: (maxLines: number) => number
+): PdfCardTextLines {
+  // 残りの高さが負なら負の行数になり、説明が空でも「収まらない」と判定できる
+  const getFittingLines = (maxLines: number): number =>
+    Math.min(
+      descriptionLines,
+      Math.floor(
+        (availableHeight - getPrecautionHeight(maxLines)) /
+          descriptionLineHeight
+      )
+    );
+
+  const wantedLines = Math.min(descriptionLines, PDF_DESCRIPTION_MIN_LINES);
+  for (const precautionLines of PDF_PRECAUTION_LINE_STEPS) {
+    const fittingLines = getFittingLines(precautionLines);
+    if (fittingLines >= wantedLines) {
+      return { descriptionLines: fittingLines, precautionLines };
+    }
+  }
+  return {
+    descriptionLines:
+      descriptionLines > 0 ? Math.max(1, getFittingLines(1)) : 0,
+    precautionLines: 1,
+  };
+}
 
 /**
  * スライドのカードの大きさを求める
@@ -685,44 +856,33 @@ export function getPdfPrecautionTextWidth(
 }
 
 /**
- * 注意点 1 件を行頭の「•」付きの文字列にする（PowerPoint 出力でも同じ表記を使う）
- *
- * @param value - 注意点
- * @returns 「• 注意点」形式の文字列（最大文字数で切る）
- */
-export function toPdfPrecautionLine(value: string): string {
-  return `• ${value.slice(0, TEXT_LIMITS.precaution)}`;
-}
-
-/**
  * スライドの説明・注意点に出す行数の上限を求める
  *
  * @remarks
- * 右の列（本体の高さ）に必ず収まるよう、次の順で行数を決める。
- * 1. 注意点 1 件あたり 3 行で、残りの高さに入るだけ説明を出す（最大 10 行）
- * 2. 説明が 3 行（説明がそれより短ければその行数）に届かなければ、注意点を 2 行、1 行と減らす
- * 3. それでも届かなければ、説明を 1 行まで減らす
+ * 右の列（本体の高さ）に必ず収まるよう、説明（最大 10 行）と注意点に行数を配分する
+ * （配分の順は allocatePdfCardTextLines）。
  * PDF とキャンバスの両方で同じ結果を使う。
  *
  * @param item - エディタアイテム（説明・注意点）
- * @param settings - プロジェクト設定（印刷の色づかい）
+ * @param settings - プロジェクト設定（印刷の色づかい・文字サイズ）
  * @returns 説明と注意点 1 件あたりの行数
  */
 export function getSlideTextLines(
   item: Pick<EditorItem, "description" | "precautions">,
-  settings: Pick<ResolvedProjectSettings, "printColorMode">
-): PdfSlideTextLines {
+  settings: Pick<ResolvedProjectSettings, "printColorMode" | "textScale">
+): PdfCardTextLines {
   const { bodyHeight, rightColumnWidth } = getPdfSlideColumns();
-  const fontSizes = FONT_SIZES_SLIDE;
+  const fontSizes = getPdfCardFontSizes("slide", settings.textScale);
   const descriptionLineHeight =
     fontSizes.description * PDF_SPACING.descriptionLineHeight;
   const hasDescription = item.description !== "";
+  const description = parsePdfDescription(item.description);
   const actualDescriptionLines = hasDescription
     ? countPdfTextLines(
-        item.description.slice(0, TEXT_LIMITS.description),
+        description.text,
         rightColumnWidth,
         fontSizes.description,
-        PDF_HALF_WIDTH_CHAR_RATIO.regular
+        description.halfWidthRatio
       )
     : 0;
 
@@ -732,14 +892,15 @@ export function getSlideTextLines(
     settings.printColorMode,
     PDF_SLIDE.precautionPadding
   );
-  const precautionLineCounts = precautions.map((p) =>
-    countPdfTextLines(
-      toPdfPrecautionLine(p.value),
+  const precautionLineCounts = precautions.map((p) => {
+    const { text, halfWidthRatio } = parsePdfPrecaution(p.value);
+    return countPdfTextLines(
+      text,
       precautionTextWidth,
       fontSizes.precautionText,
-      PDF_HALF_WIDTH_CHAR_RATIO.regular
-    )
-  );
+      halfWidthRatio
+    );
+  });
   // 枠の内側の余白と枠線（白黒のみ）の和（片側）
   const precautionBoxInset = (rightColumnWidth - precautionTextWidth) / 2;
 
@@ -766,77 +927,62 @@ export function getSlideTextLines(
     );
   };
 
-  /**
-   * 注意点の行数を maxLines にしたときに出せる説明の行数
-   *
-   * @param maxLines - 注意点 1 件あたりの行数
-   * @returns 説明の行数
-   */
-  const getDescriptionLines = (maxLines: number): number =>
-    Math.min(
-      actualDescriptionLines,
-      PDF_SLIDE.descriptionMaxLines,
-      Math.floor(
-        (bodyHeight - getPrecautionHeight(maxLines)) / descriptionLineHeight
-      )
-    );
-
-  const wantedLines = Math.min(
-    actualDescriptionLines,
-    PDF_SLIDE.descriptionMinLines
+  return allocatePdfCardTextLines(
+    bodyHeight,
+    Math.min(actualDescriptionLines, PDF_SLIDE.descriptionMaxLines),
+    descriptionLineHeight,
+    getPrecautionHeight
   );
-  for (const precautionLines of PDF_SLIDE_PRECAUTION_LINE_STEPS) {
-    const descriptionLines = getDescriptionLines(precautionLines);
-    if (descriptionLines >= wantedLines) {
-      return { descriptionLines, precautionLines };
-    }
-  }
-  return {
-    descriptionLines: hasDescription ? Math.max(1, getDescriptionLines(1)) : 0,
-    precautionLines: 1,
-  };
 }
 
 /**
- * スライドの説明に出す文字列を作る（行数の上限で切り詰める）
+ * スライドの説明に出す文字列を作る（`**太字**` の記号を外し、行数の上限で切り詰める）
  *
- * @param description - 説明
+ * @param description - 説明（記号付き）
  * @param maxLines - 行数の上限（getSlideTextLines）
  * @param width - 右の列の幅（ポイント単位）
+ * @param fontSize - 説明のフォントサイズ（ポイント単位）
+ * @param halfWidthRatio - 半角 1 文字の幅（parsePdfDescription）
  * @returns 表示する文字列
  */
 export function getPdfSlideDescriptionText(
   description: string,
   maxLines: number,
-  width: number
+  width: number,
+  fontSize: number,
+  halfWidthRatio: number
 ): string {
   return fitPdfTextToLines(
-    description.slice(0, TEXT_LIMITS.description),
+    parsePdfDescription(description).text,
     maxLines,
     width,
-    FONT_SIZES_SLIDE.description,
-    PDF_HALF_WIDTH_CHAR_RATIO.regular
+    fontSize,
+    halfWidthRatio
   );
 }
 
 /**
- * スライドの注意点 1 件に出す文字列を作る（行頭の「•」付き、行数の上限で切り詰める）
+ * スライドの注意点 1 件に出す文字列を作る（`**太字**` の記号を外して行頭に「•」を付け、行数の上限で切り詰める）
  *
- * @param value - 注意点
+ * @param value - 注意点（記号付き）
  * @param maxLines - 行数の上限（getSlideTextLines）
  * @param textWidth - 注意点の枠の中の幅（ポイント単位。getPdfPrecautionTextWidth）
+ * @param fontSize - 注意点のフォントサイズ（ポイント単位）
+ * @param halfWidthRatio - 半角 1 文字の幅（parsePdfPrecaution）
  * @returns 表示する文字列
  */
 export function getPdfSlidePrecautionText(
   value: string,
   maxLines: number,
-  textWidth: number
+  textWidth: number,
+  fontSize: number,
+  halfWidthRatio: number
 ): string {
   return fitPdfTextToLines(
-    toPdfPrecautionLine(value),
+    parsePdfPrecaution(value).text,
     maxLines,
     textWidth,
-    FONT_SIZES_SLIDE.precautionText,
-    PDF_HALF_WIDTH_CHAR_RATIO.regular
+    fontSize,
+    halfWidthRatio
   );
 }

@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { type Dosages, type EditorItem, type LayoutType } from "@rehab-grid/core/types";
-import { getDosageBadgeLayout, reorderEditorItems } from "@rehab-grid/core/utils/editor";
+import {
+  getDosageBadgeLayout,
+  reorderEditorItems,
+} from "@rehab-grid/core/utils/editor";
 import { describe, expect, it } from "vitest";
 
 /**

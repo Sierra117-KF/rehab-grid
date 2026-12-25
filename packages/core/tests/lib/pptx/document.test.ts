@@ -276,6 +276,136 @@ describe("generatePptx", () => {
     });
   });
 
+  describe("文字サイズの設定", () => {
+    /** 指定した文字列を含む段落の、文字の書式（a:rPr）を取り出す */
+    const getRunProps = (xml: string, text: string) =>
+      /<a:rPr [^>]*>/.exec(
+        extractParagraphs(xml).find((p) => p.includes(text)) ?? ""
+      )?.[0] ?? "";
+    const item = createTestItem({
+      description: "背筋を伸ばして座ります。",
+      precautions: [{ id: "p1", value: "痛みが出たら中止" }],
+    });
+
+    it("「大」を説明・注意点に反映する", async () => {
+      const { slides } = await generateAndExtract(
+        createData([item], { textScale: "large" })
+      );
+      const xml = slides[0] ?? "";
+
+      // 14pt × 1.25 = 17.5pt、13pt × 1.25 = 16.25pt
+      expect(getRunProps(xml, "背筋を伸ばして")).toContain('sz="1750"');
+      expect(getRunProps(xml, "痛みが出たら中止")).toMatch(/sz="162[05]"/);
+    });
+
+    it("「標準」は従来のサイズのまま、太字の指定を付けない", async () => {
+      const { slides } = await generateAndExtract(createData([item]));
+      const xml = slides[0] ?? "";
+
+      const description = getRunProps(xml, "背筋を伸ばして");
+      expect(description).toContain('sz="1400"');
+      expect(description).not.toContain("b=");
+      const precaution = getRunProps(xml, "痛みが出たら中止");
+      expect(precaution).toContain('sz="1300"');
+      expect(precaution).not.toContain("b=");
+    });
+  });
+
+  describe("文中の **太字**", () => {
+    /** 段落の中の run を、文字列と太さの組にして取り出す */
+    const getRuns = (paragraph: string) =>
+      Array.from(
+        paragraph.matchAll(/<a:r><a:rPr ([^>]*)>[\s\S]*?<a:t>([^<]*)<\/a:t>/g),
+        (m) => [m[2], m[1]?.includes('b="1"')]
+      );
+    /** 指定した文字列を含む段落の run */
+    const findRuns = (xml: string, text: string) =>
+      getRuns(extractParagraphs(xml).find((p) => p.includes(text)) ?? "");
+
+    const markupItem = createTestItem({
+      description: "膝を**ゆっくり**曲げる",
+      precautions: [
+        { id: "p1", value: "**痛み**が出たら中止" },
+        { id: "p2", value: "無理を**しない**" },
+      ],
+    });
+
+    it("記号を外し、囲んだ部分だけを太字の run にする", async () => {
+      const { slides } = await generateAndExtract(createData([markupItem]));
+      const xml = slides[0] ?? "";
+
+      expect(findRuns(xml, "ゆっくり")).toEqual([
+        ["膝を", false],
+        ["ゆっくり", true],
+        ["曲げる", false],
+      ]);
+      expect(findRuns(xml, "痛み")).toEqual([
+        ["• ", false],
+        ["痛み", true],
+        ["が出たら中止", false],
+      ]);
+      expect(xml).not.toContain("**");
+    });
+
+    it("改行・空行・太字で始まる行があっても、記号なしのときと段落の数・区切りが変わらない", async () => {
+      const lines = ["1行目を**強調**", "", "**2行目**と**3つ目**", "最後の行"];
+      const item = createTestItem({
+        description: lines.join("\n"),
+        precautions: [
+          { id: "p1", value: "注意1\r\n**続き**です" },
+          { id: "p2", value: "**注意2**\n続き" },
+        ],
+      });
+      const removeMarkup = (text: string) => text.replaceAll("**", "");
+      const plainItem = createTestItem({
+        description: removeMarkup(item.description),
+        precautions: item.precautions?.map((p) => ({
+          ...p,
+          value: removeMarkup(p.value),
+        })),
+      });
+      const { slides } = await generateAndExtract(
+        createData([item, { ...plainItem, id: "plain", order: 1 }], {
+          header: { showPatientNameBox: false, dateMode: "none" },
+          showCardNumbers: false,
+        })
+      );
+      const [markup, plain] = slides.map((xml) =>
+        extractParagraphs(xml).map((p) => extractTexts(p).join(""))
+      );
+
+      expect(markup?.filter((text) => !text.includes(" / "))).toEqual(
+        plain?.filter((text) => !text.includes(" / "))
+      );
+      expect(markup).toEqual(
+        expect.arrayContaining([
+          "1行目を強調",
+          "2行目と3つ目",
+          "最後の行",
+          "• 注意1",
+          "続きです",
+          "• 注意2",
+        ])
+      );
+    });
+
+    it("注意点どうしの間隔は、2 件目の先頭行のすべての run に同じ値で付ける", async () => {
+      const { slides } = await generateAndExtract(createData([markupItem]));
+      const paragraph =
+        extractParagraphs(slides[0] ?? "").find((p) => p.includes("しない")) ??
+        "";
+
+      const paragraphProps = Array.from(
+        paragraph.matchAll(/<a:pPr[\s\S]*?<\/a:pPr>/g),
+        (m) => m[0]
+      );
+      expect(new Set(paragraphProps).size).toBe(1);
+      expect(paragraphProps[0]).toContain(
+        '<a:spcBef><a:spcPts val="200"/></a:spcBef>'
+      );
+    });
+  });
+
   describe("カードの中身", () => {
     it("用量（カスタムラベル）・カード番号バッジ・ヘッダーを出す", async () => {
       const item = createTestItem({

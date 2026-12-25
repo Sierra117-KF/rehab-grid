@@ -129,9 +129,9 @@ node .agents/skills/generate-sample-image/scripts/convert-to-sample-webp.mjs "<�
 {
   imageId: "sample_{position}_{order}",
   title: "運動名（14文字以内）",
-  description: "患者向けの平易な手順説明（25〜50文字の敬体）",
+  description: "患者向けの**平易な手順説明**（25〜50文字の敬体）", // 要点を ** で囲んで太字にする（記号は文字数に含めない）
   dosages: { reps: "10", sets: "2", frequency: "1日2回" }, // 秒数保持系は "20秒" のように単位付き
-  precautions: ["注意点1（22文字以内）", "注意点2（22文字以内）"], // 2〜3件
+  precautions: ["**注意点1**（22文字以内）", "**注意点2**（22文字以内）"], // 2〜3件。同じく要点を太字にする
 },
 ```
 

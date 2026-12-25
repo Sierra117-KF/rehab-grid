@@ -98,6 +98,14 @@ export type EditorItem = {
 export type LayoutType = "grid1" | "grid2" | "grid3" | "grid4" | "slide";
 
 /**
+ * 右パネル（デスクトップ）のタブ
+ *
+ * - card: 選択中のカードの編集
+ * - design: 指導箋全体のデザイン設定
+ */
+export type RightPanelTab = "card" | "design";
+
+/**
  * Blob レコード
  *
  * id と blob を持つオブジェクト。Object URL 管理などで使用する。

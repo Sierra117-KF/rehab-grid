@@ -182,7 +182,10 @@ export const projectSettingsSchema = z.object({
     .optional()
     .catch(undefined),
   /** カード内の文字サイズ */
-  textScale: z.enum(["standard", "large"]).optional().catch(undefined),
+  textScale: z
+    .enum(["standard", "large", "xlarge"])
+    .optional()
+    .catch(undefined),
   /** PDF の用紙の向き */
   pageOrientation: z
     .enum(["auto", "portrait", "landscape"])

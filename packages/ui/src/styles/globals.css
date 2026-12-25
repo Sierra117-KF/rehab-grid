@@ -10,6 +10,9 @@
 @source "../../../../packages/core/src/**/*.{js,jsx,ts,tsx}";
 @source "../../../../packages/pages/src/**/*.{js,jsx,ts,tsx}";
 
+/* ダークテーマはないため、shadcn/ui の dark: が OS の配色で効かないようにする（.dark は付けない） */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ========================================
  * フォント（Noto Sans JP サブセット）
  * PDF 生成（PDF_FONT_PATHS）・Service Worker の先読みと同じ URL を使い、二重ダウンロードを防ぐ

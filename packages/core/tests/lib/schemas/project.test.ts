@@ -498,6 +498,14 @@ describe("lib/schemas/project", () => {
         expect(result.data?.dosageLabels).toBeUndefined();
       });
 
+      it("文字サイズの「特大」も保持される", () => {
+        const data = { ...createValidProjectSettings(), textScale: "xlarge" };
+
+        expect(projectSettingsSchema.safeParse(data).data?.textScale).toBe(
+          "xlarge"
+        );
+      });
+
       it("不正値・型違いはインポート全体を失敗させず、未指定として扱う", () => {
         const data = {
           ...createValidProjectSettings(),

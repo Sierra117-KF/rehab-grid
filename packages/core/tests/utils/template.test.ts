@@ -10,7 +10,10 @@ import {
   TEMPLATE_LOAD_ERROR,
   TEMPLATE_NOT_FOUND_ERROR,
 } from "@rehab-grid/core/lib/constants";
-import { type ProjectFile, type TemplateMetadata } from "@rehab-grid/core/types";
+import {
+  type ProjectFile,
+  type TemplateMetadata,
+} from "@rehab-grid/core/types";
 import {
   afterAll,
   afterEach,

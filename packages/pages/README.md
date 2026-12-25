@@ -87,12 +87,12 @@ packages/pages/
 
 - **左サイドバー（240px）**: 画像ライブラリパネル
 - **中央**: キャンバス（ドラッグ&ドロップグリッド）
-- **右サイドバー（288px）**: プロパティパネル（選択カード編集）
+- **右パネル（320px）**: 「カードの編集」（選択カードの編集）と「デザイン設定」（指導箋全体の設定）のタブ
 
 **モバイル（シングルカラム）**:
 
 - 中央にキャンバスのみ表示
-- 画像ライブラリ・プロパティパネルはスライドインサイドバーで表示
+- 画像ライブラリ・プロパティパネルはスライドインサイドバー、デザイン設定はダイアログで表示
 
 #### 主要機能
 
@@ -109,7 +109,7 @@ packages/pages/
 ```typescript
 // @rehab-grid/core から
 useEditorStore(); // Zustand ストア（状態管理）
-useModalStore(); // デザイン設定・マイ運動モーダル等の開閉状態
+useModalStore(); // デザイン設定ダイアログ（モバイル）・マイ運動モーダル等の開閉状態
 useCanvasImages(); // 画像URL生成（IndexedDB + サンプル画像）
 useIsMobile(); // モバイル判定
 usePasteImage(); // クリップボード貼り付け
@@ -122,7 +122,9 @@ useEditorShortcuts(); // Undo / Redo のキーボードショートカット
 // @rehab-grid/ui から
 Canvas; // ドラッグ&ドロップグリッド
 ImageLibraryPanel; // 画像ライブラリ
+EditorSidePanel; // 右パネル（「カードの編集」「デザイン設定」のタブ）
 PropertyPanel; // プロパティ編集パネル
+DesignSettingsForm; // デザイン設定の本文
 MobileSidebar; // モバイル用スライドインサイドバー
 ExerciseCardLibraryModal; // マイ運動ライブラリモーダル
 ImageEditModal; // 画像編集モーダル（反転・回転・トリミング・注釈）

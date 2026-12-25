@@ -4,6 +4,7 @@ import { LABELS } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
 import type { Precaution } from "@rehab-grid/core/types";
 
+import { getTextScaleStyle } from "./cardTextScale";
 import { type ContentTouchHandlers } from "./cardTypes";
 
 /**
@@ -33,10 +34,12 @@ type CardPrecautionsProps = {
   textClassName?: string;
   /** 本文の文字サイズのインラインスタイル */
   textStyle?: React.CSSProperties;
+  /** 見出しと本文の文字サイズの倍率（クラスで決まる基準サイズに掛ける。省略時は 1） */
+  scale?: number;
   /** 2 件目以降の項目の上の間隔（スライドで PDF の間隔に合わせる） */
   itemGap?: string;
-  /** 注意点 1 件の表示を作る（PDF と同じ位置で切り詰める） */
-  formatText: (value: string) => string;
+  /** 注意点 1 件の表示を作る（PDF と同じ位置で切り詰め、文中の太字を反映する） */
+  formatText: (value: string) => React.ReactNode;
 };
 
 /**
@@ -51,9 +54,12 @@ export function CardPrecautions({
   titleStyle,
   textClassName,
   textStyle,
+  scale = 1,
   itemGap,
   formatText,
 }: CardPrecautionsProps) {
+  const scaleStyle = getTextScaleStyle(scale);
+
   return (
     <div
       className={cn(
@@ -63,28 +69,32 @@ export function CardPrecautions({
       style={{ ...PRECAUTION_BORDER_STYLE, ...style }}
       {...touchHandlers}
     >
-      <span
-        className={cn(titleClassName, "font-semibold text-precaution-title")}
-        style={titleStyle}
-      >
-        {LABELS.precautionTitle}
-      </span>
-      {precautions.map((precaution, index) => (
-        <p
-          key={precaution.id}
-          className={cn(
-            textClassName,
-            "text-precaution-text whitespace-pre-line wrap-break-word"
-          )}
-          style={
-            index > 0 && itemGap !== undefined
-              ? { ...textStyle, marginTop: itemGap }
-              : textStyle
-          }
+      {/* 行の高さと下の余白を保つため、基準サイズを付ける外側も行内要素にする */}
+      <span className={titleClassName} style={titleStyle}>
+        <span
+          className="font-semibold text-precaution-title"
+          style={scaleStyle}
         >
-          {formatText(precaution.value)}
-        </p>
-      ))}
+          {LABELS.precautionTitle}
+        </span>
+      </span>
+      <div className={cn(textClassName, itemGap === undefined && "space-y-1")}>
+        {precautions.map((precaution, index) => (
+          <p
+            key={precaution.id}
+            className="text-precaution-text whitespace-pre-line wrap-break-word"
+            style={{
+              ...textStyle,
+              ...scaleStyle,
+              ...(index > 0 && itemGap !== undefined
+                ? { marginTop: itemGap }
+                : {}),
+            }}
+          >
+            {formatText(precaution.value)}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

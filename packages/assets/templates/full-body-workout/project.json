@@ -9,6 +9,7 @@
   "settings": {
     "layoutType": "grid1",
     "themeColor": "#3b82f6",
+    "textScale": "xlarge",
     "showCardNumbers": true
   },
   "items": [
@@ -17,7 +18,7 @@
       "order": 0,
       "title": "お尻上げ体操",
       "imageSource": "sample_lying_01",
-      "description": "仰向けで両膝を立て、お腹とお尻に力を入れながら腰をゆっくり持ち上げて下ろします。",
+      "description": "仰向けで両膝を立て、**お腹とお尻に力を入れながら**腰をゆっくり持ち上げて下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -26,15 +27,15 @@
       "precautions": [
         {
           "id": "mF8WB91B_1NVqw0BBLhJN",
-          "value": "お腹に力を入れる"
+          "value": "**お腹に力を入れる**"
         },
         {
           "id": "e07pwRtUZAGTdKXVaZNCg",
-          "value": "腰を反らさない"
+          "value": "**腰を反らさない**"
         },
         {
           "id": "7ejpKNimPti2xOAUYNwoh",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         }
       ]
     },
@@ -43,7 +44,7 @@
       "order": 1,
       "title": "上体起こし",
       "imageSource": "sample_lying_07",
-      "description": "両膝を立てて手を太ももに当て、おへそを見るように頭と肩をゆっくり持ち上げます。",
+      "description": "両膝を立てて手を太ももに当て、**おへそを見るように**頭と肩をゆっくり持ち上げます。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -52,15 +53,15 @@
       "precautions": [
         {
           "id": "jRrK5NMqpd0_udbIihnPg",
-          "value": "息を止めずに、ゆっくり呼吸する"
+          "value": "**息を止めずに**、ゆっくり呼吸する"
         },
         {
           "id": "1ryzPQlfG9jB3eRMhBd-f",
-          "value": "顎をしっかり引く"
+          "value": "**顎をしっかり引く**"
         },
         {
           "id": "RhEdEexD-EQSIJviZw-FR",
-          "value": "めまいがしたら休む"
+          "value": "めまいがしたら**休む**"
         }
       ]
     },
@@ -69,7 +70,7 @@
       "order": 2,
       "title": "座って膝伸ばし",
       "imageSource": "sample_sitting_13",
-      "description": "椅子に座って背筋を伸ばし、片方の膝をまっすぐ伸ばして止め、ゆっくり下ろします。",
+      "description": "椅子に座って背筋を伸ばし、片方の**膝をまっすぐ伸ばして止め**、ゆっくり下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -78,15 +79,15 @@
       "precautions": [
         {
           "id": "fullBodyKneeExtP01",
-          "value": "伸ばしきった位置で3秒キープ"
+          "value": "伸ばしきった位置で**3秒キープ**"
         },
         {
           "id": "fullBodyKneeExtP02",
-          "value": "後ろへ仰け反らない"
+          "value": "**後ろへ仰け反らない**"
         },
         {
           "id": "fullBodyKneeExtP03",
-          "value": "片方が終われば反対側も行う"
+          "value": "片方が終われば**反対側も**行う"
         }
       ]
     },
@@ -95,7 +96,7 @@
       "order": 3,
       "title": "棒体操",
       "imageSource": "sample_sitting_09",
-      "description": "椅子に座って棒やタオルを両手で持ち、肘を伸ばしたまま頭の上へゆっくり持ち上げます。",
+      "description": "椅子に座って棒やタオルを両手で持ち、**肘を伸ばしたまま**頭の上へゆっくり持ち上げます。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -104,15 +105,15 @@
       "precautions": [
         {
           "id": "TnlTQSbC9DtpMzgiuPy3O",
-          "value": "背筋をまっすぐにする"
+          "value": "**背筋をまっすぐ**にする"
         },
         {
           "id": "WTa0cY4B1ngmw7H_UnNIV",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "Gj2-vTgxDqsxXGbFfmhEN",
-          "value": "めまいがしたら休む"
+          "value": "めまいがしたら**休む**"
         }
       ]
     },
@@ -121,7 +122,7 @@
       "order": 4,
       "title": "立ち上がり練習",
       "imageSource": "sample_standing_01",
-      "description": "テーブルに両手を添えて椅子からゆっくり立ち上がり、お尻を後ろに引きながらゆっくり座ります。",
+      "description": "テーブルに両手を添えて椅子からゆっくり立ち上がり、**お尻を後ろに引きながら**ゆっくり座ります。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -130,15 +131,15 @@
       "precautions": [
         {
           "id": "QdZB9FiKNMPw3k47u4oZr",
-          "value": "ドスンと座らず、ゆっくり座る"
+          "value": "**ドスンと座らず**、ゆっくり座る"
         },
         {
           "id": "sYjp3zo5Ky_eIuIIidLph",
-          "value": "立ちくらみやめまいがしたら休む"
+          "value": "立ちくらみやめまいがしたら**休む**"
         },
         {
           "id": "fullBodyStandP03",
-          "value": "安定したテーブルを使う"
+          "value": "**安定したテーブル**を使う"
         }
       ]
     },
@@ -147,7 +148,7 @@
       "order": 5,
       "title": "かかと上げ体操",
       "imageSource": "sample_standing_06",
-      "description": "テーブルに手を添えて立ち、両足のかかとを高く持ち上げて背伸びし、ゆっくり下ろします。",
+      "description": "テーブルに手を添えて立ち、両足の**かかとを高く持ち上げて**背伸びし、ゆっくり下ろします。",
       "dosages": {
         "reps": "15",
         "sets": "3",
@@ -156,15 +157,15 @@
       "precautions": [
         {
           "id": "yO2rq88SusdqY2Dse8csu",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         },
         {
           "id": "U7QD7LBgm5KJvazMyZw-9",
-          "value": "体が前に倒れないようにする"
+          "value": "体が**前に倒れない**ようにする"
         },
         {
           "id": "lt53u6PTANv0gO1S6Wmr4",
-          "value": "こむら返りが起きそうになったら中止"
+          "value": "こむら返りが起きそうになったら**中止**"
         }
       ]
     }

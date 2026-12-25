@@ -27,6 +27,7 @@ import {
 } from "@rehab-grid/core/lib/db";
 import { normalizeCustomSnippetValue } from "@rehab-grid/core/lib/schemas";
 import { cn } from "@rehab-grid/core/lib/utils";
+import { parseBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
 import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 import {
   Dialog,
@@ -92,6 +93,9 @@ function SnippetToggle({
   onToggle,
   onDelete,
 }: SnippetToggleProps) {
+  // 一覧では `**太字**` の記号を外して見せる（保存・選択に使う snippet.value は記号付きのまま）
+  const displayText = parseBoldMarkup(snippet.value).text;
+
   return (
     <div className="flex items-center gap-1">
       <button
@@ -120,7 +124,7 @@ function SnippetToggle({
         </div>
 
         {/* 定型文テキスト */}
-        <span className="text-sm wrap-anywhere">{snippet.value}</span>
+        <span className="text-sm wrap-anywhere">{displayText}</span>
       </button>
       {onDelete ? (
         <Button
@@ -128,7 +132,7 @@ function SnippetToggle({
           size="icon"
           className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
           onClick={onDelete}
-          aria-label={`${CUSTOM_SNIPPET_DELETE_LABEL}: ${snippet.value}`}
+          aria-label={`${CUSTOM_SNIPPET_DELETE_LABEL}: ${displayText}`}
           title={CUSTOM_SNIPPET_DELETE_LABEL}
         >
           <X className="size-4" />

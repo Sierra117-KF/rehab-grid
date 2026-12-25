@@ -111,7 +111,7 @@ packages/core/
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
 │   ├── types/              # 型定義（11モジュール）
-│   ├── utils/              # ユーティリティ関数（20モジュール）
+│   ├── utils/              # ユーティリティ関数（21モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -282,9 +282,9 @@ const {
   openSecurityDisclaimer,
   closeSecurityDisclaimer,
   checkDisclaimerRequired,
-  isDesignSettingsOpen, // デザイン設定ダイアログ（ヘッダー以外からも開けるようストアで持つ）
+  isDesignSettingsOpen, // デザイン設定ダイアログ（モバイルのみ。デスクトップは useEditorStore の rightPanelTab）
   designSettingsSection, // 開いたときに表示するセクション（"sheet" = ヘッダー・チェック表）
-  setDesignSettingsOpen, // (open, section?) — キャンバスの要約からは setDesignSettingsOpen(true, "sheet")
+  setDesignSettingsOpen, // (open, section?) — モバイルのキャンバスの要約からは setDesignSettingsOpen(true, "sheet")
   isExerciseCardLibraryOpen, // マイ運動モーダル（左サイドバー・モバイルメニューから開く）
   setExerciseCardLibraryOpen,
   isTemplateSelectOpen, // テンプレート選択モーダル（ヘッダー・空のキャンバスの「すべて見る」から開く）
@@ -324,7 +324,7 @@ const safeText = sanitizeText(userInput);
 |-----------|---------|
 | `app.ts` | `APP_NAME`, `APP_VERSION`, `AUTOSAVE_DELAY`, `LEGACY_PROJECT_ID`, `ACTIVE_PROJECT_ID_STORAGE_KEY` |
 | `changelog.ts` | 更新履歴のカテゴリ表示設定・ラベル |
-| `editor.ts` | `DEFAULT_PROJECT_TITLE`, `MAX_ITEM_COUNT`, `LAYOUT_OPTIONS`, `THEME_COLOR_PRESETS`, `DESIGN_PRESETS`, `DOSAGE_LABEL_SUGGESTIONS` |
+| `editor.ts` | `DEFAULT_PROJECT_TITLE`, `MAX_ITEM_COUNT`, `LAYOUT_OPTIONS`, `THEME_COLOR_PRESETS`, `TEXT_SCALE_OPTIONS`, `DOSAGE_LABEL_SUGGESTIONS` |
 | `exerciseCards.ts` | マイ運動ライブラリ関連のラベル・メッセージ |
 | `externalLinks.ts` | `GITHUB_REPO_URL`, `GITHUB_ISSUES_URL`, `GITHUB_LICENSE_URL`, `FEEDBACK_FORM_URL`, `ALLOWED_EXTERNAL_URLS` |
 | `image.ts` | `MAX_FILE_SIZE`, `IMAGE_ACCEPT_TYPES`, `MAX_IMPORT_ZIP_SIZE`, 画像編集（注釈色・線幅・ズーム上限・刻み）、2分割画像の保存名 |
@@ -391,6 +391,7 @@ type TemplateMetadata = {
 
 | ファイル | 主な関数 | 用途 |
 |---------|---------|------|
+| `boldMarkup.ts` | `parseBoldMarkup()`, `toBoldSegments()`, `toggleBoldMarkup()` | 説明・注意点の `**太字**` 記法（記号外し・太字の範囲での分割・選択範囲の切り替え） |
 | `color.ts` | `mixWithWhite()` | HEX 色と白の合成色生成 |
 | `date.ts` | `getDateString()`, `formatJapaneseDate()` | ローカル日付の文字列整形 |
 | `debounce.ts` | `debounce()`（`flush()` / `cancel()` 付き） | 関数呼び出しの遅延実行。保留中の実行の確定・破棄 |
@@ -404,7 +405,7 @@ type TemplateMetadata = {
 | `pdf.ts` | `calculatePdfCardWidth()`, `truncateToLines()`, `preparePdfGenerationData()` | PDF レイアウト計算・生成データ準備 |
 | `pptx.ts` | `preparePptxGenerationData()`, `generatePptxFilename()` | PowerPoint 生成データ準備（画像を JPEG/PNG と寸法に変換）・ファイル名 |
 | `project.ts` | `applyImportResult()` | インポート／テンプレート結果を指定 ID で IndexedDB に保存（ストアへの反映は `openImportResult`） |
-| `samplePreset.ts` | `isItemUnedited()`, `isItemMatchingPreset()`, `buildItemUpdatesFromPreset()` | サンプル運動プリセットの未編集判定・一致判定・更新オブジェクト生成 |
+| `samplePreset.ts` | `isItemUnedited()`, `isItemMatchingPreset()`, `isItemUnchangedFromPreset()`, `buildItemUpdatesFromPreset()` | サンプル運動プリセットの未編集判定・一致判定・読み込んだままかの判定（太字のない旧版も含む）・更新オブジェクト生成 |
 | `search.ts` | `normalizeSearchText()`, `matchesSearchQuery()` | 表記揺れを吸収したキーワード検索 |
 | `storage.ts` | `requestPersistentStorage()`, `readLocalStorage()`, `writeLocalStorage()` | ストレージ永続化の要求・例外を出さない localStorage 読み書き |
 | `template.ts` | `loadTemplate()` | テンプレート読み込み |
@@ -539,7 +540,7 @@ type ProjectSettings = {
   layoutType: LayoutType;
   themeColor: string;
   printColorMode?: PrintColorMode;       // "color" | "monochrome"
-  textScale?: TextScale;                 // "standard" | "large"
+  textScale?: TextScale;                 // "standard" | "large" | "xlarge"
   pageOrientation?: PageOrientation;     // "auto" | "portrait" | "landscape"
   showCardNumbers?: boolean;
   dosageLabels?: Partial<DosageLabels>;  // { reps, sets, frequency }
@@ -701,6 +702,7 @@ tests/
 │   ├── platform.test.ts
 │   └── settings.test.ts
 ├── utils/
+│   ├── boldMarkup.test.ts
 │   ├── color.test.ts
 │   ├── date.test.ts
 │   ├── debounce.test.ts

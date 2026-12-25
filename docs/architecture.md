@@ -101,6 +101,15 @@ form-action 'self';
 - 公式テンプレートは事前に Playwright で実際のキャンバスを撮影した仕上がりサムネイル（`packages/assets/templates/*/preview.webp`、生成は `scripts/generate-template-previews.mjs`）を `TemplatePreviewImage` で表示する（読み込み失敗時はアイコンへフォールバック）。マイテンプレートは先頭 4 枚の画像を 2×2 で並べた `UserTemplateThumbnail` を表示する
 - テンプレート選択モーダルの開閉状態は `useModalStore` で管理し、適用処理は `applyTemplate` に共通化している
 - サンプル画像を配置すると、`SAMPLE_EXERCISE_PRESETS`（全 82 枚）から標準の運動名・説明・用量・注意点を自動入力する。空きキャンバスへのドロップや未編集カード（前のサンプル画像の標準テキストのままのカードを含む。デスクトップ D&D・モバイル選択）では 1 件の履歴で自動反映し、編集済みカードでは既存テキストを保護して画像のみ差し替え、トーストのアクションボタンから任意で適用できる（stale ガード付き）。`PropertyPanel` の画像セクションからも「標準の運動名・説明を読み込む」ボタンでいつでも再読み込みでき、「元に戻す」付きトーストで復元できる
+- 文字サイズは指導箋全体の設定 `settings.textScale`（標準 / 大 / 特大）だけで決め、「デザイン設定 → 文字の大きさ」で選ぶ。カードごとの設定は持たない
+  - 2〜4 列は設定ごとのサイズの組（`FONT_SIZES` / `FONT_SIZES_LARGE` / `FONT_SIZES_XLARGE`）を使う。「特大」のタイトル・用量は「大」と同じ
+  - 1 列・スライド・`.pptx` は専用の基準サイズを持ち、説明・注意点（見出しを含む）だけに倍率 `TEXT_SCALE_RATIOS`（1 / 1.25 / 1.5）を掛ける
+- `PropertyPanel` には選択中のカードの内容だけを置き、指導箋全体の設定は `DesignSettingsForm` に置く。使う頻度の低い設定（用紙の向き・用量ラベル・カラーコード）は「詳細設定」に折りたたむ
+  - デスクトップは右パネル（`EditorSidePanel`）の「カードの編集」「デザイン設定」のタブで切り替え、キャンバスを見ながら変えられる。モバイルは `MobileSidebar` と `DesignSettingsDialog` で別々に開く
+  - 開いているタブは `useEditorStore` の `rightPanelTab`。カードを選ぶ・追加する・複製すると「カードの編集」、選択を外すと「デザイン設定」になる（空のキャンバスでは「カードの編集」）。選択と同じ `set()` で決め、`useEffect` で同期しない。履歴・保存には含めず、Undo / Redo でも変えない
+- 説明・注意点の文中では、`**` で囲んだ部分だけを太字にできる（`utils/boldMarkup.ts`。タイトル・用量は対象外）。入力欄の「B」ボタンは選択範囲を囲み、太字の部分を選んでいれば外す
+  - 改行をまたぐもの・中身が空のもの・閉じていないものは、記号をそのまま文字として出す
+  - 記号も文字数（説明 200 字・注意点 50 字）に数え、保存データには記号付きの文字列のまま持つ。マイ運動・マイ定型文の一覧では記号を外して見せる
 
 ### 保存・復元
 
@@ -133,6 +142,13 @@ Dexie の version 2 で `userTemplates`（`ProjectFile` を名前付きで保存
 
 スライド（`layoutType: "slide"`）は用紙の向きの設定に関わらず A4 横で、カード 1 枚ごとに 1 ページを作り、全ページにヘッダーを出す。カードの大きさは固定値で、説明・注意点の行数は PDF とキャンバスで共通の関数（`getSlideTextLines`）で決める。1 週間のチェック表はヘッダー付きの別ページに出す。
 
+1〜4 列の説明・注意点の行数は次のように決め、描画・ページ数の見積もり・キャンバスで同じ結果を使う。
+
+- 2〜4 列の「標準」「大」と、1 列の「標準」: 説明は `getPdfCardDescriptionText`、注意点は 1 件 3 行で切り詰める。最大入力に近い長文は 1 ページに収まらないことがある
+- 2〜4 列の「特大」と、1 列の「大」「特大」: さらに `getPdfCardTextLimits` で、カードが 1 ページ目に収まる行数まで減らして「…」で切る。行数の配分（注意点を 3 → 2 → 1 行と減らして説明を 3 行確保し、足りなければ説明を減らす）は `allocatePdfCardTextLines` をスライドと共用する
+- 太字は半角文字の幅が広いため、行数の見積もりに `getPdfHalfWidthRatio` の比率を使う（全角は太字でも 1em）
+- 文中の `**太字**` は、最大文字数で切る → 記号を外して太字の範囲を覚える（`parsePdfDescription` / `parsePdfPrecaution`）→ 見積もり・切り詰め・改行の挿入 → 範囲を合わせ直す（`toBoldSegments`）の順に処理する。一部でも太字を含む文章は、全体を太字の幅で見積もる
+
 CJK ハイフネーション問題は [react-pdf-renderer-hyphenation.md](./react-pdf-renderer-hyphenation.md) を参照。
 
 ### PowerPoint 出力
@@ -140,7 +156,8 @@ CJK ハイフネーション問題は [react-pdf-renderer-hyphenation.md](./reac
 ヘッダー右上の「ダウンロード」メニュー（PDFプレビュー / PDFダウンロード / PowerPointダウンロード）から、編集できる `.pptx` を出力する。`pptxgenjs` を `@rehab-grid/core` の `lib/pptx/` 内で動的 import して生成し（Worker は使わない）、`downloadBlob` で保存する。外部通信はなく、画像は data URL で埋め込む。
 
 - レイアウト設定（`grid1`〜`grid4`・`slide`）に関わらず、PDF のスライド形式と同じページ構成（A4 横 297×210mm・1 スライド 1 運動・末尾にチェック表・2 枚以上でページ番号）で出す。寸法は `getPdfSlideCardSize` / `getPdfSlideColumns` を PDF と共有する
-- PDF との違いは「PowerPoint で編集しやすいこと」を優先した結果: 説明・注意点は切り詰めず、収まらないときだけ文字を段階縮小（`PPTX_RIGHT_COLUMN_SCALES`）。ヘッダーはスライドマスターではなく各スライドの通常オブジェクト。チェック表はネイティブ表
+- PDF との違いは「PowerPoint で編集しやすいこと」を優先した結果: 説明・注意点は切り詰めず、収まらないときだけ文字を段階縮小（`PPTX_RIGHT_COLUMN_SCALES`）。文字の大きさが「大」「特大」のときは、選んだ倍率から 1.25 → 1 → 0.9 → 0.8 → 0.72 の順に倍率の上限を下げる（下限は選んだサイズによらず基準サイズの 0.72 倍）ため、長文では選んだサイズより小さくなることがある。ヘッダーはスライドマスターではなく各スライドの通常オブジェクト。チェック表はネイティブ表
+- 文中の `**太字**` は、同じ段落の中で太字の run に分ける。PptxGenJS は段落の設定を run ごとに出力するため、1 つの段落のすべての run に同じ値（`paraSpaceBefore` など）を付ける
 - フォントは游ゴシック（`Yu Gothic`）を指定し、全テキストに `lang="ja-JP"` を付ける（禁則処理のため）。行間は pt 固定（`lineSpacing`）。テーマフォントも游ゴシックにし、PowerPoint で追加したテキストボックスも揃える
 - 画像は JPEG / PNG に変換して埋め込む（WebP 非対応の PowerPoint 2016/2019 のため）。縦横比は `fitImageRect` で自前計算する
 - Web 版の Service Worker はビルド出力の全 JS チャンクをプリキャッシュするため、デプロイ直後のオフラインでも PowerPoint を生成できる

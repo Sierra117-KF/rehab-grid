@@ -189,7 +189,7 @@ export type CanvasProps = {
   printColorMode?: PrintColorMode;
   /** カード内の文字サイズ（省略時は標準） */
   textScale?: TextScale;
-  /** 用紙の向きの設定（PDF の注意点省略位置の計算に使う。省略時は自動） */
+  /** 用紙の向きの設定（PDF の説明・注意点省略位置の計算に使う。省略時は自動） */
   pageOrientation?: PageOrientation;
   /** カード番号を表示するか（省略時は表示しない） */
   showCardNumbers?: boolean;

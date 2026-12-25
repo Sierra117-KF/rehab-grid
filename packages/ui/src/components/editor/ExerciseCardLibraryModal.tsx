@@ -25,6 +25,7 @@ import {
   type EditorItem,
   type ExerciseCardRecord,
 } from "@rehab-grid/core/types";
+import { parseBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
 import { matchesSearchQuery } from "@rehab-grid/core/utils/search";
 import {
   AlertDialog,
@@ -73,14 +74,16 @@ function getDisplayTitle(item: EditorItem): string {
   return item.title.trim() || LABELS.untitledExercise;
 }
 
-/** 一覧の 2 行目に出す要約（用量があれば用量、なければ説明） */
+/** 一覧の 2 行目に出す要約（用量があれば用量、なければ `**太字**` の記号を外した説明） */
 function getSummary(item: EditorItem): string {
   const dosages = [
     item.dosages?.reps,
     item.dosages?.sets,
     item.dosages?.frequency,
   ].filter((value): value is string => (value ?? "").trim() !== "");
-  return dosages.length > 0 ? dosages.join(" / ") : item.description;
+  return dosages.length > 0
+    ? dosages.join(" / ")
+    : parseBoldMarkup(item.description).text;
 }
 
 /**

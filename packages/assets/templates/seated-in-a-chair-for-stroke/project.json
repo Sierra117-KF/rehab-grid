@@ -16,7 +16,7 @@
       "order": 0,
       "title": "座ってもも上げ",
       "imageSource": "sample_sitting_01",
-      "description": "椅子に座って背筋を伸ばし、片方ずつ膝を高く持ち上げてゆっくり下ろします。",
+      "description": "椅子に座って背筋を伸ばし、片方ずつ**膝を高く持ち上げて**ゆっくり下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -25,15 +25,15 @@
       "precautions": [
         {
           "id": "N6MTJu1eOYVSw9Ue09n9E",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         },
         {
           "id": "Jlri_4DQvPuUT7vHBrQIJ",
-          "value": "体が後ろへ倒れないようにする"
+          "value": "体が**後ろへ倒れない**ようにする"
         },
         {
           "id": "Tg8JDCHk5elyUn1KP1oAh",
-          "value": "お腹に力を入れる"
+          "value": "**お腹に力を入れる**"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "order": 1,
       "title": "座って膝伸ばし",
       "imageSource": "sample_sitting_13",
-      "description": "椅子に座って背筋を伸ばし、片方の膝をまっすぐ伸ばして止め、ゆっくり下ろします。",
+      "description": "椅子に座って背筋を伸ばし、片方の**膝をまっすぐ伸ばして止め**、ゆっくり下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -51,15 +51,15 @@
       "precautions": [
         {
           "id": "seatStrokeKneeExtP01",
-          "value": "伸ばした位置で3秒キープ"
+          "value": "伸ばした位置で**3秒キープ**"
         },
         {
           "id": "seatStrokeKneeExtP02",
-          "value": "後ろへ仰け反らない"
+          "value": "**後ろへ仰け反らない**"
         },
         {
           "id": "seatStrokeKneeExtP03",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         }
       ]
     },
@@ -68,7 +68,7 @@
       "order": 2,
       "title": "座ってつま先上げ",
       "imageSource": "sample_sitting_03",
-      "description": "椅子に座って両手を膝に乗せ、かかととつま先を交互に大きく持ち上げます。特につま先をしっかり上げます。",
+      "description": "椅子に座って両手を膝に乗せ、かかととつま先を交互に大きく持ち上げます。特に**つま先をしっかり上げます**。",
       "dosages": {
         "reps": "20",
         "sets": "3",
@@ -77,15 +77,15 @@
       "precautions": [
         {
           "id": "M3hrPDH_La0QhvRn6tpco",
-          "value": "後ろへ仰け反らない"
+          "value": "**後ろへ仰け反らない**"
         },
         {
           "id": "_907Y7Y9yIGEN7Jai-4tq",
-          "value": "最初は小さく、徐々に大きく"
+          "value": "**最初は小さく**、徐々に大きく"
         },
         {
           "id": "A9QK30PMGBUeB7yy79mje",
-          "value": "こむら返りが起きそうになったら中止"
+          "value": "こむら返りが起きそうになったら**中止**"
         }
       ]
     },
@@ -94,7 +94,7 @@
       "order": 3,
       "title": "座って前かがみ練習",
       "imageSource": "sample_sitting_21",
-      "description": "椅子に浅く座り、お辞儀をするように上体をゆっくり前へ傾けて戻します。",
+      "description": "椅子に浅く座り、**お辞儀をするように**上体をゆっくり前へ傾けて戻します。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -103,15 +103,15 @@
       "precautions": [
         {
           "id": "seatStrokeFwdP01",
-          "value": "両足をしっかり床につける"
+          "value": "**両足をしっかり床につける**"
         },
         {
           "id": "seatStrokeFwdP02",
-          "value": "前へ倒れ込まないよう注意する"
+          "value": "**前へ倒れ込まない**よう注意する"
         },
         {
           "id": "seatStrokeFwdP03",
-          "value": "めまいがしたら休む"
+          "value": "めまいがしたら**休む**"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "order": 4,
       "title": "麻痺側の手挙げ練習",
       "imageSource": "sample_sitting_04",
-      "description": "良い方の手で麻痺側の手首や手を支えながら、ゆっくり前方へ持ち上げて下ろします。",
+      "description": "**良い方の手で麻痺側の手首や手を支えながら**、ゆっくり前方へ持ち上げて下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -129,15 +129,15 @@
       "precautions": [
         {
           "id": "fu1pGoww6jbK_Ypf6m4uZ",
-          "value": "顔より高く上げすぎない"
+          "value": "**顔より高く上げすぎない**"
         },
         {
           "id": "j9Apuj99cImpizdUlfPjM",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "HgKAfu3mBH21YAglyIp7y",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         }
       ]
     },
@@ -146,7 +146,7 @@
       "order": 5,
       "title": "テーブルタオル拭き",
       "imageSource": "sample_sitting_08",
-      "description": "机の上にタオルを置いて麻痺側の手を乗せ、前後に滑らせて机を拭くように動かします。",
+      "description": "机の上にタオルを置いて麻痺側の手を乗せ、**前後に滑らせて**机を拭くように動かします。",
       "dosages": {
         "reps": "20",
         "sets": "3",
@@ -155,15 +155,15 @@
       "precautions": [
         {
           "id": "K8ic-wfftciEpL_r8Hq6o",
-          "value": "良い方の手を添えて支えてもよい"
+          "value": "**良い方の手を添えて**支えてもよい"
         },
         {
           "id": "znx7Y3wwdws1KbOBBxIeT",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         },
         {
           "id": "2jiqh7Tq6ofNCBul0_xpV",
-          "value": "最初は小さく、徐々に大きく"
+          "value": "**最初は小さく**、徐々に大きく"
         }
       ]
     }

@@ -8,7 +8,6 @@
 import {
   FONT_SIZES_SLIDE,
   PDF_DEFAULT_LINE_HEIGHT,
-  PDF_HALF_WIDTH_CHAR_RATIO,
   PDF_HEADER_HEIGHT,
   PDF_MARGINS,
   PDF_SLIDE,
@@ -17,13 +16,13 @@ import {
   PPTX_POINTS_PER_INCH,
   PPTX_RIGHT_COLUMN_SCALES,
   PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO,
-  TEXT_LIMITS,
+  TEXT_SCALE_RATIOS,
 } from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,
   type PptxRect,
   type PptxSlideSizeSpec,
-  type PrintColorMode,
+  type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
 
 import {
@@ -31,9 +30,11 @@ import {
   getPdfPrecautionTextWidth,
   getPdfSlideCardSize,
   getPdfSlideColumns,
+  parsePdfDescription,
+  parsePdfPrecaution,
   PDF_SLIDE_CARD_INSET,
   PDF_SLIDE_TITLE_ROW_HEIGHT,
-  toPdfPrecautionLine,
+  type PdfMarkupText,
 } from "../pdf/metrics";
 
 /**
@@ -203,8 +204,10 @@ export function computePptxSlideGeometry(
 export type PptxDescriptionLayout = {
   /** テキストボックスの矩形（ポイント単位） */
   rect: PptxRect;
-  /** 出力する説明文（改行コード正規化・最大文字数制限済み） */
+  /** 出力する説明文（改行コード正規化・最大文字数制限済みで、`**太字**` の記号を外したもの） */
   text: string;
+  /** text の中の太字の範囲（文中に太字がなければ空） */
+  boldRanges: PdfMarkupText["boldRanges"];
   /** フォントサイズ（ポイント） */
   fontSize: number;
   /** 行間（ポイント固定指定） */
@@ -231,15 +234,20 @@ export type PptxPrecautionLayout = {
   lineSpacing: number;
   /** 注意点どうしの間隔（ポイント） */
   itemGap: number;
-  /** 行頭の「•」付きの注意点（切り詰めない） */
-  lines: string[];
+  /** 行頭の「•」付きの注意点（切り詰めない。`**太字**` の記号は外し、範囲を持つ） */
+  lines: PdfMarkupText[];
 };
 
 /**
  * 右の列（説明・注意点）の配置
  */
 export type PptxRightColumnLayout = {
-  /** 採用した文字サイズの倍率（PPTX_RIGHT_COLUMN_SCALES のいずれか） */
+  /**
+   * 採用した文字サイズの倍率
+   *
+   * @remarks
+   * 文字サイズの設定の倍率（1 / 1.25 / 1.5）以下で、右の列に収まる最も大きい段階
+   */
   scale: number;
   /** 下限の倍率でも右の列に収まらない場合は false（上端から順に置く） */
   fits: boolean;
@@ -267,33 +275,35 @@ type RightColumnEstimate = {
  * 右の列（説明・注意点）の文字サイズと配置を決める
  *
  * @remarks
- * PDF のように文章を切り詰めず、PPTX_RIGHT_COLUMN_SCALES の大きい順に、右の列の高さに収まる最初の倍率を使う。
+ * PDF のように文章を切り詰めず、文字サイズの倍率を大きい順に試し、右の列の高さに収まる最初の段階を使う。
+ * 文字サイズの設定の倍率から始め、標準以下の段階は PPTX_RIGHT_COLUMN_SCALES を使う。
+ * 下限は選んだサイズによらず基準サイズの 0.72 倍なので、標準で収まる文章は拡大を選んでも収まる。
  * 折り返しは游ゴシックとの字幅差を見込んで狭めの幅（PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO）で見積もる。
  * 収まる場合は説明と注意点をまとめて縦中央に置き、下限の倍率でも収まらない場合は上端から順に置く（重ならない）。
  *
  * @param item - エディタアイテム（説明・注意点）
  * @param rightColumn - 右の列の矩形（ポイント単位）
- * @param printColorMode - 印刷の色づかい（白黒は注意点に枠線を引く）
+ * @param settings - プロジェクト設定（印刷の色づかい・文字サイズ。白黒は注意点に枠線を引く）
  * @returns 右の列の配置
  */
 export function computePptxRightColumnLayout(
   item: Pick<EditorItem, "description" | "precautions">,
   rightColumn: PptxRect,
-  printColorMode: PrintColorMode
+  settings: Pick<ResolvedProjectSettings, "printColorMode" | "textScale">
 ): PptxRightColumnLayout {
-  const description = item.description
-    .replace(/\r\n?/g, "\n")
-    .slice(0, TEXT_LIMITS.description);
-  const lines = (item.precautions ?? []).map((p) =>
-    toPdfPrecautionLine(p.value.replace(/\r\n?/g, "\n"))
+  const description = parsePdfDescription(
+    item.description.replace(/\r\n?/g, "\n")
   );
-  const hasDescription = description !== "";
+  const lines = (item.precautions ?? []).map((p) =>
+    parsePdfPrecaution(p.value.replace(/\r\n?/g, "\n"))
+  );
+  const hasDescription = description.text !== "";
   const hasPrecautions = lines.length > 0;
 
   const descriptionWidth = rightColumn.w * PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO;
   const precautionTextWidth = getPdfPrecautionTextWidth(
     rightColumn.w,
-    printColorMode,
+    settings.printColorMode,
     PDF_SLIDE.precautionPadding
   );
   // 枠の内側の余白と枠線（白黒のみ）の和（片側）
@@ -318,20 +328,20 @@ export function computePptxRightColumnLayout(
     const sizes = fontSizesAt(scale);
     const descriptionHeight = hasDescription
       ? countPdfTextLines(
-          description,
+          description.text,
           descriptionWidth,
           sizes.descriptionFontSize,
-          PDF_HALF_WIDTH_CHAR_RATIO.regular
+          description.halfWidthRatio
         ) * sizes.descriptionLineSpacing
       : 0;
     const precautionLineCount = lines.reduce(
       (sum, line) =>
         sum +
         countPdfTextLines(
-          line,
+          line.text,
           precautionTextWidth * PPTX_YU_GOTHIC_WIDTH_SAFETY_RATIO,
           sizes.textFontSize,
-          PDF_HALF_WIDTH_CHAR_RATIO.regular
+          line.halfWidthRatio
         ),
       0
     );
@@ -352,17 +362,18 @@ export function computePptxRightColumnLayout(
     };
   };
 
-  // 大きい順に試し、収まらなければ下限の倍率のまま使う
-  let scale: number = PPTX_RIGHT_COLUMN_SCALES[0];
+  // 選んだ倍率から大きい順に試し、収まらなければ下限の倍率のまま使う
+  const selectedScale = TEXT_SCALE_RATIOS[settings.textScale];
+  const smallerScales = [
+    TEXT_SCALE_RATIOS.large,
+    ...PPTX_RIGHT_COLUMN_SCALES,
+  ].filter((candidate) => candidate < selectedScale);
+  let scale: number = selectedScale;
   let result = estimate(scale);
-  if (result.totalHeight > rightColumn.h) {
-    for (const candidate of PPTX_RIGHT_COLUMN_SCALES.slice(1)) {
-      scale = candidate;
-      result = estimate(candidate);
-      if (result.totalHeight <= rightColumn.h) {
-        break;
-      }
-    }
+  for (const smallerScale of smallerScales) {
+    if (result.totalHeight <= rightColumn.h) break;
+    scale = smallerScale;
+    result = estimate(smallerScale);
   }
   const fits = result.totalHeight <= rightColumn.h;
   const sizes = fontSizesAt(scale);
@@ -381,7 +392,8 @@ export function computePptxRightColumnLayout(
             w: rightColumn.w,
             h: result.descriptionHeight,
           },
-          text: description,
+          text: description.text,
+          boldRanges: description.boldRanges,
           fontSize: sizes.descriptionFontSize,
           lineSpacing: sizes.descriptionLineSpacing,
         }

@@ -540,6 +540,92 @@ describe("createCard", () => {
     });
   });
 
+  describe("文字サイズの設定", () => {
+    const STYLED_ITEM = createTestItem({
+      ...FULL_ITEM,
+      description: "膝を曲げる",
+    });
+
+    function getTextStyle(card: unknown, text: string) {
+      return getStyle(
+        findElementsByType(card, "Text").find((el) => el.props?.children === text)
+      );
+    }
+
+    it("「特大」を説明・注意点に反映し、見出しも注意点と同じ大きさにする", () => {
+      const card = createCard(
+        STYLED_ITEM,
+        251.64,
+        undefined,
+        createSettings({ textScale: "xlarge" })
+      );
+
+      expect(getTextStyle(card, "膝を曲げる")?.fontSize).toBe(13.5);
+      expect(getTextStyle(card, LABELS.precautionTitle)?.fontSize).toBe(12);
+      expect(getTextStyle(card, "• 痛みが出たら中止")?.fontSize).toBe(12);
+    });
+
+    it("太字でないカードには fontWeight の指定を付けない", () => {
+      const card = createCard(STYLED_ITEM, 251.64);
+
+      expect(getTextStyle(card, "膝を曲げる")).not.toHaveProperty("fontWeight");
+      expect(getTextStyle(card, "• 痛みが出たら中止")).not.toHaveProperty(
+        "fontWeight"
+      );
+    });
+  });
+
+  describe("文中の **太字**", () => {
+    const MARKUP_ITEM = createTestItem({
+      ...FULL_ITEM,
+      description: "膝を**ゆっくり**曲げる",
+      precautions: [{ id: "p1", value: "**痛み**が出たら中止" }],
+    });
+    const cards = [
+      ["縦型カード", (item: typeof MARKUP_ITEM) => createCard(item, 251.64)],
+      [
+        "スライド",
+        (item: typeof MARKUP_ITEM) =>
+          createSlideCard(item, undefined, createSettings(), 1),
+      ],
+    ] as const;
+
+    /** 入れ子の Text を持つ Text の子を、文字列と太さの組にして取り出す */
+    function getMixedChildren(card: unknown) {
+      return findElementsByType(card, "Text")
+        .map((el) => el.props?.children)
+        .filter((children) => Array.isArray(children))
+        .map((children: unknown[]) =>
+          children.map((child) =>
+            typeof child === "string"
+              ? child
+              : [extractTextContent(child)[0], getStyle(child)?.fontWeight]
+          )
+        );
+    }
+
+    it.each(cards)("記号を外し、囲んだ部分だけを太字にする（%s）", (_name, create) => {
+      expect(getMixedChildren(create(MARKUP_ITEM))).toEqual([
+        ["膝を", ["ゆっくり", "bold"], "曲げる"],
+        ["• ", ["痛み", "bold"], "が出たら中止"],
+      ]);
+    });
+
+    it("太字の途中で切り詰めても、記号を残さず「…」まで太字にする", () => {
+      const card = createCard(
+        createTestItem({ description: `**${"あ".repeat(196)}**` }),
+        251.64
+      );
+
+      // 太字の指定が付いた Text（外側の Text には付かないため、入れ子の Text だけが残る）
+      const boldTexts = findElementsByType(card, "Text")
+        .filter((el) => getStyle(el)?.fontWeight === "bold")
+        .map((el) => el.props?.children);
+      expect(boldTexts).toContainEqual(expect.stringMatching(/^あ+…$/));
+      expect(JSON.stringify(card)).not.toContain("**");
+    });
+  });
+
   describe("用量のラベル", () => {
     it("設定したラベルを数値の下に表示する", () => {
       const card = createCard(
@@ -785,6 +871,22 @@ describe("createSlideCard", () => {
       borderWidth: 1,
       borderColor: "#334155",
     });
+  });
+
+  it("説明・注意点に、文字サイズの設定を反映する", () => {
+    const card = createSlideCard(
+      createTestItem({ ...FULL_ITEM, description: "膝を曲げる" }),
+      undefined,
+      slideSettings({ textScale: "xlarge" }),
+      1
+    );
+    const findText = (text: string) =>
+      getStyle(
+        findElementsByType(card, "Text").find((el) => el.props?.children === text)
+      );
+
+    expect(findText("膝を曲げる")?.fontSize).toBe(21);
+    expect(findText("• 痛みが出たら中止")?.fontSize).toBe(19.5);
   });
 
   it("用量は左の列に 3 列で並べる", () => {

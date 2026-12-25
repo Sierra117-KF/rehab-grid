@@ -18,6 +18,7 @@ import {
   type ProjectSettings,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
+import { calculatePdfCardWidth } from "@rehab-grid/core/utils/pdf";
 import { cloneElement } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -30,7 +31,7 @@ vi.mock("@rehab-grid/core/lib/constants", async (importOriginal) => ({
 const LAYOUT_DATA_KEY = "_INTERNAL__LAYOUT__DATA_";
 
 import { buildPdfDocument } from "@/lib/pdf/document";
-import { estimatePdfLayout } from "@/lib/pdf/layout";
+import { estimatePdfCardHeight, estimatePdfLayout } from "@/lib/pdf/layout";
 
 import { createTestItem, createTestMeta } from "./pdfTestUtils";
 
@@ -185,6 +186,20 @@ function createVariedItems(count: number, seed: number): EditorItem[] {
   });
 }
 
+/** 文章の 4 文字目からの 12 文字（短い文章では末尾まで）を太字の記号で囲む */
+function addBoldMarkup(text: string): string {
+  const bold = text.slice(3, 15);
+  return bold === "" ? text : `${text.slice(0, 3)}**${bold}**${text.slice(15)}`;
+}
+
+/** ツリー内のすべての文字列を出現順に集める */
+function collectTextValues(node: LayoutNode): string[] {
+  return [
+    ...(node.type === "TEXT_INSTANCE" ? [node.value ?? ""] : []),
+    ...(node.children ?? []).flatMap(collectTextValues),
+  ];
+}
+
 const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
   { name: "2列", settings: { layoutType: "grid2" } },
   { name: "1列", settings: { layoutType: "grid1" } },
@@ -226,6 +241,22 @@ const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
     settings: { layoutType: "grid3", checkTable: "monthly" },
   },
   { name: "スライド", settings: { layoutType: "slide" } },
+  { name: "1列 × 大", settings: { layoutType: "grid1", textScale: "large" } },
+  { name: "1列 × 特大", settings: { layoutType: "grid1", textScale: "xlarge" } },
+  { name: "2列 × 特大", settings: { layoutType: "grid2", textScale: "xlarge" } },
+  {
+    name: "4列 × 縦向き × 特大 × 白黒",
+    settings: {
+      layoutType: "grid4",
+      pageOrientation: "portrait",
+      printColorMode: "monochrome",
+      textScale: "xlarge",
+    },
+  },
+  {
+    name: "スライド × 特大 × 1週間",
+    settings: { layoutType: "slide", textScale: "xlarge", checkTable: "weekly" },
+  },
   {
     name: "スライド × 日付記入欄 × 白黒 × 番号 × 1週間",
     settings: {
@@ -435,13 +466,53 @@ describe("注意点の折り返し・省略（実際の PDF レンダリング�
   );
 });
 
-describe("スライドの最悪の入力（実際の PDF レンダリングでカードからはみ出さないこと）", () => {
-  it(
-    "日付印字・白黒・番号・用量・説明 200 文字・長い注意点 5 件でも、1 カード 1 ページでカードの中に収まる",
+describe("拡大したカード（実際の PDF レンダリングで 1 ページに収まること）", () => {
+  it.each(["grid1", "grid3"] as const)(
+    "最大入力・特大のカードが 1 ページに収まり、中身がカードからはみ出さない（%s）",
     { timeout: 60_000 },
-    async () => {
+    async (layoutType) => {
+      const settings = resolveProjectSettings({
+        layoutType,
+        textScale: "xlarge",
+      });
+      const item = createTestItem({
+        title: "カード1",
+        description: SAMPLE_TEXT.repeat(3).slice(0, 200),
+        dosages: { reps: "10回", sets: "3セット", frequency: "1日2回" },
+        precautions: Array.from({ length: 5 }, (_, i) => ({
+          id: `p-${String(i)}`,
+          value: SAMPLE_TEXT.slice(0, 50),
+        })),
+      });
+
+      const layout = await computePdfLayoutTree([item], settings);
+
+      expect(layout.children).toHaveLength(1);
+      const card = layout.children.flatMap(collectCards)[0]!;
+      const cardHeight = card.box?.height ?? 0;
+      // ページに押し込まれて縮んでいない（見積もりどおりの高さで描かれている）
+      expect(cardHeight).toBeCloseTo(
+        estimatePdfCardHeight(item, calculatePdfCardWidth(layoutType), settings),
+        1
+      );
+      // 枠線 1 + 余白 8 の内側に収まる
+      expect(measureContentBottom(card)).toBeLessThanOrEqual(cardHeight - 9 + 0.01);
+      expectNoHorizontalOverflow(card);
+    }
+  );
+});
+
+describe("スライドの最悪の入力（実際の PDF レンダリングでカードからはみ出さないこと）", () => {
+  it.each([
+    { name: "標準", textScale: "standard" },
+    { name: "特大", textScale: "xlarge" },
+  ] as const)(
+    "日付印字・白黒・番号・用量・説明 200 文字・長い注意点 5 件でも、1 カード 1 ページでカードの中に収まる（$name）",
+    { timeout: 60_000 },
+    async ({ textScale }) => {
       const settings = resolveProjectSettings({
         layoutType: "slide",
+        textScale,
         printColorMode: "monochrome",
         showCardNumbers: true,
         header: {
@@ -516,4 +587,82 @@ describe("estimatePdfLayout と実際の PDF の一致", () => {
       }
     }
   );
+
+  it.each(SCENARIOS)(
+    "$name：文中の **太字** が混ざっていても一致し、記号が残らない",
+    { timeout: 60_000 },
+    async ({ settings }) => {
+      const resolved = resolveProjectSettings(settings);
+      const items = createVariedItems(10, 10).map((item) => ({
+        ...item,
+        description: addBoldMarkup(item.description),
+        precautions: item.precautions?.map((p) => ({
+          ...p,
+          value: addBoldMarkup(p.value),
+        })),
+      }));
+      const actual = await layOutWithReactPdf(items, resolved);
+      const estimate = estimatePdfLayout(items, resolved);
+      expect(actual).toEqual({
+        pageCount: estimate.pageCount,
+        firstCardIndexByPage: estimate.firstCardIndexByPage,
+      });
+
+      const tree = await computePdfLayoutTree(items, resolved);
+      expect(tree.children.flatMap(collectTextValues).join("\n")).not.toContain(
+        "**"
+      );
+    }
+  );
+});
+
+describe("文中の **太字**（実際の PDF レンダリングで枠からはみ出さないこと）", () => {
+  it.each(["grid2", "grid4", "slide"] as const)(
+    "太字と通常の文字が混ざった長い英数字・全角文字が、枠の右端をはみ出さない（%s）",
+    { timeout: 60_000 },
+    async (layoutType) => {
+      const settings = resolveProjectSettings({ layoutType });
+      const item = createTestItem({
+        title: "カード1",
+        description: `${"q".repeat(30)}**${"W".repeat(60)}**${"b".repeat(40)} **ROM** MMT ${"あ".repeat(40)}`,
+        precautions: [
+          { id: "p1", value: `肩の力を**抜く${"q".repeat(30)}**qqqq` },
+          { id: "p2", value: `**${"あ".repeat(20)}**${"い".repeat(26)}` },
+          { id: "p3", value: `ROM **MMT ADL** SLR **TUG** ${"W".repeat(20)}` },
+        ],
+      });
+
+      const layout = await computePdfLayoutTree([item], settings);
+
+      const cards = layout.children.flatMap(collectCards);
+      expect(cards).toHaveLength(1);
+      expectNoHorizontalOverflow(cards[0]!);
+      expect(measureContentBottom(cards[0]!)).toBeLessThanOrEqual(
+        cards[0]!.box?.height ?? 0
+      );
+    }
+  );
+
+  it("最大入力・特大のカードでも 1 ページに収まり、見積もりどおりの高さになる", { timeout: 60_000 }, async () => {
+    const settings = resolveProjectSettings({
+      layoutType: "grid3",
+      textScale: "xlarge",
+    });
+    const item = createTestItem({
+      title: "カード1",
+      description: addBoldMarkup(SAMPLE_TEXT.repeat(3)).slice(0, 200),
+      precautions: Array.from({ length: 5 }, (_, i) => ({
+        id: `p-${String(i)}`,
+        value: addBoldMarkup(SAMPLE_TEXT.slice(0, 46)),
+      })),
+    });
+
+    const layout = await computePdfLayoutTree([item], settings);
+
+    expect(layout.children).toHaveLength(1);
+    expect(layout.children.flatMap(collectCards)[0]!.box?.height).toBeCloseTo(
+      estimatePdfCardHeight(item, calculatePdfCardWidth("grid3"), settings),
+      1
+    );
+  });
 });

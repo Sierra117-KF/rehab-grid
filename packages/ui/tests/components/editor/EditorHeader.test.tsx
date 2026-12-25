@@ -69,6 +69,7 @@ const {
   mockRestoreBackup,
   mockDeleteProject,
   mockUpdateSettings,
+  mockUseIsMobile,
   mockSetProjectTitle,
   mockUndo,
   mockRedo,
@@ -106,6 +107,7 @@ const {
   }),
   mockDeleteProject: vi.fn().mockResolvedValue(undefined),
   mockUpdateSettings: vi.fn(),
+  mockUseIsMobile: vi.fn(() => false),
   mockSetProjectTitle: vi.fn(),
   mockUndo: vi.fn(),
   mockRedo: vi.fn(),
@@ -254,10 +256,10 @@ vi.mock("@/utils/template", () => ({
 }));
 
 /**
- * useIsMobile フックのモック（デスクトップモードをシミュレート）
+ * useIsMobile フックのモック（既定はデスクトップ。モバイルのテストでは mockUseIsMobile を差し替える）
  */
 vi.mock("@/hooks/useMediaQuery", () => ({
-  useIsMobile: () => false,
+  useIsMobile: mockUseIsMobile,
   useMediaQuery: () => false,
 }));
 
@@ -505,6 +507,7 @@ function createTestItem(overrides: Partial<EditorItem> = {}): EditorItem {
 beforeEach(() => {
   // ストア状態をリセット（ダイアログの開閉は実ストアで持つため、こちらも閉じておく）
   mockStoreState = createDefaultMockStoreState();
+  mockUseIsMobile.mockReturnValue(false);
   useModalStore.setState({
     isDesignSettingsOpen: false,
     isTemplateSelectOpen: false,
@@ -996,16 +999,6 @@ describe("EditorHeader", () => {
       ).toBeInTheDocument();
     });
 
-    it("グリッド選択ボタンが表示される", () => {
-      render(<EditorHeader />);
-
-      expect(
-        screen.getByRole("button", {
-          name: new RegExp(DESIGN_SETTINGS_LABEL),
-        })
-      ).toBeInTheDocument();
-    });
-
     it("テンプレートボタンが表示される", () => {
       render(<EditorHeader />);
 
@@ -1073,10 +1066,24 @@ describe("EditorHeader", () => {
   });
 
   describe("デザイン設定", () => {
-    it("デザイン設定ボタンをクリックするとダイアログが表示される", async () => {
+    it("デスクトップでは、右パネルのタブと重なるためヘッダーにボタンを出さない", () => {
+      render(<EditorHeader />);
+
+      expect(
+        screen.queryByRole("button", {
+          name: new RegExp(DESIGN_SETTINGS_LABEL),
+        })
+      ).not.toBeInTheDocument();
+    });
+
+    it("モバイルでは、メニューの「デザイン設定」からダイアログを開く", async () => {
+      mockUseIsMobile.mockReturnValue(true);
       const user = userEvent.setup();
       render(<EditorHeader />);
 
+      await user.click(
+        screen.getByRole("button", { name: "メニューを開く" })
+      );
       await user.click(
         screen.getByRole("button", {
           name: new RegExp(DESIGN_SETTINGS_LABEL),
@@ -1086,15 +1093,22 @@ describe("EditorHeader", () => {
       expect(screen.getByTestId("design-settings-dialog")).toBeInTheDocument();
     });
 
-    it("列数・テーマカラーの選択で updateSettings が呼ばれる", async () => {
+    it("ダイアログを開いたままデスクトップの幅になったら、ダイアログを出さない", () => {
+      useModalStore.setState({ isDesignSettingsOpen: true });
+
+      render(<EditorHeader />);
+
+      expect(
+        screen.queryByTestId("design-settings-dialog")
+      ).not.toBeInTheDocument();
+    });
+
+    it("モバイルのダイアログで列数・テーマカラーを選ぶと updateSettings が呼ばれる", async () => {
+      mockUseIsMobile.mockReturnValue(true);
+      useModalStore.setState({ isDesignSettingsOpen: true });
       const user = userEvent.setup();
       render(<EditorHeader />);
 
-      await user.click(
-        screen.getByRole("button", {
-          name: new RegExp(DESIGN_SETTINGS_LABEL),
-        })
-      );
       await user.click(screen.getByRole("button", { name: "grid3を選択" }));
 
       await user.click(screen.getByRole("button", { name: "エメラルドを選択" }));

@@ -15,6 +15,7 @@ import {
   type Dosages,
   getSampleExercisePreset,
   isItemMatchingPreset,
+  isItemUnchangedFromPreset,
   isItemUnedited,
   MAX_ITEM_COUNT,
   UNDO_LABEL,
@@ -60,8 +61,10 @@ import {
 import {
   applyTemplate,
   Canvas,
+  DesignSettingsForm,
   EditLockOverlay,
   EditorEmptyState,
+  EditorSidePanel,
   ExerciseCardLibraryModal,
   ImageEditModal,
   type ImageEditResult,
@@ -72,6 +75,7 @@ import {
   TwoPanelModal,
 } from "@rehab-grid/ui";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { toast } from "sonner";
 
 /**
@@ -248,7 +252,8 @@ function applyImageToItem(itemId: string, imageId: string) {
   const currentPreset = getSampleExercisePreset(target.imageSource);
   if (
     isUnedited ||
-    (currentPreset !== undefined && isItemMatchingPreset(target, currentPreset))
+    (currentPreset !== undefined &&
+      isItemUnchangedFromPreset(target, currentPreset))
   ) {
     updateItem(itemId, {
       imageSource: imageId,
@@ -282,7 +287,7 @@ function applyImageToItem(itemId: string, imageId: string) {
  * 3カラム構成のエディタUI:
  * - 左: 画像ライブラリ + ツールパネル
  * - 中央: キャンバス（グリッド表示）
- * - 右: プロパティパネル（選択カードの編集）
+ * - 右: 「カードの編集」と「デザイン設定」のタブ
  */
 export function TrainingPage() {
   // モバイル判定
@@ -307,6 +312,9 @@ export function TrainingPage() {
   );
   const reorderItems = useEditorStore((state) => state.reorderItems);
   const setSelectedItemId = useEditorStore((state) => state.setSelectedItemId);
+  const updateSettings = useEditorStore((state) => state.updateSettings);
+  const rightPanelTab = useEditorStore((state) => state.rightPanelTab);
+  const setRightPanelTab = useEditorStore((state) => state.setRightPanelTab);
   const setDesignSettingsOpen = useModalStore(
     (state) => state.setDesignSettingsOpen
   );
@@ -350,6 +358,8 @@ export function TrainingPage() {
   const [applyingTemplateId, setApplyingTemplateId] = useState<string | null>(
     null
   );
+  // 右パネルの氏名欄のスイッチ（キャンバス上部の要約を押したときのフォーカス先）
+  const sheetFirstControlRef = useRef<HTMLButtonElement>(null);
   // state は再描画まで反映されないため、同じフレーム内の二重押しは ref で防ぐ
   const isApplyingTemplateRef = useRef(false);
 
@@ -469,11 +479,21 @@ export function TrainingPage() {
   }, [setTemplateSelectOpen]);
 
   /**
-   * キャンバス上部の要約から、デザイン設定ダイアログをヘッダー・チェック表のセクションで開く
+   * キャンバス上部の要約から、デザイン設定のヘッダー・チェック表の設定を開く
+   *
+   * @remarks
+   * モバイルはダイアログ、デスクトップは右パネルのタブで開く。隠れているタブの中身には
+   * フォーカスできないため、タブを画面に反映してからフォーカスする
    */
   const handleSheetSettingsClick = useCallback(() => {
-    setDesignSettingsOpen(true, "sheet");
-  }, [setDesignSettingsOpen]);
+    if (isMobile) {
+      setDesignSettingsOpen(true, "sheet");
+      return;
+    }
+    flushSync(() => setRightPanelTab("design"));
+    // すでにタブが開いていても、どこを変えればよいか分かるよう、マウスで押したときも枠を出す
+    sheetFirstControlRef.current?.focus({ focusVisible: true });
+  }, [isMobile, setDesignSettingsOpen, setRightPanelTab]);
 
   /**
    * カードをマイ運動に保存
@@ -791,6 +811,26 @@ export function TrainingPage() {
     />
   ) : undefined;
 
+  // 選択中のカードの編集フォーム（デスクトップの右パネルとモバイルのサイドバーで共用する）
+  const propertyPanel = (
+    <PropertyPanel
+      selectedItem={selectedItem}
+      onItemChange={handleItemChange}
+      onItemDelete={handleItemDelete}
+      onItemDuplicate={handleItemDuplicate}
+      onSaveAsExerciseCard={handleSaveAsExerciseCardClick}
+      onApplyDosagesToAll={canApplyToAll ? handleApplyDosagesToAll : undefined}
+      onApplyPrecautionsToAll={
+        canApplyToAll ? handleApplyPrecautionsToAll : undefined
+      }
+      onImageEdit={handleImageEditClick}
+      onTwoPanelEdit={handleTwoPanelClick}
+      onApplySamplePreset={handleApplySamplePreset}
+      isImageProcessing={isImageProcessing}
+      dosageLabels={settings.dosageLabels}
+    />
+  );
+
   return (
     <div className="flex h-full">
       {/* 左サイドバー（デスクトップのみ） */}
@@ -840,25 +880,19 @@ export function TrainingPage() {
         />
       </main>
 
-      {/* 右プロパティパネル（デスクトップのみ） */}
-      <aside className="hidden desktop:block w-72 border-l border-border/40 bg-background">
-        <PropertyPanel
-          selectedItem={selectedItem}
-          onItemChange={handleItemChange}
-          onItemDelete={handleItemDelete}
-          onItemDuplicate={handleItemDuplicate}
-          onSaveAsExerciseCard={handleSaveAsExerciseCardClick}
-          onApplyDosagesToAll={
-            canApplyToAll ? handleApplyDosagesToAll : undefined
+      {/* 右パネル（デスクトップのみ） */}
+      <aside className="hidden desktop:block w-80 shrink-0 border-l border-border/40 bg-background">
+        <EditorSidePanel
+          activeTab={rightPanelTab}
+          onTabChange={setRightPanelTab}
+          cardPanel={propertyPanel}
+          designPanel={
+            <DesignSettingsForm
+              settings={settings}
+              onSettingsChange={updateSettings}
+              sheetFirstControlRef={sheetFirstControlRef}
+            />
           }
-          onApplyPrecautionsToAll={
-            canApplyToAll ? handleApplyPrecautionsToAll : undefined
-          }
-          onImageEdit={handleImageEditClick}
-          onTwoPanelEdit={handleTwoPanelClick}
-          onApplySamplePreset={handleApplySamplePreset}
-          isImageProcessing={isImageProcessing}
-          dosageLabels={settings.dosageLabels}
         />
       </aside>
 
@@ -886,24 +920,7 @@ export function TrainingPage() {
         side="right"
         title="カード編集"
       >
-        <PropertyPanel
-          selectedItem={selectedItem}
-          onItemChange={handleItemChange}
-          onItemDelete={handleItemDelete}
-          onItemDuplicate={handleItemDuplicate}
-          onSaveAsExerciseCard={handleSaveAsExerciseCardClick}
-          onApplyDosagesToAll={
-            canApplyToAll ? handleApplyDosagesToAll : undefined
-          }
-          onApplyPrecautionsToAll={
-            canApplyToAll ? handleApplyPrecautionsToAll : undefined
-          }
-          onImageEdit={handleImageEditClick}
-          onTwoPanelEdit={handleTwoPanelClick}
-          onApplySamplePreset={handleApplySamplePreset}
-          isImageProcessing={isImageProcessing}
-          dosageLabels={settings.dosageLabels}
-        />
+        {propertyPanel}
       </MobileSidebar>
 
       {/* マイ運動モーダル（左サイドバー・モバイルのメニューから開く） */}

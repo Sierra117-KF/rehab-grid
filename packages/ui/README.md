@@ -21,6 +21,7 @@ packages/ui/
 │   │   │   ├── Canvas/             # D&Dグリッド
 │   │   │   │   ├── index.tsx
 │   │   │   │   ├── AutoFitText.tsx
+│   │   │   │   ├── BoldMarkupText.tsx   # 文中の **太字** の表示
 │   │   │   │   ├── CardDosages.tsx      # カードの部品（縦型・スライドで共用）
 │   │   │   │   ├── CardImage.tsx
 │   │   │   │   ├── CardPrecautions.tsx
@@ -31,6 +32,7 @@ packages/ui/
 │   │   │   │   ├── SlideCardBody.tsx    # スライドの横長カードの中身
 │   │   │   │   ├── SortableCard.tsx     # 外側（ドラッグ・選択・画像ドロップ・操作ボタン）
 │   │   │   │   ├── VerticalCardBody.tsx # 1〜4列の縦型カードの中身
+│   │   │   │   ├── cardTextScale.ts     # 文字サイズの倍率を em に変換
 │   │   │   │   └── cardTypes.ts         # 中身の部品の共通 props
 │   │   │   ├── EditorHeader/       # ヘッダーメニュー群
 │   │   │   │   ├── index.tsx
@@ -64,7 +66,10 @@ packages/ui/
 │   │   │   ├── BackupExportDialog.tsx
 │   │   │   ├── BackupRestoreDialog.tsx
 │   │   │   ├── DesignSettingsDialog.tsx
+│   │   │   ├── DesignSettingsForm.tsx
 │   │   │   ├── DosageLabelSettings.tsx
+│   │   │   ├── EditLockOverlay.tsx
+│   │   │   ├── EditorSidePanel.tsx
 │   │   │   ├── ExerciseCardLibraryModal.tsx
 │   │   │   ├── getViewPosition.ts  # プレビュー Canvas 上のポインター正規化座標取得
 │   │   │   ├── GridLayoutSelector.tsx
@@ -74,9 +79,13 @@ packages/ui/
 │   │   │   ├── PrecautionSnippetDialog.tsx
 │   │   │   ├── ProjectListModal.tsx
 │   │   │   ├── PropertyPanel.tsx
+│   │   │   ├── SettingsSelect.tsx
+│   │   │   ├── SettingsSwitch.tsx
 │   │   │   ├── SheetSettings.tsx
+│   │   │   ├── TabList.tsx
 │   │   │   ├── TemplatePreviewImage.tsx
 │   │   │   ├── TemplateSelectModal.tsx
+│   │   │   ├── ThemeColorHexInput.tsx
 │   │   │   ├── ThemeColorSelector.tsx
 │   │   │   └── UserTemplateThumbnail.tsx
 │   │   ├── layout/                 # レイアウトUI
@@ -116,7 +125,7 @@ packages/ui/
 │       └── globals.css             # Tailwind CSS v4 グローバルスタイル
 ├── tests/                          # テストファイル
 │   └── components/
-│       ├── editor/                 # エディタコンポーネントテスト（16ファイル）
+│       ├── editor/                 # エディタコンポーネントテスト（19ファイル）
 │       ├── layout/                 # レイアウトコンポーネントテスト（10ファイル）
 │       └── wrapped/                # ラッパーコンポーネントテスト（1ファイル）
 ├── package.json
@@ -160,18 +169,20 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 
 | コンポーネント | 説明 | サブコンポーネント |
 |--------------|------|------------------|
-| `Canvas` | @dnd-kit統合ドラッグ&ドロップグリッド（インライン編集・A4収容ガイド・用量自動縮小・画像ファイル直接ドロップ・`emptyState`スロット対応） | `AutoFitText`, `CardDosages`, `CardImage`, `CardPrecautions`, `CardTitle`, `InlineEditInput`, `PageEstimateBadge`, `SheetSummary`, `SlideCardBody`, `SortableCard`, `VerticalCardBody` |
+| `Canvas` | @dnd-kit統合ドラッグ&ドロップグリッド（インライン編集・A4収容ガイド・用量自動縮小・画像ファイル直接ドロップ・`emptyState`スロット対応） | `AutoFitText`, `BoldMarkupText`, `CardDosages`, `CardImage`, `CardPrecautions`, `CardTitle`, `InlineEditInput`, `PageEstimateBadge`, `SheetSummary`, `SlideCardBody`, `SortableCard`, `VerticalCardBody` |
 | `EditorEmptyState` | 空のキャンバスの入口（「写真から始める」「おすすめテンプレートから始める」「白紙から始める」） | `PhotoStartSection`, `TemplateStartSection` |
 | `EditorHeader` | エクスポート/インポート/出力（PDF・PowerPoint）メニュー | `ExportMenu`, `ImportConfirmDialog`, `OutputMenu`, `ProjectInfo`, `MobileEditorMenu` |
 | `ImageLibraryPanel` | 画像アップロード・管理・検索・表示切替（サムネイル/一覧）・一括削除（取り込み画像を先頭に表示、他の指導箋で使われている画像は削除確認で警告） | `BulkDeleteControls`, `CategoryFilter`, `ImageDeleteButton`, `ImageDropzone`, `ImageListRow`, `ImageSearchInput`, `ImageViewModeToggle`, `ThumbnailCard`, `ThumbnailGrid`, `MobileImageButtons`, `UsedInOtherProjectsWarning` |
-| `DesignSettingsDialog` | デザイン設定（レイアウト（1〜4列・スライド）・用紙の向き・プリセット・テーマカラー・印刷の色・文字サイズ・カード番号・用量ラベル・ヘッダーと実施チェック表）。開閉と初期セクションは `useModalStore` | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `DosageLabelSettings`, `SheetSettings` |
+| `DesignSettingsDialog` | デザイン設定のダイアログ（モバイル用）。開閉と初期セクションは `useModalStore` | `DesignSettingsForm` |
+| `DesignSettingsForm` | デザイン設定の本文。右パネルのタブとダイアログで共用する（レイアウト（1〜4列・スライド）・文字の大きさ・テーマカラー・カード番号・白黒印刷・ヘッダーと実施チェック表。用紙の向き・用量ラベル・カラーコードは「詳細設定」に折りたたむ） | `GridLayoutSelector`, `ThemeColorSelector`, `OptionButtonGroup`, `SettingsSwitch`, `SettingsSelect`, `SheetSettings`, `DosageLabelSettings`, `ThemeColorHexInput` |
+| `EditorSidePanel` | 右パネル（デスクトップ）。「カードの編集」「デザイン設定」のタブを切り替える。開いていない側も外さずに隠す | `TabList` |
 | `ImageEditModal` | カード画像の編集（左右反転・90°回転・5:3 トリミング・矢印/直線/丸/四角の注釈） | - |
 | `PdfPreviewModal` | PDFプレビュー表示 | - |
 | `ExerciseCardLibraryModal` | マイ運動（保存したカードの一覧・検索・追加・削除） | - |
 | `PrecautionSnippetDialog` | 注意点スニペット挿入（先頭の「マイ定型文」は登録・削除できる） | - |
 | `ProjectListModal` | マイ指導箋（保存した指導箋の一覧・タイトル検索・切り替え・新規作成・複製・削除） | - |
 | `PropertyPanel` | 選択カードの編集パネル | - |
-| `TemplateSelectModal` | 公式テンプレート（仕上がりサムネイル付き2列グリッド）／マイテンプレート（2×2サムネイル）のタブで選択（新しい指導箋で開く／上書きを選択）。開閉は `useModalStore`、適用は `applyTemplate` を使用 | `TemplatePreviewImage`, `UserTemplateThumbnail` |
+| `TemplateSelectModal` | 公式テンプレート（仕上がりサムネイル付き2列グリッド）／マイテンプレート（2×2サムネイル）のタブで選択（新しい指導箋で開く／上書きを選択）。開閉は `useModalStore`、適用は `applyTemplate` を使用 | `TabList`, `TemplatePreviewImage`, `UserTemplateThumbnail` |
 | `TwoPanelModal` | 取り込み画像 2 枚の左右 2 分割合成モーダル（コマごとのドラッグ位置合わせ・拡大・左右入替・インライン画像ピッカー） | `TwoPanelImagePicker` |
 
 #### Canvas
@@ -351,20 +362,23 @@ import { Button, Dialog, Input } from "@rehab-grid/ui";
 
 - **テストランナー**: Vitest
 - **環境**: jsdom
-- **テストファイル数**: 27
+- **テストファイル数**: 30
 
 ### テストファイル配置
 
 ```
 tests/
 └── components/
-    ├── editor/          # 16ファイル
+    ├── editor/          # 19ファイル
     │   ├── applyTemplate.test.ts
     │   ├── BackupDialogs.test.tsx
     │   ├── Canvas.test.tsx
     │   ├── DesignSettingsDialog.test.tsx
+    │   ├── DesignSettingsForm.test.tsx
+    │   ├── EditLockOverlay.test.tsx
     │   ├── EditorEmptyState.test.tsx
     │   ├── EditorHeader.test.tsx
+    │   ├── EditorSidePanel.test.tsx
     │   ├── ExerciseCardLibraryModal.test.tsx
     │   ├── ImageEditModal.test.tsx
     │   ├── ImageLibraryPanel.test.tsx

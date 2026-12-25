@@ -16,7 +16,7 @@
       "order": 0,
       "title": "首の横伸ばし",
       "imageSource": "sample_sitting_15",
-      "description": "椅子に座って背筋を伸ばし、耳を肩に近づけるように首を左右へゆっくり倒して首筋を伸ばします。",
+      "description": "椅子に座って背筋を伸ばし、**耳を肩に近づけるように**首を左右へゆっくり倒して**首筋**を伸ばします。",
       "dosages": {
         "reps": "1回20秒",
         "sets": "左右各2",
@@ -25,15 +25,15 @@
       "precautions": [
         {
           "id": "shoulderNeckSideP01",
-          "value": "反対側の肩が上がらないようにする"
+          "value": "**反対側の肩が上がらない**ようにする"
         },
         {
           "id": "shoulderNeckSideP02",
-          "value": "痛くない範囲で気持ちよく伸ばす"
+          "value": "**痛くない範囲**で気持ちよく伸ばす"
         },
         {
           "id": "shoulderNeckSideP03",
-          "value": "ゆっくり呼吸する"
+          "value": "ゆっくり**呼吸**する"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "order": 1,
       "title": "肩回し体操",
       "imageSource": "sample_sitting_18",
-      "description": "両手を肩に軽く添え、肘で大きな円を描くように前回し・後ろ回しをゆっくり行います。",
+      "description": "両手を肩に軽く添え、**肘で大きな円を描くように**前回し・後ろ回しをゆっくり行います。",
       "dosages": {
         "reps": "10",
         "sets": "前後各2",
@@ -51,15 +51,15 @@
       "precautions": [
         {
           "id": "shoulderRollsP01",
-          "value": "肩甲骨が大きく動くのを意識する"
+          "value": "**肩甲骨が大きく動く**のを意識する"
         },
         {
           "id": "shoulderRollsP02",
-          "value": "反動をつけずに、ゆっくり大きく回す"
+          "value": "**反動をつけずに**、ゆっくり大きく回す"
         },
         {
           "id": "shoulderRollsP03",
-          "value": "痛みが出たら中止"
+          "value": "痛みが出たら**中止**"
         }
       ]
     },
@@ -68,7 +68,7 @@
       "order": 2,
       "title": "胸開きストレッチ",
       "imageSource": "sample_sitting_28",
-      "description": "椅子に座って両手を後ろへ引き、肩甲骨を寄せながら胸を大きく開いて呼吸します。",
+      "description": "椅子に座って両手を後ろへ引き、**肩甲骨を寄せながら**胸を大きく開いて呼吸します。",
       "dosages": {
         "reps": "1回20秒",
         "sets": "2",
@@ -77,15 +77,15 @@
       "precautions": [
         {
           "id": "shoulderChestOpenP01",
-          "value": "腰を反らしすぎない"
+          "value": "**腰を反らしすぎない**"
         },
         {
           "id": "shoulderChestOpenP02",
-          "value": "顎を軽く引いて正面を向く"
+          "value": "**顎を軽く引いて**正面を向く"
         },
         {
           "id": "shoulderChestOpenP03",
-          "value": "ゆっくり深い呼吸を続ける"
+          "value": "ゆっくり**深い呼吸**を続ける"
         }
       ]
     },
@@ -94,7 +94,7 @@
       "order": 3,
       "title": "ブリュガー体操",
       "imageSource": "sample_sitting_05",
-      "description": "椅子に座って脇を締め、手のひらを上に向けて息を吸いながら両手を外へ開き胸を張ります。",
+      "description": "椅子に座って**脇を締め**、手のひらを上に向けて息を吸いながら**両手を外へ開き胸を張ります**。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -103,15 +103,15 @@
       "precautions": [
         {
           "id": "Yan08tg8nuJqhiOvmLKee",
-          "value": "脇を締めたまま行う"
+          "value": "**脇を締めたまま**行う"
         },
         {
           "id": "TG1VkRXbIfkxGUY11pyZN",
-          "value": "腰を反らさず、背筋をまっすぐ保つ"
+          "value": "腰を反らさず、**背筋をまっすぐ**保つ"
         },
         {
           "id": "2mTu-O22x5DeH9kQunHS3",
-          "value": "デスクワークの合間におすすめ"
+          "value": "**デスクワークの合間**におすすめ"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "order": 4,
       "title": "肩甲骨の前後運動",
       "imageSource": "sample_sitting_06",
-      "description": "両手を前に突き出して背中を伸ばし、次に肘を曲げながら後ろへ引いて肩甲骨を寄せます。",
+      "description": "両手を前に突き出して**背中を伸ばし**、次に肘を曲げながら後ろへ引いて**肩甲骨を寄せます**。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -129,15 +129,15 @@
       "precautions": [
         {
           "id": "gr7SR6ECSO-nPoQV3jLmI",
-          "value": "肩甲骨が大きく動くのを意識する"
+          "value": "**肩甲骨が大きく動く**のを意識する"
         },
         {
           "id": "_BSqzUE_OXSTO2kILsiec",
-          "value": "肘が下に下がらないよう注意する"
+          "value": "**肘が下に下がらない**よう注意する"
         },
         {
           "id": "D_BBPpKnvHodf2vlxffLe",
-          "value": "顎を引いて背筋を伸ばす"
+          "value": "**顎を引いて**背筋を伸ばす"
         }
       ]
     },
@@ -146,7 +146,7 @@
       "order": 5,
       "title": "壁を使った腕立て伏せ",
       "imageSource": "sample_standing_09",
-      "description": "壁から一歩離れて立ち、肩幅に両手をついて、体を一直線に保ったまま肘を曲げ伸ばしします。",
+      "description": "壁から一歩離れて立ち、肩幅に両手をついて、**体を一直線に保ったまま**肘を曲げ伸ばしします。",
       "dosages": {
         "reps": "15",
         "sets": "2",
@@ -155,15 +155,15 @@
       "precautions": [
         {
           "id": "pUI4tJDH3qW092JjLl6p7",
-          "value": "背筋はまっすぐに保つ"
+          "value": "**背筋はまっすぐ**に保つ"
         },
         {
           "id": "ipEwKZe29fZtxgBt-XOS9",
-          "value": "ゆっくり呼吸しながら行う"
+          "value": "ゆっくり**呼吸**しながら行う"
         },
         {
           "id": "nrDbZ1hCVijqD-pBdy6aW",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         }
       ]
     }

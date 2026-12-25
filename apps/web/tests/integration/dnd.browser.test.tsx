@@ -36,6 +36,7 @@ import {
   UNDO_LABEL,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import { parseBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
 import { buildItemUpdatesFromPreset } from "@rehab-grid/core/utils/samplePreset";
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import { toast } from "sonner";
@@ -511,9 +512,7 @@ describe("D&D機能", () => {
         sampleImageId
       );
 
-      await expect
-        .poll(() => useEditorStore.getState().items.length)
-        .toBe(1);
+      await expect.poll(() => useEditorStore.getState().items.length).toBe(1);
 
       const createdItem = useEditorStore.getState().items[0];
       expect(createdItem?.imageSource).toBe(sampleImageId);
@@ -526,9 +525,7 @@ describe("D&D機能", () => {
       expect(useEditorStore.getState().past).toHaveLength(1);
 
       await userEvent.keyboard("{Control>}z{/Control}");
-      await expect
-        .poll(() => useEditorStore.getState().items.length)
-        .toBe(0);
+      await expect.poll(() => useEditorStore.getState().items.length).toBe(0);
     });
 
     it("未編集カードへサンプル画像をドロップすると画像と標準内容が一括反映され Ctrl+Z 1回で未編集状態へ戻る", async () => {
@@ -637,56 +634,73 @@ describe("D&D機能", () => {
       expect(undoneItem?.imageSource).toBe(sampleImageId);
     });
 
-    it("前のサンプル画像の標準テキストのままのカードへ別のサンプル画像をドロップすると新しい標準内容へ一括で差し替わる", async () => {
-      const preset = getRequiredPreset();
-      const previousImageId = SAMPLE_IMAGES[1]?.id ?? "";
-      const previousPreset = getSampleExercisePreset(previousImageId);
-      if (previousPreset === undefined) {
-        throw new Error(`プリセットが見つかりません: ${previousImageId}`);
+    it.each([
+      { name: "標準テキスト", removesBold: false },
+      { name: "太字のない旧版の標準テキスト", removesBold: true },
+    ])(
+      "前のサンプル画像の$nameのままのカードへ別のサンプル画像をドロップすると新しい標準内容へ一括で差し替わる",
+      async ({ removesBold }) => {
+        const preset = getRequiredPreset();
+        const previousImageId = SAMPLE_IMAGES[1]?.id ?? "";
+        const previousPreset = getSampleExercisePreset(previousImageId);
+        if (previousPreset === undefined) {
+          throw new Error(`プリセットが見つかりません: ${previousImageId}`);
+        }
+        useEditorStore.setState({
+          ...getInitialEditorState(),
+          items: [
+            createTestItem({
+              id: "item-1",
+              imageSource: previousImageId,
+              ...buildItemUpdatesFromPreset(
+                removesBold
+                  ? {
+                      ...previousPreset,
+                      description: parseBoldMarkup(previousPreset.description)
+                        .text,
+                      precautions: previousPreset.precautions.map(
+                        (value) => parseBoldMarkup(value).text
+                      ),
+                    }
+                  : previousPreset
+              ),
+            }),
+          ],
+        });
+        await renderPageWithToaster();
+
+        simulateDragAndDrop(
+          getDraggableThumbnail().element(),
+          page.getByTestId("card-item-1").element(),
+          IMAGE_DRAG_TYPE,
+          sampleImageId
+        );
+
+        await expect
+          .poll(() => useEditorStore.getState().items[0]?.imageSource)
+          .toBe(sampleImageId);
+        const updatedItem = useEditorStore.getState().items[0];
+        expect(updatedItem?.title).toBe(preset.title);
+        expect(updatedItem?.description).toBe(preset.description);
+        expect(updatedItem?.dosages).toEqual(preset.dosages);
+        expect(updatedItem?.precautions?.map((p) => p.value)).toEqual(
+          preset.precautions
+        );
+        expect(useEditorStore.getState().past).toHaveLength(1);
+        // 自動で差し替えたので「標準テキストを適用」トーストは出さない
+        await expect
+          .element(page.getByText(SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE))
+          .not.toBeInTheDocument();
+
+        await userEvent.keyboard("{Control>}z{/Control}");
+        await expect
+          .poll(() => useEditorStore.getState().items[0]?.imageSource)
+          .toBe(previousImageId);
+        expect(useEditorStore.getState().items[0]?.title).toBe(
+          previousPreset.title
+        );
       }
-      useEditorStore.setState({
-        ...getInitialEditorState(),
-        items: [
-          createTestItem({
-            id: "item-1",
-            imageSource: previousImageId,
-            ...buildItemUpdatesFromPreset(previousPreset),
-          }),
-        ],
-      });
-      await renderPageWithToaster();
-
-      simulateDragAndDrop(
-        getDraggableThumbnail().element(),
-        page.getByTestId("card-item-1").element(),
-        IMAGE_DRAG_TYPE,
-        sampleImageId
-      );
-
-      await expect
-        .poll(() => useEditorStore.getState().items[0]?.imageSource)
-        .toBe(sampleImageId);
-      const updatedItem = useEditorStore.getState().items[0];
-      expect(updatedItem?.title).toBe(preset.title);
-      expect(updatedItem?.description).toBe(preset.description);
-      expect(updatedItem?.dosages).toEqual(preset.dosages);
-      expect(updatedItem?.precautions?.map((p) => p.value)).toEqual(
-        preset.precautions
-      );
-      expect(useEditorStore.getState().past).toHaveLength(1);
-      // 自動で差し替えたので「標準テキストを適用」トーストは出さない
-      await expect
-        .element(page.getByText(SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE))
-        .not.toBeInTheDocument();
-
-      await userEvent.keyboard("{Control>}z{/Control}");
-      await expect
-        .poll(() => useEditorStore.getState().items[0]?.imageSource)
-        .toBe(previousImageId);
-      expect(useEditorStore.getState().items[0]?.title).toBe(
-        previousPreset.title
-      );
-    });
+    );
 
     it("PropertyPanel のボタンから標準テキストを読み込み・元に戻すでき、一致済みでの再押下では履歴を増やさない", async () => {
       const preset = getRequiredPreset();
@@ -760,9 +774,7 @@ describe("D&D機能", () => {
         "imported-img-1"
       );
 
-      await expect
-        .poll(() => useEditorStore.getState().items.length)
-        .toBe(1);
+      await expect.poll(() => useEditorStore.getState().items.length).toBe(1);
       const createdItem = useEditorStore.getState().items[0];
       expect(createdItem?.imageSource).toBe("imported-img-1");
       expect(createdItem?.title).toBe(DEFAULT_ITEM_TITLE);
@@ -922,7 +934,11 @@ describe("D&D機能", () => {
       getCanvas()
         .element()
         .dispatchEvent(
-          new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer })
+          new DragEvent("dragover", {
+            bubbles: true,
+            cancelable: true,
+            dataTransfer,
+          })
         );
 
       await expect

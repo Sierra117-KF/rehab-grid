@@ -105,7 +105,7 @@ export type SortableCardProps = {
   isMobile?: boolean;
 
   // レイアウト設定
-  /** レイアウトタイプ（スライド表示の切り替え・1列拡大・4列時の用量レイアウト・PDF 注意点省略位置の計算に使用） */
+  /** レイアウトタイプ（スライド表示の切り替え・1列拡大・4列時の用量レイアウト・PDF の説明・注意点省略位置の計算に使用） */
   layoutType?: LayoutType;
   /** 文字サイズの設定（省略時は標準） */
   textScale?: TextScale;
@@ -118,7 +118,7 @@ export type SortableCardProps = {
    */
   printColorMode?: PrintColorMode;
   /**
-   * 用紙の向きの設定（PDF の注意点省略位置の計算に使う。省略時は自動）
+   * 用紙の向きの設定（PDF の説明・注意点省略位置の計算に使う。省略時は自動）
    */
   pageOrientation?: PageOrientation;
   /**
@@ -432,7 +432,11 @@ export const SortableCard = memo(function SortableCardImpl({
 
       {/* カードコンテンツ */}
       {isSlide ? (
-        <SlideCardBody {...cardBodyProps} printColorMode={printColorMode} />
+        <SlideCardBody
+          {...cardBodyProps}
+          textScale={textScale}
+          printColorMode={printColorMode}
+        />
       ) : (
         <VerticalCardBody
           {...cardBodyProps}

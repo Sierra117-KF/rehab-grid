@@ -16,7 +16,7 @@
       "order": 0,
       "title": "お腹の引き締め運動",
       "imageSource": "sample_lying_09",
-      "description": "仰向けで両脚を直角に持ち上げ、お腹全体に力を入れたまま両腕を頭側へゆっくり動かします。",
+      "description": "仰向けで両脚を直角に持ち上げ、**お腹全体に力を入れたまま**両腕を頭側へゆっくり動かします。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -25,15 +25,15 @@
       "precautions": [
         {
           "id": "9M7uZCPGgdfy5hKXMUtp8",
-          "value": "腰が反って隙間ができないよう腹筋に力を入れる"
+          "value": "腰が反って隙間ができないよう**腹筋に力を入れる**"
         },
         {
           "id": "f6cmD_LCn68tJ1iRwrSi9",
-          "value": "息を止めず、ゆっくり呼吸を続ける"
+          "value": "**息を止めず**、ゆっくり呼吸を続ける"
         },
         {
           "id": "hAKvjK_su2tVOKv6ZYCBK",
-          "value": "顎を少し引く"
+          "value": "**顎を少し引く**"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "order": 1,
       "title": "片膝倒し運動",
       "imageSource": "sample_lying_03",
-      "description": "片方の膝を立てて両手を腰骨に当て、骨盤が動かないように膝を外側へゆっくり倒して戻します。",
+      "description": "片方の膝を立てて両手を腰骨に当て、**骨盤が動かないように**膝を外側へゆっくり倒して戻します。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -51,15 +51,15 @@
       "precautions": [
         {
           "id": "_7zaoIls2IRxYc1ghlKge",
-          "value": "腰や骨盤が一緒に動かないようにする"
+          "value": "**腰や骨盤が一緒に動かない**ようにする"
         },
         {
           "id": "Wu-jEhDrSUlyOoV5pIJB5",
-          "value": "お腹に力を入れて呼吸を続ける"
+          "value": "**お腹に力を入れて**呼吸を続ける"
         },
         {
           "id": "Dq-nMOHnmzew1APtG-_qB",
-          "value": "片方が終われば反対側も行う"
+          "value": "片方が終われば**反対側も**行う"
         }
       ]
     },
@@ -68,7 +68,7 @@
       "order": 2,
       "title": "四つ這い前後ゆらし",
       "imageSource": "sample_lying_16",
-      "description": "四つ這い姿勢になり、背筋をまっすぐ保ったままお尻を後ろへ引いて前後にゆっくり動かします。",
+      "description": "四つ這い姿勢になり、**背筋をまっすぐ保ったまま**お尻を後ろへ引いて前後にゆっくり動かします。",
       "dosages": {
         "reps": "15",
         "sets": "2",
@@ -77,15 +77,15 @@
       "precautions": [
         {
           "id": "CxUwn9uU5MtEhh8pmPfBt",
-          "value": "背中が丸まらないよう背筋をまっすぐ保つ"
+          "value": "背中が丸まらないよう**背筋をまっすぐ保つ**"
         },
         {
           "id": "Wa1ZC0p38hx2YpXlLtA-g",
-          "value": "股関節が硬い場合は膝を少し広げる"
+          "value": "股関節が硬い場合は**膝を少し広げる**"
         },
         {
           "id": "IGD__VR-vkmqPkkCKVrpr",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         }
       ]
     },
@@ -94,7 +94,7 @@
       "order": 3,
       "title": "太もも裏ストレッチ",
       "imageSource": "sample_sitting_02",
-      "description": "椅子に浅く座って片方の膝を伸ばし、背筋を伸ばしたまま上体を前に傾けて太もも裏を伸ばします。",
+      "description": "椅子に浅く座って片方の膝を伸ばし、**背筋を伸ばしたまま**上体を前に傾けて**太もも裏**を伸ばします。",
       "dosages": {
         "reps": "1回30秒",
         "sets": "左右各2",
@@ -103,15 +103,15 @@
       "precautions": [
         {
           "id": "3H_zg0X9lT9L3FSVyXxIt",
-          "value": "腰を丸めず、おへそを前に突き出すイメージ"
+          "value": "腰を丸めず、**おへそを前に突き出す**イメージ"
         },
         {
           "id": "J2UZqQpB2NinZO65h9A-1",
-          "value": "伸ばす方の膝はまっすぐ保つ"
+          "value": "伸ばす方の**膝はまっすぐ保つ**"
         },
         {
           "id": "1J2c9gFyD7kP7y5D9n1zJ",
-          "value": "反動をつけず、気持ちよい強さで伸ばす"
+          "value": "**反動をつけず**、気持ちよい強さで伸ばす"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "order": 4,
       "title": "ふくらはぎストレッチ",
       "imageSource": "sample_standing_07",
-      "description": "テーブルに両手を添えて足を前後に開き、後ろ足のかかとをつけたまま体重を前にかけます。",
+      "description": "テーブルに両手を添えて足を前後に開き、**後ろ足のかかとをつけたまま**体重を前にかけます。",
       "dosages": {
         "reps": "1回30秒",
         "sets": "左右各2",
@@ -129,15 +129,15 @@
       "precautions": [
         {
           "id": "JO2qlwjffJdnS3b6xFQ3z",
-          "value": "後ろ足のかかとは床につけ、膝を伸ばす"
+          "value": "後ろ足の**かかとは床につけ**、膝を伸ばす"
         },
         {
           "id": "OtkdjmNE1cvH2hv3Sk4BF",
-          "value": "体はまっすぐ起こしておく"
+          "value": "体は**まっすぐ起こしておく**"
         },
         {
           "id": "neNSd7C5DLsZTFN04YS3e",
-          "value": "反動をつけずにゆっくり伸ばす"
+          "value": "**反動をつけずに**ゆっくり伸ばす"
         }
       ]
     },
@@ -146,7 +146,7 @@
       "order": 5,
       "title": "お尻引き運動",
       "imageSource": "sample_standing_08",
-      "description": "テーブルに両手を添えて立ち、背筋をまっすぐ保ったままお尻を後ろへ引いて前かがみになります。",
+      "description": "テーブルに両手を添えて立ち、**背筋をまっすぐ保ったまま**お尻を後ろへ引いて前かがみになります。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -155,15 +155,15 @@
       "precautions": [
         {
           "id": "7uJG4GPSHU7itRYFWib3A",
-          "value": "腰を丸めず、お尻を後ろへ突き出す"
+          "value": "腰を丸めず、**お尻を後ろへ突き出す**"
         },
         {
           "id": "oRXr692CPK87Ex1UzvxH2",
-          "value": "膝が前に出すぎないようにする"
+          "value": "**膝が前に出すぎない**ようにする"
         },
         {
           "id": "SlKRQ6KZiNzwX-FMarnGJ",
-          "value": "デスクワークの合間にも効果的"
+          "value": "**デスクワークの合間**にも効果的"
         }
       ]
     }

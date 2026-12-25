@@ -9,6 +9,7 @@
   "settings": {
     "layoutType": "slide",
     "themeColor": "#3b82f6",
+    "textScale": "xlarge",
     "showCardNumbers": true
   },
   "items": [
@@ -17,7 +18,7 @@
       "order": 0,
       "title": "スクワット",
       "imageSource": "sample_standing_05",
-      "description": "テーブルに両手を添え、足を肩幅に開いて立ち、お尻を後ろに引くようにゆっくり膝を曲げ伸ばしします。",
+      "description": "テーブルに両手を添え、足を肩幅に開いて立ち、**お尻を後ろに引くように**ゆっくり膝を曲げ伸ばしします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -26,15 +27,15 @@
       "precautions": [
         {
           "id": "locomoSquatP01",
-          "value": "膝がつま先より前に出すぎないよう注意"
+          "value": "**膝がつま先より前に出すぎない**よう注意"
         },
         {
           "id": "locomoSquatP02",
-          "value": "息を止めずに、ゆっくり呼吸する"
+          "value": "**息を止めずに**、ゆっくり呼吸する"
         },
         {
           "id": "locomoSquatP03",
-          "value": "膝に痛みが出たら浅めに行う"
+          "value": "膝に痛みが出たら**浅めに行う**"
         }
       ]
     },
@@ -43,7 +44,7 @@
       "order": 1,
       "title": "片脚立ち（支持あり）",
       "imageSource": "sample_standing_11",
-      "description": "テーブルに手を添えてまっすぐ立ち、床から少しだけ片足を浮かせてバランスを保ちます。",
+      "description": "テーブルに手を添えてまっすぐ立ち、**床から少しだけ**片足を浮かせてバランスを保ちます。",
       "dosages": {
         "reps": "1回30秒",
         "sets": "左右各2",
@@ -52,15 +53,15 @@
       "precautions": [
         {
           "id": "locomoSingleLegP01",
-          "value": "必ず安定したテーブルに手を添えて行う"
+          "value": "**必ず安定したテーブル**に手を添えて行う"
         },
         {
           "id": "locomoSingleLegP02",
-          "value": "姿勢が傾かないよう背筋を伸ばす"
+          "value": "姿勢が傾かないよう**背筋を伸ばす**"
         },
         {
           "id": "locomoSingleLegP03",
-          "value": "ふらついたらすぐに足をつく"
+          "value": "ふらついたら**すぐに足をつく**"
         }
       ]
     },
@@ -69,7 +70,7 @@
       "order": 2,
       "title": "かかと上げ（カーフレイズ）",
       "imageSource": "sample_standing_06",
-      "description": "テーブルに手を添えて立ち、両足のかかとを高く持ち上げて背伸びし、ゆっくり下ろします。",
+      "description": "テーブルに手を添えて立ち、両足の**かかとを高く持ち上げて**背伸びし、ゆっくり下ろします。",
       "dosages": {
         "reps": "15",
         "sets": "3",
@@ -78,15 +79,15 @@
       "precautions": [
         {
           "id": "locomoCalfRaiseP01",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         },
         {
           "id": "locomoCalfRaiseP02",
-          "value": "体が前に倒れないようにする"
+          "value": "体が**前に倒れない**ようにする"
         },
         {
           "id": "locomoCalfRaiseP03",
-          "value": "こむら返りが起きそうになったら中止"
+          "value": "こむら返りが起きそうになったら**中止**"
         }
       ]
     },
@@ -95,7 +96,7 @@
       "order": 3,
       "title": "立位もも上げ",
       "imageSource": "sample_standing_12",
-      "description": "横のテーブルに片手を添えて立ち、太ももが床と平行に近づくように片脚ずつ交互に持ち上げます。",
+      "description": "横のテーブルに片手を添えて立ち、**太ももが床と平行に近づくように**片脚ずつ交互に持ち上げます。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -104,15 +105,15 @@
       "precautions": [
         {
           "id": "locomoMarchingP01",
-          "value": "体が後ろへ仰け反らないようにする"
+          "value": "体が**後ろへ仰け反らない**ようにする"
         },
         {
           "id": "locomoMarchingP02",
-          "value": "支える脚の膝がふらつかないよう注意"
+          "value": "支える脚の**膝がふらつかない**よう注意"
         },
         {
           "id": "locomoMarchingP03",
-          "value": "反動をつけずに、ゆっくり動かす"
+          "value": "**反動をつけずに**、ゆっくり動かす"
         }
       ]
     },
@@ -121,7 +122,7 @@
       "order": 4,
       "title": "横足上げ（中殿筋）",
       "imageSource": "sample_standing_13",
-      "description": "横のテーブルに片手を添えて立ち、膝を伸ばしたまま片脚を真横へゆっくり開いて戻します。",
+      "description": "横のテーブルに片手を添えて立ち、**膝を伸ばしたまま**片脚を**真横へ**ゆっくり開いて戻します。",
       "dosages": {
         "reps": "10",
         "sets": "左右各2",
@@ -130,15 +131,15 @@
       "precautions": [
         {
           "id": "locomoHipAbdP01",
-          "value": "体が横に傾かないよう背筋を伸ばす"
+          "value": "体が**横に傾かない**よう背筋を伸ばす"
         },
         {
           "id": "locomoHipAbdP02",
-          "value": "つま先は正面に向けたまま行う"
+          "value": "つま先は**正面に向けたまま**行う"
         },
         {
           "id": "locomoHipAbdP03",
-          "value": "痛くない範囲で動かす"
+          "value": "**痛くない範囲**で動かす"
         }
       ]
     },
@@ -147,7 +148,7 @@
       "order": 5,
       "title": "つま先上げ（つまずき予防）",
       "imageSource": "sample_standing_16",
-      "description": "テーブルに手を添えて立ち、かかとを床につけたまま両足のつま先をしっかり持ち上げて下ろします。",
+      "description": "テーブルに手を添えて立ち、**かかとを床につけたまま**両足の**つま先をしっかり持ち上げて**下ろします。",
       "dosages": {
         "reps": "15",
         "sets": "2",
@@ -156,15 +157,15 @@
       "precautions": [
         {
           "id": "locomoToeRaiseP01",
-          "value": "お尻が後ろへ突き出ないようにする"
+          "value": "**お尻が後ろへ突き出ない**ようにする"
         },
         {
           "id": "locomoToeRaiseP02",
-          "value": "後ろへ倒れないようテーブルを支えにする"
+          "value": "後ろへ倒れないよう**テーブルを支えにする**"
         },
         {
           "id": "locomoToeRaiseP03",
-          "value": "すねの前側を意識して動かす"
+          "value": "**すねの前側を意識**して動かす"
         }
       ]
     }

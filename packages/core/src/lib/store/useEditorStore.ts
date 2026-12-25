@@ -45,6 +45,7 @@ import {
   type ProjectFile,
   type ProjectMeta,
   type ResolvedProjectSettings,
+  type RightPanelTab,
 } from "@rehab-grid/core/types";
 import { debounce } from "@rehab-grid/core/utils/debounce";
 import {
@@ -67,7 +68,7 @@ import { shallow } from "zustand/shallow";
  *
  * @remarks
  * ストアは不変更新なので、スナップショットは参照を共有するだけで済む。
- * 選択状態やモバイル UI の開閉は履歴の対象外。
+ * 選択状態・右パネルのタブ・モバイル UI の開閉は履歴の対象外。
  */
 type EditorSnapshot = {
   /** プロジェクトメタ情報 */
@@ -100,6 +101,8 @@ type EditorState = EditorSnapshot & {
   isSwitchingProject: boolean;
   /** 選択中のアイテムID */
   selectedItemId: string | null;
+  /** 右パネル（デスクトップ）で開いているタブ */
+  rightPanelTab: RightPanelTab;
   /**
    * 編集中の指導箋の編集ロックの状態
    *
@@ -301,8 +304,10 @@ type EditorActions = {
     updates: Partial<ResolvedProjectSettings>,
     options?: HistoryMergeOptions
   ) => void;
-  /** 選択中のアイテムIDを設定 */
+  /** 選択中のアイテムIDを設定（右パネルのタブも合わせて切り替える） */
   setSelectedItemId: (id: string | null) => void;
+  /** 右パネルのタブを切り替える（カードの選択は変えない） */
+  setRightPanelTab: (tab: RightPanelTab) => void;
   /** プロジェクトタイトルを更新 */
   setProjectTitle: (title: string) => void;
   /** 直前の操作を取り消す */
@@ -340,6 +345,25 @@ const EMPTY_HISTORY = {
 const initialProject = createNewProject();
 
 /**
+ * カードの選択と、それに合わせて開く右パネルのタブを作る
+ *
+ * @remarks
+ * 選択を変える操作は必ずこれを使い、選択とタブを 1 回の更新で同時に変える。
+ * ただし Undo / Redo ではタブを変えない（デザイン設定を取り消したときに、カードのタブへ移らないようにする）。
+ * 空のキャンバスでは設定を変えても見た目に表れないため、デザイン設定は開かない
+ *
+ * @param selectedItemId - 選択するアイテムのID（選択を外すなら null）
+ * @param items - 更新後のアイテム一覧
+ */
+function toSelectionState(selectedItemId: string | null, items: EditorItem[]) {
+  return {
+    selectedItemId,
+    rightPanelTab:
+      selectedItemId === null && items.length > 0 ? "design" : "card",
+  } satisfies Partial<EditorState>;
+}
+
+/**
  * プロジェクトデータからストアに入れる状態を作る
  *
  * @remarks
@@ -352,7 +376,7 @@ function projectToState(data: ProjectFile) {
     items: data.items,
     settings: resolveProjectSettings(data.settings),
     // 別のプロジェクトに切り替わるため、選択状態と前のプロジェクトの履歴は捨てる
-    selectedItemId: null,
+    ...toSelectionState(null, data.items),
     ...EMPTY_HISTORY,
   } satisfies Partial<EditorState>;
 }
@@ -468,11 +492,10 @@ function isSameSnapshot(a: EditorSnapshot, b: EditorSnapshot) {
  * 変化のない更新で履歴を積まないよう、キーごとに値を比較する。
  */
 function hasItemChanges(item: EditorItem, updates: Partial<EditorItem>) {
-  return (Object.keys(updates) as (keyof EditorItem)[]).some((key) =>
-    key === "dosages"
-      ? !isSameDosages(item.dosages, updates.dosages)
-      : !Object.is(item[key], updates[key])
-  );
+  return (Object.keys(updates) as (keyof EditorItem)[]).some((key) => {
+    if (key === "dosages") return !isSameDosages(item.dosages, updates.dosages);
+    return !Object.is(item[key], updates[key]);
+  });
 }
 
 /**
@@ -938,7 +961,11 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         }
 
         const newItem = { ...cloneItemWithNewIds(item), order: items.length };
-        commit({ items: [...items, newItem], selectedItemId: newItem.id });
+        const nextItems = [...items, newItem];
+        commit({
+          items: nextItems,
+          ...toSelectionState(newItem.id, nextItems),
+        });
         return newItem.id;
       },
 
@@ -965,7 +992,11 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           ...(dosages !== undefined && { dosages }),
           ...(precautions !== undefined && { precautions }),
         };
-        commit({ items: [...items, newItem], selectedItemId: newItem.id });
+        const nextItems = [...items, newItem];
+        commit({
+          items: nextItems,
+          ...toSelectionState(newItem.id, nextItems),
+        });
         return newItem.id;
       },
 
@@ -991,7 +1022,11 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         if (firstItem === undefined) return { addedCount: 0, skippedCount };
 
         // 複数枚でも「元に戻す」1 回で戻せるよう、1 回の commit で追加する
-        commit({ items: [...items, ...newItems], selectedItemId: firstItem.id });
+        const nextItems = [...items, ...newItems];
+        commit({
+          items: nextItems,
+          ...toSelectionState(firstItem.id, nextItems),
+        });
         return { addedCount: newItems.length, skippedCount };
       },
 
@@ -1015,11 +1050,13 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         if (!items.some((item) => item.id === id)) return;
 
         // 削除後にorderを詰め直す
+        const nextItems = items
+          .filter((item) => item.id !== id)
+          .map((item, index) => ({ ...item, order: index }));
         commit({
-          items: items
-            .filter((item) => item.id !== id)
-            .map((item, index) => ({ ...item, order: index })),
-          selectedItemId: selectedItemId === id ? null : selectedItemId,
+          items: nextItems,
+          // 選択していないカードを削除したときは、選択もタブもそのままにする
+          ...(selectedItemId === id && toSelectionState(null, nextItems)),
         });
       },
 
@@ -1040,7 +1077,7 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           ...items.slice(index + 1),
         ].map((item, order) => ({ ...item, order }));
 
-        commit({ items: nextItems, selectedItemId: copy.id });
+        commit({ items: nextItems, ...toSelectionState(copy.id, nextItems) });
         return copy.id;
       },
 
@@ -1090,7 +1127,10 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         commit({ settings: { ...settings, ...updates } }, options?.mergeKey);
       },
 
-      setSelectedItemId: (id) => set({ selectedItemId: id }),
+      setSelectedItemId: (id) =>
+        set((state) => toSelectionState(id, state.items)),
+
+      setRightPanelTab: (tab) => set({ rightPanelTab: tab }),
 
       setProjectTitle: (title) => {
         const { meta } = get();
