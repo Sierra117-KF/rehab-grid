@@ -2,9 +2,9 @@
  * デザイン設定（右パネルのタブ）結合テスト（ブラウザモード）
  *
  * @remarks
- * 実ブラウザ（Vitest Browser Mode）上で、ヘッダーから右パネルの「デザイン設定」タブを開き、
+ * 実ブラウザ（Vitest Browser Mode）上で、右パネルの「デザイン設定」タブを開き、
  * 以下が成立することを検証する。
- * - カードの選択・ヘッダー・キャンバス上部の要約に合わせてタブが切り替わる
+ * - カードの選択・タブ・キャンバス上部の要約に合わせてタブが切り替わる
  * - レイアウト（grid1/grid2/grid3/grid4）を選ぶとストアと Canvas の表示（gridTemplateColumns）が更新される
  * - スライドを選ぶと Canvas が 1 列の横型カードになる
  * - テーマカラーを選ぶと Canvas のカードの枠線と用量の区切り線の色が変わり、元に戻すで戻る
@@ -69,7 +69,7 @@ vi.mock("next/link", async () => {
   };
 });
 
-// デスクトップUIに固定（ヘッダーの「デザイン設定」ボタンを確実に表示）
+// デスクトップUIに固定
 vi.mock("@/hooks/useMediaQuery", () => ({
   useMediaQuery: () => false,
   useIsMobile: () => false,
@@ -166,8 +166,8 @@ async function renderEditor() {
   );
 }
 
-function getDesignSettingsButton() {
-  return page.getByRole("button", { name: DESIGN_SETTINGS_LABEL });
+function getDesignSettingsTab() {
+  return page.getByRole("tab", { name: DESIGN_SETTINGS_LABEL });
 }
 
 /**
@@ -221,17 +221,17 @@ describe("デザイン設定（browser）", () => {
     vi.clearAllMocks();
   });
 
-  it("カードを選ぶ・ヘッダーを押す・余白を押す操作に合わせてタブが切り替わる", async () => {
+  it("カードを選ぶ・タブを押す・余白を押す操作に合わせてタブが切り替わる", async () => {
     await renderEditor();
-    const designTab = page.getByRole("tab", { name: DESIGN_SETTINGS_LABEL });
+    const designTab = getDesignSettingsTab();
     const cardTab = page.getByRole("tab", { name: RIGHT_PANEL_CARD_TAB_LABEL });
 
     await userEvent.click(page.getByTestId("card-item-1"));
     await expect.element(cardTab).toHaveAttribute("aria-selected", "true");
     await expect.element(page.getByLabelText("運動名")).toBeVisible();
 
-    // ヘッダーから開いても、カードの選択はそのまま（ダイアログも出さない）
-    await userEvent.click(getDesignSettingsButton());
+    // タブを切り替えても、カードの選択はそのまま（ダイアログも出さない）
+    await userEvent.click(designTab);
     await expect.element(designTab).toHaveAttribute("aria-selected", "true");
     expect(useEditorStore.getState().selectedItemId).toBe("item-1");
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
@@ -252,7 +252,7 @@ describe("デザイン設定（browser）", () => {
   it("デザイン設定を変えて元に戻しても、カードのタブには移らない", async () => {
     await renderEditor();
     await userEvent.click(page.getByTestId("card-item-1"));
-    await userEvent.click(getDesignSettingsButton());
+    await userEvent.click(getDesignSettingsTab());
 
     await userEvent.click(page.getByRole("button", { name: "4列" }));
     await expectCanvasColumns(4);
@@ -260,14 +260,14 @@ describe("デザイン設定（browser）", () => {
 
     await expectCanvasColumns(2);
     await expect
-      .element(page.getByRole("tab", { name: DESIGN_SETTINGS_LABEL }))
+      .element(getDesignSettingsTab())
       .toHaveAttribute("aria-selected", "true");
   });
 
-  it("ヘッダーの「デザイン設定」でレイアウトの選択肢が表示される", async () => {
+  it("「デザイン設定」のタブでレイアウトの選択肢が表示される", async () => {
     await renderEditor();
 
-    await userEvent.click(getDesignSettingsButton());
+    await userEvent.click(getDesignSettingsTab());
 
     // 5つのレイアウトオプション（ラベル）を確認
     await expect
@@ -291,7 +291,7 @@ describe("デザイン設定（browser）", () => {
     await renderEditor();
     await expectCanvasColumns(2);
 
-    await userEvent.click(getDesignSettingsButton());
+    await userEvent.click(getDesignSettingsTab());
     await userEvent.click(page.getByRole("button", { name: "スライド" }));
 
     await expect
@@ -327,7 +327,7 @@ describe("デザイン設定（browser）", () => {
       // 初期状態（grid2）
       await expectCanvasColumns(2);
 
-      await userEvent.click(getDesignSettingsButton());
+      await userEvent.click(getDesignSettingsTab());
       await userEvent.click(page.getByRole("button", { name: label }));
 
       // ストアが更新される
@@ -360,7 +360,7 @@ describe("デザイン設定（browser）", () => {
     };
     await expect.poll(getThemeColors).toEqual(defaultColors);
 
-    await userEvent.click(getDesignSettingsButton());
+    await userEvent.click(getDesignSettingsTab());
     await userEvent.click(page.getByRole("button", { name: "エメラルド" }));
 
     // エメラルド（枠線は #059669、区切り線は #b4e0d2）
@@ -387,7 +387,7 @@ describe("デザイン設定（browser）", () => {
     });
     await renderEditor();
 
-    await userEvent.click(getDesignSettingsButton());
+    await userEvent.click(getDesignSettingsTab());
     await userEvent.click(
       page.getByRole("switch", { name: MONOCHROME_TOGGLE_LABEL })
     );
@@ -440,7 +440,7 @@ describe("デザイン設定（browser）", () => {
         );
       const standardSizes = getFontSizes();
 
-      await userEvent.click(getDesignSettingsButton());
+      await userEvent.click(getDesignSettingsTab());
       await userEvent.click(page.getByRole("button", { name: "特大" }));
 
       await expect
@@ -465,7 +465,7 @@ describe("デザイン設定（browser）", () => {
     await renderEditor();
     const card = page.getByTestId("card-item-1");
 
-    await userEvent.click(getDesignSettingsButton());
+    await userEvent.click(getDesignSettingsTab());
     await userEvent.click(
       page.getByRole("switch", { name: CARD_NUMBER_TOGGLE_LABEL })
     );

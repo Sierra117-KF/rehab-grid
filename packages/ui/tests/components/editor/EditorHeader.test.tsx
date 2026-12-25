@@ -69,7 +69,6 @@ const {
   mockRestoreBackup,
   mockDeleteProject,
   mockUpdateSettings,
-  mockSetRightPanelTab,
   mockUseIsMobile,
   mockSetProjectTitle,
   mockUndo,
@@ -108,7 +107,6 @@ const {
   }),
   mockDeleteProject: vi.fn().mockResolvedValue(undefined),
   mockUpdateSettings: vi.fn(),
-  mockSetRightPanelTab: vi.fn(),
   mockUseIsMobile: vi.fn(() => false),
   mockSetProjectTitle: vi.fn(),
   mockUndo: vi.fn(),
@@ -202,7 +200,6 @@ vi.mock("@/lib/store/useEditorStore", () => {
     restoreBackup: mockRestoreBackup,
     deleteProject: mockDeleteProject,
     updateSettings: mockUpdateSettings,
-    setRightPanelTab: mockSetRightPanelTab,
     setProjectTitle: mockSetProjectTitle,
     undo: mockUndo,
     redo: mockRedo,
@@ -1002,16 +999,6 @@ describe("EditorHeader", () => {
       ).toBeInTheDocument();
     });
 
-    it("グリッド選択ボタンが表示される", () => {
-      render(<EditorHeader />);
-
-      expect(
-        screen.getByRole("button", {
-          name: new RegExp(DESIGN_SETTINGS_LABEL),
-        })
-      ).toBeInTheDocument();
-    });
-
     it("テンプレートボタンが表示される", () => {
       render(<EditorHeader />);
 
@@ -1079,18 +1066,14 @@ describe("EditorHeader", () => {
   });
 
   describe("デザイン設定", () => {
-    it("デスクトップでは、ダイアログを出さずに右パネルの「デザイン設定」タブを開く", async () => {
-      const user = userEvent.setup();
+    it("デスクトップでは、右パネルのタブと重なるためヘッダーにボタンを出さない", () => {
       render(<EditorHeader />);
 
-      await user.click(
-        screen.getByRole("button", {
+      expect(
+        screen.queryByRole("button", {
           name: new RegExp(DESIGN_SETTINGS_LABEL),
         })
-      );
-
-      expect(mockSetRightPanelTab).toHaveBeenCalledExactlyOnceWith("design");
-      expect(useModalStore.getState().isDesignSettingsOpen).toBeFalsy();
+      ).not.toBeInTheDocument();
     });
 
     it("モバイルでは、メニューの「デザイン設定」からダイアログを開く", async () => {
@@ -1108,7 +1091,6 @@ describe("EditorHeader", () => {
       );
 
       expect(screen.getByTestId("design-settings-dialog")).toBeInTheDocument();
-      expect(mockSetRightPanelTab).not.toHaveBeenCalled();
     });
 
     it("ダイアログを開いたままデスクトップの幅になったら、ダイアログを出さない", () => {

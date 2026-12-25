@@ -11,7 +11,6 @@ import {
   BUTTON_CANCEL,
   BUTTON_DELETE,
   createBackupRestoreSuccessMessage,
-  DESIGN_SETTINGS_LABEL,
   EXPORT_FAILED_MESSAGE,
   HOME_LINK_TOOLTIP,
   IMPORT_FAILED_MESSAGE,
@@ -99,7 +98,6 @@ import {
   LayoutTemplate,
   Loader2,
   Menu,
-  Palette,
   Redo2,
   Trash2,
   Undo2,
@@ -149,7 +147,6 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   const restoreBackup = useEditorStore((state) => state.restoreBackup);
   const deleteProject = useEditorStore((state) => state.deleteProject);
   const updateSettings = useEditorStore((state) => state.updateSettings);
-  const setRightPanelTab = useEditorStore((state) => state.setRightPanelTab);
   const undo = useEditorStore((state) => state.undo);
   const redo = useEditorStore((state) => state.redo);
   // 関数アクションではなくセレクタで購読し、履歴の増減でボタンを再描画する
@@ -659,15 +656,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   }, []);
 
   /**
-   * デザイン設定を開く（モバイルはダイアログ、デスクトップは右パネルのタブ）
+   * デザイン設定のダイアログを開く（モバイルのメニューから。デスクトップは右パネルのタブで開く）
    */
   const handleOpenDesignSettings = useCallback(() => {
-    if (isMobile) {
-      setDesignSettingsOpen(true);
-    } else {
-      setRightPanelTab("design");
-    }
-  }, [isMobile, setDesignSettingsOpen, setRightPanelTab]);
+    setDesignSettingsOpen(true);
+  }, [setDesignSettingsOpen]);
 
   /**
    * モバイルメニューを開く
@@ -849,19 +842,6 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
               {/* セパレーター */}
               <div className="mx-1 h-6 w-px bg-border" />
               {/* ヘッダーに余裕のない幅（xl 未満）ではアイコンのみ（ツールチップで補う） */}
-              {/* デザイン設定ボタン */}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-muted-foreground hover:text-foreground"
-                onClick={handleOpenDesignSettings}
-                title={DESIGN_SETTINGS_LABEL}
-                aria-label={DESIGN_SETTINGS_LABEL}
-              >
-                <Palette className="size-4 text-sky-500" />
-                <span className="hidden xl:inline">{DESIGN_SETTINGS_LABEL}</span>
-              </Button>
-
               {/* テンプレートボタン */}
               <Button
                 variant="ghost"
