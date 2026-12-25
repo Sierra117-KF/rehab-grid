@@ -12,6 +12,7 @@ import {
   PROJECT_COPY_SUFFIX,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
+import { collectLibraryItems } from "@rehab-grid/core/lib/libraryItems";
 import {
   editorItemSchema,
   normalizeCustomSnippetValue,
@@ -189,13 +190,11 @@ export async function collectReferencedImageIds(
     db.userTemplates.toArray(),
     db.exerciseCards.toArray(),
   ]);
-  const items: EditorItem[] = [
-    ...projects
-      .filter((record) => record.id !== excludeProjectId)
-      .flatMap((record) => record.data.items),
-    ...templates.flatMap((record) => record.data.items),
-    ...cards.map((record) => record.item),
-  ];
+  const items = collectLibraryItems({
+    projects: projects.filter((record) => record.id !== excludeProjectId),
+    userTemplates: templates,
+    exerciseCards: cards,
+  });
 
   const ids = new Set<string>();
   for (const item of items) {

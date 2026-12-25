@@ -8,6 +8,7 @@ import {
   PRECAUTION_SNIPPETS,
 } from "@rehab-grid/core/lib/constants";
 import { createProjectRecord, db } from "@rehab-grid/core/lib/db";
+import { collectLibraryItems } from "@rehab-grid/core/lib/libraryItems";
 import {
   type BackupCategorySelection,
   type BackupRestoreMode,
@@ -165,11 +166,11 @@ export async function applyBackupToDB(
 
   // 保存する画像パスを決定（選択カテゴリから参照される画像 ＋ 未使用画像）
   const neededImagePaths = new Set<string>();
-  const targetItems: EditorItem[] = [
-    ...targetProjects.flatMap((entry) => entry.data.items),
-    ...targetTemplates.flatMap((entry) => entry.data.items),
-    ...targetCards.map((entry) => entry.item),
-  ];
+  const targetItems = collectLibraryItems({
+    projects: targetProjects,
+    userTemplates: targetTemplates,
+    exerciseCards: targetCards,
+  });
   for (const item of targetItems) {
     if (backup.images.has(item.imageSource)) {
       neededImagePaths.add(item.imageSource);

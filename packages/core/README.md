@@ -107,6 +107,7 @@ packages/core/
 │   │   ├── schemas/        # Zod スキーマ
 │   │   ├── store/          # Zustand ストア
 │   │   ├── templates/      # テンプレートメタデータ
+│   │   ├── libraryItems.ts # 指導箋・マイテンプレート・マイ運動のカードの列挙
 │   │   ├── platform.ts     # プラットフォーム検出
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数

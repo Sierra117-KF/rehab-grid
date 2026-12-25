@@ -38,6 +38,7 @@ import {
   MAX_IMPORT_ZIP_SIZE,
 } from "@rehab-grid/core/lib/constants";
 import { db } from "@rehab-grid/core/lib/db";
+import { collectLibraryItems } from "@rehab-grid/core/lib/libraryItems";
 import {
   BACKUP_FORMAT,
   BACKUP_IMAGE_PATH_PATTERN,
@@ -149,12 +150,7 @@ function collectNonSampleImageSources(items: readonly EditorItem[]): Set<string>
  * DB スナップショット内の全カテゴリから参照されている画像IDを集める
  */
 function collectAllReferencedImageIds(data: BackupSourceData): Set<string> {
-  const items: EditorItem[] = [
-    ...data.projects.flatMap((record) => record.data.items),
-    ...data.userTemplates.flatMap((record) => record.data.items),
-    ...data.exerciseCards.map((record) => record.item),
-  ];
-  return collectNonSampleImageSources(items);
+  return collectNonSampleImageSources(collectLibraryItems(data));
 }
 
 /**
@@ -301,11 +297,13 @@ export async function createBackupZIP(
   });
 
   // 選択されたデータから参照されている取り込み画像ID（重複排除済み）
-  const selectedReferencedIds = collectNonSampleImageSources([
-    ...selectedProjects.flatMap((record) => record.data.items),
-    ...selectedTemplates.flatMap((record) => record.data.items),
-    ...selectedCards.map((record) => record.item),
-  ]);
+  const selectedReferencedIds = collectNonSampleImageSources(
+    collectLibraryItems({
+      projects: selectedProjects,
+      userTemplates: selectedTemplates,
+      exerciseCards: selectedCards,
+    })
+  );
 
   // 全データから参照されている画像ID（「未使用の取り込み画像」の判定に使用）
   const allReferencedIds = collectAllReferencedImageIds(data);
@@ -516,12 +514,7 @@ async function parseBackupFromLoadedZip(zip: JSZip): Promise<ParsedBackup> {
 
   // 各データから参照されている安全な画像パスを収集
   const referencedPaths = new Set<string>();
-  const allItems: EditorItem[] = [
-    ...manifest.projects.flatMap((entry) => entry.data.items),
-    ...manifest.userTemplates.flatMap((entry) => entry.data.items),
-    ...manifest.exerciseCards.map((entry) => entry.item),
-  ];
-  for (const item of allItems) {
+  for (const item of collectLibraryItems(manifest)) {
     if (BACKUP_IMAGE_PATH_PATTERN.test(item.imageSource)) {
       referencedPaths.add(item.imageSource);
     }
