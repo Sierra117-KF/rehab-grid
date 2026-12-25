@@ -78,8 +78,14 @@ const DOSAGE_FIELDS: readonly BadgeType[] = ["reps", "sets", "frequency"];
 /** 残りがこの文字数以下になったら、入力していないときも残り文字数を出す */
 const REMAINING_COUNT_THRESHOLD = 3;
 
-/** 先頭に置く画像の操作ボタンのクラス */
-const IMAGE_ACTION_CLASS_NAME = "h-9 flex-1 gap-1.5 bg-white";
+/**
+ * 先頭に置く画像の操作ボタンのクラス
+ *
+ * `min-w-fit` で文字が 1 行に収まる幅を保ち、並びきらなければ次の行へ送る。
+ * 1 行分の幅もない狭い画面や文字の拡大時だけ、ボタンの中で折り返す
+ */
+const IMAGE_ACTION_CLASS_NAME =
+  "h-auto min-h-9 min-w-fit flex-1 gap-1.5 whitespace-normal bg-white py-1.5";
 
 /** 各項目の見出しのクラス（入力欄の名前として目に入りやすくする） */
 const FIELD_LABEL_CLASS_NAME = "text-[13px] font-semibold text-foreground";
