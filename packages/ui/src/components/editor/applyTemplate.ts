@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  PROJECT_TRANSITION_BUSY_MESSAGE,
   TEMPLATE_APPLY_SUCCESS,
   TEMPLATE_LOAD_ERROR,
 } from "@rehab-grid/core/lib/constants";
@@ -36,7 +37,13 @@ export async function applyTemplate(
       source === "user"
         ? await loadUserTemplate(templateId)
         : await loadTemplate(templateId);
-    await useEditorStore.getState().openImportResult(result, mode);
+    const applied = await useEditorStore
+      .getState()
+      .openImportResult(result, mode);
+    if (!applied) {
+      toast.info(PROJECT_TRANSITION_BUSY_MESSAGE);
+      return;
+    }
     toast.success(TEMPLATE_APPLY_SUCCESS);
   } catch (error) {
     const message =

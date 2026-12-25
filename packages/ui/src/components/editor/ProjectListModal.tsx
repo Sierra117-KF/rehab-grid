@@ -21,6 +21,7 @@ import {
   PROJECT_LIST_SEARCH_LABEL,
   PROJECT_LIST_SEARCH_PLACEHOLDER,
   PROJECT_SWITCH_FAILED_MESSAGE,
+  PROJECT_TRANSITION_BUSY_MESSAGE,
   TEMPLATE_CARD_COUNT_LABEL,
   UNKNOWN_ERROR_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
@@ -260,7 +261,11 @@ export function ProjectListModal({
   /** 指導箋を開く（編集中の指導箋なら閉じるだけ） */
   const handleOpen = async (id: string) => {
     try {
-      await switchProject(id);
+      const switched = await switchProject(id);
+      if (!switched) {
+        toast.info(PROJECT_TRANSITION_BUSY_MESSAGE);
+        return;
+      }
       handleDialogOpenChange(false);
     } catch (error) {
       toast.error(
@@ -272,7 +277,11 @@ export function ProjectListModal({
   /** 新しい指導箋を作って開く */
   const handleCreate = async () => {
     try {
-      await createProject();
+      const created = await createProject();
+      if (!created) {
+        toast.info(PROJECT_TRANSITION_BUSY_MESSAGE);
+        return;
+      }
       handleDialogOpenChange(false);
       toast.success(PROJECT_CREATE_SUCCESS_MESSAGE);
     } catch (error) {
@@ -294,7 +303,11 @@ export function ProjectListModal({
   const handleConfirmDelete = async () => {
     if (deleteTarget === null) return;
     try {
-      await deleteProject(deleteTarget.id);
+      const deleted = await deleteProject(deleteTarget.id);
+      if (!deleted) {
+        toast.info(PROJECT_TRANSITION_BUSY_MESSAGE);
+        return;
+      }
       toast.success(PROJECT_DELETE_SUCCESS_MESSAGE);
     } catch (error) {
       toast.error(toErrorMessage(error));

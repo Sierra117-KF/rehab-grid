@@ -356,6 +356,10 @@ export const PROJECT_DUPLICATE_SUCCESS_MESSAGE = "指導箋を複製しました
 /** 指導箋を切り替えられなかったときのメッセージ */
 export const PROJECT_SWITCH_FAILED_MESSAGE = "指導箋を開けませんでした";
 
+/** ほかの処理の実行中で、操作を受け付けなかったときのメッセージ */
+export const PROJECT_TRANSITION_BUSY_MESSAGE =
+  "ほかの処理を実行中です。終わってから、もう一度お試しください";
+
 /** 複製した指導箋のタイトルに付ける文字列 */
 export const PROJECT_COPY_SUFFIX = "のコピー";
 
@@ -385,6 +389,10 @@ export const EDIT_LOCK_STILL_HELD_MESSAGE = "まだ別のタブで編集中で�
 /** 別のタブが編集中の指導箋を削除しようとしたときのメッセージ */
 export const PROJECT_DELETE_LOCKED_MESSAGE =
   "この指導箋は別のタブで編集中のため削除できません。もう一方のタブを閉じるか別の指導箋に移ってから、もう一度お試しください";
+
+/** 別のタブが編集中の指導箋に上書きしようとしたときのメッセージ */
+export const PROJECT_OVERWRITE_LOCKED_MESSAGE =
+  "この指導箋は別のタブで編集中のため上書きできません";
 
 /** 別のタブが指導箋を編集中に、全置換の復元をしようとしたときのメッセージ */
 export const BACKUP_REPLACE_LOCKED_MESSAGE =

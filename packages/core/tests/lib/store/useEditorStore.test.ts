@@ -7,6 +7,7 @@ import {
   HISTORY_MERGE_WINDOW_MS,
   MAX_ITEM_COUNT,
   PROJECT_DELETE_LOCKED_MESSAGE,
+  PROJECT_OVERWRITE_LOCKED_MESSAGE,
   PROJECT_SWITCH_FAILED_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import { flushRegisteredAutosave } from "@rehab-grid/core/lib/store/autosaveFlusher";
@@ -1555,14 +1556,45 @@ describe("useEditorStore", () => {
       expect(state.isSwitchingProject).toBeFalsy();
     });
 
-    it("処理中に呼ばれた切り替えは何もしない", async () => {
+    it("処理中に呼ばれた切り替え・作成・インポート・削除は何もせず、false を返す", async () => {
       useEditorStore.setState({ isSwitchingProject: true });
+      const { switchProject, createProject, openImportResult, deleteProject } =
+        useEditorStore.getState();
 
-      await useEditorStore.getState().switchProject("project-b");
-      await useEditorStore.getState().createProject();
+      await expect(switchProject("project-b")).resolves.toBeFalsy();
+      await expect(createProject()).resolves.toBeFalsy();
+      await expect(
+        openImportResult(
+          { project: createTestProjectFile(), images: new Map() },
+          "new"
+        )
+      ).resolves.toBeFalsy();
+      await expect(deleteProject()).resolves.toBeFalsy();
 
       expect(mockLoadProject).not.toHaveBeenCalled();
+      expect(mockSaveProject).not.toHaveBeenCalled();
+      expect(mockApplyImportResult).not.toHaveBeenCalled();
+      expect(mockDeleteProject).not.toHaveBeenCalled();
       expect(useEditorStore.getState().projectId).toBe("project-a");
+    });
+
+    it("切り替え・作成・インポート・削除は、実行したら true を返す", async () => {
+      mockLoadProject.mockResolvedValueOnce(createTestProjectFile());
+      const { switchProject, createProject, openImportResult, deleteProject } =
+        useEditorStore.getState();
+
+      await expect(switchProject("project-b")).resolves.toBeTruthy();
+      // すでに開いている指導箋なら、読み込まなくても成功とみなす
+      await expect(switchProject("project-b")).resolves.toBeTruthy();
+      await expect(
+        openImportResult(
+          { project: createTestProjectFile(), images: new Map() },
+          "overwrite"
+        )
+      ).resolves.toBeTruthy();
+      await expect(deleteProject("project-c")).resolves.toBeTruthy();
+      await expect(deleteProject()).resolves.toBeTruthy();
+      await expect(createProject()).resolves.toBeTruthy();
     });
   });
 
@@ -2443,15 +2475,17 @@ describe("useEditorStore", () => {
       expect(mockSaveProject).not.toHaveBeenCalled();
     });
 
-    it("別のタブが編集中の指導箋を上書きインポートしても DB を上書きしない", async () => {
+    it("別のタブが編集中の指導箋への上書きインポートは断り、DB を上書きしない", async () => {
       openHeldElsewhere();
 
-      await useEditorStore
-        .getState()
-        .openImportResult(
-          { project: createTestProjectFile(), images: new Map() },
-          "overwrite"
-        );
+      await expect(
+        useEditorStore
+          .getState()
+          .openImportResult(
+            { project: createTestProjectFile(), images: new Map() },
+            "overwrite"
+          )
+      ).rejects.toThrow(PROJECT_OVERWRITE_LOCKED_MESSAGE);
 
       expect(mockApplyImportResult).not.toHaveBeenCalled();
     });

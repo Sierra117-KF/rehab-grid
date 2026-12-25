@@ -33,6 +33,7 @@ import {
   PROJECT_DELETE_TOOLTIP,
   PROJECT_LIST_LABEL,
   PROJECT_LIST_TOOLTIP,
+  PROJECT_TRANSITION_BUSY_MESSAGE,
   REDO_TOOLTIP,
   TEMPLATE_BUTTON_LABEL,
   UNDO_TOOLTIP,
@@ -480,7 +481,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       setIsImporting(true);
       const loadingToastId = toast.loading(IMPORT_LOADING_LABEL);
       try {
-        await openImportResult(result, mode);
+        const opened = await openImportResult(result, mode);
+        if (!opened) {
+          toast.info(PROJECT_TRANSITION_BUSY_MESSAGE);
+          return;
+        }
         toast.success(IMPORT_SUCCESS_MESSAGE);
       } catch (error) {
         const message =
@@ -526,7 +531,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
           setPendingImportResult(inspected.result);
           setShowConfirmDialog(true);
         } else {
-          await openImportResult(inspected.result, "overwrite");
+          const opened = await openImportResult(inspected.result, "overwrite");
+          if (!opened) {
+            toast.info(PROJECT_TRANSITION_BUSY_MESSAGE);
+            return;
+          }
           toast.success(IMPORT_SUCCESS_MESSAGE);
         }
       } catch (error) {
@@ -631,8 +640,12 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
    */
   const handleConfirmDeleteProject = useCallback(async () => {
     try {
-      await deleteProject();
+      const deleted = await deleteProject();
       setShowDeleteProjectDialog(false);
+      if (!deleted) {
+        toast.info(PROJECT_TRANSITION_BUSY_MESSAGE);
+        return;
+      }
       toast.success(PROJECT_DELETE_SUCCESS_MESSAGE);
     } catch (error) {
       const message =
