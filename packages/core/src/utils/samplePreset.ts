@@ -12,6 +12,8 @@ import {
 } from "@rehab-grid/core/types";
 import { nanoid } from "nanoid";
 
+import { parseBoldMarkup } from "./boldMarkup";
+
 /** プリセットの判定・反映対象となるカードのフィールド群 */
 type PresetTargetItem = Pick<
   EditorItem,
@@ -49,9 +51,7 @@ export function isItemUnedited(item: PresetTargetItem): boolean {
     return false;
   }
 
-  if (
-    item.precautions?.some((precaution) => precaution.value.trim() !== "")
-  ) {
+  if (item.precautions?.some((precaution) => precaution.value.trim() !== "")) {
     return false;
   }
 
@@ -92,6 +92,33 @@ export function isItemMatchingPreset(
 
   return itemPrecautions.every(
     (precaution, index) => precaution.value === preset.precautions[index]
+  );
+}
+
+/**
+ * カードの内容が、プリセットを読み込んだまま手を加えていないものかを判定する
+ *
+ * @remarks
+ * v1.10.3 以前のプリセットには太字の記号がなかったため、記号を除いた文章との一致も認める。
+ * カード側の記号は無視しない（利用者が自分で付けた太字を、画像の差し替えで上書きしないため）
+ *
+ * @param item - 判定対象のカード（必要フィールドのみ）
+ * @param preset - 比較対象のサンプル運動プリセット
+ * @returns 読み込んだままなら `true`
+ */
+export function isItemUnchangedFromPreset(
+  item: PresetTargetItem,
+  preset: SampleExercisePreset
+): boolean {
+  return (
+    isItemMatchingPreset(item, preset) ||
+    isItemMatchingPreset(item, {
+      ...preset,
+      description: parseBoldMarkup(preset.description).text,
+      precautions: preset.precautions.map(
+        (value) => parseBoldMarkup(value).text
+      ),
+    })
   );
 }
 

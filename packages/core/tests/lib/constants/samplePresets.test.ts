@@ -9,6 +9,9 @@
  * core の既定の jsdom 環境で実行する（node 環境指定は付けない）。
  */
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import {
   getSampleExercisePreset,
   MAX_PRECAUTIONS_COUNT,
@@ -16,7 +19,12 @@ import {
   SAMPLE_IMAGES,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
-import { editorItemSchema } from "@rehab-grid/core/lib/schemas";
+import {
+  editorItemSchema,
+  projectFileSchema,
+} from "@rehab-grid/core/lib/schemas";
+import { TEMPLATES } from "@rehab-grid/core/lib/templates";
+import { parseBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
 import { buildItemUpdatesFromPreset } from "@rehab-grid/core/utils/samplePreset";
 import { describe, expect, it } from "vitest";
 
@@ -89,14 +97,25 @@ describe("SAMPLE_EXERCISE_PRESETS の網羅性と整合性", () => {
           preset.precautions.length,
         );
 
-        // 執筆基準チェック（2-1）
+        // 要点の太字チェック（説明・注意点のどれにも太字があり、閉じていない記号が残らない）
+        const descriptionMarkup = parseBoldMarkup(preset.description);
+        const precautionMarkups = preset.precautions.map(parseBoldMarkup);
+        for (const { text, boldRanges } of [
+          descriptionMarkup,
+          ...precautionMarkups,
+        ]) {
+          expect(boldRanges.length).toBeGreaterThan(0);
+          expect(text).not.toContain("*");
+        }
+
+        // 執筆基準チェック（2-1。太字の記号は印刷されないため数えない）
         expect(preset.title.length).toBeLessThanOrEqual(
           PRESET_WRITING_GUIDELINES.maxTitleLength,
         );
-        expect(preset.description.length).toBeGreaterThanOrEqual(
+        expect(descriptionMarkup.text.length).toBeGreaterThanOrEqual(
           PRESET_WRITING_GUIDELINES.minDescriptionLength,
         );
-        expect(preset.description.length).toBeLessThanOrEqual(
+        expect(descriptionMarkup.text.length).toBeLessThanOrEqual(
           PRESET_WRITING_GUIDELINES.maxDescriptionLength,
         );
         expect(preset.precautions.length).toBeGreaterThanOrEqual(
@@ -105,11 +124,11 @@ describe("SAMPLE_EXERCISE_PRESETS の網羅性と整合性", () => {
         expect(preset.precautions.length).toBeLessThanOrEqual(
           PRESET_WRITING_GUIDELINES.maxPrecautionsCount,
         );
-        for (const precaution of preset.precautions) {
-          expect(precaution.length).toBeGreaterThanOrEqual(
+        for (const { text } of precautionMarkups) {
+          expect(text.length).toBeGreaterThanOrEqual(
             PRESET_WRITING_GUIDELINES.minPrecautionLength,
           );
-          expect(precaution.length).toBeLessThanOrEqual(
+          expect(text.length).toBeLessThanOrEqual(
             PRESET_WRITING_GUIDELINES.maxPrecautionLength,
           );
         }
@@ -125,6 +144,42 @@ describe("SAMPLE_EXERCISE_PRESETS の網羅性と整合性", () => {
         expect(parsed).toEqual({ success: true, data: item });
       },
     );
+  });
+});
+
+describe("公式テンプレートとの整合性", () => {
+  it("記号を除いて同じ文章なら、太字の位置も同じ", () => {
+    // テンプレートのカードで「標準の運動名・説明を読み込む」を押したときに、太字が消えたり変わったりしないようにする
+    const mismatches = TEMPLATES.flatMap((template) => {
+      const path = resolve(
+        import.meta.dirname,
+        "../../../../assets/templates",
+        template.path,
+        "project.json",
+      );
+      const { items } = projectFileSchema.parse(
+        JSON.parse(readFileSync(path, "utf8")),
+      );
+      return items.flatMap((item) => {
+        const preset = getSampleExercisePreset(item.imageSource);
+        const presetTexts = [
+          preset?.description ?? "",
+          ...(preset?.precautions ?? []),
+        ];
+        return [
+          item.description,
+          ...(item.precautions ?? []).map(({ value }) => value),
+        ].filter((text) =>
+          presetTexts.some(
+            (presetText) =>
+              presetText !== text &&
+              parseBoldMarkup(presetText).text === parseBoldMarkup(text).text,
+          ),
+        );
+      });
+    });
+
+    expect(mismatches).toEqual([]);
   });
 });
 

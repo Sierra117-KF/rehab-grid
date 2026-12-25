@@ -15,6 +15,7 @@ import {
   type Dosages,
   getSampleExercisePreset,
   isItemMatchingPreset,
+  isItemUnchangedFromPreset,
   isItemUnedited,
   MAX_ITEM_COUNT,
   UNDO_LABEL,
@@ -251,7 +252,8 @@ function applyImageToItem(itemId: string, imageId: string) {
   const currentPreset = getSampleExercisePreset(target.imageSource);
   if (
     isUnedited ||
-    (currentPreset !== undefined && isItemMatchingPreset(target, currentPreset))
+    (currentPreset !== undefined &&
+      isItemUnchangedFromPreset(target, currentPreset))
   ) {
     updateItem(itemId, {
       imageSource: imageId,
