@@ -24,7 +24,7 @@ import {
   PropertyPanel,
   type PropertyPanelProps,
 } from "@rehab-grid/ui/components/editor/PropertyPanel";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -121,6 +121,31 @@ describe("PropertyPanel", () => {
       expect(screen.getByLabelText("目安")).toBeInTheDocument();
       expect(screen.getByText(DOSAGE_SECTION_LABEL)).toBeInTheDocument();
       expect(screen.queryByText("回数")).not.toBeInTheDocument();
+    });
+
+    // モバイルでは、隠れた右パネルとサイドバーの両方に描画される
+    it("2 つ同時に描画しても、見出しを押すと同じパネルの入力欄にフォーカスする", async () => {
+      const user = userEvent.setup();
+      const selectedItem = createTestItem();
+      render(
+        <>
+          <PropertyPanel {...createDefaultProps()} selectedItem={selectedItem} />
+          <section aria-label="サイドバー">
+            <PropertyPanel
+              {...createDefaultProps()}
+              selectedItem={selectedItem}
+            />
+          </section>
+        </>
+      );
+      const sidebar = within(
+        screen.getByRole("region", { name: "サイドバー" })
+      );
+
+      for (const label of ["運動名", "説明", "回数", "セット", "頻度"]) {
+        await user.click(sidebar.getByText(label));
+        expect(sidebar.getByLabelText(label)).toHaveFocus();
+      }
     });
 
     it("タイトルが入力フィールドに表示される", () => {

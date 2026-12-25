@@ -598,7 +598,7 @@ describe("TrainingEditorPage（モバイルUI）", () => {
       await userEvent.click(settingsButton);
 
       // 運動名入力欄が表示される
-      const titleInput = page.getByLabelText("運動名");
+      const titleInput = getSidebarBody().getByLabelText("運動名");
       await expect.element(titleInput).toBeInTheDocument();
       await expect.element(titleInput).toHaveValue("スクワット");
 
@@ -787,7 +787,7 @@ describe("TrainingEditorPage（モバイルUI）", () => {
       await userEvent.click(settingsButton1);
 
       // 運動名が「スクワット」
-      let titleInput = page.getByLabelText("運動名");
+      let titleInput = getSidebarBody().getByLabelText("運動名");
       await expect.element(titleInput).toHaveValue("スクワット");
 
       // サイドバーを閉じる
@@ -807,7 +807,7 @@ describe("TrainingEditorPage（モバイルUI）", () => {
       await userEvent.click(settingsButton2);
 
       // 運動名が「腕立て伏せ」に切り替わる
-      titleInput = page.getByLabelText("運動名");
+      titleInput = getSidebarBody().getByLabelText("運動名");
       await expect.element(titleInput).toHaveValue("腕立て伏せ");
     });
   });

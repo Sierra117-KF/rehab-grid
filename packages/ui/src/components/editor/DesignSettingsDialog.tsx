@@ -67,7 +67,8 @@ export function DesignSettingsDialog({
   const handleOpenAutoFocus = (event: Event) => {
     if (initialSection !== "sheet") return;
     event.preventDefault();
-    sheetFirstControlRef.current?.focus();
+    // タップで開いたときも、どこに移ったか分かるように枠を出す
+    sheetFirstControlRef.current?.focus({ focusVisible: true });
   };
 
   return (

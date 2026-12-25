@@ -70,7 +70,7 @@ import {
 } from "lucide-react";
 import { nanoid } from "nanoid";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 /** 用量の欄（表示順） */
@@ -287,7 +287,8 @@ function PrecautionField({
           inputRef={inputRef}
           maxLength={TEXT_LIMITS.precaution}
           disabled={value === ""}
-          className="hidden group-focus-within/precaution:inline-flex"
+          // 出し入れで入力欄の幅が変わると、押した位置とカーソルがずれるため、場所は空けておく
+          className="invisible group-focus-within/precaution:visible"
           onChange={onBoldToggle}
         />
         <Button
@@ -399,6 +400,8 @@ export function PropertyPanel({
   isImageProcessing = false,
   dosageLabels = LABELS,
 }: PropertyPanelProps) {
+  // モバイルでは、隠れた右パネルとサイドバーの両方に描画されるため、入力欄の id を重複させない
+  const fieldIdPrefix = useId();
   // 削除確認ダイアログの状態
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   // 定型文選択ダイアログの状態
@@ -602,7 +605,10 @@ export function PropertyPanel({
             {/* タイトル */}
             <div className="group/field space-y-1">
               <div className="flex min-h-5 items-center justify-between gap-2">
-                <Label htmlFor="item-title" className={FIELD_LABEL_CLASS_NAME}>
+                <Label
+                  htmlFor={`${fieldIdPrefix}-title`}
+                  className={FIELD_LABEL_CLASS_NAME}
+                >
                   運動名
                 </Label>
                 <RemainingCount
@@ -611,7 +617,7 @@ export function PropertyPanel({
                 />
               </div>
               <Input
-                id="item-title"
+                id={`${fieldIdPrefix}-title`}
                 value={selectedItem.title}
                 onChange={(e) =>
                   onItemChange(
@@ -629,7 +635,7 @@ export function PropertyPanel({
             <div className="group/field space-y-1">
               <div className="flex items-center gap-2">
                 <Label
-                  htmlFor="item-description"
+                  htmlFor={`${fieldIdPrefix}-description`}
                   className={cn(FIELD_LABEL_CLASS_NAME, "mr-auto")}
                 >
                   説明
@@ -651,7 +657,7 @@ export function PropertyPanel({
               </div>
               <Textarea
                 ref={descriptionRef}
-                id="item-description"
+                id={`${fieldIdPrefix}-description`}
                 value={selectedItem.description}
                 onChange={(e) =>
                   onItemChange(
@@ -687,11 +693,11 @@ export function PropertyPanel({
                   const value = selectedItem.dosages?.[field] ?? "";
                   return (
                     <div key={field} className="space-y-1">
-                      <Label htmlFor={`dosage-${field}`}>
+                      <Label htmlFor={`${fieldIdPrefix}-${field}`}>
                         {dosageLabels[field]}
                       </Label>
                       <Input
-                        id={`dosage-${field}`}
+                        id={`${fieldIdPrefix}-${field}`}
                         value={value}
                         onChange={(e) =>
                           handleDosageChange(field, e.target.value)

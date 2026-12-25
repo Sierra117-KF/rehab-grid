@@ -70,7 +70,8 @@ export function ThemeColorSelector({ value, onChange }: ThemeColorSelectorProps)
         style={isCustomColor ? { backgroundColor: normalizedValue } : undefined}
       >
         {isCustomColor ? (
-          <Check className="size-4" />
+          // 明るい色でも見えるよう、白い印に濃い影を付ける
+          <Check className="size-4 [filter:drop-shadow(0_0_1px_black)_drop-shadow(0_0_1px_black)]" />
         ) : (
           <Plus className="size-4" />
         )}
