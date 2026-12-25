@@ -857,18 +857,18 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         writeLocalStorage(ACTIVE_PROJECT_ID_STORAGE_KEY, projectId);
       },
 
-      switchProject: async (projectId) => {
-        if (projectId === get().projectId) return true;
-        const switched = await runProjectTransition(async () => {
+      switchProject: async (projectId) =>
+        (await runProjectTransition(async () => {
+          // 別のプロジェクトへ切り替えている途中なら、まだ同じ ID でも成功とみなさないよう、ここで判定する
+          if (projectId === get().projectId) return true;
+
           // 編集中の内容を元のプロジェクトへ保存し終えてから切り替える
           await flushPendingAutosave();
           const data = await loadProject(projectId);
           if (!data) throw new Error(PROJECT_SWITCH_FAILED_MESSAGE);
           get().openProject(projectId, data);
           return true;
-        });
-        return switched ?? false;
-      },
+        })) ?? false,
 
       createProject: async () =>
         (await runProjectTransition(async () => {

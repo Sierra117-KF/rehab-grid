@@ -30,7 +30,7 @@ import {
   parseBackupZIP,
 } from "@rehab-grid/core/utils/backup";
 import { ALL_BACKUP_CATEGORIES_SELECTED } from "@rehab-grid/core/utils/project";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** DB を空状態にリセットする */
 async function resetDb(): Promise<void> {
@@ -120,6 +120,11 @@ describe("一括バックアップ・復元（Browser Mode）", { concurrent: fa
       held: [],
       pending: [],
     });
+  });
+
+  afterEach(() => {
+    // 共通の setup は呼び出し履歴を消すだけなので、navigator.locks のスパイはここで元に戻す
+    vi.restoreAllMocks();
   });
 
   it("全データを一括バックアップし、空端末へ replace で完全復元できる（画像重複排除・fileName・サンプル画像ID維持）", async () => {

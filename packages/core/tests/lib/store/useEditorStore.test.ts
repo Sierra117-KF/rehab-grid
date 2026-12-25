@@ -1562,6 +1562,8 @@ describe("useEditorStore", () => {
         useEditorStore.getState();
 
       await expect(switchProject("project-b")).resolves.toBeFalsy();
+      // 別の指導箋へ切り替えている途中かもしれないため、今と同じ ID でも成功とみなさない
+      await expect(switchProject("project-a")).resolves.toBeFalsy();
       await expect(createProject()).resolves.toBeFalsy();
       await expect(
         openImportResult(
