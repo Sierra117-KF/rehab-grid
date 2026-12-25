@@ -66,7 +66,10 @@ packages/ui/
 │   │   │   ├── BackupExportDialog.tsx
 │   │   │   ├── BackupRestoreDialog.tsx
 │   │   │   ├── DesignSettingsDialog.tsx
+│   │   │   ├── DesignSettingsForm.tsx
 │   │   │   ├── DosageLabelSettings.tsx
+│   │   │   ├── EditLockOverlay.tsx
+│   │   │   ├── EditorSidePanel.tsx
 │   │   │   ├── ExerciseCardLibraryModal.tsx
 │   │   │   ├── getViewPosition.ts  # プレビュー Canvas 上のポインター正規化座標取得
 │   │   │   ├── GridLayoutSelector.tsx
@@ -79,6 +82,7 @@ packages/ui/
 │   │   │   ├── SettingsSelect.tsx
 │   │   │   ├── SettingsSwitch.tsx
 │   │   │   ├── SheetSettings.tsx
+│   │   │   ├── TabList.tsx
 │   │   │   ├── TemplatePreviewImage.tsx
 │   │   │   ├── TemplateSelectModal.tsx
 │   │   │   ├── ThemeColorHexInput.tsx
@@ -121,7 +125,7 @@ packages/ui/
 │       └── globals.css             # Tailwind CSS v4 グローバルスタイル
 ├── tests/                          # テストファイル
 │   └── components/
-│       ├── editor/                 # エディタコンポーネントテスト（16ファイル）
+│       ├── editor/                 # エディタコンポーネントテスト（19ファイル）
 │       ├── layout/                 # レイアウトコンポーネントテスト（10ファイル）
 │       └── wrapped/                # ラッパーコンポーネントテスト（1ファイル）
 ├── package.json
@@ -358,20 +362,23 @@ import { Button, Dialog, Input } from "@rehab-grid/ui";
 
 - **テストランナー**: Vitest
 - **環境**: jsdom
-- **テストファイル数**: 27
+- **テストファイル数**: 30
 
 ### テストファイル配置
 
 ```
 tests/
 └── components/
-    ├── editor/          # 16ファイル
+    ├── editor/          # 19ファイル
     │   ├── applyTemplate.test.ts
     │   ├── BackupDialogs.test.tsx
     │   ├── Canvas.test.tsx
     │   ├── DesignSettingsDialog.test.tsx
+    │   ├── DesignSettingsForm.test.tsx
+    │   ├── EditLockOverlay.test.tsx
     │   ├── EditorEmptyState.test.tsx
     │   ├── EditorHeader.test.tsx
+    │   ├── EditorSidePanel.test.tsx
     │   ├── ExerciseCardLibraryModal.test.tsx
     │   ├── ImageEditModal.test.tsx
     │   ├── ImageLibraryPanel.test.tsx
