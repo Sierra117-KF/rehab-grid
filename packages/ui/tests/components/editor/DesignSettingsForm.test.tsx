@@ -71,6 +71,8 @@ describe("DesignSettingsForm", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    // unstubAllGlobals はプロトタイプを戻さないため、足したものを取り除く
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   });
 
   it("各セクションが表示される", () => {
@@ -106,7 +108,7 @@ describe("DesignSettingsForm", () => {
       behavior: "auto",
     },
   ])(
-    "「詳細設定」を開くと、中身が見える位置まで$nameスクロールする（閉じるときは動かさない）",
+    "「詳細設定」を開くと、中身が見える位置まで $name スクロールする（閉じるときは動かさない）",
     async ({ prefersReducedMotion, behavior }) => {
       mockMatchMedia.mockReturnValue({ matches: prefersReducedMotion });
       const user = userEvent.setup();
@@ -121,11 +123,16 @@ describe("DesignSettingsForm", () => {
         });
       });
 
-      await user.click(summary);
-      // toggle イベントは開閉のあとに非同期で届く
-      await new Promise((resolve) => {
-        setTimeout(resolve, 20);
+      // toggle イベントは開閉のあとに非同期で届くため、届くまで待つ
+      const details = screen
+        .getAllByRole("group")
+        .find((element) => element.tagName === "DETAILS");
+      const toggled = new Promise((resolve) => {
+        details?.addEventListener("toggle", resolve, { once: true });
       });
+      await user.click(summary);
+      await toggled;
+      expect(details).not.toHaveAttribute("open");
       expect(mockScrollIntoView).toHaveBeenCalledTimes(1);
     }
   );
