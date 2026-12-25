@@ -8,15 +8,38 @@
  */
 
 import {
+  CHECK_TABLE_OPTIONS,
   DEFAULT_THEME_COLOR,
   MAX_ITEM_COUNT,
   MAX_PRECAUTIONS_COUNT,
+  PAGE_ORIENTATION_OPTIONS,
+  PRINT_COLOR_MODE_OPTIONS,
+  SHEET_DATE_MODE_OPTIONS,
   TEXT_LIMITS,
+  TEXT_SCALE_OPTIONS,
   THEME_COLOR_PATTERN,
 } from "@rehab-grid/core/lib/constants";
+import {
+  type DosageLabels,
+  type Dosages,
+  type EditorItem,
+  type Precaution,
+  type ProjectFile,
+  type ProjectMeta,
+  type ProjectSettings,
+  type SheetHeaderSettings,
+} from "@rehab-grid/core/types";
 import { z } from "zod";
 
 import { sanitizeText } from "./sanitize";
+
+/**
+ * 型 T のすべてのキーを持つスキーマ定義
+ *
+ * @remarks
+ * 省略可能なキーの書き忘れは、スキーマの出力の型だけでは検出できないため、satisfies で確かめる
+ */
+type SchemaShape<T> = Record<keyof T, z.ZodType>;
 
 /**
  * 負荷・回数設定スキーマ
@@ -32,7 +55,7 @@ export const dosagesSchema = z.object({
   frequency: z
     .string()
     .transform((v) => sanitizeText(v).slice(0, TEXT_LIMITS.frequency)),
-});
+} satisfies SchemaShape<Dosages>);
 
 /**
  * マイ定型文の文字列を正規化する
@@ -60,7 +83,7 @@ export const precautionSchema = z.object({
   value: z
     .string()
     .transform((v) => sanitizeText(v).slice(0, TEXT_LIMITS.precaution)),
-});
+} satisfies SchemaShape<Precaution>);
 
 /**
  * グリッドレイアウトタイプスキーマ
@@ -105,7 +128,7 @@ export const editorItemSchema = z.object({
     .array(precautionSchema)
     .transform((arr) => arr.slice(0, MAX_PRECAUTIONS_COUNT))
     .optional(),
-});
+} satisfies SchemaShape<EditorItem>);
 
 /**
  * プロジェクトメタ情報スキーマ
@@ -130,7 +153,7 @@ export const projectMetaSchema = z.object({
     ),
   /** プロジェクトタイプ（自主トレーニング指導箋に固定） */
   projectType: z.literal("training"),
-});
+} satisfies SchemaShape<ProjectMeta>);
 
 /**
  * 最大文字数つきの任意の文字列のスキーマ
@@ -152,6 +175,20 @@ const optionalTextSchema = (maxLength: number) =>
 const dosageLabelSchema = optionalTextSchema(TEXT_LIMITS.dosageLabel);
 
 /**
+ * 選択肢の定数から、任意項目のスキーマを作る
+ *
+ * 選択肢にない値は未指定として扱う（デフォルト値は resolveProjectSettings で補う）
+ *
+ * @param options - 選択肢（デザイン設定・resolveProjectSettings と共通）
+ * @returns 選択肢の値のスキーマ
+ */
+const optionSchema = <T extends string>(options: readonly { value: T }[]) =>
+  z
+    .enum(options.map((option) => option.value))
+    .optional()
+    .catch(undefined);
+
+/**
  * PDF ヘッダーの項目のスキーマ
  *
  * キーごとに不正な値を未指定として扱い、ほかのキーは残す
@@ -160,8 +197,8 @@ const sheetHeaderSchema = z.object({
   /** 氏名欄を出すか */
   showPatientNameBox: z.boolean().optional().catch(undefined),
   /** 日付欄 */
-  dateMode: z.enum(["none", "blank", "printed"]).optional().catch(undefined),
-});
+  dateMode: optionSchema(SHEET_DATE_MODE_OPTIONS),
+} satisfies SchemaShape<SheetHeaderSettings>);
 
 /**
  * プロジェクト設定スキーマ
@@ -177,20 +214,11 @@ export const projectSettingsSchema = z.object({
     .string()
     .transform((v) => (THEME_COLOR_PATTERN.test(v) ? v : DEFAULT_THEME_COLOR)),
   /** 印刷の色づかい */
-  printColorMode: z
-    .enum(["color", "monochrome"])
-    .optional()
-    .catch(undefined),
+  printColorMode: optionSchema(PRINT_COLOR_MODE_OPTIONS),
   /** カード内の文字サイズ */
-  textScale: z
-    .enum(["standard", "large", "xlarge"])
-    .optional()
-    .catch(undefined),
+  textScale: optionSchema(TEXT_SCALE_OPTIONS),
   /** PDF の用紙の向き */
-  pageOrientation: z
-    .enum(["auto", "portrait", "landscape"])
-    .optional()
-    .catch(undefined),
+  pageOrientation: optionSchema(PAGE_ORIENTATION_OPTIONS),
   /** カード番号を表示するか */
   showCardNumbers: z.boolean().optional().catch(undefined),
   /** 用量のラベル */
@@ -199,14 +227,14 @@ export const projectSettingsSchema = z.object({
       reps: dosageLabelSchema,
       sets: dosageLabelSchema,
       frequency: dosageLabelSchema,
-    })
+    } satisfies SchemaShape<DosageLabels>)
     .optional()
     .catch(undefined),
   /** PDF ヘッダーの項目 */
   header: sheetHeaderSchema.optional().catch(undefined),
   /** 自主トレ実施チェック表 */
-  checkTable: z.enum(["none", "weekly", "monthly"]).optional().catch(undefined),
-});
+  checkTable: optionSchema(CHECK_TABLE_OPTIONS),
+} satisfies SchemaShape<ProjectSettings>);
 
 /**
  * プロジェクトファイル全体のスキーマ
@@ -230,4 +258,4 @@ export const projectFileSchema = z.object({
   items: z
     .array(editorItemSchema)
     .transform((arr) => arr.slice(0, MAX_ITEM_COUNT)),
-});
+} satisfies SchemaShape<ProjectFile>);
