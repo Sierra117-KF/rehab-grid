@@ -48,11 +48,11 @@ export function TabList<T extends string>({
             aria-selected={isSelected}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+              "rounded-md border px-3 py-1.5 text-sm transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
               isSelected
-                ? "bg-white text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "border-orange-500 bg-orange-50 font-semibold text-orange-700"
+                : "border-transparent font-medium text-muted-foreground hover:text-foreground"
             )}
           >
             {tab.label}
