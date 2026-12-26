@@ -98,7 +98,8 @@ packages/ui/
 │   │   │   ├── MobileSidebar.tsx
 │   │   │   ├── RecentUpdates.tsx
 │   │   │   ├── ScrollAnimationSection.tsx
-│   │   │   └── SecurityDisclaimerModal.tsx
+│   │   │   ├── SecurityDisclaimerModal.tsx
+│   │   │   └── useDisclaimerOnEditor.ts # エディタを開いたときの免責モーダル表示（Web・Desktop 共用）
 │   │   ├── ui/                     # shadcn/ui（直接編集禁止）
 │   │   │   ├── alert-dialog.tsx
 │   │   │   ├── button.tsx

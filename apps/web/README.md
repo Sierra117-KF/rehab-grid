@@ -62,7 +62,6 @@ apps/web/
 │   └── integration/                # 統合テストファイル
 │
 ├── scripts/
-│   ├── copy-assets.mjs             # 共有アセット自動コピースクリプト
 │   ├── generate-sw.mjs             # sw.js 生成スクリプト（CACHE_NAME にビルドID、ビルド後は全 JS チャンクを埋め込む）
 │   └── sw.template.js              # Service Worker の原本
 │
@@ -261,7 +260,7 @@ form-action 'self';
 
 ## 共有アセットの自動コピー
 
-`scripts/copy-assets.mjs` により、ビルド・開発時に以下のアセットが自動コピーされます：
+ルートの `scripts/copy-assets.mjs`（Desktop 版と共用）により、ビルド・開発時に以下のアセットが自動コピーされます：
 
 | コピー元                          | コピー先                 |
 | --------------------------------- | ------------------------ |

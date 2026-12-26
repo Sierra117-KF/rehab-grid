@@ -1,11 +1,11 @@
 {
   "name": "@rehab-grid/web",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-assets.mjs && node scripts/generate-sw.mjs",
-    "prebuild": "node scripts/copy-assets.mjs && node scripts/generate-sw.mjs",
+    "predev": "node ../../scripts/copy-assets.mjs && node scripts/generate-sw.mjs",
+    "prebuild": "node ../../scripts/copy-assets.mjs && node scripts/generate-sw.mjs",
     "dev": "next dev",
     "dev:fast": "next dev --turbopack",
     "build": "next build",
@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "test": "vitest --run",
-    "copy-assets": "node scripts/copy-assets.mjs"
+    "copy-assets": "node ../../scripts/copy-assets.mjs"
   },
   "dependencies": {
     "@rehab-grid/core": "workspace:*",

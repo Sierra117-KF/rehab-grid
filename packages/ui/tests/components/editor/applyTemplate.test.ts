@@ -1,4 +1,5 @@
 import {
+  PROJECT_TRANSITION_BUSY_MESSAGE,
   TEMPLATE_APPLY_SUCCESS,
   TEMPLATE_LOAD_ERROR,
 } from "@rehab-grid/core/lib/constants";
@@ -14,12 +15,14 @@ const {
   mockOpenImportResult,
   mockToastSuccess,
   mockToastError,
+  mockToastInfo,
 } = vi.hoisted(() => ({
   mockLoadTemplate: vi.fn(),
   mockLoadUserTemplate: vi.fn(),
   mockOpenImportResult: vi.fn(),
   mockToastSuccess: vi.fn(),
   mockToastError: vi.fn(),
+  mockToastInfo: vi.fn(),
 }));
 
 vi.mock("@/utils/template", () => ({
@@ -34,7 +37,11 @@ vi.mock("@/lib/store/useEditorStore", () => ({
 }));
 
 vi.mock("sonner", () => ({
-  toast: { success: mockToastSuccess, error: mockToastError },
+  toast: {
+    success: mockToastSuccess,
+    error: mockToastError,
+    info: mockToastInfo,
+  },
 }));
 
 const OFFICIAL_RESULT = {
@@ -51,7 +58,7 @@ describe("applyTemplate", () => {
     vi.clearAllMocks();
     mockLoadTemplate.mockResolvedValue(OFFICIAL_RESULT);
     mockLoadUserTemplate.mockResolvedValue(USER_RESULT);
-    mockOpenImportResult.mockResolvedValue(undefined);
+    mockOpenImportResult.mockResolvedValue(true);
   });
 
   it("公式テンプレートを読み込み、指定した開き方で開いて成功を知らせる", async () => {
@@ -79,6 +86,16 @@ describe("applyTemplate", () => {
     expect(mockOpenImportResult).not.toHaveBeenCalled();
     expect(mockToastError).toHaveBeenCalledWith("見つかりません");
     expect(mockToastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("ほかの処理の実行中で適用できなかったら、成功とせずに案内する", async () => {
+    mockOpenImportResult.mockResolvedValueOnce(false);
+
+    await applyTemplate("low-back-pain", "new", "official");
+
+    expect(mockToastInfo).toHaveBeenCalledWith(PROJECT_TRANSITION_BUSY_MESSAGE);
+    expect(mockToastSuccess).not.toHaveBeenCalled();
+    expect(mockToastError).not.toHaveBeenCalled();
   });
 
   it("Error 以外で失敗したら既定の文言で知らせる", async () => {

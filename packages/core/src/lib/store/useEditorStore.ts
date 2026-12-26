@@ -5,14 +5,18 @@
  * IndexedDB との連携によるオートセーブ機能と、編集履歴（Undo / Redo）を提供
  */
 
+import { applyBackupToDB } from "@rehab-grid/core/lib/backup/restore";
 import {
   ACTIVE_PROJECT_ID_STORAGE_KEY,
   AUTOSAVE_DELAY,
+  BACKUP_REPLACE_LOCKED_MESSAGE,
   DEFAULT_ITEM_TITLE,
   HISTORY_LIMIT,
   HISTORY_MERGE_WINDOW_MS,
   MAX_ITEM_COUNT,
   MAX_PRECAUTIONS_COUNT,
+  PROJECT_DELETE_LOCKED_MESSAGE,
+  PROJECT_OVERWRITE_LOCKED_MESSAGE,
   PROJECT_SWITCH_FAILED_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import {
@@ -29,6 +33,7 @@ import { registerAutosaveFlusher } from "@rehab-grid/core/lib/store/autosaveFlus
 import {
   acquireProjectLock,
   type EditLockStatus,
+  listProjectIdsHeldElsewhere,
   releaseProjectLock,
   waitUntilLockSettled,
 } from "@rehab-grid/core/lib/store/projectEditLock";
@@ -48,10 +53,7 @@ import {
   type RightPanelTab,
 } from "@rehab-grid/core/types";
 import { debounce } from "@rehab-grid/core/utils/debounce";
-import {
-  applyBackupToDB,
-  applyImportResult,
-} from "@rehab-grid/core/utils/project";
+import { applyImportResult } from "@rehab-grid/core/utils/project";
 import {
   readLocalStorage,
   requestPersistentStorage,
@@ -196,10 +198,16 @@ type EditorActions = {
    *
    * @remarks
    * 保留中のオートセーブを元のプロジェクトへ保存し終えてから読み込む
+   *
+   * @returns 実行したか（ほかの処理の実行中なら false。すでに開いているプロジェクトなら true）
    */
-  switchProject: (projectId: string) => Promise<void>;
-  /** 新しい空のプロジェクトを作って開く（カードやタイトルを編集した時点で保存される） */
-  createProject: () => Promise<void>;
+  switchProject: (projectId: string) => Promise<boolean>;
+  /**
+   * 新しい空のプロジェクトを作って開く（カードやタイトルを編集した時点で保存される）
+   *
+   * @returns 実行したか（ほかの処理の実行中なら false）
+   */
+  createProject: () => Promise<boolean>;
   /**
    * プロジェクトを複製して保存する（開いているプロジェクトは変えない）
    *
@@ -209,15 +217,23 @@ type EditorActions = {
   /**
    * インポート結果（ファイル・テンプレート）を保存して開く
    *
+   * @remarks
+   * 現在の指導箋を別のタブが編集中なら、overwrite は上書きせずに reject する
+   *
    * @param mode - new: 新しい指導箋として開く / overwrite: 現在の指導箋に上書き
+   * @returns 実行したか（ほかの処理の実行中なら false）
    */
-  openImportResult: (result: ImportResult, mode: ImportOpenMode) => Promise<void>;
+  openImportResult: (
+    result: ImportResult,
+    mode: ImportOpenMode
+  ) => Promise<boolean>;
   /**
    * 一括バックアップを IndexedDB へ復元する
    *
    * @remarks
    * replace 時は保留中のオートセーブを破棄してから全テーブルを入れ替え、復元後の最新指導箋を開く。
    * merge 時は保留中のオートセーブを確定してから追加し、現在開いている指導箋を維持する。
+   * 別のタブが 1 件でも指導箋を編集中なら、replace は何も変えずに reject する。
    *
    * @param backup - 検証済みの一括バックアップ
    * @param selection - 復元対象とするカテゴリの選択状態
@@ -318,9 +334,12 @@ type EditorActions = {
    * プロジェクトを削除する（省略時は編集中のプロジェクト）
    *
    * @remarks
-   * 編集中のプロジェクトを削除した場合は、残りのうち最新のもの（なければ新しい空のプロジェクト）を開く
+   * 編集中のプロジェクトを削除した場合は、残りのうち最新のもの（なければ新しい空のプロジェクト）を開く。
+   * 別のタブが編集中のプロジェクトは削除せずに reject する
+   *
+   * @returns 実行したか（ほかの処理の実行中なら false）
    */
-  deleteProject: (projectId?: string) => Promise<void>;
+  deleteProject: (projectId?: string) => Promise<boolean>;
   /** 画像を削除し、関連するアイテムのimageSourceをクリア */
   deleteImageAndClearReferences: (imageId: string) => Promise<void>;
 
@@ -836,25 +855,27 @@ export const useEditorStore = create<EditorState & EditorActions>()(
         writeLocalStorage(ACTIVE_PROJECT_ID_STORAGE_KEY, projectId);
       },
 
-      switchProject: async (projectId) => {
-        if (projectId === get().projectId) return;
-        await runProjectTransition(async () => {
+      switchProject: async (projectId) =>
+        (await runProjectTransition(async () => {
+          // 別のプロジェクトへ切り替えている途中なら、まだ同じ ID でも成功とみなさないよう、ここで判定する
+          if (projectId === get().projectId) return true;
+
           // 編集中の内容を元のプロジェクトへ保存し終えてから切り替える
           await flushPendingAutosave();
           const data = await loadProject(projectId);
           if (!data) throw new Error(PROJECT_SWITCH_FAILED_MESSAGE);
           get().openProject(projectId, data);
-        });
-      },
+          return true;
+        })) ?? false,
 
-      createProject: async () => {
-        await runProjectTransition(async () => {
+      createProject: async () =>
+        (await runProjectTransition(async () => {
           await flushPendingAutosave();
           openNewProject();
           // 保存件数が増えると、ブラウザに消されたときの損失が大きくなるため
           void requestPersistentStorage();
-        });
-      },
+          return true;
+        })) ?? false,
 
       duplicateProject: async (projectId) =>
         runProjectTransition(async () => {
@@ -872,24 +893,32 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           return newId;
         }),
 
-      openImportResult: async (result, mode) => {
-        await runProjectTransition(async () => {
+      openImportResult: async (result, mode) =>
+        (await runProjectTransition(async () => {
           // 新規でも上書きでも、編集中の内容はいったん元のプロジェクトへ保存しておく
           // （上書きの保存に失敗しても直前の編集を失わない。保留中の保存が上書き後に発火することも防ぐ）
           await flushPendingAutosave();
           const projectId = mode === "new" ? nanoid() : get().projectId;
           // 別のタブが編集中の指導箋は上書きしない
           if (mode === "overwrite" && !(await canWriteProject(projectId))) {
-            return;
+            throw new Error(PROJECT_OVERWRITE_LOCKED_MESSAGE);
           }
           await applyImportResult(result, projectId);
           get().openProject(projectId, result.project);
           if (mode === "new") void requestPersistentStorage();
-        });
-      },
+          return true;
+        })) ?? false,
 
       restoreBackup: async (backup, selection, mode) =>
         runProjectTransition(async () => {
+          // 別のタブが編集中のまま全データを消すと、相手のオートセーブで画像の欠けた指導箋が復活する
+          if (
+            mode === "replace" &&
+            (await listProjectIdsHeldElsewhere()).length > 0
+          ) {
+            throw new Error(BACKUP_REPLACE_LOCKED_MESSAGE);
+          }
+
           // 置換でも追加でも、先に未保存の編集を確定しておく
           // （置換が失敗しても直前の編集や failedSave を失わない。成功すれば全消去される）
           await flushPendingAutosave();
@@ -1174,11 +1203,17 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           };
         }),
 
-      deleteProject: async (projectId = get().projectId) => {
-        await runProjectTransition(async () => {
+      deleteProject: async (projectId = get().projectId) =>
+        (await runProjectTransition(async () => {
+          // 別のタブが編集中の指導箋を消すと、相手のオートセーブで復活する。
+          // 断ったときに編集を失わないよう、保留中の保存を捨てる前に判定する
+          if ((await listProjectIdsHeldElsewhere()).includes(projectId)) {
+            throw new Error(PROJECT_DELETE_LOCKED_MESSAGE);
+          }
+
           if (projectId !== get().projectId) {
             await deleteProjectFromDB(projectId);
-            return;
+            return true;
           }
 
           // 保留中の保存が削除後に発火して、消したプロジェクトを復活させないよう捨てる
@@ -1187,8 +1222,8 @@ export const useEditorStore = create<EditorState & EditorActions>()(
 
           // 残りのうち最新のプロジェクトを開く（なければ新しい空のプロジェクト）
           await openLatestProject();
-        });
-      },
+          return true;
+        })) ?? false,
 
       deleteImageAndClearReferences: async (imageId) => {
         // 画像の Blob は IndexedDB から消えるため、Undo で imageSource だけ戻ると参照切れになる。

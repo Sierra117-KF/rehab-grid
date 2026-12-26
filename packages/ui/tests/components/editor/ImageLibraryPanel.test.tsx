@@ -555,6 +555,25 @@ describe("ImageLibraryPanel", () => {
         screen.getByRole("button", { name: /画像を削除/i })
       ).toBeInTheDocument();
     });
+
+    it.each([
+      ["デスクトップ", false],
+      ["モバイル", true],
+    ])(
+      "%sのサムネイル表示で、取り込み画像だけに「取込」のラベルが付く",
+      (_label, isMobile) => {
+        const images = [
+          createTestImage({ id: "img-1", fileName: "test_image_1" }),
+          createTestImage({ id: "img-2", fileName: "test_image_2" }),
+        ];
+        setupImageLibraryPanel({ isMobile }, { images });
+
+        // サンプル画像も並んでいるため、ラベルの数が取り込み画像の枚数と同じになる
+        expect(screen.getAllByText(IMAGE_LIBRARY_IMPORTED_LABEL)).toHaveLength(
+          images.length
+        );
+      }
+    );
   });
 
   describe("並び順", () => {

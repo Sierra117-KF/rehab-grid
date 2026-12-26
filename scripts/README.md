@@ -4,7 +4,7 @@
 
 ## 概要
 
-このディレクトリのスクリプトは、以下の6つの目的で使用されます：
+このディレクトリのスクリプトは、以下の7つの目的で使用されます：
 
 1. **フォント最適化**: PDF出力機能で使用する日本語フォント（Noto Sans JP）のサブセット化
 2. **テンプレート画像マッピング**: テンプレート内の重複画像をサンプル画像への参照に置き換えるためのマッピング生成
@@ -12,6 +12,7 @@
 4. **OGP画像変換**: SNS共有用のOGP画像を最適なサイズ・形式に変換
 5. **サンプル画像サムネイル生成**: 画像ライブラリの一覧用に、サンプル画像の軽量サムネイルを生成
 6. **テンプレートの仕上がりサムネイル生成**: テンプレート選択画面に表示する公式テンプレートの仕上がりサムネイルを撮影・生成
+7. **共有アセットのコピー**: `packages/assets/` の共有アセットを、各アプリの `public/` にコピー（開発・ビルド時に自動実行）
 
 ## ディレクトリ構造
 
@@ -26,6 +27,7 @@ scripts/
 ├── convert-ogp-image.mjs               # OGP画像変換
 ├── generate-sample-thumbnails.mjs      # サンプル画像の一覧用サムネイル生成
 ├── generate-template-previews.mjs      # 公式テンプレートの仕上がりサムネイル生成
+├── copy-assets.mjs                     # 共有アセットを各アプリの public/ にコピー
 └── output/
     └── template-image-mapping.json     # 生成されたマッピングファイル
 ```
@@ -314,7 +316,28 @@ node scripts/generate-template-previews.mjs --base-url http://localhost:3001
 
 ---
 
-### 8. `chars.txt`
+### 8. `copy-assets.mjs`
+
+**目的**: `packages/assets/` の共有アセット（フォント・サンプル画像・テンプレート・ロゴ）を、アプリの `public/` にコピーします。
+
+**使用方法**:
+
+`apps/web` と `apps/desktop` の `predev` / `prebuild` で自動実行されます。手動で実行する場合は次のとおりです。
+
+```bash
+pnpm --filter @rehab-grid/web copy-assets
+pnpm --filter @rehab-grid/desktop copy-assets
+```
+
+**注意事項**:
+
+- コピー先は、実行したディレクトリの `public/` です。`fonts/`・`images/samples/`・`templates/` は**消してから書き直します**
+- 実行したディレクトリに `next.config.ts` がなければ、何も消さずにエラーで終了します
+- ビルドのキャッシュに変更が反映されるよう、`turbo.json` の `globalDependencies` に登録しています
+
+---
+
+### 9. `chars.txt`
 
 **目的**: フォントサブセット化に使用する文字リストファイルです。
 
@@ -383,6 +406,11 @@ node scripts/generate-template-previews.mjs --base-url http://localhost:3001
 1. `packages/assets/images/samples/` に画像を配置し、`SAMPLE_IMAGES`（`packages/core/src/lib/constants/sampleImages.ts`）を更新
 2. `node scripts/generate-sample-thumbnails.mjs` を実行し、`thumbs/` の生成物もコミット
 
+### 標準テキストの変更
+
+1. `SAMPLE_EXERCISE_PRESETS`（`packages/core/src/lib/constants/samplePresets.ts`）を更新
+2. 変更前の文章を `PAST_TEMPLATE_EXERCISE_VARIANTS`（`packages/core/src/lib/constants/templateVariants.ts`）に移す（保存済みのカードを「編集済み」と取り違えないため。画像 ID の誤り・重複・文字数の超過は `packages/core/tests/lib/constants/samplePresets.test.ts` で検出）
+
 ### テンプレート画像マッピングの更新
 
 テンプレートやサンプル画像を追加・変更した場合：
@@ -395,6 +423,9 @@ node scripts/create-template-image-mapping.mjs
 
 1. `packages/assets/templates/<path>/project.json` を配置し、`TEMPLATES`（`packages/core/src/lib/templates/index.ts`）を更新
 2. 開発サーバーを起動して `node scripts/generate-template-previews.mjs` を実行し、`preview.webp` もコミット
+3. サンプル画像の標準テキストと違う文章のカードがあれば、`TEMPLATE_EXERCISE_VARIANTS`（`packages/core/src/lib/constants/templateVariants.ts`）に反映（過不足は `packages/core/tests/lib/constants/samplePresets.test.ts` で検出）
+4. 既存のカードの文章を変えたときは、変更前の文章を `PAST_TEMPLATE_EXERCISE_VARIANTS`（同じファイル）に移す（保存済みのカードを「編集済み」と取り違えないため。画像 ID の誤り・重複・文字数の超過は、3 と同じテストで検出）
+5. 用量のラベル（`settings.dosageLabels`）は変えず、秒数は「1回30秒」の形で書く（標準テキストが既定のラベルを前提にしているため）
 
 ---
 

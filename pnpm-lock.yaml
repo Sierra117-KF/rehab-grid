@@ -271,6 +271,9 @@ importers:
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
+      '@tauri-apps/plugin-opener':
+        specifier: 2.7.3
+        version: 2.7.3
       browser-image-compression:
         specifier: 2.0.2
         version: 2.0.2
@@ -317,9 +320,6 @@ importers:
       '@rehab-grid/config':
         specifier: workspace:*
         version: link:../config
-      '@tauri-apps/plugin-opener':
-        specifier: 2.7.3
-        version: 2.7.3
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)

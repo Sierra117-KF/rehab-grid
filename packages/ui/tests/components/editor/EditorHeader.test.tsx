@@ -14,6 +14,7 @@ import {
   IMPORT_CONFIRM_TITLE,
   IMPORT_LOADING_LABEL,
   IMPORT_OPEN_LABEL,
+  IMPORT_SUCCESS_MESSAGE,
   OPEN_AS_NEW_PROJECT_LABEL,
   OUTPUT_MENU_LABEL,
   OUTPUT_MENU_TOOLTIP,
@@ -31,6 +32,7 @@ import {
   PROJECT_DELETE_SUCCESS_MESSAGE,
   PROJECT_DELETE_TOOLTIP,
   PROJECT_LIST_LABEL,
+  PROJECT_TRANSITION_BUSY_MESSAGE,
   REDO_TOOLTIP,
   TEMPLATE_BUTTON_LABEL,
   UNDO_TOOLTIP,
@@ -96,7 +98,7 @@ const {
   mockToastInfo: vi.fn(),
   mockToastLoading: vi.fn().mockReturnValue("loading-toast-id"),
   mockToastDismiss: vi.fn(),
-  mockOpenImportResult: vi.fn().mockResolvedValue(undefined),
+  mockOpenImportResult: vi.fn().mockResolvedValue(true),
   mockRestoreBackup: vi.fn().mockResolvedValue({
     projects: 1,
     userTemplates: 0,
@@ -105,7 +107,7 @@ const {
     skippedSnippets: 0,
     images: 0,
   }),
-  mockDeleteProject: vi.fn().mockResolvedValue(undefined),
+  mockDeleteProject: vi.fn().mockResolvedValue(true),
   mockUpdateSettings: vi.fn(),
   mockUseIsMobile: vi.fn(() => false),
   mockSetProjectTitle: vi.fn(),
@@ -241,7 +243,7 @@ vi.mock("@/utils/export", () => ({
 /**
  * 一括バックアップ関連ユーティリティのモック
  */
-vi.mock("@/utils/backup", () => ({
+vi.mock("@/lib/backup", () => ({
   collectCurrentBackupCounts: mockCollectCurrentBackupCounts,
   exportBackupAsZIP: mockExportBackupAsZIP,
   inspectImportFile: mockInspectImportFile,
@@ -1281,6 +1283,44 @@ describe("EditorHeader", () => {
       });
     });
 
+    it("カードがなく、ほかの処理の実行中で開けなかったら、成功とせずに案内する", async () => {
+      mockOpenImportResult.mockResolvedValueOnce(false);
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await selectFile(user);
+
+      await waitFor(() => {
+        expect(mockToastInfo).toHaveBeenCalledWith(
+          PROJECT_TRANSITION_BUSY_MESSAGE
+        );
+      });
+      expect(mockToastSuccess).not.toHaveBeenCalledWith(IMPORT_SUCCESS_MESSAGE);
+      expect(mockToastDismiss).toHaveBeenCalledWith("loading-toast-id");
+    });
+
+    it("開き方を選んだあと、ほかの処理の実行中で開けなかったら、成功とせずに案内する", async () => {
+      mockOpenImportResult.mockResolvedValueOnce(false);
+      mockStoreState.items = [createTestItem()];
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await selectFile(user);
+      await user.click(
+        await screen.findByRole("button", {
+          name: OVERWRITE_CURRENT_PROJECT_LABEL,
+        })
+      );
+
+      await waitFor(() => {
+        expect(mockToastInfo).toHaveBeenCalledWith(
+          PROJECT_TRANSITION_BUSY_MESSAGE
+        );
+      });
+      expect(mockToastSuccess).not.toHaveBeenCalledWith(IMPORT_SUCCESS_MESSAGE);
+      expect(mockToastDismiss).toHaveBeenCalledWith("loading-toast-id");
+    });
+
     it("一括バックアップZIPを開いたときは自動的に復元ダイアログへ誘導する", async () => {
       const dummyBackup = { manifest: {}, images: new Map(), counts: {} };
       mockInspectImportFile.mockResolvedValueOnce({
@@ -1393,6 +1433,26 @@ describe("EditorHeader", () => {
         expect(mockDeleteProject).toHaveBeenCalledTimes(1);
       });
       expect(mockToastSuccess).toHaveBeenCalledWith(
+        PROJECT_DELETE_SUCCESS_MESSAGE
+      );
+    });
+
+    it("ほかの処理の実行中で削除できなかったら、成功とせずに案内する", async () => {
+      mockDeleteProject.mockResolvedValueOnce(false);
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+
+      await user.click(
+        screen.getByRole("button", { name: PROJECT_DELETE_TOOLTIP })
+      );
+      await user.click(screen.getByRole("button", { name: BUTTON_DELETE }));
+
+      await waitFor(() => {
+        expect(mockToastInfo).toHaveBeenCalledWith(
+          PROJECT_TRANSITION_BUSY_MESSAGE
+        );
+      });
+      expect(mockToastSuccess).not.toHaveBeenCalledWith(
         PROJECT_DELETE_SUCCESS_MESSAGE
       );
     });

@@ -1,6 +1,10 @@
 "use client";
 
 import {
+  createInitialBackupSelection,
+  hasAnySelectedBackupCategory,
+} from "@rehab-grid/core/lib/backup";
+import {
   BACKUP_CATEGORY_CUSTOM_SNIPPETS_LABEL,
   BACKUP_CATEGORY_EXERCISE_CARDS_LABEL,
   BACKUP_CATEGORY_PROJECTS_LABEL,
@@ -30,10 +34,6 @@ import {
   type BackupSummaryCounts,
   type ParsedBackup,
 } from "@rehab-grid/core/types";
-import {
-  createInitialBackupSelection,
-  hasAnySelectedBackupCategory,
-} from "@rehab-grid/core/utils/backup";
 import { Checkbox } from "@rehab-grid/ui/components/ui/checkbox";
 import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 import {

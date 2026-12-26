@@ -13,6 +13,7 @@ import {
   PROJECT_LIST_NEW_LABEL,
   PROJECT_LIST_NO_MATCHES,
   PROJECT_LIST_SEARCH_LABEL,
+  PROJECT_TRANSITION_BUSY_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
 import type { ProjectSummary } from "@rehab-grid/core/types";
 import { ProjectListModal } from "@rehab-grid/ui/components/editor/ProjectListModal";
@@ -28,6 +29,7 @@ const {
   mockDeleteProject,
   mockToastSuccess,
   mockToastError,
+  mockToastInfo,
 } = vi.hoisted(() => ({
   mockUseLiveQuery: vi.fn(),
   mockSwitchProject: vi.fn(),
@@ -36,6 +38,7 @@ const {
   mockDeleteProject: vi.fn(),
   mockToastSuccess: vi.fn(),
   mockToastError: vi.fn(),
+  mockToastInfo: vi.fn(),
 }));
 
 vi.mock("dexie-react-hooks", () => ({
@@ -43,7 +46,11 @@ vi.mock("dexie-react-hooks", () => ({
 }));
 
 vi.mock("sonner", () => ({
-  toast: { success: mockToastSuccess, error: mockToastError },
+  toast: {
+    success: mockToastSuccess,
+    error: mockToastError,
+    info: mockToastInfo,
+  },
 }));
 
 /** モック用のストア状態（編集中のプロジェクト） */
@@ -114,10 +121,10 @@ describe("ProjectListModal", () => {
       editLock: "acquired",
       isSwitchingProject: false,
     };
-    mockSwitchProject.mockResolvedValue(undefined);
-    mockCreateProject.mockResolvedValue(undefined);
+    mockSwitchProject.mockResolvedValue(true);
+    mockCreateProject.mockResolvedValue(true);
     mockDuplicateProject.mockResolvedValue("project-copy");
-    mockDeleteProject.mockResolvedValue(undefined);
+    mockDeleteProject.mockResolvedValue(true);
   });
 
   describe("一覧表示", () => {
@@ -291,6 +298,57 @@ describe("ProjectListModal", () => {
           PROJECT_DELETE_SUCCESS_MESSAGE
         );
       });
+    });
+
+    it("ほかの処理の実行中で切り替えられなかったら、案内して一覧は開いたまま", async () => {
+      mockSwitchProject.mockResolvedValueOnce(false);
+      const user = userEvent.setup();
+      const { onOpenChange } = setupModal();
+
+      await user.click(screen.getByRole("button", { name: OPEN_PROJECT_B }));
+
+      await waitFor(() => {
+        expect(mockToastInfo).toHaveBeenCalledWith(
+          PROJECT_TRANSITION_BUSY_MESSAGE
+        );
+      });
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it("ほかの処理の実行中で新規作成できなかったら、成功とせずに案内し、一覧は開いたまま", async () => {
+      mockCreateProject.mockResolvedValueOnce(false);
+      const user = userEvent.setup();
+      const { onOpenChange } = setupModal();
+
+      await user.click(
+        screen.getByRole("button", { name: PROJECT_LIST_NEW_LABEL })
+      );
+
+      await waitFor(() => {
+        expect(mockToastInfo).toHaveBeenCalledWith(
+          PROJECT_TRANSITION_BUSY_MESSAGE
+        );
+      });
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(mockToastSuccess).not.toHaveBeenCalled();
+    });
+
+    it("ほかの処理の実行中で削除できなかったら、成功とせずに案内する", async () => {
+      mockDeleteProject.mockResolvedValueOnce(false);
+      const user = userEvent.setup();
+      setupModal();
+
+      await user.click(
+        screen.getByRole("button", { name: "膝の自主トレを削除" })
+      );
+      await user.click(screen.getByRole("button", { name: BUTTON_DELETE }));
+
+      await waitFor(() => {
+        expect(mockToastInfo).toHaveBeenCalledWith(
+          PROJECT_TRANSITION_BUSY_MESSAGE
+        );
+      });
+      expect(mockToastSuccess).not.toHaveBeenCalled();
     });
 
     it("指導箋を開いて閉じたあと、再度開くと検索語がリセットされている", async () => {

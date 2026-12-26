@@ -171,3 +171,29 @@ export function acquireProjectLock(
 export async function waitUntilLockSettled(): Promise<void> {
   await settled;
 }
+
+/**
+ * 別のタブが編集中の指導箋の ID を調べる
+ *
+ * @remarks
+ * 削除・全置換のように、開いていない指導箋も書き換える処理の前に呼ぶ。
+ * Web Locks API が使えない・問い合わせに失敗した場合は、従来どおり処理を止めないよう空を返す
+ *
+ * @returns 別のタブがロックを持っている指導箋の ID
+ */
+export async function listProjectIdsHeldElsewhere(): Promise<string[]> {
+  if (typeof navigator === "undefined" || !("locks" in navigator)) return [];
+  // 自分の要求が判定中だと、自分のロックを他タブのものと誤認するため待つ
+  await waitUntilLockSettled();
+  try {
+    const { held = [] } = await navigator.locks.query();
+    const ownProjectId = isHeld ? targetProjectId : undefined;
+    return held
+      .map((lock) => lock.name ?? "")
+      .filter((name) => name.startsWith(LOCK_NAME_PREFIX))
+      .map((name) => name.slice(LOCK_NAME_PREFIX.length))
+      .filter((projectId) => projectId !== ownProjectId);
+  } catch {
+    return [];
+  }
+}

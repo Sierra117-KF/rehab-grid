@@ -2,10 +2,16 @@
  * サンプル運動プリセット関連の純粋関数ユーティリティ
  *
  * 未編集カードの判定、プリセット内容との一致判定、
- * カード更新オブジェクトの構築を行う
+ * カード更新オブジェクトの構築、用量ラベルに合わせた標準テキストの取得、
+ * 画像を設定するときの反映内容の判定を行う
  */
 
-import { DEFAULT_ITEM_TITLE } from "@rehab-grid/core/lib/constants";
+import {
+  DEFAULT_ITEM_TITLE,
+  getSampleExercisePreset,
+  getTemplateExerciseVariants,
+  LABELS,
+} from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,
   type SampleExercisePreset,
@@ -19,6 +25,14 @@ type PresetTargetItem = Pick<
   EditorItem,
   "title" | "description" | "dosages" | "precautions"
 >;
+
+/** カードに画像を設定するときの反映内容 */
+export type ImageAssignment = {
+  /** カードに反映する内容（undefined なら何もしない） */
+  updates: Partial<EditorItem> | undefined;
+  /** 標準テキストの適用を案内するか */
+  shouldOfferPreset: boolean;
+};
 
 /**
  * カードが未編集（テキスト・用量・注意点のいずれも入力されていない）かどうかを判定する
@@ -143,5 +157,87 @@ export function buildItemUpdatesFromPreset(
       id: nanoid(),
       value,
     })),
+  };
+}
+
+/**
+ * サンプル画像の標準テキストを、指導箋の用量ラベルに合わせて取得する
+ *
+ * @remarks
+ * 標準テキストの回数は、既定のラベル「回数」を前提に数字だけで書いている。
+ * ラベルを「秒数」などに変えた指導箋（v1.11.0 までの「全身のストレッチ」を含む）にそのまま入れると、
+ * 「10 秒数」のように読み違えるため、既定以外のラベルでは「10回」と単位を付ける
+ *
+ * @param imageId - 画像ID
+ * @param repsLabel - 指導箋の回数欄のラベル（`settings.dosageLabels.reps`）
+ * @returns カードに入れる標準テキスト（サンプル画像でなければ undefined）
+ */
+export function getSamplePresetForLabel(
+  imageId: string,
+  repsLabel: string
+): SampleExercisePreset | undefined {
+  const preset = getSampleExercisePreset(imageId);
+  if (
+    preset === undefined ||
+    repsLabel === LABELS.reps ||
+    !/^\d+$/.test(preset.dosages.reps)
+  ) {
+    return preset;
+  }
+
+  return {
+    ...preset,
+    dosages: { ...preset.dosages, reps: `${preset.dosages.reps}回` },
+  };
+}
+
+/**
+ * カードに画像を設定するとき、何を反映するかを決める
+ *
+ * @remarks
+ * - 未編集のカードと、前のサンプル画像の標準テキスト・公式テンプレートの文章のままのカードは、
+ *   守るべき入力がないため、画像と一緒に標準テキストも反映する（画像と文面の食い違いを防ぐ）
+ * - 利用者が編集したカードの文章は上書きせず、画像だけを差し替える
+ * - 未編集カード以外への同じサンプル画像の再適用では、何もしない（空振りの履歴を積まない）
+ *
+ * @param item - 対象のカード（必要フィールドのみ）
+ * @param imageId - 設定する画像のID
+ * @param repsLabel - 指導箋の回数欄のラベル（`settings.dosageLabels.reps`）
+ * @returns カードに反映する内容と、標準テキストの適用を案内するか
+ */
+export function resolveImageAssignment(
+  item: PresetTargetItem & Pick<EditorItem, "imageSource">,
+  imageId: string,
+  repsLabel: string
+): ImageAssignment {
+  const preset = getSamplePresetForLabel(imageId, repsLabel);
+  if (preset === undefined) {
+    return { updates: { imageSource: imageId }, shouldOfferPreset: false };
+  }
+
+  const isUnedited = isItemUnedited(item);
+  if (!isUnedited && item.imageSource === imageId) {
+    return { updates: undefined, shouldOfferPreset: false };
+  }
+
+  // ラベルを変える前に入れた文章（単位なし）と、変えた後に入れた文章（単位付き）のどちらも認める
+  const providedTexts = [
+    getSampleExercisePreset(item.imageSource),
+    getSamplePresetForLabel(item.imageSource, repsLabel),
+    ...getTemplateExerciseVariants(item.imageSource),
+  ].filter((text) => text !== undefined);
+  if (
+    isUnedited ||
+    providedTexts.some((text) => isItemUnchangedFromPreset(item, text))
+  ) {
+    return {
+      updates: { imageSource: imageId, ...buildItemUpdatesFromPreset(preset) },
+      shouldOfferPreset: false,
+    };
+  }
+
+  return {
+    updates: { imageSource: imageId },
+    shouldOfferPreset: !isItemMatchingPreset(item, preset),
   };
 }

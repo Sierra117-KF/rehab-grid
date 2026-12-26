@@ -1,8 +1,13 @@
 import {
+  CHECK_TABLE_OPTIONS,
   DEFAULT_THEME_COLOR,
   MAX_ITEM_COUNT,
   MAX_PRECAUTIONS_COUNT,
+  PAGE_ORIENTATION_OPTIONS,
+  PRINT_COLOR_MODE_OPTIONS,
+  SHEET_DATE_MODE_OPTIONS,
   TEXT_LIMITS,
+  TEXT_SCALE_OPTIONS,
 } from "@rehab-grid/core/lib/constants";
 import {
   dosagesSchema,
@@ -473,6 +478,26 @@ describe("lib/schemas/project", () => {
       expect(result.data?.themeColor).toBe(DEFAULT_THEME_COLOR);
     });
 
+    it.each([
+      ...PRINT_COLOR_MODE_OPTIONS.map(({ value }) => ({
+        printColorMode: value,
+      })),
+      ...TEXT_SCALE_OPTIONS.map(({ value }) => ({ textScale: value })),
+      ...PAGE_ORIENTATION_OPTIONS.map(({ value }) => ({
+        pageOrientation: value,
+      })),
+      ...SHEET_DATE_MODE_OPTIONS.map(({ value }) => ({
+        header: { dateMode: value },
+      })),
+      ...CHECK_TABLE_OPTIONS.map(({ value }) => ({ checkTable: value })),
+    ])("デザイン設定で選べる値 %j はそのまま保持される", (setting) => {
+      const data = { ...createValidProjectSettings(), ...setting };
+      const result = projectSettingsSchema.safeParse(data);
+
+      expect(result.success).toBeTruthy();
+      expect(result.data).toEqual(data);
+    });
+
     describe("印刷スタイル（2-2）", () => {
       const printStyle = {
         printColorMode: "monochrome",
@@ -496,14 +521,6 @@ describe("lib/schemas/project", () => {
         expect(result.success).toBeTruthy();
         expect(result.data?.printColorMode).toBeUndefined();
         expect(result.data?.dosageLabels).toBeUndefined();
-      });
-
-      it("文字サイズの「特大」も保持される", () => {
-        const data = { ...createValidProjectSettings(), textScale: "xlarge" };
-
-        expect(projectSettingsSchema.safeParse(data).data?.textScale).toBe(
-          "xlarge"
-        );
       });
 
       it("不正値・型違いはインポート全体を失敗させず、未指定として扱う", () => {

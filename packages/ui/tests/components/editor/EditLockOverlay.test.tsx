@@ -63,7 +63,7 @@ describe("EditLockOverlay", () => {
       isSwitchingProject: false,
     };
     mockRetryEditLock.mockResolvedValue(false);
-    mockCreateProject.mockResolvedValue(undefined);
+    mockCreateProject.mockResolvedValue(true);
   });
 
   it.each(["acquired", "checking", "unsupported"])(

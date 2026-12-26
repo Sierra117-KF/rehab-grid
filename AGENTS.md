@@ -20,8 +20,8 @@ apps/{web,desktop} → @rehab-grid/pages → @rehab-grid/ui → @rehab-grid/core
                                                     Dexie / Zustand / Zod
 ```
 
-- DB・Store・定数・Zod スキーマ → `packages/core/src/lib`
-- 他プロジェクトでも通用する汎用ヘルパー → `packages/core/src/utils`
+- DB・Store・定数・Zod スキーマと、DB・Store に依存する処理 → `packages/core/src/lib`
+- 純粋な変換・計算と、ブラウザ API の薄いラッパー → `packages/core/src/utils`（DB・Store に依存する既存の例外は、触るときに `lib` へ移す）
 - 型 → `packages/core/src/types`（コンポーネント固有の型は使用ファイル内に置く）
 - アプリ固有 UI → 各アプリの `src/components/`。共有コンポーネントをラップして拡張する
 - 共有アセットは `packages/assets/` に置く（各アプリの `public/` はビルド時に上書きされる）

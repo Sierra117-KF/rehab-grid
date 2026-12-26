@@ -2,8 +2,9 @@
 
 import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { SecurityDisclaimerModal } from "@rehab-grid/ui/components/layout/SecurityDisclaimerModal";
+import { useDisclaimerOnEditor } from "@rehab-grid/ui/components/layout/useDisclaimerOnEditor";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 
 /**
  * セキュリティ免責モーダルのプロバイダーコンポーネント
@@ -22,18 +23,11 @@ export function DisclaimerModalProvider() {
   const pathname = usePathname();
   const {
     isSecurityDisclaimerOpen,
-    openSecurityDisclaimer,
     closeSecurityDisclaimer,
-    checkDisclaimerRequired,
     recordDisclaimerConsent,
   } = useModalStore();
 
-  // エディタページでマウント時にモーダル表示が必要かチェック
-  useEffect(() => {
-    if (pathname === "/training" && checkDisclaimerRequired()) {
-      openSecurityDisclaimer();
-    }
-  }, [pathname, checkDisclaimerRequired, openSecurityDisclaimer]);
+  useDisclaimerOnEditor("/training");
 
   /**
    * 同意後の処理ハンドラ

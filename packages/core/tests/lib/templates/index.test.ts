@@ -4,13 +4,11 @@ import { resolve } from "node:path";
 import {
   getSampleImagePath,
   isSampleImage,
-  LABELS,
   MAX_ITEM_COUNT,
   MAX_PRECAUTIONS_COUNT,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import { projectFileSchema } from "@rehab-grid/core/lib/schemas";
-import { resolveDosageLabels } from "@rehab-grid/core/lib/settings";
 import {
   FEATURED_TEMPLATE_IDS,
   getTemplateById,
@@ -207,12 +205,14 @@ describe("lib/templates", () => {
           expect(item.dosages?.sets).not.toMatch(/セット$/);
         });
 
-        // ラベルが既定の「回数」のままなら、秒数は「1回30秒」の形で書かれていること
-        // （「秒数」などにラベルを変えたテンプレートは対象外）
-        const repsLabel = resolveDosageLabels(project.settings.dosageLabels).reps;
+        // 用量のラベルを変えないこと（標準テキストは既定のラベルで読む前提のため、
+        // 「秒数」などに変えると、画像を差し替えたカードが「10 秒数」のように読めてしまう）
+        expect(project.settings.dosageLabels).toBeUndefined();
+
+        // 秒数は「1回30秒」の形で書かれていること
         const unreadableReps = project.items
           .map((item) => item.dosages?.reps ?? "")
-          .filter((reps) => repsLabel === LABELS.reps && !isReadableAsCount(reps));
+          .filter((reps) => !isReadableAsCount(reps));
         expect(unreadableReps).toEqual([]);
 
         // 切り詰め（スキーマの slice）が起きていないことを raw JSON と比較して検証

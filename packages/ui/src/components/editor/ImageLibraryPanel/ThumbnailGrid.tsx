@@ -28,6 +28,13 @@ import type { ImageLibraryViewMode } from "./ImageViewModeToggle";
 import { ThumbnailCard } from "./ThumbnailCard";
 
 /**
+ * ホバー拡大の開閉の待ち時間（ミリ秒）
+ *
+ * 開く・閉じるを同じ長さにし、隣の項目へ移ったときに 2 枚重ならず、途切れずに入れ替わるようにする
+ */
+const HOVER_PREVIEW_DELAY_MS = 200;
+
+/**
  * サムネイルグリッドの Props
  */
 type ThumbnailGridProps = {
@@ -160,10 +167,14 @@ const ThumbnailItem = memo(function ThumbnailItemImpl({
 
   // デスクトップ: HoverCardでラップ
   return (
-    <HoverCard openDelay={200}>
+    <HoverCard
+      openDelay={HOVER_PREVIEW_DELAY_MS}
+      closeDelay={HOVER_PREVIEW_DELAY_MS}
+    >
       <HoverCardTrigger asChild>
         <div>{itemElement}</div>
       </HoverCardTrigger>
+      {/* 拡大画像は隣の項目に重なるため、ポインタを素通しにして隣のホバーを妨げない（外側の要素は globals.css） */}
       <HoverCardContent
         side="right"
         align="center"

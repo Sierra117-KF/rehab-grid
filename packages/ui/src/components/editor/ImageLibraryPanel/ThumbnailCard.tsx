@@ -2,10 +2,13 @@
  * サムネイルカードコンポーネント
  *
  * 画像ライブラリ内の個別サムネイルを表示するカード
- * 削除ボタン、選択マーク、ドラッグ機能を提供
+ * 取り込み画像のラベル、削除ボタン、選択マーク、ドラッグ機能を提供
  */
 
-import { getAnimationStaggerDelay } from "@rehab-grid/core/lib/constants";
+import {
+  getAnimationStaggerDelay,
+  IMAGE_LIBRARY_IMPORTED_LABEL,
+} from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
 import type { UnifiedImageRecord } from "@rehab-grid/core/types";
 import { CheckCircle, ImagePlus } from "lucide-react";
@@ -123,6 +126,18 @@ export function ThumbnailCard({
         <div className="absolute inset-0 flex items-center justify-center bg-muted/30">
           <ImagePlus className="size-4 text-muted-foreground/30" />
         </div>
+      )}
+
+      {/* 取り込み画像のラベル（編集したサンプル画像など、見た目の似た画像をサンプル画像と見分ける） */}
+      {!image.isSample && (
+        <span
+          className={cn(
+            "pointer-events-none absolute bottom-0.5 left-0.5 rounded bg-black/60 px-1 font-medium text-white",
+            isMobile ? "py-0.5 text-[11px] leading-4" : "text-[10px] leading-4"
+          )}
+        >
+          {IMAGE_LIBRARY_IMPORTED_LABEL}
+        </span>
       )}
 
       {/* 選択マーク（削除モード時） */}

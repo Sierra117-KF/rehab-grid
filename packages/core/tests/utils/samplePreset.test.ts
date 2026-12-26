@@ -1,14 +1,23 @@
 // @vitest-environment node
-import { DEFAULT_ITEM_TITLE } from "@rehab-grid/core/lib/constants";
+import {
+  DEFAULT_ITEM_TITLE,
+  getSampleExercisePreset,
+  LABELS,
+  PAST_TEMPLATE_EXERCISE_VARIANTS,
+  TEMPLATE_EXERCISE_VARIANTS,
+} from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,
   type SampleExercisePreset,
 } from "@rehab-grid/core/types";
+import { parseBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
 import {
   buildItemUpdatesFromPreset,
+  getSamplePresetForLabel,
   isItemMatchingPreset,
   isItemUnchangedFromPreset,
   isItemUnedited,
+  resolveImageAssignment,
 } from "@rehab-grid/core/utils/samplePreset";
 import { describe, expect, it } from "vitest";
 
@@ -317,6 +326,287 @@ describe("buildItemUpdatesFromPreset", () => {
       reps: "10",
       sets: "2",
       frequency: "1日2回",
+    });
+  });
+});
+
+describe("getSamplePresetForLabel", () => {
+  /** 回数が数字だけの標準テキスト（「10」） */
+  const COUNT_IMAGE_ID = "sample_lying_01";
+  /** 秒数で書いた標準テキスト（「1回20秒」） */
+  const SECONDS_IMAGE_ID = "sample_lying_23";
+
+  it("既定のラベル「回数」では、標準テキストをそのまま返す", () => {
+    expect(getSamplePresetForLabel(COUNT_IMAGE_ID, LABELS.reps)).toBe(
+      getSampleExercisePreset(COUNT_IMAGE_ID)
+    );
+  });
+
+  it("既定以外のラベルでは、数字だけの回数に単位を付け、ほかの内容は変えない", () => {
+    const preset = getSampleExercisePreset(COUNT_IMAGE_ID);
+
+    expect(preset?.dosages.reps).toBe("10");
+    expect(getSamplePresetForLabel(COUNT_IMAGE_ID, "秒数")).toEqual({
+      ...preset,
+      dosages: { ...preset?.dosages, reps: "10回" },
+    });
+  });
+
+  it("単位のある値は、既定以外のラベルでも変えない", () => {
+    const preset = getSampleExercisePreset(SECONDS_IMAGE_ID);
+
+    expect(preset?.dosages.reps).toMatch(/秒$/);
+    expect(getSamplePresetForLabel(SECONDS_IMAGE_ID, "秒数")).toEqual(preset);
+  });
+
+  it("取り込み画像では undefined を返す", () => {
+    expect(getSamplePresetForLabel("imported-image", "秒数")).toBeUndefined();
+  });
+});
+
+describe("resolveImageAssignment", () => {
+  const CURRENT_IMAGE_ID = "sample_lying_01";
+  const NEXT_IMAGE_ID = "sample_lying_02";
+
+  /** 実在するサンプル画像の標準テキストを取得する */
+  function getPreset(imageId: string): SampleExercisePreset {
+    const preset = getSampleExercisePreset(imageId);
+    if (preset === undefined) throw new Error(`プリセットがない: ${imageId}`);
+    return preset;
+  }
+
+  /** 太字の記号がなかった頃（v1.10.3 以前）の標準テキストを読み込んだ内容を作る */
+  function buildPlainPresetFields(preset: SampleExercisePreset) {
+    return {
+      ...buildItemUpdatesFromPreset(preset),
+      description: parseBoldMarkup(preset.description).text,
+      precautions: preset.precautions.map((value, index) => ({
+        id: `p${index}`,
+        value: parseBoldMarkup(value).text,
+      })),
+    };
+  }
+
+  const currentPreset = getPreset(CURRENT_IMAGE_ID);
+  const nextPreset = getPreset(NEXT_IMAGE_ID);
+
+  /** 注意点の ID は採番のたびに変わるため、文言だけを比べる */
+  const nextImageAndPreset = {
+    imageSource: NEXT_IMAGE_ID,
+    title: nextPreset.title,
+    description: nextPreset.description,
+    dosages: nextPreset.dosages,
+    precautions: nextPreset.precautions.map((value) => ({
+      id: expect.any(String) as string,
+      value,
+    })),
+  };
+
+  const uneditedItem = { ...createTargetItem(), imageSource: "" };
+  const editedItem = {
+    ...createTargetItem({ title: "自分で書いた運動" }),
+    imageSource: CURRENT_IMAGE_ID,
+  };
+  const currentPresetItem = {
+    ...buildItemUpdatesFromPreset(currentPreset),
+    imageSource: CURRENT_IMAGE_ID,
+  };
+
+  it.each([
+    { label: "未編集", item: uneditedItem },
+    { label: "編集済み", item: editedItem },
+  ])(
+    "標準テキストがない取り込み画像では、$labelのカードでも画像だけを反映する",
+    ({ item }) => {
+      expect(
+        resolveImageAssignment(item, "imported-image", LABELS.reps)
+      ).toEqual({
+        updates: { imageSource: "imported-image" },
+        shouldOfferPreset: false,
+      });
+    }
+  );
+
+  it.each([
+    { label: "編集済み", item: editedItem },
+    { label: "標準テキストのまま", item: currentPresetItem },
+  ])(
+    "同じサンプル画像を設定し直しても、$labelのカードには何もしない",
+    ({ item }) => {
+      expect(
+        resolveImageAssignment(item, CURRENT_IMAGE_ID, LABELS.reps)
+      ).toEqual({
+        updates: undefined,
+        shouldOfferPreset: false,
+      });
+    }
+  );
+
+  it.each([
+    { label: "未編集", item: uneditedItem },
+    {
+      label: "未編集で同じサンプル画像が入った",
+      item: { ...uneditedItem, imageSource: NEXT_IMAGE_ID },
+    },
+    {
+      label: "前のサンプル画像の標準テキストのままの",
+      item: currentPresetItem,
+    },
+  ])("$labelカードには、画像と標準テキストを反映する", ({ item }) => {
+    expect(resolveImageAssignment(item, NEXT_IMAGE_ID, LABELS.reps)).toEqual({
+      updates: nextImageAndPreset,
+      shouldOfferPreset: false,
+    });
+  });
+
+  it("前のサンプル画像の旧版（太字の記号なし）の標準テキストのままのカードにも、画像と標準テキストを反映する", () => {
+    const item = {
+      ...buildPlainPresetFields(currentPreset),
+      imageSource: CURRENT_IMAGE_ID,
+    };
+
+    // 旧版の文章が今の標準テキストと違うこと（このケースの前提）
+    expect(isItemMatchingPreset(item, currentPreset)).toBeFalsy();
+    expect(resolveImageAssignment(item, NEXT_IMAGE_ID, LABELS.reps)).toEqual({
+      updates: nextImageAndPreset,
+      shouldOfferPreset: false,
+    });
+  });
+
+  describe("標準テキストと文章が違う、公式テンプレートのカード（以前の文章も含む）", () => {
+    const variants = [
+      ...TEMPLATE_EXERCISE_VARIANTS,
+      ...PAST_TEMPLATE_EXERCISE_VARIANTS,
+    ].map((variant) => [variant.title, variant.imageId, variant] as const);
+    /** カードの画像とは別のサンプル画像 */
+    const getOtherImageId = (imageId: string) =>
+      imageId === NEXT_IMAGE_ID ? CURRENT_IMAGE_ID : NEXT_IMAGE_ID;
+
+    it.each(variants)(
+      "%s（%s）のままなら、画像と標準テキストを反映する（太字の記号がない旧版も含む）",
+      (_title, imageSource, variant) => {
+        const imageId = getOtherImageId(imageSource);
+
+        for (const fields of [
+          buildItemUpdatesFromPreset(variant),
+          buildPlainPresetFields(variant),
+        ]) {
+          const result = resolveImageAssignment(
+            { ...fields, imageSource },
+            imageId,
+            LABELS.reps
+          );
+
+          expect(result.updates).toMatchObject({
+            imageSource: imageId,
+            title: getPreset(imageId).title,
+            description: getPreset(imageId).description,
+            dosages: getPreset(imageId).dosages,
+          });
+          expect(result.shouldOfferPreset).toBeFalsy();
+        }
+      }
+    );
+
+    it.each(variants)(
+      "%s（%s）の用量だけでも変えていれば、文章を上書きしない",
+      (_title, imageSource, variant) => {
+        const imageId = getOtherImageId(imageSource);
+        const item = {
+          ...buildItemUpdatesFromPreset(variant),
+          dosages: { ...variant.dosages, reps: "99" },
+          imageSource,
+        };
+
+        expect(resolveImageAssignment(item, imageId, LABELS.reps)).toEqual({
+          updates: { imageSource: imageId },
+          shouldOfferPreset: true,
+        });
+      }
+    );
+  });
+
+  describe("回数欄のラベルを「秒数」に変えた指導箋", () => {
+    /** 回数を「10回」の形にした標準テキスト */
+    const getPresetWithUnit = (imageId: string) => {
+      const preset = getPreset(imageId);
+      return {
+        ...preset,
+        dosages: { ...preset.dosages, reps: `${preset.dosages.reps}回` },
+      };
+    };
+    const itemWithUnit = {
+      ...buildItemUpdatesFromPreset(getPresetWithUnit(CURRENT_IMAGE_ID)),
+      imageSource: CURRENT_IMAGE_ID,
+    };
+
+    it.each([
+      { label: "未編集", item: uneditedItem },
+      {
+        label: "ラベルを変える前に標準テキストを入れた",
+        item: currentPresetItem,
+      },
+      { label: "ラベルを変えた後に標準テキストを入れた", item: itemWithUnit },
+      ...PAST_TEMPLATE_EXERCISE_VARIANTS.map((variant) => ({
+        label: `以前の公式テンプレートの「${variant.title}」の`,
+        item: {
+          ...buildItemUpdatesFromPreset(variant),
+          imageSource: variant.imageId,
+        },
+      })),
+    ])(
+      "$labelカードには、回数を秒数と読み違えないよう単位を付けて反映する",
+      ({ item }) => {
+        expect(resolveImageAssignment(item, NEXT_IMAGE_ID, "秒数")).toEqual({
+          updates: {
+            ...nextImageAndPreset,
+            dosages: getPresetWithUnit(NEXT_IMAGE_ID).dosages,
+          },
+          shouldOfferPreset: false,
+        });
+      }
+    );
+
+    it("既定のラベルの指導箋で「10回」と書いたカードは、編集済みとして文章を守る", () => {
+      expect(
+        resolveImageAssignment(itemWithUnit, NEXT_IMAGE_ID, LABELS.reps)
+      ).toEqual({
+        updates: { imageSource: NEXT_IMAGE_ID },
+        shouldOfferPreset: true,
+      });
+    });
+  });
+
+  it("編集済みのカードは文章を上書きせず、標準テキストの適用を案内する", () => {
+    expect(
+      resolveImageAssignment(editedItem, NEXT_IMAGE_ID, LABELS.reps)
+    ).toEqual({
+      updates: { imageSource: NEXT_IMAGE_ID },
+      shouldOfferPreset: true,
+    });
+  });
+
+  it("内容が新しい標準テキストの旧版（太字の記号なし）と同じなら、違うとみなして案内する", () => {
+    const item = {
+      ...buildPlainPresetFields(nextPreset),
+      imageSource: "imported-image",
+    };
+
+    expect(resolveImageAssignment(item, NEXT_IMAGE_ID, LABELS.reps)).toEqual({
+      updates: { imageSource: NEXT_IMAGE_ID },
+      shouldOfferPreset: true,
+    });
+  });
+
+  it("編集済みでも内容が新しい標準テキストと同じなら、案内しない", () => {
+    const item = {
+      ...buildItemUpdatesFromPreset(nextPreset),
+      imageSource: "imported-image",
+    };
+
+    expect(resolveImageAssignment(item, NEXT_IMAGE_ID, LABELS.reps)).toEqual({
+      updates: { imageSource: NEXT_IMAGE_ID },
+      shouldOfferPreset: false,
     });
   });
 });

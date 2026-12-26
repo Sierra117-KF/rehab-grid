@@ -8,16 +8,24 @@
  * ロックは同一オリジンの他のテストファイルとも共有されるため、指導箋 ID は crypto.randomUUID() で一意にする
  */
 import {
+  BUTTON_DELETE,
   EDIT_LOCK_HELD_ELSEWHERE_TITLE,
   EDIT_LOCK_OPEN_OTHER_LABEL,
   EDIT_LOCK_RETRY_LABEL,
+  PROJECT_DELETE_LOCKED_MESSAGE,
+  PROJECT_LIST_DELETE_LABEL,
   PROJECT_LIST_LABEL,
   PROJECT_LIST_NEW_LABEL,
   PROJECT_LIST_SEARCH_LABEL,
 } from "@rehab-grid/core/lib/constants";
-import { listProjects, loadProject } from "@rehab-grid/core/lib/db";
+import {
+  deleteProject,
+  listProjects,
+  loadProject,
+} from "@rehab-grid/core/lib/db";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
 import { type ProjectFile, type ProjectSummary } from "@rehab-grid/core/types";
+import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -350,6 +358,55 @@ describe("複数タブの同時編集の防止", () => {
     await expect.element(getOverlay()).not.toBeInTheDocument();
     expect(useEditorStore.getState().projectId).toBe(otherId);
     expect(useEditorStore.getState().editLock).toBe("acquired");
+  });
+
+  it("オーバーレイの一覧から、別のタブが編集中の指導箋を削除しようとすると断る", async () => {
+    const lockedId = crypto.randomUUID();
+    releaseOtherTab = await holdLockInOtherTab(lockedId);
+    mockUseLiveQuery.mockImplementation((querier) =>
+      querier === listProjects
+        ? [
+            {
+              id: lockedId,
+              title: "腰痛体操",
+              updatedAt: new Date(2026, 11, 17, 9, 0),
+              cardCount: 1,
+              layoutType: "grid2",
+            },
+          ]
+        : []
+    );
+    useEditorStore
+      .getState()
+      .openProject(lockedId, createProjectFile("腰痛体操"));
+    // Toaster は本番ではルートレイアウトに置かれる
+    await render(
+      <>
+        <TrainingEditorPage />
+        <Toaster />
+      </>
+    );
+    await expect.element(getOverlay()).toBeInTheDocument();
+
+    await userEvent.click(
+      page.getByRole("button", { name: EDIT_LOCK_OPEN_OTHER_LABEL })
+    );
+    await userEvent.click(
+      page.getByRole("button", {
+        name: `腰痛体操を${PROJECT_LIST_DELETE_LABEL}`,
+      })
+    );
+    await userEvent.click(
+      page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: BUTTON_DELETE })
+    );
+
+    await expect
+      .element(page.getByText(PROJECT_DELETE_LOCKED_MESSAGE))
+      .toBeInTheDocument();
+    expect(deleteProject).not.toHaveBeenCalled();
+    expect(useEditorStore.getState().projectId).toBe(lockedId);
   });
 
   it("オーバーレイから「新しい指導箋」で別の指導箋を作って編集できる", async () => {

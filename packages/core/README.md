@@ -99,19 +99,21 @@ packages/core/
 │   │   ├── usePdfWorker.ts
 │   │   └── usePreventFileDropNavigation.ts
 │   ├── lib/
+│   │   ├── backup/         # 一括バックアップの書き出し・解析（archive）と復元（restore）
 │   │   ├── changelog/      # 更新履歴エントリ
-│   │   ├── constants/      # 定数定義（15モジュール）
+│   │   ├── constants/      # 定数定義（16モジュール）
 │   │   ├── db/             # IndexedDB（Dexie）
 │   │   ├── pdf/            # PDF ドキュメント要素の組み立て（layout/metrics はメインスレッド共用）
 │   │   ├── pptx/           # PowerPoint（.pptx）スライドの組み立て（pptxgenjs は動的 import）
 │   │   ├── schemas/        # Zod スキーマ
 │   │   ├── store/          # Zustand ストア
 │   │   ├── templates/      # テンプレートメタデータ
+│   │   ├── libraryItems.ts # 指導箋・マイテンプレート・マイ運動のカードの列挙
 │   │   ├── platform.ts     # プラットフォーム検出
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
 │   ├── types/              # 型定義（11モジュール）
-│   ├── utils/              # ユーティリティ関数（21モジュール）
+│   ├── utils/              # ユーティリティ関数（20モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -337,6 +339,7 @@ const safeText = sanitizeText(userInput);
 | `samplePresets.ts` | `SAMPLE_EXERCISE_PRESETS`, `getSampleExercisePreset()`（全 82 枚の標準運動名・説明・用量・注意点） |
 | `shared.ts` | `LAYOUT_COLUMNS`, `FONT_SIZES`, `LABELS`, `TEXT_LIMITS` |
 | `template.ts` | テンプレート読み込みパス・UI ラベル |
+| `templateVariants.ts` | `TEMPLATE_EXERCISE_VARIANTS`, `PAST_TEMPLATE_EXERCISE_VARIANTS`（以前の文章。標準テキストも含む）, `getTemplateExerciseVariants()`（カードに入る文章のうち、今の標準テキストと違うもの。未編集かの判定に使う） |
 
 ```typescript
 import {
@@ -405,7 +408,7 @@ type TemplateMetadata = {
 | `pdf.ts` | `calculatePdfCardWidth()`, `truncateToLines()`, `preparePdfGenerationData()` | PDF レイアウト計算・生成データ準備 |
 | `pptx.ts` | `preparePptxGenerationData()`, `generatePptxFilename()` | PowerPoint 生成データ準備（画像を JPEG/PNG と寸法に変換）・ファイル名 |
 | `project.ts` | `applyImportResult()` | インポート／テンプレート結果を指定 ID で IndexedDB に保存（ストアへの反映は `openImportResult`） |
-| `samplePreset.ts` | `isItemUnedited()`, `isItemMatchingPreset()`, `isItemUnchangedFromPreset()`, `buildItemUpdatesFromPreset()` | サンプル運動プリセットの未編集判定・一致判定・読み込んだままかの判定（太字のない旧版も含む）・更新オブジェクト生成 |
+| `samplePreset.ts` | `isItemUnedited()`, `isItemMatchingPreset()`, `isItemUnchangedFromPreset()`, `buildItemUpdatesFromPreset()`, `getSamplePresetForLabel()`, `resolveImageAssignment()` | サンプル運動プリセットの未編集判定・一致判定・読み込んだままかの判定（太字のない旧版も含む）・更新オブジェクト生成・用量ラベルに合わせた標準テキストの取得・カードに画像を設定するときの反映内容の判定 |
 | `search.ts` | `normalizeSearchText()`, `matchesSearchQuery()` | 表記揺れを吸収したキーワード検索 |
 | `storage.ts` | `requestPersistentStorage()`, `readLocalStorage()`, `writeLocalStorage()` | ストレージ永続化の要求・例外を出さない localStorage 読み書き |
 | `template.ts` | `loadTemplate()` | テンプレート読み込み |
@@ -644,6 +647,7 @@ if (data) downloadBlob(await generatePptx(data), generatePptxFilename(meta.title
 | zod | 4.6.7 | スキーマバリデーション |
 | @react-pdf/renderer | 4.9.2 | PDF 生成 |
 | @tauri-apps/api | 2.13.0 | Tauri ランタイム検出・連携 |
+| @tauri-apps/plugin-opener | 2.7.3 | 外部リンクを OS の既定ブラウザで開く（Desktop 版。動的 import） |
 | browser-image-compression | 2.0.2 | 画像圧縮 |
 | jszip | 3.10.2 | ZIP 生成・展開 |
 | pptxgenjs | 4.0.1 | PowerPoint（.pptx）生成（動的 import） |
@@ -672,6 +676,8 @@ tests/
 │   ├── usePdfWorker.test.ts
 │   └── usePreventFileDropNavigation.test.ts
 ├── lib/
+│   ├── backup/
+│   │   └── index.test.ts
 │   ├── changelog/
 │   │   └── index.test.ts
 │   ├── constants/
