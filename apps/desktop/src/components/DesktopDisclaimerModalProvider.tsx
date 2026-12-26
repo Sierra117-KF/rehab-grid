@@ -2,8 +2,8 @@
 
 import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { SecurityDisclaimerModal } from "@rehab-grid/ui/components/layout/SecurityDisclaimerModal";
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect } from "react";
+import { useDisclaimerOnEditor } from "@rehab-grid/ui/components/layout/useDisclaimerOnEditor";
+import { useCallback } from "react";
 
 /**
  * Desktop版専用のセキュリティ免責モーダルプロバイダー
@@ -13,32 +13,16 @@ import { useCallback, useEffect } from "react";
  * - エディタページ（/）にいる時のみモーダルを表示
  * - 常にpreventDismiss=true（外側クリック・Escape無効）
  * - キャンセルボタン非表示（showCancelButton=false）
- * - 他ページから戻った時もモーダルを再表示（pathname監視）
- *
- * useEffectの例外的使用: アプリ起動時のシステム初期化処理。
- * ユーザー操作やイベントハンドラでは代替できない初回マウント時の処理であるため、
- * useEffectの使用が妥当。
+ * - 他ページから戻った時もモーダルを再表示（useDisclaimerOnEditor が pathname を監視）
  */
 export function DesktopDisclaimerModalProvider() {
-  const pathname = usePathname();
   const {
     isSecurityDisclaimerOpen,
-    openSecurityDisclaimer,
     closeSecurityDisclaimer,
-    checkDisclaimerRequired,
     recordDisclaimerConsent,
   } = useModalStore();
 
-  /**
-   * エディタページ（/）にいる時、同意が必要であればモーダルを表示
-   *
-   * pathnameが変わるたびにチェックするため、他ページから戻った時も再表示される
-   */
-  useEffect(() => {
-    if (pathname === "/" && checkDisclaimerRequired()) {
-      openSecurityDisclaimer();
-    }
-  }, [pathname, checkDisclaimerRequired, openSecurityDisclaimer]);
+  useDisclaimerOnEditor("/");
 
   /**
    * 同意ボタンクリック時のハンドラ
