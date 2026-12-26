@@ -376,6 +376,20 @@ input[data-slot="input"].input-orange:focus-visible {
 }
 
 /* ========================================
+ * HoverCard のポインタ素通し
+ * ======================================== */
+
+/*
+ * HoverCardContent に pointer-events-none を付けても、Radix が外側に置く位置決め用の要素が
+ * ポインタを受け取り、下に隠れた要素のホバーが始まらない。外側の要素も素通しにする
+ */
+[data-radix-popper-content-wrapper]:has(
+  > [data-slot="hover-card-content"].pointer-events-none
+) {
+  pointer-events: none;
+}
+
+/* ========================================
  * ヒーローグリッド（インタラクティブ2D）
  * ======================================== */
 
