@@ -7,6 +7,25 @@
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-26
+
+### Added
+
+- 画像ライブラリのサムネイル表示で、取り込み画像の左下に「取込」ラベルを常時表示するようにした（`ThumbnailCard`）。サンプル画像を編集して保存した取り込み画像とサンプル画像をホバーなしで見分けられるようにし、一覧表示の表記と揃えた
+
+### Changed
+
+- 公式テンプレート「全身のストレッチ」の用量ラベルを既定の「回数」へ戻し、値を「1回20秒」などの表記に統一して仕上がりサムネイルを再生成した。公式テンプレートが用量ラベルを変更していないことを検証するテストも追加した
+- コードの保守性と型安全性を向上した。設定項目の Zod スキーマ（`packages/core/src/lib/schemas/project.ts`）に `satisfies` による網羅性検証を導入して追加漏れを型検査で検出できるようにし、指導箋・マイテンプレート・マイ運動のカード列挙を `packages/core/src/lib/libraryItems.ts` へ集約した。あわせてバックアップ処理を `packages/core/src/lib/backup/`（`archive.ts` / `restore.ts`）へ整理、カードの画像割り当て判定を `resolveImageAssignment` へ抽出、免責モーダル表示フック（`useDisclaimerOnEditor`）とアセットコピースクリプト（`scripts/copy-assets.mjs`）の重複を解消し、`@tauri-apps/plugin-opener` を `@rehab-grid/core` の `dependencies` へ移動した
+
+### Fixed
+
+- 公式テンプレートおよび過去バージョン（v1.7.0〜v1.10.1）のテンプレート・標準テキストから作成した未編集カードに別のサンプル画像を差し替えた際、「編集済み」と判定されて文章が切り替わらない問題を修正した（`TEMPLATE_EXERCISE_VARIANTS`・`PAST_TEMPLATE_EXERCISE_VARIANTS` に固有文章・旧版文章を登録。利用者が編集したカードの文章は従来どおり保護）
+- 用量のラベルを「秒数」など既定の「回数」以外に変更した指導箋（v1.11.0 までの「全身のストレッチ」を含む）へ標準テキストを適用した際、数字だけの回数が別の単位と読み違えられる問題を修正し、`10回` のように単位を付けて入力するようにした（`buildItemUpdatesFromPreset`）
+- 画像ライブラリでサムネイルを横にホバー移動した際、Radix の位置決め用外側要素がポインタを遮って隣の画像の拡大表示が開かない問題を修正し、開閉の待ち時間を 200ms に揃えて途切れず切り替わるようにした（`globals.css`・`ThumbnailGrid`）
+- 別のタブで編集中の指導箋を削除またはバックアップからの全置換できてしまい、編集中タブの自動保存で復活・画像欠損する問題を修正し、編集ロックを確認して他タブ編集中はエラーにするようにした（`projectEditLock`・`useEditorStore`）
+- 指導箋の切り替え・新規作成・読み込み・削除が他の遷移処理の実行中にスキップされた場合でも「成功」と表示されていた問題、切り替え途中に同じ指導箋を開こうとした際に成功とみなされていた問題、および別タブ編集中の指導箋への上書きが黙って終了していた問題を修正した
+
 ## [1.11.0] - 2026-12-26
 
 ### Added
@@ -307,7 +326,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.11.1...HEAD
+[1.11.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.3...v1.11.0
 [1.10.3]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.1...v1.10.2
