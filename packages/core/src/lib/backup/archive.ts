@@ -1,5 +1,5 @@
 /**
- * 全データ一括バックアップ・復元機能
+ * 全データ一括バックアップの書き出しと解析（復元の書き込みは restore.ts）
  *
  * マイ指導箋・マイテンプレート・マイ運動・マイ定型文・取り込み画像を
  * 1つの ZIP ファイル（backup.json + images/）にまとめて書き出し・復元する。
@@ -63,17 +63,22 @@ import {
   type ProjectRecord,
   type UserTemplateRecord,
 } from "@rehab-grid/core/types";
-import type JSZip from "jszip";
-
-import { getDateString, parseIsoDateOrFallback } from "./date";
-import { downloadBlob } from "./download";
-import { importFromLoadedZIP, importProject } from "./export";
-import { detectImageMimeType } from "./image";
+import {
+  getDateString,
+  parseIsoDateOrFallback,
+} from "@rehab-grid/core/utils/date";
+import { downloadBlob } from "@rehab-grid/core/utils/download";
+import {
+  importFromLoadedZIP,
+  importProject,
+} from "@rehab-grid/core/utils/export";
+import { detectImageMimeType } from "@rehab-grid/core/utils/image";
 import {
   detectImportFileType,
   extractWithLimit,
   getExtensionFromMimeType,
-} from "./zip";
+} from "@rehab-grid/core/utils/zip";
+import type JSZip from "jszip";
 
 /** 一括バックアップ ZIP 内のマニフェストファイル名 */
 export const BACKUP_MANIFEST_FILENAME = "backup.json";
@@ -592,6 +597,24 @@ async function parseBackupFromLoadedZip(zip: JSZip): Promise<ParsedBackup> {
 }
 
 /**
+ * ZIP ファイルのサイズを確かめて読み込む
+ *
+ * @throws ファイルサイズ超過・破損 ZIP の場合
+ */
+async function loadBackupZip(file: File): Promise<JSZip> {
+  if (file.size > MAX_BACKUP_ZIP_SIZE) {
+    throw new Error(IMPORT_ERROR_FILE_TOO_LARGE);
+  }
+
+  const JSZipModule = (await import("jszip")).default;
+  try {
+    return await JSZipModule.loadAsync(file);
+  } catch {
+    throw new Error(IMPORT_ERROR_CORRUPTED_ZIP);
+  }
+}
+
+/**
  * 一括バックアップ ZIP ファイルを検証・解析する（DB にはまだ書き込まない）
  *
  * @param file - 一括バックアップ ZIP ファイル
@@ -604,19 +627,7 @@ export async function parseBackupZIP(file: File): Promise<ParsedBackup> {
     throw new Error(IMPORT_ERROR_INVALID_FORMAT);
   }
 
-  if (file.size > MAX_BACKUP_ZIP_SIZE) {
-    throw new Error(IMPORT_ERROR_FILE_TOO_LARGE);
-  }
-
-  const JSZipModule = (await import("jszip")).default;
-  let zip: JSZip;
-  try {
-    zip = await JSZipModule.loadAsync(file);
-  } catch {
-    throw new Error(IMPORT_ERROR_CORRUPTED_ZIP);
-  }
-
-  return parseBackupFromLoadedZip(zip);
+  return parseBackupFromLoadedZip(await loadBackupZip(file));
 }
 
 /**
@@ -644,17 +655,7 @@ export async function inspectImportFile(
     throw new Error(IMPORT_ERROR_INVALID_FORMAT);
   }
 
-  if (file.size > MAX_BACKUP_ZIP_SIZE) {
-    throw new Error(IMPORT_ERROR_FILE_TOO_LARGE);
-  }
-
-  const JSZipModule = (await import("jszip")).default;
-  let zip: JSZip;
-  try {
-    zip = await JSZipModule.loadAsync(file);
-  } catch {
-    throw new Error(IMPORT_ERROR_CORRUPTED_ZIP);
-  }
+  const zip = await loadBackupZip(file);
 
   if (zip.file(BACKUP_MANIFEST_FILENAME)) {
     const backup = await parseBackupFromLoadedZip(zip);

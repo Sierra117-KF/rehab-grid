@@ -1,5 +1,5 @@
 /**
- * backup.ts のユニットテスト
+ * lib/backup のユニットテスト
  *
  * 一括バックアップ ZIP の生成・検証・自動判別・DB 復元ロジックを検証
  */
@@ -120,6 +120,8 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import {
+  ALL_BACKUP_CATEGORIES_SELECTED,
+  applyBackupToDB,
   BACKUP_MANIFEST_FILENAME,
   type BackupSourceData,
   collectCurrentBackupCounts,
@@ -127,11 +129,7 @@ import {
   createInitialBackupSelection,
   inspectImportFile,
   parseBackupZIP,
-} from "@rehab-grid/core/utils/backup";
-import {
-  ALL_BACKUP_CATEGORIES_SELECTED,
-  applyBackupToDB,
-} from "@rehab-grid/core/utils/project";
+} from "@rehab-grid/core/lib/backup";
 
 // ============================================================================
 // テストヘルパー

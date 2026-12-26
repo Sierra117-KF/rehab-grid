@@ -5,6 +5,7 @@
  * IndexedDB との連携によるオートセーブ機能と、編集履歴（Undo / Redo）を提供
  */
 
+import { applyBackupToDB } from "@rehab-grid/core/lib/backup/restore";
 import {
   ACTIVE_PROJECT_ID_STORAGE_KEY,
   AUTOSAVE_DELAY,
@@ -52,10 +53,7 @@ import {
   type RightPanelTab,
 } from "@rehab-grid/core/types";
 import { debounce } from "@rehab-grid/core/utils/debounce";
-import {
-  applyBackupToDB,
-  applyImportResult,
-} from "@rehab-grid/core/utils/project";
+import { applyImportResult } from "@rehab-grid/core/utils/project";
 import {
   readLocalStorage,
   requestPersistentStorage,

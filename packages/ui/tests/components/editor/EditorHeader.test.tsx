@@ -243,7 +243,7 @@ vi.mock("@/utils/export", () => ({
 /**
  * 一括バックアップ関連ユーティリティのモック
  */
-vi.mock("@/utils/backup", () => ({
+vi.mock("@/lib/backup", () => ({
   collectCurrentBackupCounts: mockCollectCurrentBackupCounts,
   exportBackupAsZIP: mockExportBackupAsZIP,
   inspectImportFile: mockInspectImportFile,

@@ -99,6 +99,7 @@ packages/core/
 │   │   ├── usePdfWorker.ts
 │   │   └── usePreventFileDropNavigation.ts
 │   ├── lib/
+│   │   ├── backup/         # 一括バックアップの書き出し・解析（archive）と復元（restore）
 │   │   ├── changelog/      # 更新履歴エントリ
 │   │   ├── constants/      # 定数定義（15モジュール）
 │   │   ├── db/             # IndexedDB（Dexie）
@@ -112,7 +113,7 @@ packages/core/
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
 │   ├── types/              # 型定義（11モジュール）
-│   ├── utils/              # ユーティリティ関数（21モジュール）
+│   ├── utils/              # ユーティリティ関数（20モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -673,6 +674,8 @@ tests/
 │   ├── usePdfWorker.test.ts
 │   └── usePreventFileDropNavigation.test.ts
 ├── lib/
+│   ├── backup/
+│   │   └── index.test.ts
 │   ├── changelog/
 │   │   └── index.test.ts
 │   ├── constants/

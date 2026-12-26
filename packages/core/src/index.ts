@@ -4,6 +4,7 @@
  */
 
 // lib
+export * from "./lib/backup";
 export * from "./lib/changelog";
 export * from "./lib/constants";
 export * from "./lib/db";
@@ -17,7 +18,6 @@ export * from "./lib/templates";
 export { cn } from "./lib/utils";
 
 // utils
-export * from "./utils/backup";
 export * from "./utils/boldMarkup";
 export * from "./utils/color";
 export * from "./utils/debounce";

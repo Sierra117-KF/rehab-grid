@@ -120,6 +120,9 @@ vi.mock("@/lib/db", () => ({
 
 vi.mock("@/utils/project", () => ({
   applyImportResult: mockApplyImportResult,
+}));
+
+vi.mock("@/lib/backup/restore", () => ({
   applyBackupToDB: mockApplyBackupToDB,
 }));
 

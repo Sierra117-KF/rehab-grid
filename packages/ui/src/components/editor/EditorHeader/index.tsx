@@ -4,6 +4,11 @@ import { useIsUnmountedRef } from "@rehab-grid/core/hooks/useIsUnmountedRef";
 import { useIsMobile } from "@rehab-grid/core/hooks/useMediaQuery";
 import { usePdfWorker } from "@rehab-grid/core/hooks/usePdfWorker";
 import {
+  collectCurrentBackupCounts,
+  exportBackupAsZIP,
+  inspectImportFile,
+} from "@rehab-grid/core/lib/backup";
+import {
   APP_NAME,
   BACKUP_EXPORT_FAILED_MESSAGE,
   BACKUP_EXPORT_SUCCESS_MESSAGE,
@@ -55,11 +60,6 @@ import {
   type ImportResult,
   type ParsedBackup,
 } from "@rehab-grid/core/types";
-import {
-  collectCurrentBackupCounts,
-  exportBackupAsZIP,
-  inspectImportFile,
-} from "@rehab-grid/core/utils/backup";
 import { downloadBlob } from "@rehab-grid/core/utils/download";
 import {
   downloadProjectAsJSON,
