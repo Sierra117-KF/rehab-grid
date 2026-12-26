@@ -646,6 +646,7 @@ if (data) downloadBlob(await generatePptx(data), generatePptxFilename(meta.title
 | zod | 4.6.7 | スキーマバリデーション |
 | @react-pdf/renderer | 4.9.2 | PDF 生成 |
 | @tauri-apps/api | 2.13.0 | Tauri ランタイム検出・連携 |
+| @tauri-apps/plugin-opener | 2.7.3 | 外部リンクを OS の既定ブラウザで開く（Desktop 版。動的 import） |
 | browser-image-compression | 2.0.2 | 画像圧縮 |
 | jszip | 3.10.2 | ZIP 生成・展開 |
 | pptxgenjs | 4.0.1 | PowerPoint（.pptx）生成（動的 import） |
