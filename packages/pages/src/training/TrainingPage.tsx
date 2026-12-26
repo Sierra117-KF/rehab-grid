@@ -15,9 +15,8 @@ import {
   type Dosages,
   getSampleExercisePreset,
   isItemMatchingPreset,
-  isItemUnchangedFromPreset,
-  isItemUnedited,
   MAX_ITEM_COUNT,
+  resolveImageAssignment,
   UNDO_LABEL,
   UNDO_STALE_MESSAGE,
   useEditorStore,
@@ -223,8 +222,7 @@ function applySamplePresetToItem(itemId: string, expectedImageId?: string) {
  * 既存カードに画像を設定する（デスクトップのドロップ・モバイルの画像選択で共通）
  *
  * @remarks
- * サンプル画像かつカードが未編集（または前のサンプル画像の標準テキストのまま）のときは、
- * 画像と標準の運動名・説明・用量・注意点を 1 件の履歴でまとめて反映する。
+ * 何を反映するかは resolveImageAssignment で決め、1 件の履歴でまとめて反映する。
  * ユーザーが編集したカードでは既存テキストを上書きせず
  * 画像だけ差し替え、任意で標準テキストを適用できるトーストを表示する。
  *
@@ -236,41 +234,19 @@ function applyImageToItem(itemId: string, imageId: string) {
   const target = items.find((i) => i.id === itemId);
   if (target === undefined) return;
 
-  const preset = getSampleExercisePreset(imageId);
-  if (preset === undefined) {
-    updateItem(itemId, { imageSource: imageId });
-    return;
-  }
+  const { updates, shouldOfferPreset } = resolveImageAssignment(
+    target,
+    imageId
+  );
+  if (updates === undefined) return;
+  updateItem(itemId, updates);
 
-  const isUnedited = isItemUnedited(target);
-
-  // 未編集カード以外への同じサンプル画像の再適用では履歴もトーストも出さない
-  if (!isUnedited && target.imageSource === imageId) return;
-
-  // 前のサンプル画像の標準テキストのままのカードも、守るべき入力がないため
-  // 未編集と同じく新しい標準テキストへ差し替える（画像と文面の食い違いを防ぐ）
-  const currentPreset = getSampleExercisePreset(target.imageSource);
-  if (
-    isUnedited ||
-    (currentPreset !== undefined &&
-      isItemUnchangedFromPreset(target, currentPreset))
-  ) {
-    updateItem(itemId, {
-      imageSource: imageId,
-      ...buildItemUpdatesFromPreset(preset),
-    });
-    return;
-  }
-
-  updateItem(itemId, { imageSource: imageId });
-
-  if (!isItemMatchingPreset(target, preset)) {
-    const capturedProjectId = projectId;
+  if (shouldOfferPreset) {
     toast.success(SAMPLE_PRESET_IMAGE_REPLACED_MESSAGE, {
       action: {
         label: SAMPLE_PRESET_APPLY_ACTION_LABEL,
         onClick: () => {
-          if (useEditorStore.getState().projectId !== capturedProjectId) {
+          if (useEditorStore.getState().projectId !== projectId) {
             toast.info(SAMPLE_PRESET_APPLY_STALE_MESSAGE);
             return;
           }

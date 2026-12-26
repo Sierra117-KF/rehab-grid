@@ -1,14 +1,19 @@
 // @vitest-environment node
-import { DEFAULT_ITEM_TITLE } from "@rehab-grid/core/lib/constants";
+import {
+  DEFAULT_ITEM_TITLE,
+  getSampleExercisePreset,
+} from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,
   type SampleExercisePreset,
 } from "@rehab-grid/core/types";
+import { parseBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
 import {
   buildItemUpdatesFromPreset,
   isItemMatchingPreset,
   isItemUnchangedFromPreset,
   isItemUnedited,
+  resolveImageAssignment,
 } from "@rehab-grid/core/utils/samplePreset";
 import { describe, expect, it } from "vitest";
 
@@ -317,6 +322,117 @@ describe("buildItemUpdatesFromPreset", () => {
       reps: "10",
       sets: "2",
       frequency: "1日2回",
+    });
+  });
+});
+
+describe("resolveImageAssignment", () => {
+  const CURRENT_IMAGE_ID = "sample_lying_01";
+  const NEXT_IMAGE_ID = "sample_lying_02";
+
+  /** 実在するサンプル画像の標準テキストを取得する */
+  function getPreset(imageId: string): SampleExercisePreset {
+    const preset = getSampleExercisePreset(imageId);
+    if (preset === undefined) throw new Error(`プリセットがない: ${imageId}`);
+    return preset;
+  }
+
+  const currentPreset = getPreset(CURRENT_IMAGE_ID);
+  const nextPreset = getPreset(NEXT_IMAGE_ID);
+
+  /** 注意点の ID は採番のたびに変わるため、文言だけを比べる */
+  const nextImageAndPreset = {
+    imageSource: NEXT_IMAGE_ID,
+    title: nextPreset.title,
+    description: nextPreset.description,
+    dosages: nextPreset.dosages,
+    precautions: nextPreset.precautions.map((value) => ({
+      id: expect.any(String) as string,
+      value,
+    })),
+  };
+
+  const uneditedItem = { ...createTargetItem(), imageSource: "" };
+  const editedItem = {
+    ...createTargetItem({ title: "自分で書いた運動" }),
+    imageSource: CURRENT_IMAGE_ID,
+  };
+  const currentPresetItem = {
+    ...buildItemUpdatesFromPreset(currentPreset),
+    imageSource: CURRENT_IMAGE_ID,
+  };
+  /** 太字の記号がなかった頃（v1.10.3 以前）の標準テキストのままのカード */
+  const plainPresetItem = {
+    ...currentPresetItem,
+    description: parseBoldMarkup(currentPreset.description).text,
+    precautions: currentPreset.precautions.map((value, index) => ({
+      id: `p${index}`,
+      value: parseBoldMarkup(value).text,
+    })),
+  };
+
+  it.each([
+    { label: "未編集", item: uneditedItem },
+    { label: "編集済み", item: editedItem },
+  ])(
+    "標準テキストがない取り込み画像では、$labelのカードでも画像だけを反映する",
+    ({ item }) => {
+      expect(resolveImageAssignment(item, "imported-image")).toEqual({
+        updates: { imageSource: "imported-image" },
+        shouldOfferPreset: false,
+      });
+    }
+  );
+
+  it.each([
+    { label: "編集済み", item: editedItem },
+    { label: "標準テキストのまま", item: currentPresetItem },
+  ])(
+    "同じサンプル画像を設定し直しても、$labelのカードには何もしない",
+    ({ item }) => {
+      expect(resolveImageAssignment(item, CURRENT_IMAGE_ID)).toEqual({
+        updates: undefined,
+        shouldOfferPreset: false,
+      });
+    }
+  );
+
+  it.each([
+    { label: "未編集", item: uneditedItem },
+    {
+      label: "未編集で同じサンプル画像が入った",
+      item: { ...uneditedItem, imageSource: NEXT_IMAGE_ID },
+    },
+    { label: "前のサンプル画像の標準テキストのままの", item: currentPresetItem },
+    {
+      label: "太字の記号がない旧版の標準テキストのままの",
+      item: plainPresetItem,
+    },
+  ])("$labelカードには、画像と標準テキストを反映する", ({ item }) => {
+    // 旧版の文章が今の標準テキストと違うことも確かめ、旧版のケースが素通りしないようにする
+    expect(isItemMatchingPreset(plainPresetItem, currentPreset)).toBeFalsy();
+    expect(resolveImageAssignment(item, NEXT_IMAGE_ID)).toEqual({
+      updates: nextImageAndPreset,
+      shouldOfferPreset: false,
+    });
+  });
+
+  it("編集済みのカードは文章を上書きせず、標準テキストの適用を案内する", () => {
+    expect(resolveImageAssignment(editedItem, NEXT_IMAGE_ID)).toEqual({
+      updates: { imageSource: NEXT_IMAGE_ID },
+      shouldOfferPreset: true,
+    });
+  });
+
+  it("編集済みでも内容が新しい標準テキストと同じなら、案内しない", () => {
+    const item = {
+      ...buildItemUpdatesFromPreset(nextPreset),
+      imageSource: "imported-image",
+    };
+
+    expect(resolveImageAssignment(item, NEXT_IMAGE_ID)).toEqual({
+      updates: { imageSource: NEXT_IMAGE_ID },
+      shouldOfferPreset: false,
     });
   });
 });

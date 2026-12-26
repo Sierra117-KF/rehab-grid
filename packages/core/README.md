@@ -407,7 +407,7 @@ type TemplateMetadata = {
 | `pdf.ts` | `calculatePdfCardWidth()`, `truncateToLines()`, `preparePdfGenerationData()` | PDF レイアウト計算・生成データ準備 |
 | `pptx.ts` | `preparePptxGenerationData()`, `generatePptxFilename()` | PowerPoint 生成データ準備（画像を JPEG/PNG と寸法に変換）・ファイル名 |
 | `project.ts` | `applyImportResult()` | インポート／テンプレート結果を指定 ID で IndexedDB に保存（ストアへの反映は `openImportResult`） |
-| `samplePreset.ts` | `isItemUnedited()`, `isItemMatchingPreset()`, `isItemUnchangedFromPreset()`, `buildItemUpdatesFromPreset()` | サンプル運動プリセットの未編集判定・一致判定・読み込んだままかの判定（太字のない旧版も含む）・更新オブジェクト生成 |
+| `samplePreset.ts` | `isItemUnedited()`, `isItemMatchingPreset()`, `isItemUnchangedFromPreset()`, `buildItemUpdatesFromPreset()`, `resolveImageAssignment()` | サンプル運動プリセットの未編集判定・一致判定・読み込んだままかの判定（太字のない旧版も含む）・更新オブジェクト生成・カードに画像を設定するときの反映内容の判定 |
 | `search.ts` | `normalizeSearchText()`, `matchesSearchQuery()` | 表記揺れを吸収したキーワード検索 |
 | `storage.ts` | `requestPersistentStorage()`, `readLocalStorage()`, `writeLocalStorage()` | ストレージ永続化の要求・例外を出さない localStorage 読み書き |
 | `template.ts` | `loadTemplate()` | テンプレート読み込み |
