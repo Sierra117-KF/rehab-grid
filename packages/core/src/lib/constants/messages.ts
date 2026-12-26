@@ -707,7 +707,7 @@ export const IMAGE_LIBRARY_VIEW_GRID = "サムネイルで表示";
 /** 画像ライブラリを運動名の一覧で表示するボタンのラベル */
 export const IMAGE_LIBRARY_VIEW_LIST = "運動名の一覧で表示";
 
-/** 一覧表示で取り込み画像に付けるラベル */
+/** 画像ライブラリで取り込み画像に付けるラベル */
 export const IMAGE_LIBRARY_IMPORTED_LABEL = "取込";
 
 // 画像削除ダイアログ関連
