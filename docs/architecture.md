@@ -100,7 +100,7 @@ form-action 'self';
 
 - 公式テンプレートは事前に Playwright で実際のキャンバスを撮影した仕上がりサムネイル（`packages/assets/templates/*/preview.webp`、生成は `scripts/generate-template-previews.mjs`）を `TemplatePreviewImage` で表示する（読み込み失敗時はアイコンへフォールバック）。マイテンプレートは先頭 4 枚の画像を 2×2 で並べた `UserTemplateThumbnail` を表示する
 - テンプレート選択モーダルの開閉状態は `useModalStore` で管理し、適用処理は `applyTemplate` に共通化している
-- サンプル画像を配置すると、`SAMPLE_EXERCISE_PRESETS`（全 82 枚）から標準の運動名・説明・用量・注意点を自動入力する。空きキャンバスへのドロップや未編集カード（前のサンプル画像の標準テキスト、または公式テンプレートの文章のままのカードを含む。後者は `TEMPLATE_EXERCISE_VARIANTS` と、以前の文章の `PAST_TEMPLATE_EXERCISE_VARIANTS` と照合する。デスクトップ D&D・モバイル選択）では 1 件の履歴で自動反映し、編集済みカードでは既存テキストを保護して画像のみ差し替え、トーストのアクションボタンから任意で適用できる（stale ガード付き）。`PropertyPanel` の画像セクションからも「標準の運動名・説明を読み込む」ボタンでいつでも再読み込みでき、「元に戻す」付きトーストで復元できる
+- サンプル画像を配置すると、`SAMPLE_EXERCISE_PRESETS`（全 82 枚）から標準の運動名・説明・用量・注意点を自動入力する。空きキャンバスへのドロップや未編集カード（前のサンプル画像の標準テキスト、または公式テンプレートの文章のままのカードを含む。公式テンプレートの文章は `TEMPLATE_EXERCISE_VARIANTS`、両者の以前の文章は `PAST_TEMPLATE_EXERCISE_VARIANTS` と照合する。デスクトップ D&D・モバイル選択）では 1 件の履歴で自動反映し、編集済みカードでは既存テキストを保護して画像のみ差し替え、トーストのアクションボタンから任意で適用できる（stale ガード付き）。`PropertyPanel` の画像セクションからも「標準の運動名・説明を読み込む」ボタンでいつでも再読み込みでき、「元に戻す」付きトーストで復元できる
   - 標準テキストの回数は、既定のラベル「回数」を前提に数字だけで書いている。回数欄のラベル（`settings.dosageLabels.reps`）を変えた指導箋では、「10 秒数」と読み違えないよう「10回」と単位を付けて入れる（`getSamplePresetForLabel`）
 - 文字サイズは指導箋全体の設定 `settings.textScale`（標準 / 大 / 特大）だけで決め、「デザイン設定 → 文字の大きさ」で選ぶ。カードごとの設定は持たない
   - 2〜4 列は設定ごとのサイズの組（`FONT_SIZES` / `FONT_SIZES_LARGE` / `FONT_SIZES_XLARGE`）を使う。「特大」のタイトル・用量は「大」と同じ

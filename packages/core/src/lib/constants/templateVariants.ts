@@ -1,7 +1,7 @@
 /**
- * 公式テンプレートに固有の運動の文章
+ * 公式テンプレートに固有の運動の文章と、以前の文章
  *
- * テンプレートのカードが、利用者が手を加えていない状態かを判定するために使う
+ * カードが、利用者が手を加えていない状態かを判定するために使う
  */
 
 import { type SampleExercisePreset } from "@rehab-grid/core/types";
@@ -433,12 +433,13 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
 ];
 
 /**
- * 公式テンプレートのカードに以前入っていた文章の一覧
+ * 公式テンプレートと標準テキストの、以前の文章の一覧
  *
  * @remarks
- * 当時のテンプレートから作った保存済みのカードも、手を加えていないと判定できるように残す。
+ * 当時の文章が入った保存済みのカードも、手を加えていないと判定できるように残す。
  * - v1.11.0 までの「全身のストレッチ」（用量のラベルを「秒数」にして、値を数字だけで書いていた）
  * - v1.7.0〜v1.10.1 のテンプレート（秒数を「30秒」の形で書いていた、など。太字の記号がなかった頃の文章）
+ * - v1.9.0〜v1.10.1 の標準テキスト（同上。上のテンプレートの文章と同じものは除く）
  */
 export const PAST_TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
   {
@@ -698,13 +699,78 @@ export const PAST_TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = 
       "ゆっくり深い呼吸を続ける",
     ],
   },
+  // v1.9.0〜v1.10.1 の標準テキスト
+  {
+    imageId: "sample_lying_23",
+    title: "両膝抱えストレッチ",
+    description:
+      "仰向けで両膝を両手で抱え、息を吐きながらゆっくり胸の方へ引き寄せて腰の後ろを伸ばします。",
+    dosages: {
+      reps: "20秒",
+      sets: "2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "息を止めずに、ゆっくり呼吸する",
+      "反動をつけずに気持ちよく伸ばす",
+      "痛みやしびれが出たら中止",
+    ],
+  },
+  {
+    imageId: "sample_sitting_23",
+    title: "座って体ひねり",
+    description:
+      "椅子に座って背筋を伸ばし、背もたれに手を添えて息を吐きながら上体をゆっくり後ろへひねります。",
+    dosages: {
+      reps: "20秒",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "お尻が椅子から浮かないようにする",
+      "息を止めずに、ゆっくり呼吸する",
+      "痛みやしびれが出たら中止",
+    ],
+  },
+  {
+    imageId: "sample_standing_23",
+    title: "太もも前ストレッチ",
+    description:
+      "テーブルに片手を添えて立ち、反対の手で足首を持ってかかとをお尻へ近づけ太もも前を伸ばします。",
+    dosages: {
+      reps: "20秒",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "腰が反らないようお腹に力を入れる",
+      "必ず安定したテーブルに手を添える",
+      "膝に痛みが出たら中止",
+    ],
+  },
+  {
+    imageId: "sample_standing_17",
+    title: "つぎ足立ち（支持あり）",
+    description:
+      "横のテーブルに片手を添えて立ち、足を前後に一直線に並べてまっすぐバランスを保ちます。",
+    dosages: {
+      reps: "20秒",
+      sets: "左右各2",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "必ず安定したテーブルに手を添える",
+      "目線は正面に向けて姿勢を保つ",
+      "ふらついたらすぐに足を広げる",
+    ],
+  },
 ];
 
 /**
- * サンプル画像を使う公式テンプレートのカードのうち、標準テキストと違う文章を取得する（以前の文章も含む）
+ * サンプル画像のカードに入る文章のうち、今の標準テキストと違うものを取得する（公式テンプレートの文章と、以前の文章）
  *
  * @param imageId - サンプル画像ID
- * @returns 文章の一覧（同じ画像を複数のテンプレートで使っていれば複数。なければ空）
+ * @returns 文章の一覧（同じ画像に複数の文章があれば複数。なければ空）
  */
 export function getTemplateExerciseVariants(
   imageId: string,

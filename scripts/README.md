@@ -406,6 +406,11 @@ pnpm --filter @rehab-grid/desktop copy-assets
 1. `packages/assets/images/samples/` に画像を配置し、`SAMPLE_IMAGES`（`packages/core/src/lib/constants/sampleImages.ts`）を更新
 2. `node scripts/generate-sample-thumbnails.mjs` を実行し、`thumbs/` の生成物もコミット
 
+### 標準テキストの変更
+
+1. `SAMPLE_EXERCISE_PRESETS`（`packages/core/src/lib/constants/samplePresets.ts`）を更新
+2. 変更前の文章を `PAST_TEMPLATE_EXERCISE_VARIANTS`（`packages/core/src/lib/constants/templateVariants.ts`）に移す（保存済みのカードを「編集済み」と取り違えないため。画像 ID の誤り・重複・文字数の超過は `packages/core/tests/lib/constants/samplePresets.test.ts` で検出）
+
 ### テンプレート画像マッピングの更新
 
 テンプレートやサンプル画像を追加・変更した場合：
