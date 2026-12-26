@@ -418,6 +418,7 @@ node scripts/create-template-image-mapping.mjs
 
 1. `packages/assets/templates/<path>/project.json` を配置し、`TEMPLATES`（`packages/core/src/lib/templates/index.ts`）を更新
 2. 開発サーバーを起動して `node scripts/generate-template-previews.mjs` を実行し、`preview.webp` もコミット
+3. サンプル画像の標準テキストと違う文章のカードがあれば、`TEMPLATE_EXERCISE_VARIANTS`（`packages/core/src/lib/constants/templateVariants.ts`）に反映（過不足は `packages/core/tests/lib/constants/samplePresets.test.ts` で検出）
 
 ---
 

@@ -17,3 +17,4 @@ export * from "./sampleImages";
 export * from "./samplePresets";
 export * from "./shared";
 export * from "./template";
+export * from "./templateVariants";

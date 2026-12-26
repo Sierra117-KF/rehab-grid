@@ -101,7 +101,7 @@ packages/core/
 │   ├── lib/
 │   │   ├── backup/         # 一括バックアップの書き出し・解析（archive）と復元（restore）
 │   │   ├── changelog/      # 更新履歴エントリ
-│   │   ├── constants/      # 定数定義（15モジュール）
+│   │   ├── constants/      # 定数定義（16モジュール）
 │   │   ├── db/             # IndexedDB（Dexie）
 │   │   ├── pdf/            # PDF ドキュメント要素の組み立て（layout/metrics はメインスレッド共用）
 │   │   ├── pptx/           # PowerPoint（.pptx）スライドの組み立て（pptxgenjs は動的 import）
@@ -339,6 +339,7 @@ const safeText = sanitizeText(userInput);
 | `samplePresets.ts` | `SAMPLE_EXERCISE_PRESETS`, `getSampleExercisePreset()`（全 82 枚の標準運動名・説明・用量・注意点） |
 | `shared.ts` | `LAYOUT_COLUMNS`, `FONT_SIZES`, `LABELS`, `TEXT_LIMITS` |
 | `template.ts` | テンプレート読み込みパス・UI ラベル |
+| `templateVariants.ts` | `TEMPLATE_EXERCISE_VARIANTS`, `getTemplateExerciseVariants()`（公式テンプレートのカードのうち、標準テキストと違う文章。未編集かの判定に使う） |
 
 ```typescript
 import {

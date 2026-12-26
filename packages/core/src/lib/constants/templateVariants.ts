@@ -1,0 +1,479 @@
+/**
+ * 公式テンプレートに固有の運動の文章
+ *
+ * テンプレートのカードが、利用者が手を加えていない状態かを判定するために使う
+ */
+
+import { type SampleExercisePreset } from "@rehab-grid/core/types";
+
+/**
+ * 公式テンプレートのカードのうち、同じサンプル画像の標準テキストと違うものの一覧
+ *
+ * @remarks
+ * 公式テンプレートには、対象者に合わせて用量や説明を変えたカードがある。
+ * 標準テキストとだけ比べると、これらを「利用者が編集したカード」と取り違えるため、別に持つ。
+ * 内容と並び順がテンプレート（packages/assets/templates）と一致することは、テストで検証する
+ */
+export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
+  {
+    imageId: "sample_lying_01",
+    title: "お尻上げ（ブリッジ）",
+    description:
+      "両膝を立てて仰向けになり、**お尻をゆっくり持ち上げて**下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**お腹に力を入れる**",
+      "**腰を反らさない**",
+      "**反動をつけずに**、ゆっくり動かす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_13",
+    title: "座って膝伸ばし",
+    description:
+      "椅子に座って背筋を伸ばし、片方の**膝をまっすぐ伸ばして止め**、ゆっくり下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "伸ばした位置で**3秒キープ**",
+      "**後ろへ仰け反らない**",
+      "**痛くない範囲**で動かす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_04",
+    title: "麻痺側の手挙げ練習",
+    description:
+      "**良い方の手で麻痺側の手首や手を支えながら**、ゆっくり前方へ持ち上げて下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**顔より高く上げすぎない**",
+      "**痛くない範囲**で動かす",
+      "**反動をつけずに**、ゆっくり動かす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_08",
+    title: "テーブルタオル拭き",
+    description:
+      "机の上にタオルを置いて麻痺側の手を乗せ、**前後に滑らせて**机を拭くように動かします。",
+    dosages: {
+      reps: "20",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**良い方の手を添えて**支えてもよい",
+      "**痛くない範囲**で動かす",
+      "**最初は小さく**、徐々に大きく",
+    ],
+  },
+  {
+    imageId: "sample_lying_12",
+    title: "両手伸ばし（仰向け）",
+    description:
+      "仰向けで胸の前に両手を組み、**肘を伸ばしながら**両手を**天井方向へ**突き出します。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**痛くない範囲**で動かす",
+      "伸ばした位置で**5秒キープ**",
+      "肩に痛みが出たら**中止**",
+    ],
+  },
+  {
+    imageId: "sample_sitting_09",
+    title: "棒体操（両手挙げ）",
+    description:
+      "棒や杖を両手で握り、**良い方の手で引き上げるように**両腕をゆっくり持ち上げます。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**背筋をまっすぐ**にする",
+      "**痛くない範囲**で動かす",
+      "**肩をすくめない**ようにする",
+    ],
+  },
+  {
+    imageId: "sample_sitting_08",
+    title: "テーブルタオル拭き",
+    description:
+      "机の上にタオルを置いて麻痺側の手を乗せ、**肘を伸ばしながら**前後・左右へ滑らせます。",
+    dosages: {
+      reps: "20",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**最初は小さく**、徐々に大きく",
+      "**痛くない範囲**で動かす",
+      "**反動をつけずに**、ゆっくり動かす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_19",
+    title: "深呼吸（バンザイ呼吸）",
+    description:
+      "椅子に座って背筋を伸ばし、**鼻から大きく息を吸いながら**両腕を上げ、**口からゆっくり吐きながら**下ろします。",
+    dosages: {
+      reps: "5",
+      sets: "1",
+      frequency: "毎食前",
+    },
+    precautions: [
+      "ゆっくり**大きく呼吸**する",
+      "**肩に力を入れすぎない**",
+      "めまいがしたら**休む**",
+    ],
+  },
+  {
+    imageId: "sample_sitting_17",
+    title: "肩すくめ運動",
+    description:
+      "両肩を**耳に近づけるように**ぎゅっとすくめ、**息を吐きながら**ストンと力を抜いて下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "1",
+      frequency: "毎食前",
+    },
+    precautions: [
+      "下ろすときに**しっかり脱力**する",
+      "**痛くない範囲**で動かす",
+      "**背筋をまっすぐ**にする",
+    ],
+  },
+  {
+    imageId: "sample_lying_01",
+    title: "お尻上げ体操",
+    description:
+      "仰向けで両膝を立て、**お腹とお尻に力を入れながら**腰をゆっくり持ち上げて下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**お腹に力を入れる**",
+      "**腰を反らさない**",
+      "**反動をつけずに**、ゆっくり動かす",
+    ],
+  },
+  {
+    imageId: "sample_lying_07",
+    title: "上体起こし",
+    description:
+      "両膝を立てて手を太ももに当て、**おへそを見るように**頭と肩をゆっくり持ち上げます。",
+    dosages: {
+      reps: "10",
+      sets: "2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**息を止めずに**、ゆっくり呼吸する",
+      "**顎をしっかり引く**",
+      "めまいがしたら**休む**",
+    ],
+  },
+  {
+    imageId: "sample_sitting_13",
+    title: "座って膝伸ばし",
+    description:
+      "椅子に座って背筋を伸ばし、片方の**膝をまっすぐ伸ばして止め**、ゆっくり下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "伸ばしきった位置で**3秒キープ**",
+      "**後ろへ仰け反らない**",
+      "片方が終われば**反対側も**行う",
+    ],
+  },
+  {
+    imageId: "sample_standing_06",
+    title: "かかと上げ体操",
+    description:
+      "テーブルに手を添えて立ち、両足の**かかとを高く持ち上げて**背伸びし、ゆっくり下ろします。",
+    dosages: {
+      reps: "15",
+      sets: "3",
+      frequency: "朝・昼・晩",
+    },
+    precautions: [
+      "**反動をつけずに**、ゆっくり動かす",
+      "体が**前に倒れない**ようにする",
+      "こむら返りが起きそうになったら**中止**",
+    ],
+  },
+  {
+    imageId: "sample_lying_23",
+    title: "両膝抱えストレッチ",
+    description:
+      "仰向けで両膝を両手で抱え、**息を吐きながら**ゆっくり胸の方へ引き寄せて**腰の後ろ**を伸ばします。",
+    dosages: {
+      reps: "20",
+      sets: "2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**息を止めずに**、ゆっくり呼吸する",
+      "**反動をつけずに**気持ちよく伸ばす",
+      "痛みやしびれが出たら**中止**",
+    ],
+  },
+  {
+    imageId: "sample_lying_27",
+    title: "お尻ストレッチ",
+    description:
+      "仰向けで片足首を反対の太ももに乗せて膝を立て、**お尻の外側**を気持ちよく伸ばします。",
+    dosages: {
+      reps: "20",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "ゆっくり**呼吸**しながら伸ばす",
+      "股関節や膝に痛みが出たら**中止**",
+      "**痛気持ちいい範囲**で止める",
+    ],
+  },
+  {
+    imageId: "sample_sitting_28",
+    title: "胸開きストレッチ",
+    description:
+      "椅子に座って両手を後ろへ引き、**肩甲骨を寄せながら**胸の前を大きく開いて伸ばします。",
+    dosages: {
+      reps: "20",
+      sets: "2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**腰を反らしすぎない**",
+      "**顎を軽く引いて**正面を向く",
+      "ゆっくり**深い呼吸**を続ける",
+    ],
+  },
+  {
+    imageId: "sample_sitting_02",
+    title: "太もも裏ストレッチ",
+    description:
+      "椅子に浅く座って片方の膝を伸ばし、**背筋を保ったまま**上体を前に傾けて**太もも裏**を伸ばします。",
+    dosages: {
+      reps: "30",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "腰を丸めず、**股関節から前に倒す**",
+      "伸ばす方の**膝はまっすぐ保つ**",
+      "**反動をつけずに**ゆっくり伸ばす",
+    ],
+  },
+  {
+    imageId: "sample_standing_23",
+    title: "太もも前ストレッチ",
+    description:
+      "テーブルに片手を添えて立ち、反対の手で足首を持って**かかとをお尻へ近づけ**太もも前を伸ばします。",
+    dosages: {
+      reps: "20",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "腰が反らないよう**お腹に力を入れる**",
+      "**必ず安定したテーブル**に手を添える",
+      "膝に痛みが出たら**中止**",
+    ],
+  },
+  {
+    imageId: "sample_standing_07",
+    title: "ふくらはぎストレッチ",
+    description:
+      "テーブルに両手を添えて足を前後に開き、**後ろ足のかかとをつけたまま**体重を前にかけます。",
+    dosages: {
+      reps: "30",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "後ろ足の**かかとは床につけ**、膝を伸ばす",
+      "体は**まっすぐ起こしておく**",
+      "**反動をつけずに**ゆっくり伸ばす",
+    ],
+  },
+  {
+    imageId: "sample_lying_13",
+    title: "足首の曲げ伸ばし",
+    description:
+      "仰向けになり、両足のつま先を**大きく上げ下ろし**します。**血栓やむくみの予防**になります。",
+    dosages: {
+      reps: "20",
+      sets: "3",
+      frequency: "1日5回",
+    },
+    precautions: [
+      "**反動をつけずに**、ゆっくり大きく動かす",
+      "違和感があれば**中止**",
+    ],
+  },
+  {
+    imageId: "sample_lying_21",
+    title: "クアドセッティング",
+    description:
+      "膝の下に丸めたタオルを入れ、**膝の裏でタオルを真下へ**ぎゅっと押しつぶします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "力を入れたまま**5秒キープ**",
+      "**太ももの前**に力が入るのを確認する",
+      "**息を止めずに**呼吸する",
+    ],
+  },
+  {
+    imageId: "sample_lying_02",
+    title: "足上げ運動（SLR）",
+    description:
+      "反対側の膝を立て、運動する脚は**膝を伸ばしたまま45°ほど**持ち上げてゆっくり下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**膝が曲がらない**ように保つ",
+      "**反動をつけずに**、ゆっくり動かす",
+      "**痛くない範囲**で動かす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_02",
+    title: "太もも裏ストレッチ",
+    description:
+      "椅子に浅く座って片方の膝を伸ばし、**背筋を伸ばしたまま**上体を前に傾けて**太もも裏**を伸ばします。",
+    dosages: {
+      reps: "1回30秒",
+      sets: "左右各2",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "腰を丸めず、**おへそを前に突き出す**イメージ",
+      "伸ばす方の**膝はまっすぐ保つ**",
+      "**反動をつけず**、気持ちよい強さで伸ばす",
+    ],
+  },
+  {
+    imageId: "sample_lying_23",
+    title: "両膝抱えストレッチ",
+    description:
+      "仰向けで両膝を両手で抱え、**息を吐きながら**ゆっくり胸の方へ引き寄せて**腰の後ろ**を伸ばします。",
+    dosages: {
+      reps: "1回20秒",
+      sets: "3",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**息を止めずに**、ゆっくり呼吸する",
+      "腰や脚にしびれが強まる場合は**中止**",
+      "**反動をつけずに**気持ちよく伸ばす",
+    ],
+  },
+  {
+    imageId: "sample_lying_01",
+    title: "お尻上げ（ブリッジ）",
+    description:
+      "仰向けで両膝を立て、**お腹に力を入れたまま**お尻をゆっくり持ち上げて下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**腰を反らしすぎない**（肩から膝が一直線まで）",
+      "**お腹とお尻**に力を入れる",
+      "**痛くない範囲**で動かす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_09",
+    title: "棒体操（肩挙げ）",
+    description:
+      "棒やタオルを両手で持ち、**良い方の手の力も借りながら**両腕を前〜上へゆっくり持ち上げます。",
+    dosages: {
+      reps: "10",
+      sets: "2",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**背筋をまっすぐ**にする",
+      "**痛くない範囲**で動かす",
+      "**反動をつけずに**、ゆっくり動かす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_18",
+    title: "肩回し体操",
+    description:
+      "椅子に座って両手を肩に添え、**肘で円を描くように**前回し・後ろ回しをゆっくり行います。",
+    dosages: {
+      reps: "10",
+      sets: "前後各2",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "**肩甲骨を動かすイメージ**で回す",
+      "痛みがある時期は**小さく動かす**",
+      "**無理をしない**",
+    ],
+  },
+  {
+    imageId: "sample_sitting_17",
+    title: "肩すくめリラックス",
+    description:
+      "**息を吸いながら**両肩をぎゅっとすくめ、**息を吐きながら**ストンと力を抜いて肩を落とします。",
+    dosages: {
+      reps: "10",
+      sets: "2",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "息を吐くときに**しっかり脱力**する",
+      "**呼吸のリズム**に合わせて行う",
+      "**背筋をまっすぐ**にする",
+    ],
+  },
+];
+
+/**
+ * サンプル画像を使う公式テンプレートのカードのうち、標準テキストと違う文章を取得する
+ *
+ * @param imageId - サンプル画像ID
+ * @returns 文章の一覧（同じ画像を複数のテンプレートで使っていれば複数。なければ空）
+ */
+export function getTemplateExerciseVariants(
+  imageId: string,
+): SampleExercisePreset[] {
+  return TEMPLATE_EXERCISE_VARIANTS.filter(
+    (variant) => variant.imageId === imageId,
+  );
+}

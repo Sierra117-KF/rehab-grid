@@ -17,6 +17,7 @@ import {
   MAX_PRECAUTIONS_COUNT,
   SAMPLE_EXERCISE_PRESETS,
   SAMPLE_IMAGES,
+  TEMPLATE_EXERCISE_VARIANTS,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import {
@@ -25,7 +26,10 @@ import {
 } from "@rehab-grid/core/lib/schemas";
 import { TEMPLATES } from "@rehab-grid/core/lib/templates";
 import { parseBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
-import { buildItemUpdatesFromPreset } from "@rehab-grid/core/utils/samplePreset";
+import {
+  buildItemUpdatesFromPreset,
+  isItemUnchangedFromPreset,
+} from "@rehab-grid/core/utils/samplePreset";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -147,36 +151,62 @@ describe("SAMPLE_EXERCISE_PRESETS の網羅性と整合性", () => {
   });
 });
 
+/** 公式テンプレートのカードをすべて読み込む（TEMPLATES の並び順） */
+function loadAllTemplateItems() {
+  return TEMPLATES.flatMap((template) => {
+    const path = resolve(
+      import.meta.dirname,
+      "../../../../assets/templates",
+      template.path,
+      "project.json",
+    );
+    return projectFileSchema.parse(JSON.parse(readFileSync(path, "utf8")))
+      .items;
+  });
+}
+
 describe("公式テンプレートとの整合性", () => {
+  it("標準テキストと違うカードの文章が、TEMPLATE_EXERCISE_VARIANTS と過不足なく一致する", () => {
+    // 漏れると、触っていないテンプレートのカードが「編集済み」と判定され、画像を差し替えても文章が入れ替わらない
+    const variants = loadAllTemplateItems()
+      .filter((item) => {
+        const preset = getSampleExercisePreset(item.imageSource);
+        return preset === undefined || !isItemUnchangedFromPreset(item, preset);
+      })
+      .map((item) => ({
+        imageId: item.imageSource,
+        title: item.title,
+        description: item.description,
+        dosages: item.dosages,
+        precautions: (item.precautions ?? []).map(({ value }) => value),
+      }));
+    const uniqueVariants = [
+      ...new Map(
+        variants.map((variant) => [JSON.stringify(variant), variant]),
+      ).values(),
+    ];
+
+    expect(TEMPLATE_EXERCISE_VARIANTS).toEqual(uniqueVariants);
+  });
+
   it("記号を除いて同じ文章なら、太字の位置も同じ", () => {
     // テンプレートのカードで「標準の運動名・説明を読み込む」を押したときに、太字が消えたり変わったりしないようにする
-    const mismatches = TEMPLATES.flatMap((template) => {
-      const path = resolve(
-        import.meta.dirname,
-        "../../../../assets/templates",
-        template.path,
-        "project.json",
+    const mismatches = loadAllTemplateItems().flatMap((item) => {
+      const preset = getSampleExercisePreset(item.imageSource);
+      const presetTexts = [
+        preset?.description ?? "",
+        ...(preset?.precautions ?? []),
+      ];
+      return [
+        item.description,
+        ...(item.precautions ?? []).map(({ value }) => value),
+      ].filter((text) =>
+        presetTexts.some(
+          (presetText) =>
+            presetText !== text &&
+            parseBoldMarkup(presetText).text === parseBoldMarkup(text).text,
+        ),
       );
-      const { items } = projectFileSchema.parse(
-        JSON.parse(readFileSync(path, "utf8")),
-      );
-      return items.flatMap((item) => {
-        const preset = getSampleExercisePreset(item.imageSource);
-        const presetTexts = [
-          preset?.description ?? "",
-          ...(preset?.precautions ?? []),
-        ];
-        return [
-          item.description,
-          ...(item.precautions ?? []).map(({ value }) => value),
-        ].filter((text) =>
-          presetTexts.some(
-            (presetText) =>
-              presetText !== text &&
-              parseBoldMarkup(presetText).text === parseBoldMarkup(text).text,
-          ),
-        );
-      });
     });
 
     expect(mismatches).toEqual([]);

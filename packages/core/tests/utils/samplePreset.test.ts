@@ -2,6 +2,7 @@
 import {
   DEFAULT_ITEM_TITLE,
   getSampleExercisePreset,
+  TEMPLATE_EXERCISE_VARIANTS,
 } from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,
@@ -426,6 +427,57 @@ describe("resolveImageAssignment", () => {
       updates: nextImageAndPreset,
       shouldOfferPreset: false,
     });
+  });
+
+  describe("標準テキストと文章が違う、公式テンプレートのカード", () => {
+    const variants = TEMPLATE_EXERCISE_VARIANTS.map(
+      (variant) => [variant.title, variant.imageId, variant] as const
+    );
+    /** カードの画像とは別のサンプル画像 */
+    const getOtherImageId = (imageId: string) =>
+      imageId === NEXT_IMAGE_ID ? CURRENT_IMAGE_ID : NEXT_IMAGE_ID;
+
+    it.each(variants)(
+      "%s（%s）のままなら、画像と標準テキストを反映する（太字の記号がない旧版も含む）",
+      (_title, imageSource, variant) => {
+        const imageId = getOtherImageId(imageSource);
+
+        for (const fields of [
+          buildItemUpdatesFromPreset(variant),
+          buildPlainPresetFields(variant),
+        ]) {
+          const result = resolveImageAssignment(
+            { ...fields, imageSource },
+            imageId
+          );
+
+          expect(result.updates).toMatchObject({
+            imageSource: imageId,
+            title: getPreset(imageId).title,
+            description: getPreset(imageId).description,
+            dosages: getPreset(imageId).dosages,
+          });
+          expect(result.shouldOfferPreset).toBeFalsy();
+        }
+      }
+    );
+
+    it.each(variants)(
+      "%s（%s）の用量だけでも変えていれば、文章を上書きしない",
+      (_title, imageSource, variant) => {
+        const imageId = getOtherImageId(imageSource);
+        const item = {
+          ...buildItemUpdatesFromPreset(variant),
+          dosages: { ...variant.dosages, reps: "99" },
+          imageSource,
+        };
+
+        expect(resolveImageAssignment(item, imageId)).toEqual({
+          updates: { imageSource: imageId },
+          shouldOfferPreset: true,
+        });
+      }
+    );
   });
 
   it("編集済みのカードは文章を上書きせず、標準テキストの適用を案内する", () => {

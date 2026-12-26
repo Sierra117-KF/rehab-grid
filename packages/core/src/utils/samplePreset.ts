@@ -8,6 +8,7 @@
 import {
   DEFAULT_ITEM_TITLE,
   getSampleExercisePreset,
+  getTemplateExerciseVariants,
 } from "@rehab-grid/core/lib/constants";
 import {
   type EditorItem,
@@ -161,8 +162,8 @@ export function buildItemUpdatesFromPreset(
  * カードに画像を設定するとき、何を反映するかを決める
  *
  * @remarks
- * - 未編集のカードと、前のサンプル画像の標準テキストのままのカードは、守るべき入力がないため、
- *   画像と一緒に標準テキストも反映する（画像と文面の食い違いを防ぐ）
+ * - 未編集のカードと、前のサンプル画像の標準テキスト・公式テンプレートの文章のままのカードは、
+ *   守るべき入力がないため、画像と一緒に標準テキストも反映する（画像と文面の食い違いを防ぐ）
  * - 利用者が編集したカードの文章は上書きせず、画像だけを差し替える
  * - 未編集カード以外への同じサンプル画像の再適用では、何もしない（空振りの履歴を積まない）
  *
@@ -185,10 +186,13 @@ export function resolveImageAssignment(
   }
 
   const currentPreset = getSampleExercisePreset(item.imageSource);
+  const providedTexts = [
+    ...(currentPreset !== undefined ? [currentPreset] : []),
+    ...getTemplateExerciseVariants(item.imageSource),
+  ];
   if (
     isUnedited ||
-    (currentPreset !== undefined &&
-      isItemUnchangedFromPreset(item, currentPreset))
+    providedTexts.some((text) => isItemUnchangedFromPreset(item, text))
   ) {
     return {
       updates: { imageSource: imageId, ...buildItemUpdatesFromPreset(preset) },
