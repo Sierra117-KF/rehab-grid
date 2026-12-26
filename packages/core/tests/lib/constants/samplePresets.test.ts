@@ -14,7 +14,9 @@ import { resolve } from "node:path";
 
 import {
   getSampleExercisePreset,
+  getTemplateExerciseVariants,
   MAX_PRECAUTIONS_COUNT,
+  PAST_TEMPLATE_EXERCISE_VARIANTS,
   SAMPLE_EXERCISE_PRESETS,
   SAMPLE_IMAGES,
   TEMPLATE_EXERCISE_VARIANTS,
@@ -187,6 +189,50 @@ describe("公式テンプレートとの整合性", () => {
     ];
 
     expect(TEMPLATE_EXERCISE_VARIANTS).toEqual(uniqueVariants);
+  });
+
+  describe("PAST_TEMPLATE_EXERCISE_VARIANTS（以前の文章）", () => {
+    // 比べる相手のテンプレートはもう残っていないため、書き写しの誤りのうち機械的に分かるものを検出する
+    const variants = PAST_TEMPLATE_EXERCISE_VARIANTS.map(
+      (variant) => [variant.title, variant.imageId, variant] as const
+    );
+
+    it.each(variants)("%s（%s）の画像 ID が実在する", (_title, imageId) => {
+      expect(SAMPLE_IMAGES.map((image) => image.id)).toContain(imageId);
+    });
+
+    it.each(variants)(
+      "%s（%s）が、今の標準テキスト・今のテンプレートの文章・ほかの以前の文章と重複しない",
+      (_title, imageId, variant) => {
+        const matches = [
+          getSampleExercisePreset(imageId),
+          ...getTemplateExerciseVariants(imageId),
+        ].filter(
+          (text) =>
+            text !== undefined &&
+            isItemUnchangedFromPreset(buildItemUpdatesFromPreset(variant), text)
+        );
+
+        expect(matches).toEqual([variant]);
+      }
+    );
+
+    it.each(variants)(
+      "%s（%s）が、保存・読み込みで変わらない（文字数の上限などを満たす）",
+      (_title, imageId, variant) => {
+        const item = {
+          id: "test",
+          order: 0,
+          imageSource: imageId,
+          ...buildItemUpdatesFromPreset(variant),
+        };
+
+        expect(editorItemSchema.safeParse(item)).toEqual({
+          success: true,
+          data: item,
+        });
+      }
+    );
   });
 
   it("記号を除いて同じ文章なら、太字の位置も同じ", () => {
