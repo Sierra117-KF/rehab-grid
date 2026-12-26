@@ -436,8 +436,9 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
  * 公式テンプレートのカードに以前入っていた文章の一覧
  *
  * @remarks
- * v1.11.0 までの「全身のストレッチ」は、用量のラベルを「秒数」にして、値を数字だけで書いていた。
- * 当時のテンプレートから作った保存済みのカードも、手を加えていないと判定できるように残す
+ * 当時のテンプレートから作った保存済みのカードも、手を加えていないと判定できるように残す。
+ * - v1.11.0 までの「全身のストレッチ」（用量のラベルを「秒数」にして、値を数字だけで書いていた）
+ * - v1.7.0〜v1.10.1 のテンプレート（秒数を「30秒」の形で書いていた、など。太字の記号がなかった頃の文章）
  */
 export const PAST_TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
   {
@@ -534,6 +535,167 @@ export const PAST_TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = 
       "後ろ足の**かかとは床につけ**、膝を伸ばす",
       "体は**まっすぐ起こしておく**",
       "**反動をつけずに**ゆっくり伸ばす",
+    ],
+  },
+  // v1.7.0〜v1.10.1
+  {
+    imageId: "sample_standing_11",
+    title: "片脚立ち（支持あり）",
+    description:
+      "テーブルに手を添えてまっすぐ立ち、床から少しだけ片足を浮かせてバランスを保ちます。",
+    dosages: {
+      reps: "30秒",
+      sets: "左右各2",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "必ず安定したテーブルに手を添えて行う",
+      "姿勢が傾かないよう背筋を伸ばす",
+      "ふらついたらすぐに足をつく",
+    ],
+  },
+  {
+    imageId: "sample_sitting_13",
+    title: "座って膝伸ばし",
+    description:
+      "椅子に座って背筋を伸ばし、片方の膝をまっすぐ伸ばして3秒止め、ゆっくり下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "伸ばしきった位置で3秒キープ",
+      "後ろへ仰け反らない",
+      "片方が終われば反対側も行う",
+    ],
+  },
+  {
+    imageId: "sample_sitting_02",
+    title: "太もも裏ストレッチ",
+    description:
+      "椅子に浅く座って片方の膝を伸ばし、背筋を伸ばしたまま上体を前に傾けて太もも裏を伸ばします。",
+    dosages: {
+      reps: "30秒",
+      sets: "左右各2",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "腰を丸めず、股関節から前に倒す",
+      "反動をつけずに気持ちよく伸ばす",
+      "痛みが出たら無理をしない",
+    ],
+  },
+  {
+    imageId: "sample_standing_24",
+    title: "壁もたれスクワット",
+    description:
+      "壁に背中ともも裏側をもたれかけ、足を少し前に出して、壁を滑り下りるように浅く膝を曲げ伸ばしします。",
+    dosages: {
+      reps: "10",
+      sets: "2",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "膝を深く曲げすぎない（痛くない角度まで）",
+      "膝が内側に入らないようにする",
+      "滑りにくい床・靴で行う",
+    ],
+  },
+  {
+    imageId: "sample_lying_23",
+    title: "両膝抱えストレッチ",
+    description:
+      "仰向けで両膝を両手で抱え、息を吐きながらゆっくり胸の方へ引き寄せて腰の後ろを伸ばします。",
+    dosages: {
+      reps: "20秒",
+      sets: "3",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "息を止めずに、ゆっくり呼吸する",
+      "腰や脚にしびれが強まる場合は中止",
+      "反動をつけずに気持ちよく伸ばす",
+    ],
+  },
+  {
+    imageId: "sample_lying_27",
+    title: "お尻ストレッチ",
+    description:
+      "仰向けで片足首を反対の太ももに乗せて膝を立て、お尻の外側を気持ちよく伸ばします。",
+    dosages: {
+      reps: "20秒",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "ゆっくり呼吸しながら伸ばす",
+      "股関節や膝に痛みが出たら中止",
+      "伸ばす強さは痛気持ちいい範囲で",
+    ],
+  },
+  {
+    imageId: "sample_sitting_02",
+    title: "太もも裏ストレッチ",
+    description:
+      "椅子に浅く座って片方の膝を伸ばし、背筋を伸ばしたまま上体を前に傾けて太もも裏を伸ばします。",
+    dosages: {
+      reps: "30秒",
+      sets: "左右各2",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "腰を丸めず、おへそを前に突き出すイメージ",
+      "伸ばす方の膝はまっすぐ保つ",
+      "反動をつけず、気持ちよい強さで伸ばす",
+    ],
+  },
+  {
+    imageId: "sample_standing_07",
+    title: "ふくらはぎストレッチ",
+    description:
+      "テーブルに両手を添えて足を前後に開き、後ろ足のかかとをつけたまま体重を前にかけます。",
+    dosages: {
+      reps: "30秒",
+      sets: "左右各2",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "後ろ足のかかとは床につけ、膝を伸ばす",
+      "体はまっすぐ起こしておく",
+      "反動をつけずにゆっくり伸ばす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_15",
+    title: "首の横伸ばし",
+    description:
+      "椅子に座って背筋を伸ばし、耳を肩に近づけるように首を左右へゆっくり倒して首筋を伸ばします。",
+    dosages: {
+      reps: "20秒",
+      sets: "左右各2",
+      frequency: "1日数回",
+    },
+    precautions: [
+      "反対側の肩が上がらないようにする",
+      "痛くない範囲で気持ちよく伸ばす",
+      "ゆっくり呼吸する",
+    ],
+  },
+  {
+    imageId: "sample_sitting_28",
+    title: "胸開きストレッチ",
+    description:
+      "椅子に座って両手を後ろへ引き、肩甲骨を寄せながら胸を大きく開いて呼吸します。",
+    dosages: {
+      reps: "20秒",
+      sets: "2",
+      frequency: "1日数回",
+    },
+    precautions: [
+      "腰を反らしすぎない",
+      "顎を軽く引いて正面を向く",
+      "ゆっくり深い呼吸を続ける",
     ],
   },
 ];
