@@ -26,6 +26,7 @@ import {
   IMAGE_DRAG_TYPE,
   INLINE_EDIT_TITLE_LABEL,
   MAX_ITEM_COUNT,
+  PAST_TEMPLATE_EXERCISE_VARIANTS,
   SAMPLE_IMAGES,
   SAMPLE_PRESET_ALREADY_APPLIED_MESSAGE,
   SAMPLE_PRESET_APPLIED_MESSAGE,
@@ -701,6 +702,74 @@ describe("D&D機能", () => {
         );
       }
     );
+
+    it("回数欄のラベルが「秒数」の指導箋では、どの操作で入れても標準テキストの回数に単位が付く", async () => {
+      const preset = getRequiredPreset();
+      const dosagesWithUnit = {
+        ...preset.dosages,
+        reps: `${preset.dosages.reps}回`,
+      };
+      const pastVariant = PAST_TEMPLATE_EXERCISE_VARIANTS[0];
+      if (pastVariant === undefined) {
+        throw new Error("以前のテンプレートの文章が見つかりません");
+      }
+      const initialState = getInitialEditorState();
+      useEditorStore.setState({
+        ...initialState,
+        settings: {
+          ...initialState.settings,
+          dosageLabels: {
+            ...initialState.settings.dosageLabels,
+            reps: "秒数",
+          },
+        },
+        items: [
+          createTestItem({
+            id: "item-1",
+            imageSource: pastVariant.imageId,
+            ...buildItemUpdatesFromPreset(pastVariant),
+          }),
+        ],
+      });
+      await renderPage();
+
+      // 以前の公式テンプレートのままのカードへのドロップ
+      simulateDragAndDrop(
+        getDraggableThumbnail().element(),
+        page.getByTestId("card-item-1").element(),
+        IMAGE_DRAG_TYPE,
+        sampleImageId
+      );
+      await expect
+        .poll(() => useEditorStore.getState().items[0]?.imageSource)
+        .toBe(sampleImageId);
+      expect(useEditorStore.getState().items[0]?.title).toBe(preset.title);
+      expect(useEditorStore.getState().items[0]?.dosages).toEqual(
+        dosagesWithUnit
+      );
+
+      // 空きキャンバスへのドロップ
+      simulateDragAndDrop(
+        getDraggableThumbnail().element(),
+        getCanvas().element(),
+        IMAGE_DRAG_TYPE,
+        sampleImageId
+      );
+      await expect.poll(() => useEditorStore.getState().items.length).toBe(2);
+      const createdItem = useEditorStore.getState().items[1];
+      expect(createdItem?.dosages).toEqual(dosagesWithUnit);
+
+      // PropertyPanel の読み込みボタン（単位のない回数がすでに入っているカード）
+      useEditorStore
+        .getState()
+        .updateItem(createdItem?.id ?? "", { dosages: preset.dosages });
+      await userEvent.click(
+        page.getByRole("button", { name: SAMPLE_PRESET_APPLY_BUTTON_LABEL })
+      );
+      await expect
+        .poll(() => useEditorStore.getState().items[1]?.dosages)
+        .toEqual(dosagesWithUnit);
+    });
 
     it("PropertyPanel のボタンから標準テキストを読み込み・元に戻すでき、一致済みでの再押下では履歴を増やさない", async () => {
       const preset = getRequiredPreset();

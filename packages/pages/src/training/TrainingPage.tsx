@@ -13,7 +13,7 @@ import {
   createNonImageFilesIgnoredMessage,
   DELETE_SUCCESS_MESSAGE,
   type Dosages,
-  getSampleExercisePreset,
+  getSamplePresetForLabel,
   isItemMatchingPreset,
   MAX_ITEM_COUNT,
   resolveImageAssignment,
@@ -196,7 +196,7 @@ function notifyCreateCardsResult(result: CreateCardsResult) {
  * @param expectedImageId - 期待するサンプル画像ID（指定時は一致しない場合に適用を中止する）
  */
 function applySamplePresetToItem(itemId: string, expectedImageId?: string) {
-  const { items, updateItem } = useEditorStore.getState();
+  const { items, settings, updateItem } = useEditorStore.getState();
   const item = items.find((i) => i.id === itemId);
   if (
     item === undefined ||
@@ -206,7 +206,10 @@ function applySamplePresetToItem(itemId: string, expectedImageId?: string) {
     return;
   }
 
-  const preset = getSampleExercisePreset(item.imageSource);
+  const preset = getSamplePresetForLabel(
+    item.imageSource,
+    settings.dosageLabels.reps
+  );
   if (preset === undefined) return;
 
   if (isItemMatchingPreset(item, preset)) {
@@ -230,13 +233,14 @@ function applySamplePresetToItem(itemId: string, expectedImageId?: string) {
  * @param imageId - 設定する画像のID
  */
 function applyImageToItem(itemId: string, imageId: string) {
-  const { items, projectId, updateItem } = useEditorStore.getState();
+  const { items, projectId, settings, updateItem } = useEditorStore.getState();
   const target = items.find((i) => i.id === itemId);
   if (target === undefined) return;
 
   const { updates, shouldOfferPreset } = resolveImageAssignment(
     target,
-    imageId
+    imageId,
+    settings.dosageLabels.reps
   );
   if (updates === undefined) return;
   updateItem(itemId, updates);
@@ -354,8 +358,11 @@ export function TrainingPage() {
   const tryAddCard = useCallback(
     (imageId?: string) => {
       // 画像付きの追加も 1 件の履歴になるよう、画像ID・標準テキストごと 1 回で追加する
+      const { dosageLabels } = useEditorStore.getState().settings;
       const preset =
-        imageId !== undefined ? getSampleExercisePreset(imageId) : undefined;
+        imageId !== undefined
+          ? getSamplePresetForLabel(imageId, dosageLabels.reps)
+          : undefined;
       const presetFields =
         preset !== undefined ? buildItemUpdatesFromPreset(preset) : undefined;
       const newItemId = addNewItem({
