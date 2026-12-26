@@ -339,7 +339,7 @@ const safeText = sanitizeText(userInput);
 | `samplePresets.ts` | `SAMPLE_EXERCISE_PRESETS`, `getSampleExercisePreset()`（全 82 枚の標準運動名・説明・用量・注意点） |
 | `shared.ts` | `LAYOUT_COLUMNS`, `FONT_SIZES`, `LABELS`, `TEXT_LIMITS` |
 | `template.ts` | テンプレート読み込みパス・UI ラベル |
-| `templateVariants.ts` | `TEMPLATE_EXERCISE_VARIANTS`, `getTemplateExerciseVariants()`（公式テンプレートのカードのうち、標準テキストと違う文章。未編集かの判定に使う） |
+| `templateVariants.ts` | `TEMPLATE_EXERCISE_VARIANTS`, `PAST_TEMPLATE_EXERCISE_VARIANTS`（以前の文章）, `getTemplateExerciseVariants()`（公式テンプレートのカードのうち、標準テキストと違う文章。未編集かの判定に使う） |
 
 ```typescript
 import {

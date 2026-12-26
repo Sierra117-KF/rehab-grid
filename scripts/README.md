@@ -419,6 +419,8 @@ node scripts/create-template-image-mapping.mjs
 1. `packages/assets/templates/<path>/project.json` を配置し、`TEMPLATES`（`packages/core/src/lib/templates/index.ts`）を更新
 2. 開発サーバーを起動して `node scripts/generate-template-previews.mjs` を実行し、`preview.webp` もコミット
 3. サンプル画像の標準テキストと違う文章のカードがあれば、`TEMPLATE_EXERCISE_VARIANTS`（`packages/core/src/lib/constants/templateVariants.ts`）に反映（過不足は `packages/core/tests/lib/constants/samplePresets.test.ts` で検出）
+4. 既存のカードの文章を変えたときは、変更前の文章を `PAST_TEMPLATE_EXERCISE_VARIANTS`（同じファイル）に移す（保存済みのカードを「編集済み」と取り違えないため）
+5. 用量のラベル（`settings.dosageLabels`）は変えず、秒数は「1回30秒」の形で書く（標準テキストが既定のラベルを前提にしているため）
 
 ---
 

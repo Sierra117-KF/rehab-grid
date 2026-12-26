@@ -2,6 +2,7 @@
 import {
   DEFAULT_ITEM_TITLE,
   getSampleExercisePreset,
+  PAST_TEMPLATE_EXERCISE_VARIANTS,
   TEMPLATE_EXERCISE_VARIANTS,
 } from "@rehab-grid/core/lib/constants";
 import {
@@ -429,10 +430,11 @@ describe("resolveImageAssignment", () => {
     });
   });
 
-  describe("標準テキストと文章が違う、公式テンプレートのカード", () => {
-    const variants = TEMPLATE_EXERCISE_VARIANTS.map(
-      (variant) => [variant.title, variant.imageId, variant] as const
-    );
+  describe("標準テキストと文章が違う、公式テンプレートのカード（以前の文章も含む）", () => {
+    const variants = [
+      ...TEMPLATE_EXERCISE_VARIANTS,
+      ...PAST_TEMPLATE_EXERCISE_VARIANTS,
+    ].map((variant) => [variant.title, variant.imageId, variant] as const);
     /** カードの画像とは別のサンプル画像 */
     const getOtherImageId = (imageId: string) =>
       imageId === NEXT_IMAGE_ID ? CURRENT_IMAGE_ID : NEXT_IMAGE_ID;

@@ -224,28 +224,12 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
     ],
   },
   {
-    imageId: "sample_lying_23",
-    title: "両膝抱えストレッチ",
-    description:
-      "仰向けで両膝を両手で抱え、**息を吐きながら**ゆっくり胸の方へ引き寄せて**腰の後ろ**を伸ばします。",
-    dosages: {
-      reps: "20",
-      sets: "2",
-      frequency: "朝・晩",
-    },
-    precautions: [
-      "**息を止めずに**、ゆっくり呼吸する",
-      "**反動をつけずに**気持ちよく伸ばす",
-      "痛みやしびれが出たら**中止**",
-    ],
-  },
-  {
     imageId: "sample_lying_27",
     title: "お尻ストレッチ",
     description:
       "仰向けで片足首を反対の太ももに乗せて膝を立て、**お尻の外側**を気持ちよく伸ばします。",
     dosages: {
-      reps: "20",
+      reps: "1回20秒",
       sets: "左右各2",
       frequency: "朝・晩",
     },
@@ -261,7 +245,7 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
     description:
       "椅子に座って両手を後ろへ引き、**肩甲骨を寄せながら**胸の前を大きく開いて伸ばします。",
     dosages: {
-      reps: "20",
+      reps: "1回20秒",
       sets: "2",
       frequency: "朝・晩",
     },
@@ -277,7 +261,7 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
     description:
       "椅子に浅く座って片方の膝を伸ばし、**背筋を保ったまま**上体を前に傾けて**太もも裏**を伸ばします。",
     dosages: {
-      reps: "30",
+      reps: "1回30秒",
       sets: "左右各2",
       frequency: "朝・晩",
     },
@@ -288,28 +272,12 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
     ],
   },
   {
-    imageId: "sample_standing_23",
-    title: "太もも前ストレッチ",
-    description:
-      "テーブルに片手を添えて立ち、反対の手で足首を持って**かかとをお尻へ近づけ**太もも前を伸ばします。",
-    dosages: {
-      reps: "20",
-      sets: "左右各2",
-      frequency: "朝・晩",
-    },
-    precautions: [
-      "腰が反らないよう**お腹に力を入れる**",
-      "**必ず安定したテーブル**に手を添える",
-      "膝に痛みが出たら**中止**",
-    ],
-  },
-  {
     imageId: "sample_standing_07",
     title: "ふくらはぎストレッチ",
     description:
       "テーブルに両手を添えて足を前後に開き、**後ろ足のかかとをつけたまま**体重を前にかけます。",
     dosages: {
-      reps: "30",
+      reps: "1回30秒",
       sets: "左右各2",
       frequency: "朝・晩",
     },
@@ -465,7 +433,113 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
 ];
 
 /**
- * サンプル画像を使う公式テンプレートのカードのうち、標準テキストと違う文章を取得する
+ * 公式テンプレートのカードに以前入っていた文章の一覧
+ *
+ * @remarks
+ * v1.11.0 までの「全身のストレッチ」は、用量のラベルを「秒数」にして、値を数字だけで書いていた。
+ * 当時のテンプレートから作った保存済みのカードも、手を加えていないと判定できるように残す
+ */
+export const PAST_TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
+  {
+    imageId: "sample_lying_23",
+    title: "両膝抱えストレッチ",
+    description:
+      "仰向けで両膝を両手で抱え、**息を吐きながら**ゆっくり胸の方へ引き寄せて**腰の後ろ**を伸ばします。",
+    dosages: {
+      reps: "20",
+      sets: "2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**息を止めずに**、ゆっくり呼吸する",
+      "**反動をつけずに**気持ちよく伸ばす",
+      "痛みやしびれが出たら**中止**",
+    ],
+  },
+  {
+    imageId: "sample_lying_27",
+    title: "お尻ストレッチ",
+    description:
+      "仰向けで片足首を反対の太ももに乗せて膝を立て、**お尻の外側**を気持ちよく伸ばします。",
+    dosages: {
+      reps: "20",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "ゆっくり**呼吸**しながら伸ばす",
+      "股関節や膝に痛みが出たら**中止**",
+      "**痛気持ちいい範囲**で止める",
+    ],
+  },
+  {
+    imageId: "sample_sitting_28",
+    title: "胸開きストレッチ",
+    description:
+      "椅子に座って両手を後ろへ引き、**肩甲骨を寄せながら**胸の前を大きく開いて伸ばします。",
+    dosages: {
+      reps: "20",
+      sets: "2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**腰を反らしすぎない**",
+      "**顎を軽く引いて**正面を向く",
+      "ゆっくり**深い呼吸**を続ける",
+    ],
+  },
+  {
+    imageId: "sample_sitting_02",
+    title: "太もも裏ストレッチ",
+    description:
+      "椅子に浅く座って片方の膝を伸ばし、**背筋を保ったまま**上体を前に傾けて**太もも裏**を伸ばします。",
+    dosages: {
+      reps: "30",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "腰を丸めず、**股関節から前に倒す**",
+      "伸ばす方の**膝はまっすぐ保つ**",
+      "**反動をつけずに**ゆっくり伸ばす",
+    ],
+  },
+  {
+    imageId: "sample_standing_23",
+    title: "太もも前ストレッチ",
+    description:
+      "テーブルに片手を添えて立ち、反対の手で足首を持って**かかとをお尻へ近づけ**太もも前を伸ばします。",
+    dosages: {
+      reps: "20",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "腰が反らないよう**お腹に力を入れる**",
+      "**必ず安定したテーブル**に手を添える",
+      "膝に痛みが出たら**中止**",
+    ],
+  },
+  {
+    imageId: "sample_standing_07",
+    title: "ふくらはぎストレッチ",
+    description:
+      "テーブルに両手を添えて足を前後に開き、**後ろ足のかかとをつけたまま**体重を前にかけます。",
+    dosages: {
+      reps: "30",
+      sets: "左右各2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "後ろ足の**かかとは床につけ**、膝を伸ばす",
+      "体は**まっすぐ起こしておく**",
+      "**反動をつけずに**ゆっくり伸ばす",
+    ],
+  },
+];
+
+/**
+ * サンプル画像を使う公式テンプレートのカードのうち、標準テキストと違う文章を取得する（以前の文章も含む）
  *
  * @param imageId - サンプル画像ID
  * @returns 文章の一覧（同じ画像を複数のテンプレートで使っていれば複数。なければ空）
@@ -473,7 +547,8 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
 export function getTemplateExerciseVariants(
   imageId: string,
 ): SampleExercisePreset[] {
-  return TEMPLATE_EXERCISE_VARIANTS.filter(
-    (variant) => variant.imageId === imageId,
-  );
+  return [
+    ...TEMPLATE_EXERCISE_VARIANTS,
+    ...PAST_TEMPLATE_EXERCISE_VARIANTS,
+  ].filter((variant) => variant.imageId === imageId);
 }

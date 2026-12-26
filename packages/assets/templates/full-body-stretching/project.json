@@ -8,12 +8,7 @@
   },
   "settings": {
     "layoutType": "grid2",
-    "themeColor": "#3b82f6",
-    "dosageLabels": {
-      "reps": "秒数",
-      "sets": "セット",
-      "frequency": "頻度"
-    }
+    "themeColor": "#3b82f6"
   },
   "items": [
     {
@@ -23,7 +18,7 @@
       "imageSource": "sample_lying_23",
       "description": "仰向けで両膝を両手で抱え、**息を吐きながら**ゆっくり胸の方へ引き寄せて**腰の後ろ**を伸ばします。",
       "dosages": {
-        "reps": "20",
+        "reps": "1回20秒",
         "sets": "2",
         "frequency": "朝・晩"
       },
@@ -49,7 +44,7 @@
       "imageSource": "sample_lying_27",
       "description": "仰向けで片足首を反対の太ももに乗せて膝を立て、**お尻の外側**を気持ちよく伸ばします。",
       "dosages": {
-        "reps": "20",
+        "reps": "1回20秒",
         "sets": "左右各2",
         "frequency": "朝・晩"
       },
@@ -75,7 +70,7 @@
       "imageSource": "sample_sitting_28",
       "description": "椅子に座って両手を後ろへ引き、**肩甲骨を寄せながら**胸の前を大きく開いて伸ばします。",
       "dosages": {
-        "reps": "20",
+        "reps": "1回20秒",
         "sets": "2",
         "frequency": "朝・晩"
       },
@@ -101,7 +96,7 @@
       "imageSource": "sample_sitting_02",
       "description": "椅子に浅く座って片方の膝を伸ばし、**背筋を保ったまま**上体を前に傾けて**太もも裏**を伸ばします。",
       "dosages": {
-        "reps": "30",
+        "reps": "1回30秒",
         "sets": "左右各2",
         "frequency": "朝・晩"
       },
@@ -127,7 +122,7 @@
       "imageSource": "sample_standing_23",
       "description": "テーブルに片手を添えて立ち、反対の手で足首を持って**かかとをお尻へ近づけ**太もも前を伸ばします。",
       "dosages": {
-        "reps": "20",
+        "reps": "1回20秒",
         "sets": "左右各2",
         "frequency": "朝・晩"
       },
@@ -153,7 +148,7 @@
       "imageSource": "sample_standing_07",
       "description": "テーブルに両手を添えて足を前後に開き、**後ろ足のかかとをつけたまま**体重を前にかけます。",
       "dosages": {
-        "reps": "30",
+        "reps": "1回30秒",
         "sets": "左右各2",
         "frequency": "朝・晩"
       },
