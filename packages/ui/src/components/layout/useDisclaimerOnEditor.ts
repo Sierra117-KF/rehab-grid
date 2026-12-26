@@ -1,3 +1,5 @@
+"use client";
+
 import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";

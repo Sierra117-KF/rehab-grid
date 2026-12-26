@@ -337,6 +337,18 @@ describe("resolveImageAssignment", () => {
     return preset;
   }
 
+  /** 太字の記号がなかった頃（v1.10.3 以前）の標準テキストを読み込んだ内容を作る */
+  function buildPlainPresetFields(preset: SampleExercisePreset) {
+    return {
+      ...buildItemUpdatesFromPreset(preset),
+      description: parseBoldMarkup(preset.description).text,
+      precautions: preset.precautions.map((value, index) => ({
+        id: `p${index}`,
+        value: parseBoldMarkup(value).text,
+      })),
+    };
+  }
+
   const currentPreset = getPreset(CURRENT_IMAGE_ID);
   const nextPreset = getPreset(NEXT_IMAGE_ID);
 
@@ -360,15 +372,6 @@ describe("resolveImageAssignment", () => {
   const currentPresetItem = {
     ...buildItemUpdatesFromPreset(currentPreset),
     imageSource: CURRENT_IMAGE_ID,
-  };
-  /** 太字の記号がなかった頃（v1.10.3 以前）の標準テキストのままのカード */
-  const plainPresetItem = {
-    ...currentPresetItem,
-    description: parseBoldMarkup(currentPreset.description).text,
-    precautions: currentPreset.precautions.map((value, index) => ({
-      id: `p${index}`,
-      value: parseBoldMarkup(value).text,
-    })),
   };
 
   it.each([
@@ -404,13 +407,21 @@ describe("resolveImageAssignment", () => {
       item: { ...uneditedItem, imageSource: NEXT_IMAGE_ID },
     },
     { label: "前のサンプル画像の標準テキストのままの", item: currentPresetItem },
-    {
-      label: "太字の記号がない旧版の標準テキストのままの",
-      item: plainPresetItem,
-    },
   ])("$labelカードには、画像と標準テキストを反映する", ({ item }) => {
-    // 旧版の文章が今の標準テキストと違うことも確かめ、旧版のケースが素通りしないようにする
-    expect(isItemMatchingPreset(plainPresetItem, currentPreset)).toBeFalsy();
+    expect(resolveImageAssignment(item, NEXT_IMAGE_ID)).toEqual({
+      updates: nextImageAndPreset,
+      shouldOfferPreset: false,
+    });
+  });
+
+  it("前のサンプル画像の旧版（太字の記号なし）の標準テキストのままのカードにも、画像と標準テキストを反映する", () => {
+    const item = {
+      ...buildPlainPresetFields(currentPreset),
+      imageSource: CURRENT_IMAGE_ID,
+    };
+
+    // 旧版の文章が今の標準テキストと違うこと（このケースの前提）
+    expect(isItemMatchingPreset(item, currentPreset)).toBeFalsy();
     expect(resolveImageAssignment(item, NEXT_IMAGE_ID)).toEqual({
       updates: nextImageAndPreset,
       shouldOfferPreset: false,
@@ -419,6 +430,18 @@ describe("resolveImageAssignment", () => {
 
   it("編集済みのカードは文章を上書きせず、標準テキストの適用を案内する", () => {
     expect(resolveImageAssignment(editedItem, NEXT_IMAGE_ID)).toEqual({
+      updates: { imageSource: NEXT_IMAGE_ID },
+      shouldOfferPreset: true,
+    });
+  });
+
+  it("内容が新しい標準テキストの旧版（太字の記号なし）と同じなら、違うとみなして案内する", () => {
+    const item = {
+      ...buildPlainPresetFields(nextPreset),
+      imageSource: "imported-image",
+    };
+
+    expect(resolveImageAssignment(item, NEXT_IMAGE_ID)).toEqual({
       updates: { imageSource: NEXT_IMAGE_ID },
       shouldOfferPreset: true,
     });

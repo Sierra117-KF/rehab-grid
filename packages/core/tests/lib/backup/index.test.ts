@@ -288,7 +288,7 @@ async function zipBlobToFile(blob: Blob, name = "backup.zip"): Promise<File> {
 // テストケース
 // ============================================================================
 
-describe("backup.ts", () => {
+describe("lib/backup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockProjectsToArray.mockResolvedValue([]);

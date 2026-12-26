@@ -2,7 +2,7 @@
  * ZIP 操作の共通ヘルパー
  *
  * 単一指導箋の書き出し・読み込み（export.ts）と
- * 一括バックアップ（backup.ts）で共通して使う安全処理を集約する
+ * 一括バックアップ（lib/backup/archive.ts）で共通して使う安全処理を集約する
  */
 
 import { IMPORT_ERROR_EXTRACTED_TOO_LARGE } from "@rehab-grid/core/lib/constants";
