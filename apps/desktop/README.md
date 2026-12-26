@@ -62,9 +62,6 @@ apps/desktop/
 │   └── templates/               # テンプレート定義
 │
 ├── out/                         # Next.js静的エクスポート出力
-├── scripts/
-│   └── copy-assets.mjs          # アセットコピースクリプト
-│
 ├── package.json
 ├── tsconfig.json
 ├── tsconfig.test.json           # テスト用TypeScript設定
@@ -291,7 +288,7 @@ pub fn run() {
 
 ### 自動コピーの仕組み
 
-`scripts/copy-assets.mjs`が`predev`/`prebuild`フックで実行され、共有アセットをコピーします。
+ルートの`scripts/copy-assets.mjs`（Web版と共用）が`predev`/`prebuild`フックで実行され、共有アセットをコピーします。
 
 ```
 packages/assets/

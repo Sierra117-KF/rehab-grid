@@ -1,10 +1,25 @@
+/**
+ * 共有アセット（packages/assets）を、実行したアプリの public/ にコピーする
+ *
+ * apps/web・apps/desktop の predev / prebuild / copy-assets から、アプリのディレクトリで実行する。
+ */
+
 import { cpSync, rmSync, mkdirSync, existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const assetsDir = resolve(__dirname, "../../../packages/assets");
-const publicDir = resolve(__dirname, "../public");
+const assetsDir = resolve(__dirname, "../packages/assets");
+const appDir = process.cwd();
+const publicDir = resolve(appDir, "public");
+
+// コピー先を消してから書き直すため、アプリ以外のディレクトリでは実行しない
+if (!existsSync(resolve(appDir, "next.config.ts"))) {
+  console.error(
+    `❌ next.config.ts がないため中止しました（アプリのディレクトリで実行してください）: ${appDir}`
+  );
+  process.exit(1);
+}
 
 /**
  * ディレクトリを削除してから再作成する（クリーンコピー用）

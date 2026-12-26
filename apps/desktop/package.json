@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-assets.mjs",
-    "prebuild": "node scripts/copy-assets.mjs",
+    "predev": "node ../../scripts/copy-assets.mjs",
+    "prebuild": "node ../../scripts/copy-assets.mjs",
     "dev": "next dev",
     "dev:fast": "next dev --turbopack",
     "build": "next build",
@@ -17,7 +17,7 @@
     "type-check": "tsc --noEmit",
     "test": "vitest --run",
     "test:watch": "vitest",
-    "copy-assets": "node scripts/copy-assets.mjs"
+    "copy-assets": "node ../../scripts/copy-assets.mjs"
   },
   "dependencies": {
     "@rehab-grid/core": "workspace:*",
