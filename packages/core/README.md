@@ -404,7 +404,7 @@ type TemplateMetadata = {
 | `editor.ts` | `reorderEditorItems()`, `getDosageBadgeLayout()` | エディタ並び替え・バッジレイアウト計算 |
 | `editorTarget.ts` | `isNativeInputTarget()`, `isDialogOpen()` | キー操作・貼り付けを入力欄やダイアログに任せるかの判定 |
 | `export.ts` | `exportToJSON()`, `exportToZIP()`, `importProject()` | プロジェクトのエクスポート・インポート |
-| `exportImages.ts` | `collectExportImageBlobs()` | PDF・PowerPoint 出力で使う画像 Blob の収集（IndexedDB・サンプル画像） |
+| `exportImages.ts` | `collectExportImageBlobs()`, `countCardsWithMissingImage()` | PDF・PowerPoint 出力で使う画像 Blob の収集（IndexedDB・サンプル画像）と、画像が欠けたカードの枚数の確認 |
 | `externalLink.ts` | `isAllowedExternalUrl()` | 外部リンク検証 |
 | `image.ts` | `processAndSaveImage()`, `isValidImageBlob()`, `partitionImageIds()` | 画像処理・検証 |
 | `imageEdit.ts` | `loadImageEditSource()`, `applyOrientation()`, `drawEditedImage()`, `createEditedImageBlob()`, `encodeEditedCanvas()`, `saveEditedImage()` | 画像編集（反転・回転・トリミング・注釈）。座標計算は純粋関数で、トリミング枠の縦横比は引数で変えられる（既定は 5:3） |
@@ -719,6 +719,7 @@ tests/
 │   ├── download.test.ts
 │   ├── editor.test.ts
 │   ├── export.test.ts
+│   ├── exportImages.test.ts
 │   ├── image.test.ts
 │   ├── imageEdit.test.ts
 │   ├── pdf.test.ts

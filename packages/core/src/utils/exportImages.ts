@@ -1,5 +1,5 @@
 /**
- * 出力（PDF・PowerPoint）に使う画像の収集
+ * 出力（PDF・PowerPoint）に使う画像の収集と、欠けた画像の確認
  *
  * utils/pdf・utils/pptx の両方から使うため独立したモジュールにしている
  * （どちらかをテストでモックしても、もう一方の画像収集が巻き添えで置き換わらないようにする）
@@ -40,4 +40,23 @@ export async function collectExportImageBlobs(
     blobs.set(id, blob);
   }
   return blobs;
+}
+
+/**
+ * 画像を設定しているのに、出力データに画像が入らなかったカードの枚数を数える
+ *
+ * @remarks
+ * 取得の失敗・変換の失敗・画像の削除済みは区別しない（どれも出力では画像枠が空白になる）
+ *
+ * @param data - PDF・PowerPoint の生成データ
+ * @returns 画像が欠けているカードの枚数
+ */
+export function countCardsWithMissingImage(data: {
+  items: EditorItem[];
+  images: Record<string, unknown>;
+}): number {
+  return data.items.filter(
+    (item) =>
+      item.imageSource !== "" && !Object.hasOwn(data.images, item.imageSource)
+  ).length;
 }

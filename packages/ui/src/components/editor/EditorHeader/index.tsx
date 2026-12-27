@@ -16,6 +16,7 @@ import {
   BUTTON_CANCEL,
   BUTTON_DELETE,
   createBackupRestoreSuccessMessage,
+  createMissingImagesWarning,
   EXPORT_FAILED_MESSAGE,
   HOME_LINK_TOOLTIP,
   IMPORT_FAILED_MESSAGE,
@@ -65,6 +66,7 @@ import {
   downloadProjectAsJSON,
   downloadProjectAsZIP,
 } from "@rehab-grid/core/utils/export";
+import { countCardsWithMissingImage } from "@rehab-grid/core/utils/exportImages";
 import {
   generatePdfFilename,
   preparePdfGenerationData,
@@ -129,6 +131,20 @@ type EditorHeaderProps = {
 };
 
 /**
+ * ダウンロードの完了を知らせる（画像が欠けていれば、代わりに閉じるまで残る警告を出す）
+ */
+function notifyDownloadDone(successMessage: string, missingImageCount: number) {
+  if (missingImageCount === 0) {
+    toast.success(successMessage);
+    return;
+  }
+  toast.warning(createMissingImagesWarning(missingImageCount), {
+    duration: Infinity,
+    closeButton: true,
+  });
+}
+
+/**
  * エディタ専用ヘッダーコンポーネント
  *
  * コンパクトな設計で作業領域を最大化。
@@ -174,6 +190,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   const [previewPdf, setPreviewPdf] = useState<{
     blob: Blob;
     url: string;
+    missingImageCount: number;
   } | null>(null);
 
   // 指導箋一覧（マイ指導箋）の開閉
@@ -272,7 +289,11 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       const blob = await generatePdf(pdfData);
 
       if (blob) {
-        setPreviewPdf({ blob, url: URL.createObjectURL(blob) });
+        setPreviewPdf({
+          blob,
+          url: URL.createObjectURL(blob),
+          missingImageCount: countCardsWithMissingImage(pdfData),
+        });
       } else {
         toast.error(PDF_GENERATE_FAILED);
       }
@@ -314,7 +335,10 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
       if (blob) {
         downloadBlob(blob, generatePdfFilename(meta.title));
-        toast.success(PDF_DOWNLOAD_SUCCESS);
+        notifyDownloadDone(
+          PDF_DOWNLOAD_SUCCESS,
+          countCardsWithMissingImage(pdfData)
+        );
       } else {
         toast.error(PDF_GENERATE_FAILED);
       }
@@ -357,7 +381,10 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
       const blob = await generatePptx(pptxData);
       downloadBlob(blob, generatePptxFilename(meta.title));
-      toast.success(PPTX_DOWNLOAD_SUCCESS);
+      notifyDownloadDone(
+        PPTX_DOWNLOAD_SUCCESS,
+        countCardsWithMissingImage(pptxData)
+      );
     } catch (error) {
       const message =
         error instanceof Error ? error.message : PPTX_GENERATE_FAILED;
@@ -949,6 +976,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         open={previewPdf !== null}
         onOpenChange={handleClosePreview}
         pdfUrl={previewPdf?.url ?? null}
+        missingImageCount={previewPdf?.missingImageCount ?? 0}
         onDownload={handleDownloadFromPreview}
       />
 

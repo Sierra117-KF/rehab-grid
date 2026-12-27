@@ -452,6 +452,16 @@ export const PPTX_DOWNLOAD_SUCCESS = "PowerPoint をダウンロードしまし�
 /** PowerPoint生成失敗メッセージ */
 export const PPTX_GENERATE_FAILED = "PowerPoint 生成に失敗しました";
 
+/**
+ * 画像が欠けたまま出力したときの警告を生成（PDF・PowerPoint 共通）
+ *
+ * @param count - 画像が欠けているカードの枚数
+ * @returns 表示用メッセージ
+ */
+export function createMissingImagesWarning(count: number): string {
+  return `${String(count)}枚のカードの画像を読み込めず、画像なしで出力しました。印刷する前に内容を確認してください`;
+}
+
 /** Workerエラー時のデフォルトメッセージ */
 export const WORKER_ERROR_MESSAGE = "Worker でエラーが発生しました";
 
