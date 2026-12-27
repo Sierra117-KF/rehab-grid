@@ -180,6 +180,8 @@ const getInitialState = () => ({
   isLoaded: false,
   projectId: "project-a",
   isSwitchingProject: false,
+  isSaveFailed: false,
+  isLoadFailed: false,
   editLock: "acquired" as const,
   meta: createTestMeta({ title: "無題の指導箋" }),
   items: [],
@@ -2112,6 +2114,156 @@ describe("useEditorStore", () => {
           meta: expect.objectContaining({ title: "外部から確定" }),
         })
       );
+    });
+  });
+
+  describe("保存の失敗の記録（isSaveFailed）", () => {
+    /** 保存に失敗させ、タイマーからのオートセーブを 1 回走らせる */
+    const failAutosaveByTimer = async (title: string) => {
+      mockSaveProject.mockRejectedValueOnce(new Error("IndexedDB error"));
+      useEditorStore.getState().setProjectTitle(title);
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      mockSaveProject.mockReset();
+      mockSaveProject.mockResolvedValue(undefined);
+      useEditorStore.getState().openProject("proj-fail", createTestProjectFile());
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("タイマーからの保存が失敗すると true になる", async () => {
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+
+      await failAutosaveByTimer("保存できない編集");
+
+      expect(mockSaveProject).toHaveBeenCalledTimes(1);
+      expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+    });
+
+    it("失敗を記録しただけでは、次の保存を予約しない", async () => {
+      await failAutosaveByTimer("保存できない編集");
+
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY * 2);
+
+      expect(mockSaveProject).toHaveBeenCalledTimes(1);
+    });
+
+    it("次の編集の保存が成功すると false に戻る", async () => {
+      await failAutosaveByTimer("保存できない編集");
+      expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+
+      useEditorStore.getState().setProjectTitle("次の編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+    });
+
+    it("flushAutosave での再試行が失敗したら true のまま、成功すると false に戻る", async () => {
+      await failAutosaveByTimer("保存できない編集");
+
+      mockSaveProject.mockRejectedValueOnce(new Error("IndexedDB error"));
+      await expect(useEditorStore.getState().flushAutosave()).rejects.toThrow(
+        "IndexedDB error"
+      );
+      expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+
+      await useEditorStore.getState().flushAutosave();
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+      expect(mockSaveProject).toHaveBeenLastCalledWith(
+        "proj-fail",
+        expect.objectContaining({
+          meta: expect.objectContaining({ title: "保存できない編集" }),
+        })
+      );
+    });
+
+    it("失敗中に編集中の指導箋を複製すると保存され、false に戻る", async () => {
+      await failAutosaveByTimer("保存できない編集");
+      expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+      mockDuplicateProject.mockResolvedValueOnce("project-copy");
+
+      await useEditorStore.getState().duplicateProject("proj-fail");
+
+      expect(mockSaveProject).toHaveBeenCalledTimes(2);
+      expect(mockSaveProject).toHaveBeenLastCalledWith(
+        "proj-fail",
+        expect.objectContaining({
+          meta: expect.objectContaining({ title: "保存できない編集" }),
+        })
+      );
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+    });
+
+    it("複製時の保存も失敗したら複製せず true のまま、次の flushAutosave で保存される", async () => {
+      await failAutosaveByTimer("保存できない編集");
+      mockSaveProject.mockRejectedValueOnce(new Error("IndexedDB error"));
+
+      await expect(
+        useEditorStore.getState().duplicateProject("proj-fail")
+      ).rejects.toThrow("IndexedDB error");
+      expect(mockDuplicateProject).not.toHaveBeenCalled();
+      expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+
+      await useEditorStore.getState().flushAutosave();
+      expect(mockSaveProject).toHaveBeenCalledTimes(3);
+      expect(mockSaveProject).toHaveBeenLastCalledWith(
+        "proj-fail",
+        expect.objectContaining({
+          meta: expect.objectContaining({ title: "保存できない編集" }),
+        })
+      );
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+    });
+
+    it("失敗中の指導箋の削除にも失敗したら true のまま、次の flushAutosave で保存される", async () => {
+      await failAutosaveByTimer("保存できない編集");
+      mockDeleteProject.mockRejectedValueOnce(new Error("delete error"));
+
+      await expect(useEditorStore.getState().deleteProject()).rejects.toThrow(
+        "delete error"
+      );
+      expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+
+      await useEditorStore.getState().flushAutosave();
+      expect(mockSaveProject).toHaveBeenCalledTimes(2);
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+    });
+
+    it("別の指導箋を開くと、保存・読み込みの失敗はどちらも false に戻る", async () => {
+      await failAutosaveByTimer("保存できない編集");
+      useEditorStore.setState({ isLoadFailed: true });
+
+      useEditorStore
+        .getState()
+        .openProject("proj-other", createTestProjectFile());
+
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+      expect(useEditorStore.getState().isLoadFailed).toBeFalsy();
+    });
+
+    it("別の指導箋へ移った後に届いた前の指導箋の失敗は、今の指導箋の失敗にしない", async () => {
+      let rejectSave: (error: Error) => void = () => undefined;
+      mockSaveProject.mockImplementationOnce(
+        async () =>
+          new Promise<void>((_resolve, reject) => {
+            rejectSave = reject;
+          })
+      );
+      useEditorStore.getState().setProjectTitle("保存中の編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+
+      useEditorStore
+        .getState()
+        .openProject("proj-other", createTestProjectFile());
+      rejectSave(new Error("IndexedDB error"));
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
     });
   });
 

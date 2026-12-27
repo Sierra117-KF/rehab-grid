@@ -70,6 +70,7 @@ import {
   ImageLibraryPanel,
   MobileSidebar,
   PropertyPanel,
+  StorageFailureBanner,
   type TwoPanelEditResult,
   TwoPanelModal,
 } from "@rehab-grid/ui";
@@ -815,127 +816,133 @@ export function TrainingPage() {
   );
 
   return (
-    <div className="flex h-full">
-      {/* 左サイドバー（デスクトップのみ） */}
-      <aside className="hidden desktop:flex w-60 flex-col border-r border-border/40 bg-background">
-        {/* 画像ライブラリ */}
-        <div className="flex-1 overflow-y-auto px-4 py-3">
-          <ImageLibraryPanel
-            onAddCard={handleAddCard}
-            canAddCard={canAddCard}
-            onOpenExerciseCards={handleOpenExerciseCards}
-          />
-        </div>
-      </aside>
+    <div className="flex h-full flex-col">
+      {/* 保存・読み込みの失敗の通知（デスクトップは上、モバイルは下に出る） */}
+      <StorageFailureBanner />
 
-      {/* 中央キャンバス（min-w-0：要約の 1 行表示などの長い内容に合わせて画面の外へ広がらないようにする） */}
-      <main className="min-w-0 flex-1 bg-background">
-        <Canvas
-          items={items}
-          onItemsChange={handleItemsChange}
-          layoutType={settings.layoutType}
-          themeColor={settings.themeColor}
-          printColorMode={settings.printColorMode}
-          textScale={settings.textScale}
-          pageOrientation={settings.pageOrientation}
-          showCardNumbers={settings.showCardNumbers}
-          dosageLabels={settings.dosageLabels}
-          sheetHeader={settings.header}
-          checkTable={settings.checkTable}
-          onSheetSettingsClick={handleSheetSettingsClick}
-          pageEstimate={pageEstimate}
-          onItemInlineEdit={handleItemInlineEdit}
-          selectedItemId={selectedItemId}
-          onItemSelect={handleItemSelect}
-          onAddCard={handleAddCard}
-          emptyState={emptyState}
-          onImageDrop={handleImageDrop}
-          imageUrls={cardImageUrls}
-          onAddCardWithImage={handleAddCardWithImage}
-          onFilesDrop={
-            applyingTemplateId === null ? handleFilesSelected : undefined
-          }
-          canAddCard={canAddCard}
-          onItemDuplicate={handleItemDuplicate}
-          onImageAreaClick={handleMobileImageAreaClick}
-          onSettingsClick={handleMobileSettingsClick}
-          isMobile={isMobile}
-        />
-      </main>
-
-      {/* 右パネル（デスクトップのみ） */}
-      <aside className="hidden desktop:block w-80 shrink-0 border-l border-border/40 bg-background">
-        <EditorSidePanel
-          activeTab={rightPanelTab}
-          onTabChange={setRightPanelTab}
-          cardPanel={propertyPanel}
-          designPanel={
-            <DesignSettingsForm
-              settings={settings}
-              onSettingsChange={updateSettings}
-              sheetFirstControlRef={sheetFirstControlRef}
+      {/* min-h-0：中のパネルを縮められるようにし、通知が出ても画面からはみ出さないようにする */}
+      <div className="flex min-h-0 flex-1">
+        {/* 左サイドバー（デスクトップのみ） */}
+        <aside className="hidden desktop:flex w-60 flex-col border-r border-border/40 bg-background">
+          {/* 画像ライブラリ */}
+          <div className="flex-1 overflow-y-auto px-4 py-3">
+            <ImageLibraryPanel
+              onAddCard={handleAddCard}
+              canAddCard={canAddCard}
+              onOpenExerciseCards={handleOpenExerciseCards}
             />
-          }
-        />
-      </aside>
+          </div>
+        </aside>
 
-      {/* モバイル用: 画像ライブラリサイドバー */}
-      <MobileSidebar
-        open={mobileImageLibraryOpen}
-        onClose={handleCloseMobileImageLibrary}
-        side="left"
-        title="画像ライブラリ"
-      >
-        <div className="flex-1 overflow-y-auto p-4">
-          <ImageLibraryPanel
+        {/* 中央キャンバス（min-w-0：要約の 1 行表示などの長い内容に合わせて画面の外へ広がらないようにする） */}
+        <main className="min-w-0 flex-1 bg-background">
+          <Canvas
+            items={items}
+            onItemsChange={handleItemsChange}
+            layoutType={settings.layoutType}
+            themeColor={settings.themeColor}
+            printColorMode={settings.printColorMode}
+            textScale={settings.textScale}
+            pageOrientation={settings.pageOrientation}
+            showCardNumbers={settings.showCardNumbers}
+            dosageLabels={settings.dosageLabels}
+            sheetHeader={settings.header}
+            checkTable={settings.checkTable}
+            onSheetSettingsClick={handleSheetSettingsClick}
+            pageEstimate={pageEstimate}
+            onItemInlineEdit={handleItemInlineEdit}
+            selectedItemId={selectedItemId}
+            onItemSelect={handleItemSelect}
             onAddCard={handleAddCard}
+            emptyState={emptyState}
+            onImageDrop={handleImageDrop}
+            imageUrls={cardImageUrls}
+            onAddCardWithImage={handleAddCardWithImage}
+            onFilesDrop={
+              applyingTemplateId === null ? handleFilesSelected : undefined
+            }
             canAddCard={canAddCard}
-            onImageSelect={handleMobileImageSelect}
-            isMobile
+            onItemDuplicate={handleItemDuplicate}
+            onImageAreaClick={handleMobileImageAreaClick}
+            onSettingsClick={handleMobileSettingsClick}
+            isMobile={isMobile}
           />
-        </div>
-      </MobileSidebar>
+        </main>
 
-      {/* モバイル用: プロパティパネルサイドバー */}
-      <MobileSidebar
-        open={mobilePropertyPanelOpen}
-        onClose={handleCloseMobilePropertyPanel}
-        side="right"
-        title="カード編集"
-      >
-        {propertyPanel}
-      </MobileSidebar>
+        {/* 右パネル（デスクトップのみ） */}
+        <aside className="hidden desktop:block w-80 shrink-0 border-l border-border/40 bg-background">
+          <EditorSidePanel
+            activeTab={rightPanelTab}
+            onTabChange={setRightPanelTab}
+            cardPanel={propertyPanel}
+            designPanel={
+              <DesignSettingsForm
+                settings={settings}
+                onSettingsChange={updateSettings}
+                sheetFirstControlRef={sheetFirstControlRef}
+              />
+            }
+          />
+        </aside>
 
-      {/* マイ運動モーダル（左サイドバー・モバイルのメニューから開く） */}
-      <ExerciseCardLibraryModal
-        open={isExerciseCardLibraryOpen}
-        onOpenChange={setExerciseCardLibraryOpen}
-        canAdd={canAddCard}
-        onAdd={handleAddExerciseCard}
-      />
+        {/* モバイル用: 画像ライブラリサイドバー */}
+        <MobileSidebar
+          open={mobileImageLibraryOpen}
+          onClose={handleCloseMobileImageLibrary}
+          side="left"
+          title="画像ライブラリ"
+        >
+          <div className="flex-1 overflow-y-auto p-4">
+            <ImageLibraryPanel
+              onAddCard={handleAddCard}
+              canAddCard={canAddCard}
+              onImageSelect={handleMobileImageSelect}
+              isMobile
+            />
+          </div>
+        </MobileSidebar>
 
-      {/* 画像編集モーダル（開いている間だけ描画し、閉じると編集状態を破棄する） */}
-      {imageEditTarget !== null ? (
-        <ImageEditModal
-          key={imageEditTarget.itemId}
-          image={imageEditTarget.source.image}
-          onClose={handleImageEditClose}
-          onSave={handleImageEditSave}
+        {/* モバイル用: プロパティパネルサイドバー */}
+        <MobileSidebar
+          open={mobilePropertyPanelOpen}
+          onClose={handleCloseMobilePropertyPanel}
+          side="right"
+          title="カード編集"
+        >
+          {propertyPanel}
+        </MobileSidebar>
+
+        {/* マイ運動モーダル（左サイドバー・モバイルのメニューから開く） */}
+        <ExerciseCardLibraryModal
+          open={isExerciseCardLibraryOpen}
+          onOpenChange={setExerciseCardLibraryOpen}
+          canAdd={canAddCard}
+          onAdd={handleAddExerciseCard}
         />
-      ) : null}
 
-      {/* 2分割モーダル（開いている間だけ描画し、閉じると編集状態を破棄する） */}
-      {twoPanelTarget !== null ? (
-        <TwoPanelModal
-          key={twoPanelTarget.itemId}
-          initialLeft={twoPanelTarget.initialLeft}
-          onClose={handleTwoPanelClose}
-          onSave={handleTwoPanelSave}
-        />
-      ) : null}
+        {/* 画像編集モーダル（開いている間だけ描画し、閉じると編集状態を破棄する） */}
+        {imageEditTarget !== null ? (
+          <ImageEditModal
+            key={imageEditTarget.itemId}
+            image={imageEditTarget.source.image}
+            onClose={handleImageEditClose}
+            onSave={handleImageEditSave}
+          />
+        ) : null}
 
-      {/* 同じ指導箋を別のタブが編集中のとき、ヘッダーを含む画面全体の操作を止める */}
-      <EditLockOverlay />
+        {/* 2分割モーダル（開いている間だけ描画し、閉じると編集状態を破棄する） */}
+        {twoPanelTarget !== null ? (
+          <TwoPanelModal
+            key={twoPanelTarget.itemId}
+            initialLeft={twoPanelTarget.initialLeft}
+            onClose={handleTwoPanelClose}
+            onSave={handleTwoPanelSave}
+          />
+        ) : null}
+
+        {/* 同じ指導箋を別のタブが編集中のとき、ヘッダーを含む画面全体の操作を止める */}
+        <EditLockOverlay />
+      </div>
     </div>
   );
 }

@@ -241,6 +241,8 @@ const {
   // 状態
   projectId, // 編集中のプロジェクト ID（オートセーブの保存先。予約時点の ID へ保存する）
   isSwitchingProject, // 切り替え・作成・複製・削除・インポートの処理中か
+  isSaveFailed, // 今の指導箋の自動保存に失敗し、まだ保存できていないか
+  isLoadFailed, // 起動時に保存済みの指導箋を読み込めなかったか
   items,
   meta,
   settings, // ResolvedProjectSettings（layoutType, themeColor, printColorMode, textScale, pageOrientation, showCardNumbers, dosageLabels, header, checkTable）
@@ -701,6 +703,7 @@ tests/
 │   │   ├── project.test.ts
 │   │   └── sanitize.test.ts
 │   ├── store/
+│   │   ├── useEditorStore.init.test.ts  # 起動時の読み込み（モジュールを読み直すため別ファイル）
 │   │   ├── useEditorStore.test.ts
 │   │   └── useModalStore.test.ts
 │   ├── templates/

@@ -82,6 +82,7 @@ packages/ui/
 │   │   │   ├── SettingsSelect.tsx
 │   │   │   ├── SettingsSwitch.tsx
 │   │   │   ├── SheetSettings.tsx
+│   │   │   ├── StorageFailureBanner.tsx
 │   │   │   ├── TabList.tsx
 │   │   │   ├── TemplatePreviewImage.tsx
 │   │   │   ├── TemplateSelectModal.tsx
@@ -183,6 +184,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | `PrecautionSnippetDialog` | 注意点スニペット挿入（先頭の「マイ定型文」は登録・削除できる） | - |
 | `ProjectListModal` | マイ指導箋（保存した指導箋の一覧・タイトル検索・切り替え・新規作成・複製・削除） | - |
 | `PropertyPanel` | 選択カードの編集パネル | - |
+| `StorageFailureBanner` | 自動保存・起動時の読み込みの失敗を知らせる帯（失敗している間だけ出る） | - |
 | `TemplateSelectModal` | 公式テンプレート（仕上がりサムネイル付き2列グリッド）／マイテンプレート（2×2サムネイル）のタブで選択（新しい指導箋で開く／上書きを選択）。開閉は `useModalStore`、適用は `applyTemplate` を使用 | `TabList`, `TemplatePreviewImage`, `UserTemplateThumbnail` |
 | `TwoPanelModal` | 取り込み画像 2 枚の左右 2 分割合成モーダル（コマごとのドラッグ位置合わせ・拡大・左右入替・インライン画像ピッカー） | `TwoPanelImagePicker` |
 
@@ -370,7 +372,7 @@ import { Button, Dialog, Input } from "@rehab-grid/ui";
 ```
 tests/
 └── components/
-    ├── editor/          # 19ファイル
+    ├── editor/          # 20ファイル
     │   ├── applyTemplate.test.ts
     │   ├── BackupDialogs.test.tsx
     │   ├── Canvas.test.tsx
@@ -388,6 +390,7 @@ tests/
     │   ├── PrecautionSnippetDialog.test.tsx
     │   ├── ProjectListModal.test.tsx
     │   ├── PropertyPanel.test.tsx
+    │   ├── StorageFailureBanner.test.tsx
     │   ├── TemplateSelectModal.test.tsx
     │   └── TwoPanelModal.test.tsx
     ├── layout/          # 10ファイル

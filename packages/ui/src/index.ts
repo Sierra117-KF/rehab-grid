@@ -26,6 +26,7 @@ export { ImageLibraryPanel } from "./components/editor/ImageLibraryPanel";
 export { PdfPreviewModal } from "./components/editor/PdfPreviewModal";
 export { PrecautionSnippetDialog } from "./components/editor/PrecautionSnippetDialog";
 export { PropertyPanel } from "./components/editor/PropertyPanel";
+export { StorageFailureBanner } from "./components/editor/StorageFailureBanner";
 export { TemplateSelectModal } from "./components/editor/TemplateSelectModal";
 export type { TwoPanelEditResult } from "./components/editor/TwoPanelModal";
 export { TwoPanelModal } from "./components/editor/TwoPanelModal";

@@ -112,6 +112,10 @@ type EditorState = EditorSnapshot & {
    * held-elsewhere の間は、同じ指導箋を別のタブが編集しているため、編集もオートセーブもしない
    */
   editLock: EditLockStatus;
+  /** 今の指導箋の自動保存に失敗し、まだ保存できていないか */
+  isSaveFailed: boolean;
+  /** 起動時に保存済みの指導箋を読み込めなかったか */
+  isLoadFailed: boolean;
 
   // 編集履歴（永続化しない）
   /** Undo で戻れる過去の状態（末尾が直前の状態） */
@@ -648,7 +652,15 @@ async function canWriteProject(projectId: string): Promise<boolean> {
 }
 
 /**
- * オートセーブの保存処理（失敗時は再試行用に控える）
+ * 保存の成否を画面に反映する（今開いている指導箋の分だけ）
+ */
+function setSaveFailed(projectId: string, isSaveFailed: boolean): void {
+  if (useEditorStore.getState().projectId !== projectId) return;
+  useEditorStore.setState({ isSaveFailed });
+}
+
+/**
+ * オートセーブの保存処理（失敗時は再試行用に控え、画面で知らせる）
  *
  * @remarks
  * 別のタブが編集中の指導箋は、相手の保存を古い内容で上書きしないよう書き込まずに終える
@@ -664,8 +676,10 @@ async function performAutosave(
     if (failedSave?.projectId === projectId) {
       failedSave = null;
     }
+    setSaveFailed(projectId, false);
   } catch (error) {
     failedSave = { projectId, state };
+    setSaveFailed(projectId, true);
     throw error;
   }
 }
@@ -678,6 +692,14 @@ async function performAutosave(
  * 実行時にストアの projectId を読むと、切り替え直後に発火したとき切り替え先へ旧プロジェクトの内容を書き込んでしまう。
  */
 const debouncedSave = debounce(performAutosave, AUTOSAVE_DELAY);
+
+/**
+ * 今の内容の保存を予約する（保留中・失敗済みの分は、新しい内容で置き換える）
+ */
+function scheduleAutosave(projectId: string, snapshot: EditorSnapshot): void {
+  failedSave = null;
+  debouncedSave(projectId, snapshot);
+}
 
 /**
  * 保留中・失敗済みのオートセーブを確定して完了を待つ
@@ -831,6 +853,8 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       isSwitchingProject: false,
       // 初期 ID はどのタブも持たない新しい ID なので、ロックを取らなくても競合しない
       editLock: "acquired",
+      isSaveFailed: false,
+      isLoadFailed: false,
       ...projectToState(initialProject),
 
       // モバイルUI用ステートの初期値
@@ -848,7 +872,15 @@ export const useEditorStore = create<EditorState & EditorActions>()(
             set({ editLock: settledLock });
           }
         });
-        set({ isLoaded: true, projectId, editLock, ...projectToState(data) });
+        set({
+          isLoaded: true,
+          projectId,
+          editLock,
+          // 別の指導箋を開いたら、前の失敗は関係なくなる
+          isSaveFailed: false,
+          isLoadFailed: false,
+          ...projectToState(data),
+        });
         // 読み込んだ内容は DB と同じなので、この set を拾ったオートセーブは捨てる
         // （開いただけで更新日時が変わり、一覧の並び順が入れ替わるのを防ぐ）
         cancelPendingAutosave();
@@ -885,8 +917,9 @@ export const useEditorStore = create<EditorState & EditorActions>()(
             projectId === get().projectId &&
             (await canWriteProject(projectId))
           ) {
-            cancelPendingAutosave();
-            await saveProject(projectId, stateToProjectFile(get()));
+            // 未編集の新規プロジェクトには保留中の保存がないため、予約してから確定する
+            scheduleAutosave(projectId, toSnapshot(get()));
+            await flushPendingAutosave();
           }
           const newId = await duplicateProjectInDB(projectId);
           if (newId !== undefined) void requestPersistentStorage();
@@ -1218,7 +1251,15 @@ export const useEditorStore = create<EditorState & EditorActions>()(
 
           // 保留中の保存が削除後に発火して、消したプロジェクトを復活させないよう捨てる
           cancelPendingAutosave();
-          await deleteProjectFromDB(projectId);
+          try {
+            await deleteProjectFromDB(projectId);
+          } catch (error) {
+            // 保存に失敗していた分を捨てたままにすると、「もう一度保存」で保存するものがなくなるため予約し直す
+            if (get().isSaveFailed) {
+              scheduleAutosave(projectId, toSnapshot(get()));
+            }
+            throw error;
+          }
 
           // 残りのうち最新のプロジェクトを開く（なければ新しい空のプロジェクト）
           await openLatestProject();
@@ -1277,8 +1318,7 @@ useEditorStore.subscribe(
       state.editLock !== "held-elsewhere"
     ) {
       // 保存先はこの時点のプロジェクトID（実行時に読むと切り替え先へ書き込む恐れがある）
-      failedSave = null;
-      debouncedSave(state.projectId, toSnapshot(state));
+      scheduleAutosave(state.projectId, toSnapshot(state));
     }
   },
   { equalityFn: shallow }
@@ -1326,7 +1366,8 @@ if (typeof window !== "undefined") {
             }
           })
           .catch(() => {
-            // 2回目も失敗した場合は無視（空状態で継続）
+            // 2回目も失敗した場合は、空の状態のまま画面で知らせる
+            useEditorStore.setState({ isLoadFailed: true });
           });
       }, 0);
     });

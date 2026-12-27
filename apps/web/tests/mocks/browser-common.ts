@@ -231,6 +231,8 @@ export function getInitialEditorState(
     isLoaded: true,
     // 別のタブとの競合がない（編集できる）状態から始める
     editLock: "acquired" as const,
+    isSaveFailed: false,
+    isLoadFailed: false,
     meta: createTestMeta({ title: "無題の指導箋" }),
     items: [] as EditorItem[],
     settings: DEFAULT_TEST_SETTINGS,

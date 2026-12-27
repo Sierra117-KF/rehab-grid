@@ -398,6 +398,25 @@ export const PROJECT_OVERWRITE_LOCKED_MESSAGE =
 export const BACKUP_REPLACE_LOCKED_MESSAGE =
   "別のタブで指導箋を編集中のため、すべて置き換えることはできません。ほかのタブを閉じてから、もう一度お試しください";
 
+// 保存・読み込みの失敗の通知関連メッセージ
+/** 自動保存に失敗しているときの案内 */
+export const SAVE_FAILED_NOTICE =
+  "変更を自動保存できていません。このまま閉じると、変更が失われます。もう一度保存しても直らないときは、「書き出し」メニューからファイルに保存してください";
+
+/** 自動保存をやり直すボタンのラベル */
+export const SAVE_FAILED_RETRY_LABEL = "もう一度保存";
+
+/** 保存のやり直しにも失敗したときのメッセージ */
+export const SAVE_RETRY_FAILED_MESSAGE =
+  "保存できませんでした。端末の空き容量を確認してください";
+
+/** 起動時に保存済みの指導箋を読み込めなかったときの案内 */
+export const LOAD_FAILED_NOTICE =
+  "保存済みの指導箋を読み込めませんでした。ページを再読み込みしてください";
+
+/** 再読み込みボタンのラベル */
+export const LOAD_FAILED_RELOAD_LABEL = "再読み込み";
+
 // PDF出力関連メッセージ
 /** 出力対象のカードがない場合のエラーメッセージ（PDF・PowerPoint 共通） */
 export const PDF_NO_CARDS_ERROR = "出力するカードがありません";
