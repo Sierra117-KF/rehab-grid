@@ -123,7 +123,7 @@ const {
   mockPreparePdfGenerationData: vi
     .fn()
     .mockResolvedValue({ items: [], images: {} }),
-  mockGeneratePptx: vi.fn(),
+  mockGeneratePptx: vi.fn().mockResolvedValue(new Blob(["pptx"])),
   mockPreparePptxGenerationData: vi.fn(),
   mockDownloadBlob: vi.fn(),
   mockDownloadProjectAsJSON: vi.fn(),
