@@ -113,7 +113,7 @@ packages/core/
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
 │   ├── types/              # 型定義（11モジュール）
-│   ├── utils/              # ユーティリティ関数（20モジュール）
+│   ├── utils/              # ユーティリティ関数（21モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -138,7 +138,7 @@ packages/core/
 | `useIsUnmountedRef` | 画面を離れたかどうかの判定（非同期処理の中断用） | `RefObject<boolean>` |
 | `useMediaQuery` | メディアクエリ監視 | `boolean` |
 | `useObjectUrls` | Blob → Object URL 変換・メモリ管理 | `Map<string, string>` |
-| `usePasteImage` | クリップボード貼り付け（Ctrl+V） | `void`（自動保存） |
+| `usePasteImage` | クリップボード貼り付け（Ctrl+V）の監視。取り込む画像ファイルを `onPaste` に渡す（保存は呼び出し側） | `void` |
 | `usePdfWorker` | Web Worker による非同期 PDF 生成 | `{ generatePdf, state, blob }` |
 | `usePreventFileDropNavigation` | 未処理領域へのファイルドロップによるページ遷移を防止 | `void` |
 
@@ -156,8 +156,8 @@ const { openFilePicker, isUploading } = useImageUpload({
 
 // クリップボード貼り付け監視
 usePasteImage({
-  onSuccess: (id) => addImageToCanvas(id),
-  enabled: isEditorFocused,
+  onPaste: (file) => void createCardsFromFiles([file]),
+  enabled: !isHeldElsewhere,
 });
 
 // PDF 生成
@@ -402,6 +402,7 @@ type TemplateMetadata = {
 | `debounce.ts` | `debounce()`（`flush()` / `cancel()` 付き） | 関数呼び出しの遅延実行。保留中の実行の確定・破棄 |
 | `download.ts` | `downloadBlob()`, `downloadJSON()` | ファイルダウンロード |
 | `editor.ts` | `reorderEditorItems()`, `getDosageBadgeLayout()` | エディタ並び替え・バッジレイアウト計算 |
+| `editorTarget.ts` | `isNativeInputTarget()`, `isDialogOpen()` | キー操作・貼り付けを入力欄やダイアログに任せるかの判定 |
 | `export.ts` | `exportToJSON()`, `exportToZIP()`, `importProject()` | プロジェクトのエクスポート・インポート |
 | `exportImages.ts` | `collectExportImageBlobs()` | PDF・PowerPoint 出力で使う画像 Blob の収集（IndexedDB・サンプル画像） |
 | `externalLink.ts` | `isAllowedExternalUrl()` | 外部リンク検証 |

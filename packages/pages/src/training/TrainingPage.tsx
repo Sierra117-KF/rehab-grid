@@ -384,20 +384,6 @@ export function TrainingPage() {
     tryAddCard();
   }, [tryAddCard]);
 
-  /**
-   * クリップボードから画像を貼り付けたときの処理
-   */
-  const handlePasteImage = useCallback(
-    (imageId: string) => {
-      tryAddCard(imageId);
-    },
-    [tryAddCard]
-  );
-
-  // クリップボード画像貼り付けフック
-  // （貼り付けはカード追加より先に画像を DB に保存するため、別のタブが編集中なら受け付けない）
-  usePasteImage({ onPaste: handlePasteImage, enabled: !isHeldElsewhere });
-
   // Undo / Redo のキーボードショートカット
   useEditorShortcuts();
 
@@ -422,16 +408,30 @@ export function TrainingPage() {
   );
 
   /**
-   * 写真を取り込み、1 枚につき 1 枚のカードを作る（キャンバスへのドロップ・空のキャンバスのファイル選択・カメラ）
+   * 写真を取り込み、1 枚につき 1 枚のカードを作る（キャンバスへのドロップ・空のキャンバスのファイル選択・カメラ・貼り付け）
    */
   const handleFilesToCards = useCallback(
     async (files: File[]) => {
-      // テンプレート適用と競合しないよう、適用中のドロップは無視する
+      // テンプレート適用と競合しないよう、適用中のドロップ・貼り付けは無視する
       if (isApplyingTemplateRef.current) return;
       notifyCreateCardsResult(await createCardsFromFiles(files));
     },
     [createCardsFromFiles]
   );
+
+  /**
+   * クリップボードの画像からカードを作る（取り込み・通知はドロップと共通）
+   */
+  const handlePasteImage = useCallback(
+    (file: File) => {
+      void handleFilesToCards([file]);
+    },
+    [handleFilesToCards]
+  );
+
+  // クリップボード画像貼り付けフック
+  // （貼り付けはカード追加より先に画像を DB に保存するため、別のタブが編集中なら受け付けない）
+  usePasteImage({ onPaste: handlePasteImage, enabled: !isHeldElsewhere });
 
   /**
    * 空のキャンバスのおすすめテンプレートを適用する

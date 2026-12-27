@@ -3,40 +3,47 @@
 /**
  * クリップボード画像貼り付けフック
  *
- * グローバル paste イベントを監視し、画像がペーストされたら
- * 圧縮・保存してコールバックを呼び出す
+ * グローバル paste イベントを監視し、取り込む画像ファイルを選んで
+ * コールバックに渡す（圧縮・保存は呼び出し側で行う）
  *
  * @remarks
  * useEffect の例外的使用（グローバルイベントリスナー登録）
  * CLAUDE.md の規約に従い、カスタムフックに隠蔽
  */
 
-import { saveImage } from "@rehab-grid/core/lib/db";
-import { processAndSaveImage } from "@rehab-grid/core/utils/image";
-import { nanoid } from "nanoid";
+import { ALLOWED_IMAGE_TYPES } from "@rehab-grid/core/lib/constants";
+import {
+  isDialogOpen,
+  isNativeInputTarget,
+} from "@rehab-grid/core/utils/editorTarget";
 import { useCallback, useEffect } from "react";
 
 /**
  * usePasteImage フックのオプション
  */
 type UsePasteImageOptions = {
-  /** 画像貼り付け成功時のコールバック（画像IDを受け取る） */
-  onPaste: (imageId: string) => void;
+  /** 画像が貼り付けられたときのコールバック（取り込む画像ファイルを受け取る） */
+  onPaste: (file: File) => void;
   /** フックの有効/無効（デフォルト: true） */
   enabled?: boolean;
 };
 
 /**
- * クリップボードから画像アイテムを抽出
+ * クリップボードから、対応している形式の最初の画像を取り出す
+ *
+ * @remarks
+ * 1 回のコピーに複数の形式（SVG と PNG など）が入っていることがあるため、
+ * 対応していない形式や取り出せない項目は飛ばして次を見る
  *
  * @param items - DataTransferItemList
  * @returns 画像ファイル、または null
  */
 function extractImageFromClipboard(items: DataTransferItemList): File | null {
   for (const item of items) {
-    if (item.type.startsWith("image/")) {
-      return item.getAsFile();
-    }
+    if (!ALLOWED_IMAGE_TYPES.some((type) => type === item.type)) continue;
+
+    const file = item.getAsFile();
+    if (file) return file;
   }
   return null;
 }
@@ -44,13 +51,17 @@ function extractImageFromClipboard(items: DataTransferItemList): File | null {
 /**
  * クリップボード画像貼り付けフック
  *
+ * 次のときは画像があっても何もしない。
+ * - 入力欄に、文字と画像の両方を貼り付けたとき（Excel のセルなど。文字だけが入る）
+ * - ダイアログやモバイルのサイドパネルを開いているとき
+ *
  * @param options - フックオプション
  *
  * @example
  * ```tsx
  * usePasteImage({
- *   onPaste: (imageId) => {
- *     addNewItem({ imageSource: imageId });
+ *   onPaste: (file) => {
+ *     void createCardsFromFiles([file]);
  *   },
  * });
  * ```
@@ -63,27 +74,19 @@ export function usePasteImage({
    * paste イベントハンドラ
    */
   const handlePaste = useCallback(
-    async (event: ClipboardEvent) => {
+    (event: ClipboardEvent) => {
       const items = event.clipboardData?.items;
-      if (!items) return;
+      if (!items || isDialogOpen()) return;
+
+      // 入力欄に文字を貼り付ける操作では、一緒に入っている画像を取り込まない
+      // （.txt ファイルのコピーは文字の貼り付けではないため、kind で除く）
+      const hasText = Array.from(items).some(
+        (item) => item.kind === "string" && item.type === "text/plain"
+      );
+      if (hasText && isNativeInputTarget(event.target)) return;
 
       const file = extractImageFromClipboard(items);
-      if (!file) {
-        // 画像以外のデータは静かにスキップ
-        return;
-      }
-
-      // 共通関数で画像処理を実行
-      const result = await processAndSaveImage(
-        file,
-        () => nanoid(),
-        async (id, blob) => saveImage(id, blob)
-      );
-
-      // 成功時のみコールバック呼び出し（エラー時は静かにスキップ）
-      if (result.success) {
-        onPaste(result.imageId);
-      }
+      if (file) onPaste(file);
     },
     [onPaste]
   );

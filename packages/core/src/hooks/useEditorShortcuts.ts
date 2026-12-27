@@ -11,31 +11,11 @@
  */
 
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import {
+  isDialogOpen,
+  isNativeInputTarget,
+} from "@rehab-grid/core/utils/editorTarget";
 import { useEffect } from "react";
-
-/**
- * ブラウザ標準のキー操作に任せる入力要素のセレクタ
- *
- * @remarks
- * 入力欄の中の Ctrl+Z はブラウザ標準の文字単位の取り消しにする。
- * ドロップダウンとカラーピッカーには標準の取り消しがないため、含めない
- * （右パネルのデザイン設定を変えた直後の Ctrl+Z で元に戻せるようにする）。
- */
-const NATIVE_KEY_HANDLING_SELECTOR = [
-  'input:not([type="color"])',
-  "textarea",
-  '[contenteditable]:not([contenteditable="false"])',
-].join(",");
-
-/**
- * 開いているダイアログを検出するセレクタ
- *
- * @remarks
- * ダイアログのオーバーレイをクリックした場合や、ダイアログ内のボタンが押下直後に
- * disabled になってフォーカスが document.body へ落ちた場合でも、背後のエディタが
- * Undo / Redo されないよう DOM 上の存在で判定する。
- */
-const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
 
 /**
  * キー入力からショートカットの種類を判定する
@@ -91,14 +71,9 @@ export function useEditorShortcuts(): void {
 
       // ダイアログ（モーダル・モバイルサイドバー等）が開いている間は、
       // フォーカス位置に関わらず背後のエディタの状態を変えない
-      if (document.querySelector(DIALOG_SELECTOR) !== null) return;
+      if (isDialogOpen()) return;
 
-      if (
-        event.target instanceof Element &&
-        event.target.closest(NATIVE_KEY_HANDLING_SELECTOR) !== null
-      ) {
-        return;
-      }
+      if (isNativeInputTarget(event.target)) return;
 
       const state = useEditorStore.getState();
       const history = action === "undo" ? state.past : state.future;

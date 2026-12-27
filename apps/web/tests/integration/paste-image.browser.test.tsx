@@ -6,10 +6,16 @@
  */
 import {
   BUTTON_ADD_CARD,
+  CREATE_CARDS_STALE_MESSAGE,
+  createCardsFromImagesMessage,
+  createImagesFailedMessage,
   EMPTY_STATE_TITLE,
   MAX_ITEM_COUNT,
+  UNDO_LABEL,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
+import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
+import { toast } from "sonner";
 import {
   afterEach,
   beforeEach,
@@ -171,6 +177,27 @@ async function renderPage() {
 }
 
 /**
+ * トースト表示用の Toaster（本番はルートレイアウトに置かれる）と一緒に描画する
+ */
+async function renderPageWithToaster() {
+  await render(
+    <>
+      <TrainingEditorPage />
+      <Toaster />
+    </>
+  );
+}
+
+/**
+ * カードの枚数が指定した数になるまで待つ（カードは画像の取り込みが終わってから増える）
+ */
+async function waitForItemCount(count: number) {
+  await vi.waitFor(() => {
+    expect(useEditorStore.getState().items).toHaveLength(count);
+  });
+}
+
+/**
  * 画像ライブラリ内のカード追加ボタンを取得
  */
 function getImageLibraryAddButton() {
@@ -201,6 +228,8 @@ describe("クリップボード画像貼り付け", () => {
   afterEach(() => {
     alertSpy?.mockRestore();
     confirmSpy?.mockRestore();
+    // トーストの履歴はモジュール全体で共有されるため、次のテストに残さない
+    toast.dismiss();
     vi.clearAllMocks();
   });
 
@@ -250,8 +279,8 @@ describe("クリップボード画像貼り付け", () => {
       });
 
       // ストアの状態を確認（imageSource が設定されている）
+      await waitForItemCount(1);
       const { items } = useEditorStore.getState();
-      expect(items).toHaveLength(1);
       const createdItem = items[0];
       expect(createdItem).toBeDefined();
       expect(createdItem?.imageSource).toBe(testImageId);
@@ -274,6 +303,69 @@ describe("クリップボード画像貼り付け", () => {
 
       // PropertyPanel に編集フォームが表示される（運動名入力欄が表示）
       await expect.element(page.getByLabelText("運動名")).toBeInTheDocument();
+    });
+
+    it("作成を知らせるトーストの「元に戻す」で、増えたカードが消える", async () => {
+      await renderPageWithToaster();
+
+      dispatchPasteEvent([
+        createDataTransferItem("image/png", createTestImageFile()),
+      ]);
+
+      await expect
+        .element(page.getByText(createCardsFromImagesMessage(1)))
+        .toBeInTheDocument();
+      expect(useEditorStore.getState().items).toHaveLength(1);
+
+      // 画面上部にも同じ名前の「元に戻す」ボタンがあるため、トーストの中で探す
+      await page
+        .getByRole("listitem")
+        .filter({ hasText: createCardsFromImagesMessage(1) })
+        .getByRole("button", { name: UNDO_LABEL })
+        .click();
+
+      await waitForItemCount(0);
+    });
+  });
+
+  describe("貼り付けた場所", () => {
+    beforeEach(() => {
+      useEditorStore.setState(
+        getInitialEditorState({
+          items: [createTestItem({ id: "existing-item" })],
+          selectedItemId: "existing-item",
+        })
+      );
+    });
+
+    it("説明欄に文字と画像をペーストしてもカードは増えない", async () => {
+      await renderPage();
+
+      dispatchPasteEvent(
+        [
+          createDataTransferItem("text/plain", null),
+          createDataTransferItem("image/png", createTestImageFile()),
+        ],
+        page.getByLabelText("説明").element()
+      );
+      await waitForNoStateChange();
+
+      expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
+      expect(useEditorStore.getState().items).toHaveLength(1);
+    });
+
+    it("説明欄に画像だけをペーストするとカードが増える", async () => {
+      await renderPage();
+
+      dispatchPasteEvent(
+        [createDataTransferItem("image/png", createTestImageFile())],
+        page.getByLabelText("説明").element()
+      );
+
+      await waitForItemCount(2);
+      expect(useEditorStore.getState().items[1]?.imageSource).toBe(
+        "pasted-image-id"
+      );
     });
   });
 
@@ -311,6 +403,52 @@ describe("クリップボード画像貼り付け", () => {
       // ストアの状態を確認
       const { items } = useEditorStore.getState();
       expect(items).toHaveLength(0);
+    });
+
+    it("画像処理が失敗した場合、エラーのトーストが表示される", async () => {
+      mockProcessAndSaveImage.mockResolvedValue({
+        success: false,
+        error: "圧縮に失敗しました",
+      });
+
+      await renderPageWithToaster();
+
+      dispatchPasteEvent([
+        createDataTransferItem("image/png", createTestImageFile()),
+      ]);
+
+      await expect
+        .element(page.getByText(createImagesFailedMessage(1)))
+        .toBeInTheDocument();
+    });
+
+    it("処理中に指導箋を切り替えると、切り替え先にカードは作成されない", async () => {
+      let finishProcessing: (() => void) | undefined;
+      mockProcessAndSaveImage.mockReturnValue(
+        new Promise((resolve) => {
+          finishProcessing = () => {
+            resolve({ success: true, imageId: "pasted-image-id" });
+          };
+        })
+      );
+
+      await renderPageWithToaster();
+
+      dispatchPasteEvent([
+        createDataTransferItem("image/png", createTestImageFile()),
+      ]);
+      await vi.waitFor(() => {
+        expect(mockProcessAndSaveImage).toHaveBeenCalledTimes(1);
+      });
+
+      // 画像の処理が終わる前に、別の指導箋へ切り替わる
+      useEditorStore.setState({ projectId: "another-project" });
+      finishProcessing?.();
+
+      await expect
+        .element(page.getByText(CREATE_CARDS_STALE_MESSAGE))
+        .toBeInTheDocument();
+      expect(useEditorStore.getState().items).toHaveLength(0);
     });
 
     it("最大数到達時はカードが追加されない", async () => {
@@ -426,8 +564,8 @@ describe("クリップボード画像貼り付け", () => {
       );
 
       // カードは1つだけ作成される
+      await waitForItemCount(1);
       const { items } = useEditorStore.getState();
-      expect(items).toHaveLength(1);
       const createdItem = items[0];
       expect(createdItem).toBeDefined();
       expect(createdItem?.imageSource).toBe(testImageId);
@@ -457,8 +595,7 @@ describe("クリップボード画像貼り付け", () => {
       });
 
       // カードが2つになる
-      const { items } = useEditorStore.getState();
-      expect(items).toHaveLength(2);
+      await waitForItemCount(2);
 
       // 新しいカードが表示される
       await expect.element(page.getByText("新しい運動")).toBeInTheDocument();
