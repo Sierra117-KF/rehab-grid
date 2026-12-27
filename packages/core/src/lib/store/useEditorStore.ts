@@ -1362,7 +1362,10 @@ useEditorStore.subscribe(
 );
 
 // アプリ更新などの外部処理から保留中のオートセーブを確定できるよう登録する
-registerAutosaveFlusher(async () => useEditorStore.getState().flushAutosave());
+registerAutosaveFlusher(
+  async () => useEditorStore.getState().flushAutosave(),
+  () => useEditorStore.getState().isSaveFailed
+);
 
 /**
  * 画面を離れるときに、待ち時間を打ち切って保存する

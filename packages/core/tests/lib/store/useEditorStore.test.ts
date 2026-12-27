@@ -10,7 +10,10 @@ import {
   PROJECT_OVERWRITE_LOCKED_MESSAGE,
   PROJECT_SWITCH_FAILED_MESSAGE,
 } from "@rehab-grid/core/lib/constants";
-import { flushRegisteredAutosave } from "@rehab-grid/core/lib/store/autosaveFlusher";
+import {
+  flushRegisteredAutosave,
+  isRegisteredSaveFailed,
+} from "@rehab-grid/core/lib/store/autosaveFlusher";
 import { stateToProjectFile, useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
 import {
   type EditorItem,
@@ -2139,10 +2142,14 @@ describe("useEditorStore", () => {
     it("タイマーからの保存が失敗すると true になる", async () => {
       expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
 
+      expect(isRegisteredSaveFailed()).toBeFalsy();
+
       await failAutosaveByTimer("保存できない編集");
 
       expect(mockSaveProject).toHaveBeenCalledTimes(1);
       expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+      // ストアを import できない場所（Desktop 版のレイアウトなど）からも同じ結果が分かる
+      expect(isRegisteredSaveFailed()).toBeTruthy();
     });
 
     it("失敗を記録しただけでは、次の保存を予約しない", async () => {

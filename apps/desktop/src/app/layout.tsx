@@ -4,6 +4,7 @@ import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import type { Metadata } from "next";
 
 import { DesktopNavFooter } from "@/components/DesktopNavFooter";
+import { DesktopSaveOnClose } from "@/components/DesktopSaveOnClose";
 
 /**
  * アプリケーションのメタデータ（Desktop版）
@@ -64,6 +65,7 @@ export default function RootLayout({
           <DesktopNavFooter />
         </div>
         <Toaster />
+        <DesktopSaveOnClose />
       </body>
     </html>
   );
