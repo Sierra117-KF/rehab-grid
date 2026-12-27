@@ -11,7 +11,7 @@ import {
 import { StorageFailureBanner } from "@rehab-grid/ui/components/editor/StorageFailureBanner";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockFlushAutosave, mockToastError, mockToastSuccess } = vi.hoisted(
   () => ({
@@ -40,6 +40,10 @@ describe("StorageFailureBanner", () => {
     mockFlushAutosave.mockResolvedValue(undefined);
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("失敗していなければ何も表示しない", () => {
     const { container } = render(<StorageFailureBanner />);
 
@@ -64,6 +68,20 @@ describe("StorageFailureBanner", () => {
     expect(
       screen.getByRole("button", { name: LOAD_FAILED_RELOAD_LABEL })
     ).toBeEnabled();
+  });
+
+  it("「再読み込み」でページを読み込み直す", async () => {
+    mockStoreState.isLoadFailed = true;
+    const reload = vi.fn();
+    vi.stubGlobal("location", { reload });
+    const user = userEvent.setup();
+    render(<StorageFailureBanner />);
+
+    await user.click(
+      screen.getByRole("button", { name: LOAD_FAILED_RELOAD_LABEL })
+    );
+
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it("両方失敗していれば、保存の失敗だけを出す", () => {

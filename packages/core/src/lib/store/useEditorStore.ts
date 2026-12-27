@@ -652,34 +652,32 @@ async function canWriteProject(projectId: string): Promise<boolean> {
 }
 
 /**
- * 保存の成否を画面に反映する（今開いている指導箋の分だけ）
- */
-function setSaveFailed(projectId: string, isSaveFailed: boolean): void {
-  if (useEditorStore.getState().projectId !== projectId) return;
-  useEditorStore.setState({ isSaveFailed });
-}
-
-/**
  * オートセーブの保存処理（失敗時は再試行用に控え、画面で知らせる）
  *
  * @remarks
  * 別のタブが編集中の指導箋は、相手の保存を古い内容で上書きしないよう書き込まずに終える
- * （失敗ではないので再試行用にも控えない）
+ * （失敗ではないので再試行用にも控えない）。
+ * 別の指導箋へ移った後に届いた結果は、画面にも再試行用にも残さない
+ * （削除した指導箋の復活や、今の指導箋の操作が前の失敗で止まるのを防ぐ）
  */
 async function performAutosave(
   projectId: string,
   state: EditorSnapshot
 ): Promise<void> {
   if (!(await canWriteProject(projectId))) return;
+  const isCurrentProject = () =>
+    useEditorStore.getState().projectId === projectId;
   try {
     await saveProject(projectId, stateToProjectFile(state));
     if (failedSave?.projectId === projectId) {
       failedSave = null;
     }
-    setSaveFailed(projectId, false);
+    if (isCurrentProject()) useEditorStore.setState({ isSaveFailed: false });
   } catch (error) {
-    failedSave = { projectId, state };
-    setSaveFailed(projectId, true);
+    if (isCurrentProject()) {
+      failedSave = { projectId, state };
+      useEditorStore.setState({ isSaveFailed: true });
+    }
     throw error;
   }
 }
@@ -701,16 +699,27 @@ function scheduleAutosave(projectId: string, snapshot: EditorSnapshot): void {
   debouncedSave(projectId, snapshot);
 }
 
+/** 最後に始めた確定処理の完了（失敗しても reject しない） */
+let lastFlush: Promise<void> = Promise.resolve();
+
 /**
  * 保留中・失敗済みのオートセーブを確定して完了を待つ
+ *
+ * @remarks
+ * 「もう一度保存」の途中で切り替えなどが重なっても、保存の結果を待たずに進まないよう 1 つずつ実行する。
+ * 前の確定処理が失敗していれば、後の呼び出しが控えられた分を保存し直す
  */
 async function flushPendingAutosave(): Promise<void> {
-  await debouncedSave.flush();
-  if (failedSave !== null) {
-    const retry = failedSave;
-    failedSave = null;
-    await performAutosave(retry.projectId, retry.state);
-  }
+  const flush = lastFlush.then(async () => {
+    await debouncedSave.flush();
+    if (failedSave !== null) {
+      const retry = failedSave;
+      failedSave = null;
+      await performAutosave(retry.projectId, retry.state);
+    }
+  });
+  lastFlush = flush.catch(() => undefined);
+  return flush;
 }
 
 /**
@@ -1254,9 +1263,9 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           try {
             await deleteProjectFromDB(projectId);
           } catch (error) {
-            // 保存に失敗していた分を捨てたままにすると、「もう一度保存」で保存するものがなくなるため予約し直す
+            // 保存に失敗していた分を捨てたままにすると、「もう一度保存」で保存するものがなくなるため控え直す
             if (get().isSaveFailed) {
-              scheduleAutosave(projectId, toSnapshot(get()));
+              failedSave = { projectId, state: toSnapshot(get()) };
             }
             throw error;
           }

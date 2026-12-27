@@ -1,3 +1,4 @@
+import { DisclaimerModalProvider } from "@rehab-grid/ui/components/layout/DisclaimerModalProvider";
 import { Footer } from "@rehab-grid/ui/components/layout/Footer";
 import { Header } from "@rehab-grid/ui/components/layout/Header";
 
@@ -32,6 +33,7 @@ export default function InfoLayout({
       </main>
 
       <Footer />
+      <DisclaimerModalProvider />
     </div>
   );
 }

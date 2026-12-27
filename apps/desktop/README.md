@@ -197,6 +197,7 @@ export function DesktopEditorHeader() {
 
 Desktop版の起動時にセキュリティ免責モーダルを自動表示するプロバイダーコンポーネント。
 
+- **置き場所**: `page.tsx`（ルートレイアウトに置くと、`error.tsx` の案内画面にモーダルがかぶさるため）
 - **表示条件**: エディタページ（`/`）表示時に未同意の場合（SessionStorage + LocalStorage の 2 層キャッシュで判定、他ページから戻った際も再チェック）
 - **目的**: 医療機関で使用される可能性を考慮し、免責事項への同意を定期的に確認
 - **挙動**: ユーザーが同意するまで閉じられない（`preventDismiss`, `showCancelButton={false}`）

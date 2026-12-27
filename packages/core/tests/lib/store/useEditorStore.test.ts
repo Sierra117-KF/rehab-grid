@@ -2229,6 +2229,10 @@ describe("useEditorStore", () => {
       );
       expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
 
+      // 削除に失敗しただけでは、自動で保存し直さない
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY * 2);
+      expect(mockSaveProject).toHaveBeenCalledTimes(1);
+
       await useEditorStore.getState().flushAutosave();
       expect(mockSaveProject).toHaveBeenCalledTimes(2);
       expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
@@ -2246,7 +2250,7 @@ describe("useEditorStore", () => {
       expect(useEditorStore.getState().isLoadFailed).toBeFalsy();
     });
 
-    it("別の指導箋へ移った後に届いた前の指導箋の失敗は、今の指導箋の失敗にしない", async () => {
+    it("別の指導箋へ移った後に届いた前の指導箋の失敗は、今の指導箋の失敗にせず、再保存もしない", async () => {
       let rejectSave: (error: Error) => void = () => undefined;
       mockSaveProject.mockImplementationOnce(
         async () =>
@@ -2264,6 +2268,64 @@ describe("useEditorStore", () => {
       await vi.advanceTimersByTimeAsync(0);
 
       expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+      await useEditorStore.getState().flushAutosave();
+      expect(mockSaveProject).toHaveBeenCalledTimes(1);
+    });
+
+    describe("再試行の途中で指導箋を切り替えたとき", () => {
+      /** 終わらせ方を後で決められる再試行を始める */
+      const startPendingRetry = async () => {
+        await failAutosaveByTimer("保存できない編集");
+        const settle = {
+          resolve: (): void => undefined,
+          reject: (_error: Error): void => undefined,
+        };
+        mockSaveProject.mockImplementationOnce(
+          async () =>
+            new Promise<void>((resolve, reject) => {
+              settle.resolve = resolve;
+              settle.reject = reject;
+            })
+        );
+        const retry = useEditorStore.getState().flushAutosave();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(mockSaveProject).toHaveBeenCalledTimes(2);
+        return { retry, settle };
+      };
+
+      it("再試行が終わるまで待ってから切り替える", async () => {
+        const { retry, settle } = await startPendingRetry();
+        mockLoadProject.mockResolvedValueOnce(createTestProjectFile());
+
+        const switching = useEditorStore.getState().switchProject("proj-other");
+        await vi.advanceTimersByTimeAsync(0);
+        expect(useEditorStore.getState().projectId).toBe("proj-fail");
+
+        settle.resolve();
+        await retry;
+        await expect(switching).resolves.toBeTruthy();
+        expect(useEditorStore.getState().projectId).toBe("proj-other");
+        expect(mockSaveProject).toHaveBeenCalledTimes(2);
+      });
+
+      it("再試行が失敗し、保存し直しても失敗したら、切り替えずに編集を残す", async () => {
+        const { retry, settle } = await startPendingRetry();
+        mockSaveProject.mockRejectedValueOnce(new Error("switch error"));
+
+        const results = Promise.allSettled([
+          retry,
+          useEditorStore.getState().switchProject("proj-other"),
+        ]);
+        await vi.advanceTimersByTimeAsync(0);
+        settle.reject(new Error("retry error"));
+
+        await expect(results).resolves.toEqual([
+          { status: "rejected", reason: new Error("retry error") },
+          { status: "rejected", reason: new Error("switch error") },
+        ]);
+        expect(useEditorStore.getState().projectId).toBe("proj-fail");
+        expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+      });
     });
   });
 

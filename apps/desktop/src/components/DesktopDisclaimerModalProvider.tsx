@@ -10,7 +10,7 @@ import { useCallback } from "react";
  *
  * @remarks
  * Web版のDisclaimerModalProviderをDesktop環境向けにカスタマイズ。
- * - エディタページ（/）にいる時のみモーダルを表示
+ * - エディタページ（/）にいる時のみモーダルを表示（ページに置き、エラーの案内画面にはかぶせない）
  * - 常にpreventDismiss=true（外側クリック・Escape無効）
  * - キャンセルボタン非表示（showCancelButton=false）
  * - 他ページから戻った時もモーダルを再表示（useDisclaimerOnEditor が pathname を監視）

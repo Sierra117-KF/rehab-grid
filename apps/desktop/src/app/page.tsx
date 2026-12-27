@@ -2,6 +2,7 @@
 
 import { TrainingPage } from "@rehab-grid/pages/training";
 
+import { DesktopDisclaimerModalProvider } from "@/components/DesktopDisclaimerModalProvider";
 import { DesktopEditorHeader } from "@/components/DesktopEditorHeader";
 
 /**
@@ -23,6 +24,7 @@ export default function DesktopEditorPage() {
       <main className="relative flex-1 overflow-hidden">
         <TrainingPage />
       </main>
+      <DesktopDisclaimerModalProvider />
     </div>
   );
 }

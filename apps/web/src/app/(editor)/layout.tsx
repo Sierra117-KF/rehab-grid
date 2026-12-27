@@ -1,4 +1,5 @@
 import { EditorHeader } from "@rehab-grid/ui/components/editor/EditorHeader";
+import { DisclaimerModalProvider } from "@rehab-grid/ui/components/layout/DisclaimerModalProvider";
 
 /**
  * エディタ共通レイアウト
@@ -18,6 +19,7 @@ export default function EditorLayout({
     <div className="flex h-screen flex-col overflow-hidden bg-background">
       <EditorHeader />
       <main className="relative flex-1 overflow-hidden">{children}</main>
+      <DisclaimerModalProvider />
     </div>
   );
 }

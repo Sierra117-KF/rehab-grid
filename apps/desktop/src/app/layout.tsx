@@ -3,7 +3,6 @@ import "@rehab-grid/ui/styles/globals.css";
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import type { Metadata } from "next";
 
-import { DesktopDisclaimerModalProvider } from "@/components/DesktopDisclaimerModalProvider";
 import { DesktopNavFooter } from "@/components/DesktopNavFooter";
 
 /**
@@ -65,7 +64,6 @@ export default function RootLayout({
           <DesktopNavFooter />
         </div>
         <Toaster />
-        <DesktopDisclaimerModalProvider />
       </body>
     </html>
   );
