@@ -33,8 +33,10 @@ async function saveBeforeClose(event: CloseRequestedEvent): Promise<void> {
  * @remarks
  * WebView は `beforeunload` の確認を出さず、保存も待たずに閉じるため、Tauri の側で待つ。
  *
- * エディタだけでなく全ページで動くよう、ルートレイアウトに置く。Tauri はページを移っても前のページの登録を
- * 残し、登録がある間は閉じる操作を JS に任せるため、応答するページがないとウィンドウを閉じられなくなる。
+ * エディタだけでなく全ページで動くよう、ルートレイアウトに置く。
+ * - 編集の直後にほかのページへ移ってから閉じても、保存を待つ
+ * - Tauri はページを読み込み直しても前の登録を残し、登録がある間は閉じる操作を JS に任せるため、
+ *   応答するページがないとウィンドウを閉じられなくなる
  */
 export function DesktopSaveOnClose() {
   // useEffect例外: システム制御（ウィンドウを閉じる操作の購読と解除）

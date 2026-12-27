@@ -36,7 +36,8 @@ apps/desktop/
 │   └── components/               # Desktop専用コンポーネント
 │       ├── DesktopDisclaimerModalProvider.tsx  # セキュリティ免責モーダル
 │       ├── DesktopEditorHeader.tsx             # エディタヘッダー
-│       └── DesktopNavFooter.tsx                # 情報ページナビゲーション
+│       ├── DesktopNavFooter.tsx                # 情報ページナビゲーション
+│       └── DesktopSaveOnClose.tsx              # ウィンドウを閉じる前の保存
 │
 ├── tests/                        # 単体テスト（jsdom環境）
 │   ├── setup.jsdom.ts           # テストセットアップ
@@ -169,6 +170,7 @@ const nextConfig: NextConfig = {
 {
   "permissions": [
     "core:default", // Tauri コアAPI
+    "core:window:allow-destroy", // 保存を待ってからウィンドウを閉じる（DesktopSaveOnClose）
     {
       // 外部リンクをOSの既定ブラウザで開く。許可するURLは完全一致で列挙する
       "identifier": "opener:allow-open-url",
@@ -232,6 +234,14 @@ export function DesktopNavFooter() {
   );
 }
 ```
+
+### DesktopSaveOnClose
+
+ウィンドウを閉じる前に、編集中の内容の保存を待つコンポーネント（画面には何も出さない）。WebView はウィンドウを閉じるとき `beforeunload` の確認を出さず、保存も待たないため、Tauri の `onCloseRequested` で待つ。
+
+- **置き場所**: ルートレイアウト（ほかのページへ移ってから閉じても保存を待つ。登録が残ったまま応答するページがないと、ウィンドウを閉じられなくなる）
+- **保存に失敗したとき**: 初めてなら閉じるのをやめ、失敗の帯（`StorageFailureBanner`）で知らせる。すでに帯が出ていれば、そのまま閉じる
+- **権限**: `onCloseRequested` が最後に `destroy()` を呼ぶため、`core:window:allow-destroy` が要る
 
 ## セキュリティ設定
 
@@ -397,6 +407,7 @@ pnpm --filter @rehab-grid/desktop test --coverage
 | `DesktopDisclaimerModalProvider.test.tsx` | セキュリティ免責モーダルの表示   |
 | `DesktopEditorHeader.test.tsx`            | Desktop専用ヘッダーのレンダリング |
 | `DesktopNavFooter.test.tsx`               | ナビゲーションフッターのリンク   |
+| `DesktopSaveOnClose.test.tsx`             | ウィンドウを閉じる前の保存       |
 
 ### モック
 

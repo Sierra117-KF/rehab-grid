@@ -49,6 +49,7 @@ describe("DesktopNavFooter", () => {
     });
   });
 
+  // 末尾の / は next.config.ts の trailingSlash に従って Link が付けるため、設定の効かないテストでは付かない
   describe("ナビゲーションリンク", () => {
     it("エディタリンクが正しいhrefを持つ", () => {
       setupNavFooter();
@@ -61,21 +62,21 @@ describe("DesktopNavFooter", () => {
       setupNavFooter();
 
       const link = screen.getByRole("link", { name: /利用規約/ });
-      expect(link).toHaveAttribute("href", "/terms/");
+      expect(link).toHaveAttribute("href", "/terms");
     });
 
     it("プライバシーリンクが正しいhrefを持つ", () => {
       setupNavFooter();
 
       const link = screen.getByRole("link", { name: /プライバシー/ });
-      expect(link).toHaveAttribute("href", "/privacy/");
+      expect(link).toHaveAttribute("href", "/privacy");
     });
 
     it("更新履歴リンクが正しいhrefを持つ", () => {
       setupNavFooter();
 
       const link = screen.getByRole("link", { name: /更新履歴/ });
-      expect(link).toHaveAttribute("href", "/changelog/");
+      expect(link).toHaveAttribute("href", "/changelog");
     });
   });
 

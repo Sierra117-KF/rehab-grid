@@ -679,26 +679,23 @@ async function canWriteProject(projectId: string): Promise<boolean> {
  * @remarks
  * 別のタブが編集中の指導箋は、相手の保存を古い内容で上書きしないよう書き込まずに終える
  * （失敗ではないので再試行用にも控えない）。
- * 別の指導箋へ移った後に届いた結果は、画面にも再試行用にも残さない
- * （削除した指導箋の復活や、今の指導箋の操作が前の失敗で止まるのを防ぐ）
+ * 結果を画面と再試行用に残すのは、書いた内容が今も最新のときだけ。後の編集がある・別の指導箋へ移った後に
+ * 届いた結果は残さない（古い内容での上書き、削除した指導箋の復活、今の指導箋の操作が前の失敗で止まるのを防ぐ）
  */
 async function performAutosave(
   projectId: string,
   state: EditorSnapshot
 ): Promise<void> {
   if (!(await canWriteProject(projectId))) return;
-  const isCurrentProject = () =>
-    useEditorStore.getState().projectId === projectId;
   try {
     await saveProject(projectId, stateToProjectFile(state));
-    // 後から入った編集の控えを消さないよう、最新の内容を書き終えたときだけ片付ける
     if (unsavedSnapshot === state) {
       unsavedSnapshot = null;
       failedSave = null;
+      useEditorStore.setState({ isSaveFailed: false });
     }
-    if (isCurrentProject()) useEditorStore.setState({ isSaveFailed: false });
   } catch (error) {
-    if (isCurrentProject()) {
+    if (unsavedSnapshot === state) {
       failedSave = { projectId, state };
       useEditorStore.setState({ isSaveFailed: true });
     }
@@ -1290,10 +1287,16 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           try {
             await deleteProjectFromDB(projectId);
           } catch (error) {
-            // 未保存の編集を捨てたままにすると、「もう一度保存」や離脱時に保存するものがなくなるため控え直す
+            // 未保存の編集を捨てたままにしないよう、保存の対象に戻す
             if (hadUnsavedSnapshot) {
-              unsavedSnapshot = toSnapshot(get());
-              failedSave = { projectId, state: unsavedSnapshot };
+              const snapshot = toSnapshot(get());
+              if (get().isSaveFailed) {
+                // 失敗の帯が出ているので、自動ではやり直さず「もう一度保存」を待つ
+                unsavedSnapshot = snapshot;
+                failedSave = { projectId, state: snapshot };
+              } else {
+                scheduleAutosave(projectId, snapshot);
+              }
             }
             throw error;
           }

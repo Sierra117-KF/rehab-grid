@@ -2352,11 +2352,15 @@ describe("useEditorStore", () => {
 
     /** 次の saveProject を、呼び出し側が終わらせるまで書き込み中のままにする */
     const holdNextSave = () => {
-      const held = { resolve: (): void => undefined };
+      const held = {
+        resolve: (): void => undefined,
+        reject: (_error: Error): void => undefined,
+      };
       mockSaveProject.mockImplementationOnce(
         async () =>
-          new Promise<void>((resolve) => {
+          new Promise<void>((resolve, reject) => {
             held.resolve = resolve;
+            held.reject = reject;
           })
       );
       return held;
@@ -2373,6 +2377,10 @@ describe("useEditorStore", () => {
     });
 
     afterEach(() => {
+      // 未保存の控えを後のテストへ残さない
+      useEditorStore
+        .getState()
+        .openProject("proj-leave", createTestProjectFile());
       vi.restoreAllMocks();
       vi.useRealTimers();
     });
@@ -2452,6 +2460,39 @@ describe("useEditorStore", () => {
       expect(requestUnload()).toBeTruthy();
     });
 
+    it("後の編集を保存した後で前の書き込みが失敗しても、保存済みのままにし、古い内容を保存し直さない", async () => {
+      const firstSave = holdNextSave();
+      useEditorStore.getState().setProjectTitle("前の編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      useEditorStore.getState().setProjectTitle("次の編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      expect(mockSaveProject).toHaveBeenCalledTimes(2);
+
+      firstSave.reject(new Error("IndexedDB error"));
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+      expect(requestUnload()).toBeFalsy();
+      await useEditorStore.getState().flushAutosave();
+      expect(mockSaveProject).toHaveBeenCalledTimes(2);
+    });
+
+    it("後の編集の保存に失敗した後で前の書き込みが成功しても、失敗したままにする", async () => {
+      const firstSave = holdNextSave();
+      useEditorStore.getState().setProjectTitle("前の編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      mockSaveProject.mockRejectedValueOnce(new Error("IndexedDB error"));
+      useEditorStore.getState().setProjectTitle("次の編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+
+      firstSave.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(useEditorStore.getState().isSaveFailed).toBeTruthy();
+      expect(requestUnload()).toBeTruthy();
+    });
+
     it("別のタブが編集中なら確認を出さない", () => {
       useEditorStore.getState().setProjectTitle("このタブからは保存できない編集");
       useEditorStore.setState({ editLock: "held-elsewhere" });
@@ -2491,7 +2532,7 @@ describe("useEditorStore", () => {
       expect(requestUnload()).toBeFalsy();
     });
 
-    it("編集直後の削除に失敗したら未保存のままにし、次の flushAutosave で保存する", async () => {
+    it("編集直後の削除に失敗したら未保存のままにし、保存を予約し直す", async () => {
       useEditorStore.getState().setProjectTitle("直前の編集");
       mockDeleteProject.mockRejectedValueOnce(new Error("delete error"));
 
@@ -2500,8 +2541,8 @@ describe("useEditorStore", () => {
       );
       expect(mockSaveProject).not.toHaveBeenCalled();
 
-      expect(requestUnload()).toBeTruthy();
-      await useEditorStore.getState().flushAutosave();
+      expect(useEditorStore.getState().isSaveFailed).toBeFalsy();
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
 
       expect(mockSaveProject).toHaveBeenCalledExactlyOnceWith(
         "proj-leave",
