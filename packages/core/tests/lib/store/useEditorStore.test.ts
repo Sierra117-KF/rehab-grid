@@ -2329,6 +2329,216 @@ describe("useEditorStore", () => {
     });
   });
 
+  describe("画面を離れるときの保存と確認", () => {
+    /** 画面の表示状態を変えて visibilitychange を送る */
+    const changeVisibility = (state: DocumentVisibilityState) => {
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+
+    /** 閉じる・再読み込みの操作を送り、確認が出るかを返す */
+    const requestUnload = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    /** 次の saveProject を、呼び出し側が終わらせるまで書き込み中のままにする */
+    const holdNextSave = () => {
+      const held = { resolve: (): void => undefined };
+      mockSaveProject.mockImplementationOnce(
+        async () =>
+          new Promise<void>((resolve) => {
+            held.resolve = resolve;
+          })
+      );
+      return held;
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      mockSaveProject.mockReset();
+      mockSaveProject.mockResolvedValue(undefined);
+      // 未保存の控えはモジュールの変数なので、指導箋を開き直して前のテストの分を消す
+      useEditorStore
+        .getState()
+        .openProject("proj-leave", createTestProjectFile());
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    });
+
+    it("編集直後に画面が隠れたら、待ち時間を待たずに保存する", async () => {
+      useEditorStore.getState().setProjectTitle("直前の編集");
+
+      changeVisibility("hidden");
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(mockSaveProject).toHaveBeenCalledExactlyOnceWith(
+        "proj-leave",
+        expect.objectContaining({
+          meta: expect.objectContaining({ title: "直前の編集" }),
+        })
+      );
+    });
+
+    it("画面が表示されたときは保存しない", async () => {
+      useEditorStore.getState().setProjectTitle("直前の編集");
+
+      changeVisibility("visible");
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(mockSaveProject).not.toHaveBeenCalled();
+    });
+
+    it("編集直後に閉じようとしたら、すぐ保存を始めて確認を出す", async () => {
+      useEditorStore.getState().setProjectTitle("直前の編集");
+
+      expect(requestUnload()).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(mockSaveProject).toHaveBeenCalledTimes(1);
+      // 確認の間に保存が済めば、次は引き止めない
+      expect(requestUnload()).toBeFalsy();
+    });
+
+    it("保存が済んだ後は確認を出さない", async () => {
+      useEditorStore.getState().setProjectTitle("保存される編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      expect(mockSaveProject).toHaveBeenCalledTimes(1);
+
+      expect(requestUnload()).toBeFalsy();
+    });
+
+    it("指導箋を開いただけなら確認を出さない", () => {
+      expect(requestUnload()).toBeFalsy();
+    });
+
+    it("保存に失敗していれば確認を出し、保存し直している間も未保存とみなす", async () => {
+      mockSaveProject.mockRejectedValueOnce(new Error("IndexedDB error"));
+      useEditorStore.getState().setProjectTitle("保存できない編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      const retry = holdNextSave();
+
+      expect(requestUnload()).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(mockSaveProject).toHaveBeenCalledTimes(2);
+      expect(requestUnload()).toBeTruthy();
+
+      retry.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(requestUnload()).toBeFalsy();
+    });
+
+    it("書き込み中に次の編集が入ったら、前の書き込みが終わっても未保存のままにする", async () => {
+      const firstSave = holdNextSave();
+      useEditorStore.getState().setProjectTitle("前の編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      useEditorStore.getState().setProjectTitle("次の編集");
+
+      firstSave.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(mockSaveProject).toHaveBeenCalledTimes(1);
+      expect(requestUnload()).toBeTruthy();
+    });
+
+    it("別のタブが編集中なら確認を出さない", () => {
+      useEditorStore.getState().setProjectTitle("このタブからは保存できない編集");
+      useEditorStore.setState({ editLock: "held-elsewhere" });
+
+      expect(requestUnload()).toBeFalsy();
+    });
+
+    it("ロックの判定中に編集し、別のタブが編集中と決まったら確認を出さない", () => {
+      let settleLock: (status: "acquired" | "held-elsewhere") => void = () =>
+        undefined;
+      mockAcquireProjectLock.mockImplementationOnce((_projectId, onSettled) => {
+        settleLock = onSettled;
+        return "checking";
+      });
+      useEditorStore
+        .getState()
+        .openProject("proj-leave", createTestProjectFile());
+      useEditorStore.getState().setProjectTitle("判定中の編集");
+
+      settleLock("held-elsewhere");
+
+      expect(requestUnload()).toBeFalsy();
+    });
+
+    it("複製の保存が終わる前に閉じようとしたら確認を出す", async () => {
+      const save = holdNextSave();
+      mockDuplicateProject.mockResolvedValueOnce("project-copy");
+      const duplicating = useEditorStore
+        .getState()
+        .duplicateProject("proj-leave");
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(requestUnload()).toBeTruthy();
+
+      save.resolve();
+      await duplicating;
+      expect(requestUnload()).toBeFalsy();
+    });
+
+    it("編集直後の削除に失敗したら未保存のままにし、次の flushAutosave で保存する", async () => {
+      useEditorStore.getState().setProjectTitle("直前の編集");
+      mockDeleteProject.mockRejectedValueOnce(new Error("delete error"));
+
+      await expect(useEditorStore.getState().deleteProject()).rejects.toThrow(
+        "delete error"
+      );
+      expect(mockSaveProject).not.toHaveBeenCalled();
+
+      expect(requestUnload()).toBeTruthy();
+      await useEditorStore.getState().flushAutosave();
+
+      expect(mockSaveProject).toHaveBeenCalledExactlyOnceWith(
+        "proj-leave",
+        expect.objectContaining({
+          meta: expect.objectContaining({ title: "直前の編集" }),
+        })
+      );
+      expect(requestUnload()).toBeFalsy();
+    });
+
+    it("削除に失敗した後で前の書き込みが終わっても、その後の編集を保存の対象から外さない", async () => {
+      const firstSave = holdNextSave();
+      useEditorStore.getState().setProjectTitle("前の編集");
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY);
+      useEditorStore.getState().setProjectTitle("次の編集");
+      mockDeleteProject.mockRejectedValueOnce(new Error("delete error"));
+      await expect(useEditorStore.getState().deleteProject()).rejects.toThrow(
+        "delete error"
+      );
+
+      firstSave.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      await useEditorStore.getState().flushAutosave();
+
+      expect(mockSaveProject).toHaveBeenCalledTimes(2);
+      expect(mockSaveProject).toHaveBeenLastCalledWith(
+        "proj-leave",
+        expect.objectContaining({
+          meta: expect.objectContaining({ title: "次の編集" }),
+        })
+      );
+    });
+
+    it("編集がなければ、削除に失敗しても確認を出さない", async () => {
+      mockDeleteProject.mockRejectedValueOnce(new Error("delete error"));
+
+      await expect(useEditorStore.getState().deleteProject()).rejects.toThrow(
+        "delete error"
+      );
+
+      expect(requestUnload()).toBeFalsy();
+    });
+  });
+
   describe("stateToProjectFile", () => {
     it("状態からProjectFile形式に変換できる", () => {
       const state = {

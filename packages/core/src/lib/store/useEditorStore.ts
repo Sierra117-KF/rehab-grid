@@ -629,6 +629,28 @@ export function stateToProjectFile(state: EditorSnapshot): ProjectFile {
 let failedSave: { projectId: string; state: EditorSnapshot } | null = null;
 
 /**
+ * まだ DB に書き込めていない最新の内容（保留中・書き込み中・失敗済みを含む。なければ null）
+ *
+ * @remarks
+ * 書き込み中に次の編集が入ることがあるため、書き終えた内容と参照を比べて、最新の内容のときだけ消す
+ */
+let unsavedSnapshot: EditorSnapshot | null = null;
+
+/**
+ * 今閉じると失われる編集があるか
+ *
+ * @remarks
+ * 別のタブが編集中なら、このタブからは保存できず引き止めても意味がないため、ないものとする
+ * （ロックの判定中に編集した後で、別のタブが編集中と決まることがある）
+ */
+function hasUnsavedChanges(): boolean {
+  return (
+    unsavedSnapshot !== null &&
+    useEditorStore.getState().editLock !== "held-elsewhere"
+  );
+}
+
+/**
  * 指導箋を DB に書き込んでよいか（このタブが編集ロックを持っているか）
  *
  * @remarks
@@ -669,7 +691,9 @@ async function performAutosave(
     useEditorStore.getState().projectId === projectId;
   try {
     await saveProject(projectId, stateToProjectFile(state));
-    if (failedSave?.projectId === projectId) {
+    // 後から入った編集の控えを消さないよう、最新の内容を書き終えたときだけ片付ける
+    if (unsavedSnapshot === state) {
+      unsavedSnapshot = null;
       failedSave = null;
     }
     if (isCurrentProject()) useEditorStore.setState({ isSaveFailed: false });
@@ -696,6 +720,7 @@ const debouncedSave = debounce(performAutosave, AUTOSAVE_DELAY);
  */
 function scheduleAutosave(projectId: string, snapshot: EditorSnapshot): void {
   failedSave = null;
+  unsavedSnapshot = snapshot;
   debouncedSave(projectId, snapshot);
 }
 
@@ -728,6 +753,7 @@ async function flushPendingAutosave(): Promise<void> {
 function cancelPendingAutosave(): void {
   debouncedSave.cancel();
   failedSave = null;
+  unsavedSnapshot = null;
 }
 
 /**
@@ -1258,14 +1284,16 @@ export const useEditorStore = create<EditorState & EditorActions>()(
             return true;
           }
 
+          const hadUnsavedSnapshot = unsavedSnapshot !== null;
           // 保留中の保存が削除後に発火して、消したプロジェクトを復活させないよう捨てる
           cancelPendingAutosave();
           try {
             await deleteProjectFromDB(projectId);
           } catch (error) {
-            // 保存に失敗していた分を捨てたままにすると、「もう一度保存」で保存するものがなくなるため控え直す
-            if (get().isSaveFailed) {
-              failedSave = { projectId, state: toSnapshot(get()) };
+            // 未保存の編集を捨てたままにすると、「もう一度保存」や離脱時に保存するものがなくなるため控え直す
+            if (hadUnsavedSnapshot) {
+              unsavedSnapshot = toSnapshot(get());
+              failedSave = { projectId, state: unsavedSnapshot };
             }
             throw error;
           }
@@ -1335,6 +1363,32 @@ useEditorStore.subscribe(
 
 // アプリ更新などの外部処理から保留中のオートセーブを確定できるよう登録する
 registerAutosaveFlusher(async () => useEditorStore.getState().flushAutosave());
+
+/**
+ * 画面を離れるときに、待ち時間を打ち切って保存する
+ *
+ * @remarks
+ * エディタを開いた後にアプリ内の別のページへ移ってから閉じても効くよう、
+ * コンポーネントのフックではなくモジュールスコープで登録する
+ */
+if (typeof window !== "undefined") {
+  const saveNow = () => {
+    // 失敗は isSaveFailed の帯で知らせるため、ここでは捨てる
+    flushPendingAutosave().catch(() => undefined);
+  };
+
+  // タブの切り替えや、スマートフォンでアプリを離れたとき（そのまま閉じられることがある）
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveNow();
+  });
+
+  window.addEventListener("beforeunload", (event) => {
+    if (!hasUnsavedChanges()) return;
+    saveNow();
+    // 離脱直前の書き込みは完了が保証されないため、ブラウザの確認を出して保存の時間を作る
+    event.preventDefault();
+  });
+}
 
 /**
  * モジュール読み込み時にDBからプロジェクトを初期化
