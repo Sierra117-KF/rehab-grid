@@ -56,7 +56,13 @@ import {
   type OutputMenuProps,
 } from "@rehab-grid/ui/components/editor/EditorHeader/OutputMenu";
 import { ProjectInfo } from "@rehab-grid/ui/components/editor/EditorHeader/ProjectInfo";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -896,6 +902,25 @@ describe("ProjectInfo", () => {
       // setProjectTitle は呼ばれない
       expect(mockSetProjectTitle).not.toHaveBeenCalled();
     });
+
+    it.each(["Enter", "Escape"])(
+      "漢字変換中の %s では編集を終えない",
+      async (key) => {
+        const user = userEvent.setup();
+        render(<ProjectInfo />);
+
+        await user.click(
+          screen.getByRole("button", { name: "テストプロジェクト" })
+        );
+        const input = screen.getByRole("textbox");
+        await user.clear(input);
+        await user.type(input, "変換中");
+        fireEvent.keyDown(input, { key, isComposing: true });
+
+        expect(screen.getByRole("textbox")).toHaveValue("変換中");
+        expect(mockSetProjectTitle).not.toHaveBeenCalled();
+      }
+    );
 
     it("blur で確定される", async () => {
       const user = userEvent.setup();
