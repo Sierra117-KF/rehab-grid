@@ -169,6 +169,20 @@ describe("usePasteImage", () => {
       expect(onPaste).toHaveBeenCalledWith(imageFile);
     });
 
+    it("入力欄に HTML と画像をペーストすると、文字の貼り付けとみなさず onPaste が呼ばれる", () => {
+      const onPaste = vi.fn();
+      const imageFile = createTestImageFile();
+      renderHook(() => usePasteImage({ onPaste }));
+
+      // ブラウザで画像をコピーすると、text/html と画像の組になることがある
+      paste(
+        [createDataTransferItem("text/html", null), createFileItem(imageFile)],
+        appendElement("textarea")
+      );
+
+      expect(onPaste).toHaveBeenCalledWith(imageFile);
+    });
+
     it("入力欄に .txt ファイルと画像をペーストすると、文字の貼り付けとみなさず onPaste が呼ばれる", () => {
       const onPaste = vi.fn();
       const imageFile = createTestImageFile();

@@ -208,8 +208,11 @@ function getImageLibraryAddButton() {
 
 describe("クリップボード画像貼り付け", () => {
   beforeEach(() => {
-    // ストアを初期状態にリセット
-    useEditorStore.setState(getInitialEditorState());
+    // ストアを初期状態にリセット（指導箋を切り替えるテストがあるため、projectId も戻す）
+    useEditorStore.setState({
+      ...getInitialEditorState(),
+      projectId: "initial-project",
+    });
 
     // useLiveQuery のモックをリセット
     mockUseLiveQuery.mockReturnValue([]);
