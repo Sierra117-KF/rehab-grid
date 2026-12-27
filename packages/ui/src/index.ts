@@ -34,6 +34,7 @@ export { TwoPanelModal } from "./components/editor/TwoPanelModal";
 // ========================================
 // layout コンポーネント
 // ========================================
+export { AppErrorScreen } from "./components/layout/AppErrorScreen";
 export { DisclaimerModalProvider } from "./components/layout/DisclaimerModalProvider";
 export { FAQ, FAQ_ITEMS } from "./components/layout/FAQ";
 export { Footer } from "./components/layout/Footer";

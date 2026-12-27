@@ -63,7 +63,8 @@ async function startStore() {
   return useEditorStore;
 }
 
-describe("useEditorStore の起動時の読み込み", () => {
+// モジュールの読み込みもテストの時間に入り、ほかのテストと並行すると 5 秒を超えることがあるため延ばす
+describe("useEditorStore の起動時の読み込み", { timeout: 60_000 }, () => {
   beforeEach(() => {
     vi.resetModules();
     mockLoadProject.mockReset();

@@ -417,6 +417,18 @@ export const LOAD_FAILED_NOTICE =
 /** 再読み込みボタンのラベル */
 export const LOAD_FAILED_RELOAD_LABEL = "再読み込み";
 
+// 画面を表示できなかったときの案内画面関連メッセージ
+/** 案内画面の見出し */
+export const APP_ERROR_TITLE = "画面を表示できませんでした";
+
+/** 案内画面の説明（原因を問わず出るため、データの読み込みの失敗は「起こりうる原因」として書く） */
+export const APP_ERROR_DESCRIPTION =
+  "保存済みのデータを読み込めないときなどに起こります。再読み込みしても直らないときは、この画面を閉じてから開き直してください。";
+
+/** 案内画面で、保存データを消さないよう促す注意 */
+export const APP_ERROR_DATA_WARNING =
+  "ブラウザやアプリのデータを削除すると、保存済みの指導箋も消えます。直そうとして削除しないでください。";
+
 // PDF出力関連メッセージ
 /** 出力対象のカードがない場合のエラーメッセージ（PDF・PowerPoint 共通） */
 export const PDF_NO_CARDS_ERROR = "出力するカードがありません";

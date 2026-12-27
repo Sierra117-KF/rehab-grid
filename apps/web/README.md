@@ -43,6 +43,7 @@ apps/web/
 │   ├── layout.tsx                  # ルートレイアウト（PWA設定、CSP、フォントの先読み）
 │   ├── page.tsx                    # トップページ（アプリ紹介）
 │   ├── manifest.ts                 # PWAマニフェスト
+│   ├── error.tsx                   # 画面を表示できなかったときの案内
 │   ├── not-found.tsx               # 404エラーページ
 │   ├── (editor)/                   # エディタページグループ
 │   │   ├── layout.tsx

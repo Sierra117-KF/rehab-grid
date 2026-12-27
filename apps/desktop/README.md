@@ -26,6 +26,7 @@ apps/desktop/
 │   ├── app/                      # Next.js App Router
 │   │   ├── layout.tsx            # ルートレイアウト（CSP 設定）
 │   │   ├── page.tsx              # ルートページ（エディタ直接表示）
+│   │   ├── error.tsx             # 画面を表示できなかったときの案内
 │   │   ├── favicon.ico
 │   │   └── (info)/               # 情報ページグループ
 │   │       ├── layout.tsx        # 情報ページ共通レイアウト

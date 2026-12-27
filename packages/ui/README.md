@@ -90,6 +90,7 @@ packages/ui/
 │   │   │   ├── ThemeColorSelector.tsx
 │   │   │   └── UserTemplateThumbnail.tsx
 │   │   ├── layout/                 # レイアウトUI
+│   │   │   ├── AppErrorScreen.tsx
 │   │   │   ├── DisclaimerModalProvider.tsx
 │   │   │   ├── FAQ.tsx
 │   │   │   ├── Footer.tsx
@@ -127,8 +128,8 @@ packages/ui/
 │       └── globals.css             # Tailwind CSS v4 グローバルスタイル
 ├── tests/                          # テストファイル
 │   └── components/
-│       ├── editor/                 # エディタコンポーネントテスト（19ファイル）
-│       ├── layout/                 # レイアウトコンポーネントテスト（10ファイル）
+│       ├── editor/                 # エディタコンポーネントテスト（20ファイル）
+│       ├── layout/                 # レイアウトコンポーネントテスト（11ファイル）
 │       └── wrapped/                # ラッパーコンポーネントテスト（1ファイル）
 ├── package.json
 ├── tsconfig.json
@@ -240,6 +241,7 @@ import { ImageLibraryPanel } from "@rehab-grid/ui";
 | `Header` | ナビゲーションヘッダー |
 | `Footer` | フッター（リンク、コピーライト） |
 | `FAQ` | FAQアコーディオンセクション |
+| `AppErrorScreen` | 描画中の例外で画面を表示できなかったときの案内（各アプリの `error.tsx` から使う） |
 | `DisclaimerModalProvider` | 免責モーダル表示制御プロバイダー |
 | `SecurityDisclaimerModal` | セキュリティ免責事項モーダル |
 | `MobileSidebar` | モバイル用サイドバーナビゲーション |
@@ -393,7 +395,8 @@ tests/
     │   ├── StorageFailureBanner.test.tsx
     │   ├── TemplateSelectModal.test.tsx
     │   └── TwoPanelModal.test.tsx
-    ├── layout/          # 10ファイル
+    ├── layout/          # 11ファイル
+    │   ├── AppErrorScreen.test.tsx
     │   ├── DisclaimerModalProvider.test.tsx
     │   ├── FAQ.test.tsx
     │   ├── Footer.test.tsx
