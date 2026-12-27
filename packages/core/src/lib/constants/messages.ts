@@ -1270,8 +1270,7 @@ export const BACKUP_ERROR_UNSUPPORTED_VERSION =
   "このバージョンでは読み込めないバックアップ形式です";
 
 /** バックアップのファイルサイズまたは展開後サイズが上限を超えたエラー */
-export const BACKUP_EXPORT_ERROR_TOO_LARGE =
-  "バックアップのサイズが上限を超えているため作成できません。対象を絞って書き出してください";
+export const BACKUP_EXPORT_ERROR_TOO_LARGE = `バックアップのサイズが上限を超えているため作成できません。対象を絞るか、指導箋を1件ずつ開いて「${EXPORT_ZIP_LABEL}」で書き出してください`;
 
 /**
  * バックアップのカテゴリ件数が上限を超えたエラーメッセージを生成
