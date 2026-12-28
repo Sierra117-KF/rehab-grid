@@ -6,7 +6,7 @@
  */
 
 import { WORKER_ERROR_MESSAGE } from "@rehab-grid/core/lib/constants";
-import { type PdfGenerationData, type PdfWorkerResponse } from "@rehab-grid/core/types";
+import { type PdfGenerationData, type PdfGenerationResult, type PdfWorkerResponse } from "@rehab-grid/core/types";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -190,16 +190,16 @@ describe("usePdfWorker", () => {
       expect(result.current.state.isGenerating).toBeTruthy();
     });
 
-    it("成功レスポンスで Blob が返り、状態がリセットされる", async () => {
+    it("成功レスポンスで Blob と印刷できない文字が返り、状態がリセットされる", async () => {
       const { result } = renderHook(() => usePdfWorker());
       const data = createTestData();
       const expectedBlob = new Blob(["test"], { type: "application/pdf" });
 
-      let resolvedBlob: Blob | null = null;
+      let resolved: PdfGenerationResult | null = null;
 
       act(() => {
-        void result.current.generatePdf(data).then((blob) => {
-          resolvedBlob = blob;
+        void result.current.generatePdf(data).then((pdf) => {
+          resolved = pdf;
         });
       });
 
@@ -207,11 +207,18 @@ describe("usePdfWorker", () => {
 
       // 成功レスポンスをシミュレート
       act(() => {
-        worker?.simulateMessage({ type: "success", blob: expectedBlob });
+        worker?.simulateMessage({
+          type: "success",
+          blob: expectedBlob,
+          unprintableChars: ["☑"],
+        });
       });
 
       await waitFor(() => {
-        expect(resolvedBlob).toBe(expectedBlob);
+        expect(resolved).toEqual({
+          blob: expectedBlob,
+          unprintableChars: ["☑"],
+        });
       });
 
       expect(result.current.state).toEqual({
@@ -337,11 +344,11 @@ describe("usePdfWorker", () => {
       const { result } = renderHook(() => usePdfWorker());
       const data = createTestData();
 
-      let resolvedBlob: Blob | null | undefined;
+      let resolved: PdfGenerationResult | null | undefined;
 
       act(() => {
-        void result.current.generatePdf(data).then((blob) => {
-          resolvedBlob = blob;
+        void result.current.generatePdf(data).then((pdf) => {
+          resolved = pdf;
         });
       });
 
@@ -350,7 +357,7 @@ describe("usePdfWorker", () => {
       });
 
       await waitFor(() => {
-        expect(resolvedBlob).toBeNull();
+        expect(resolved).toBeNull();
       });
     });
 
@@ -400,7 +407,11 @@ describe("usePdfWorker", () => {
 
       // 成功で完了
       act(() => {
-        firstWorker?.simulateMessage({ type: "success", blob });
+        firstWorker?.simulateMessage({
+          type: "success",
+          blob,
+          unprintableChars: [],
+        });
       });
 
       // 2回目の呼び出し

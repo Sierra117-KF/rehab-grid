@@ -5,6 +5,7 @@
  * ドキュメント要素の組み立ては tests/lib/pdf/ で検証する。
  */
 
+import type * as PdfModule from "@rehab-grid/core/lib/pdf";
 import { type PdfGenerationData, type PdfWorkerRequest } from "@rehab-grid/core/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,6 +15,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockBuildPdfDocument,
+  mockFontGetFont,
   mockFontLoad,
   mockFontRegister,
   mockFontRegisterHyphenationCallback,
@@ -24,6 +26,7 @@ const {
   const toBlob = vi.fn();
   return {
     mockBuildPdfDocument: vi.fn(() => "built-document"),
+    mockFontGetFont: vi.fn(),
     mockFontLoad: vi.fn(),
     mockFontRegister: vi.fn(),
     mockFontRegisterHyphenationCallback: vi.fn(),
@@ -37,12 +40,15 @@ vi.mock("@react-pdf/renderer", () => ({
   Font: {
     register: mockFontRegister,
     load: mockFontLoad,
+    getFont: mockFontGetFont,
     registerHyphenationCallback: mockFontRegisterHyphenationCallback,
   },
+  StyleSheet: { create: (styles: unknown) => styles },
   pdf: mockPdf,
 }));
 
-vi.mock("@rehab-grid/core/lib/pdf", () => ({
+vi.mock("@rehab-grid/core/lib/pdf", async (importOriginal) => ({
+  ...(await importOriginal<typeof PdfModule>()),
   buildPdfDocument: mockBuildPdfDocument,
 }));
 
@@ -111,6 +117,18 @@ async function loadFreshWorker(): Promise<
   };
 }
 
+/** ファミリーごとに、字形を持つ文字を決める */
+function setFontGlyphs(glyphs: Record<string, string>) {
+  mockFontGetFont.mockImplementation(
+    ({ fontFamily }: { fontFamily: string }) => ({
+      data: {
+        hasGlyphForCodePoint: (codePoint: number) =>
+          (glyphs[fontFamily] ?? "").includes(String.fromCodePoint(codePoint)),
+      },
+    })
+  );
+}
+
 function postedMessages(): unknown[] {
   return mockPostMessage.mock.calls.map((call: unknown[]) => call[0]);
 }
@@ -123,6 +141,7 @@ describe("pdf.worker.ts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFontLoad.mockResolvedValue(undefined);
+    setFontGlyphs({ NotoSansJP: "built-document" });
     mockToBlob.mockResolvedValue(new Blob(["test"], { type: "application/pdf" }));
   });
 
@@ -143,6 +162,19 @@ describe("pdf.worker.ts", () => {
           },
         ],
       });
+      expect(mockFontRegister).toHaveBeenCalledWith({
+        family: "NotoSansJPExt",
+        fonts: [
+          {
+            src: "http://localhost:3000/fonts/NotoSansJP-Ext-Regular.woff",
+            fontWeight: "normal",
+          },
+          {
+            src: "http://localhost:3000/fonts/NotoSansJP-Ext-Bold.woff",
+            fontWeight: "bold",
+          },
+        ],
+      });
     });
 
     it("CJK文字・全角英数字を含む単語は文字単位で分割され、半角のみの単語は分割されない", async () => {
@@ -157,18 +189,15 @@ describe("pdf.worker.ts", () => {
       expect(callback!("Hello")).toEqual(["Hello"]);
     });
 
-    it("通常・太字の両ウェイトが事前ロードされる", async () => {
-      await registerFonts();
+    it.each(["NotoSansJP", "NotoSansJPExt"])(
+      "%s の通常・太字の両ウェイトが事前ロードされる",
+      async (fontFamily) => {
+        await registerFonts();
 
-      expect(mockFontLoad).toHaveBeenCalledWith({
-        fontFamily: "NotoSansJP",
-        fontWeight: 400,
-      });
-      expect(mockFontLoad).toHaveBeenCalledWith({
-        fontFamily: "NotoSansJP",
-        fontWeight: 700,
-      });
-    });
+        expect(mockFontLoad).toHaveBeenCalledWith({ fontFamily, fontWeight: 400 });
+        expect(mockFontLoad).toHaveBeenCalledWith({ fontFamily, fontWeight: 700 });
+      }
+    );
 
     it.each([
       [new Error("Network error"), "Network error"],
@@ -195,8 +224,22 @@ describe("pdf.worker.ts", () => {
         { type: "progress", progress: 30 },
         { type: "progress", progress: 50 },
         { type: "progress", progress: 100 },
-        { type: "success", blob: expect.any(Blob) },
+        { type: "success", blob: expect.any(Blob), unprintableChars: [] },
       ]);
+    });
+
+    it("どのフォントにも字形がない文字だけを、印刷できない文字として通知する", async () => {
+      mockBuildPdfDocument.mockReturnValueOnce("訓膀é☑");
+      setFontGlyphs({ NotoSansJP: "訓", NotoSansJPExt: "膀", Helvetica: "é" });
+      const send = await loadFreshWorker();
+
+      await send(TEST_DATA);
+
+      expect(postedMessages()).toContainEqual({
+        type: "success",
+        blob: expect.any(Blob),
+        unprintableChars: ["☑"],
+      });
     });
 
     it("2回目以降の生成ではフォントを再登録しない", async () => {
@@ -206,7 +249,7 @@ describe("pdf.worker.ts", () => {
       mockPostMessage.mockClear();
       await send(TEST_DATA);
 
-      expect(mockFontRegister).toHaveBeenCalledTimes(1);
+      expect(mockFontRegister).toHaveBeenCalledTimes(2);
       expect(postedMessages()).not.toContainEqual({
         type: "progress",
         progress: 10,

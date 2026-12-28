@@ -277,7 +277,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {},
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -321,7 +321,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {},
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -351,7 +351,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {},
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -393,7 +393,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {},
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -441,7 +441,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {}, // 画像取得/変換に失敗したケースを想定
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 

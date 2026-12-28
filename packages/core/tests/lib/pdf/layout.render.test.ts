@@ -11,7 +11,11 @@ import { fileURLToPath } from "node:url";
 
 import { type DocumentProps, Font, pdf } from "@react-pdf/renderer";
 import type * as Constants from "@rehab-grid/core/lib/constants";
-import { CJK_PATTERN, PDF_FONT_FAMILY } from "@rehab-grid/core/lib/constants";
+import {
+  CJK_PATTERN,
+  PDF_EXT_FONT_FAMILY,
+  PDF_FONT_FAMILY,
+} from "@rehab-grid/core/lib/constants";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import {
   type EditorItem,
@@ -53,20 +57,22 @@ type LayoutNode = {
 };
 
 beforeAll(() => {
-  const fontPath = (weight: string) =>
+  const fontPath = (name: string) =>
     fileURLToPath(
-      new URL(
-        `../../../../assets/fonts/NotoSansJP-${weight}.woff`,
-        import.meta.url
-      )
+      new URL(`../../../../assets/fonts/${name}.woff`, import.meta.url)
     );
-  Font.register({
-    family: PDF_FONT_FAMILY,
-    fonts: [
-      { src: fontPath("Regular"), fontWeight: "normal" },
-      { src: fontPath("Bold"), fontWeight: "bold" },
-    ],
-  });
+  for (const [family, fileName] of [
+    [PDF_FONT_FAMILY, "NotoSansJP"],
+    [PDF_EXT_FONT_FAMILY, "NotoSansJP-Ext"],
+  ] as const) {
+    Font.register({
+      family,
+      fonts: [
+        { src: fontPath(`${fileName}-Regular`), fontWeight: "normal" },
+        { src: fontPath(`${fileName}-Bold`), fontWeight: "bold" },
+      ],
+    });
+  }
   // pdf.worker.ts と同じ設定（日本語を含む語は 1 文字ずつ折り返せるようにする）
   Font.registerHyphenationCallback((word) =>
     CJK_PATTERN.test(word)
@@ -663,6 +669,37 @@ describe("文中の **太字**（実際の PDF レンダリングで枠からは
     expect(layout.children.flatMap(collectCards)[0]!.box?.height).toBeCloseTo(
       estimatePdfCardHeight(item, calculatePdfCardWidth("grid3"), settings),
       1
+    );
+  });
+});
+
+describe("追加フォント（実際の PDF レンダリングで化けないこと）", () => {
+  /** PDF に埋め込まれたフォント名（字形のない文字があると Helvetica が入る） */
+  async function listEmbeddedFonts(title: string): Promise<string[]> {
+    const doc = buildPdfDocument({
+      meta: createTestMeta({ title }),
+      settings: resolveProjectSettings({}),
+      items: [createTestItem({ title, description: title })],
+      images: {},
+    });
+    const chunks: Uint8Array[] = [];
+    for await (const chunk of await pdf(doc).toBuffer()) {
+      chunks.push(chunk as unknown as Uint8Array);
+    }
+    const content = Buffer.concat(chunks).toString("latin1");
+    return Array.from(content.matchAll(/\/BaseFont \/([\w+-]+)/g), (m) => m[1]!);
+  }
+
+  it("第2水準漢字・拡張漢字を含んでも、標準フォントへ置き換わらない", async () => {
+    const fontNames = await listEmbeddedFonts("膀胱訓練 髙橋 﨑山 渡邉 跛行 橈骨 肩甲棘 臍 顆");
+
+    expect(fontNames).toContainEqual(expect.stringContaining("NotoSansJP"));
+    expect(fontNames).not.toContainEqual(expect.stringContaining("Helvetica"));
+  });
+
+  it("どちらのフォントにもない文字は標準フォントへ置き換わる（警告が必要な理由）", async () => {
+    expect(await listEmbeddedFonts("☑ 運動")).toContainEqual(
+      expect.stringContaining("Helvetica")
     );
   });
 });

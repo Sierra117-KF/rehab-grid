@@ -204,7 +204,7 @@ export const CHECK_TABLE_WEEKDAYS = [
 export const CHECK_TABLE_MONTH_DAYS = 31;
 
 /**
- * フォントファイルのパス
+ * 基本フォントのパス（画面の @font-face・先読みと同じ URL）
  */
 export const PDF_FONT_PATHS = {
   regular: "/fonts/NotoSansJP-Regular.woff",
@@ -212,9 +212,24 @@ export const PDF_FONT_PATHS = {
 } as const;
 
 /**
- * フォントファミリー名
+ * 基本フォントのファミリー名
  */
 export const PDF_FONT_FAMILY = "NotoSansJP";
+
+/**
+ * 追加フォントのパス（基本フォントにない JIS 第2水準漢字・拡張漢字・記号。PDF 専用）
+ *
+ * 画面では先読みせず、最初の PDF 生成時に読み込む（最初の表示を重くしないため）
+ */
+export const PDF_EXT_FONT_PATHS = {
+  regular: "/fonts/NotoSansJP-Ext-Regular.woff",
+  bold: "/fonts/NotoSansJP-Ext-Bold.woff",
+} as const;
+
+/**
+ * 追加フォントのファミリー名（基本フォントにない文字だけに使われる）
+ */
+export const PDF_EXT_FONT_FAMILY = "NotoSansJPExt";
 
 /**
  * カードの画像アスペクト比（5:3）

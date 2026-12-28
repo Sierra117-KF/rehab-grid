@@ -20,7 +20,8 @@
 scripts/
 ├── README.md                           # 本ファイル
 ├── generate_chars.mjs                  # 文字リスト生成（Node.js）
-├── chars.txt                           # 生成された文字リスト
+├── chars.txt                           # 生成された文字リスト（基本フォント）
+├── chars-ext.txt                       # 生成された文字リスト（PDF 専用の追加フォント）
 ├── subset-fonts.py                     # フォントサブセット化（Python）
 ├── create-template-image-mapping.mjs   # テンプレート画像マッピング生成
 ├── generate-pwa-icons.mjs              # PWAアイコン生成
@@ -38,9 +39,9 @@ scripts/
 
 ### 1. `generate_chars.mjs`
 
-**目的**: PDF出力に必要な文字セットを生成し、`chars.txt` ファイルを作成します。
+**目的**: フォントに収録する文字セットを生成し、`chars.txt`（基本フォント）と `chars-ext.txt`（PDF 専用の追加フォント）を作成します。
 
-**生成される文字セット**:
+**`chars.txt` の文字セット**（画面にも使い、最初の表示で先読みするため小さく保つ）:
 
 - ASCII文字（U+0020-007E）
 - ひらがな（U+3040-309F）
@@ -50,13 +51,19 @@ scripts/
 - JIS第一水準漢字（約3,000文字）
 - 医療・リハビリ関連の専門用語（例: 膝、腰、肩、屈、伸、歩行など）
 
+**`chars-ext.txt` の文字セット**（`chars.txt` にない文字だけ）:
+
+- JIS第二水準漢字（膀、胱、跛、橈、棘など）
+- IBM拡張文字（髙、﨑など）・NEC特殊文字（㈱など）
+- JIS の記号・罫線
+
 **使用方法**:
 
 ```bash
 node scripts/generate_chars.mjs
 ```
 
-**出力**: `scripts/chars.txt` が生成されます。
+**出力**: `scripts/chars.txt` と `scripts/chars-ext.txt` が生成されます。
 
 **注意事項**:
 
@@ -71,7 +78,7 @@ node scripts/generate_chars.mjs
 
 **処理内容**:
 
-1. `chars.txt` に含まれる文字のみを抽出
+1. `chars.txt` / `chars-ext.txt` に含まれる文字のみを、それぞれ抽出
 2. 不要なフォントテーブル（GPOS、GSUB、MATH等）を削除
 3. ヒンティング情報を削除
 4. WOFF形式（Zlib圧縮）で出力
@@ -103,8 +110,10 @@ py scripts/subset-fonts.py
 
 - `packages/assets/fonts/NotoSansJP-Regular.woff`
 - `packages/assets/fonts/NotoSansJP-Bold.woff`
+- `packages/assets/fonts/NotoSansJP-Ext-Regular.woff`
+- `packages/assets/fonts/NotoSansJP-Ext-Bold.woff`
 
-**目標サイズ**: 500-700KB（フォント1ファイルあたり）
+**目標サイズ**: 基本フォントは 500-700KB、追加フォントは 700-900KB（1ファイルあたり）
 
 **注意事項**:
 
@@ -337,7 +346,7 @@ pnpm --filter @rehab-grid/desktop copy-assets
 
 ---
 
-### 9. `chars.txt`
+### 9. `chars.txt` / `chars-ext.txt`
 
 **目的**: フォントサブセット化に使用する文字リストファイルです。
 
@@ -348,13 +357,13 @@ pnpm --filter @rehab-grid/desktop copy-assets
 
 **文字数の目安**:
 
-- 約6,000-7,000文字（重複除去後）
-- 文字数を減らすとフォントサイズが小さくなりますが、表示できない文字が増える可能性があります
+- `chars.txt` は約3,600文字、`chars-ext.txt` は約3,900文字（重複除去後）
+- 文字数を減らすとフォントサイズが小さくなりますが、PDF で文字化けする文字が増えます
 
 **カスタマイズ**:
 
-- 特定の医療用語を追加したい場合は、`generate_chars.mjs` の `medicalRaw` 変数を編集してください
-- または、`chars.txt` に直接文字を追加することも可能です
+- 画面でも Noto Sans JP で表示したい文字は、`generate_chars.mjs` の `medicalRaw` 変数に追加してください（`chars-ext.txt` からは自動で除かれます）
+- PDF に印刷できればよい文字は、`generate_chars.mjs` の `extChars` に追加してください
 
 ---
 
@@ -393,7 +402,7 @@ pnpm --filter @rehab-grid/desktop copy-assets
 ### 文字セットの更新が必要な場合
 
 1. `generate_chars.mjs` を編集（医療用語の追加など）
-2. `node scripts/generate_chars.mjs` を実行して `chars.txt` を再生成
+2. `node scripts/generate_chars.mjs` を実行して `chars.txt` / `chars-ext.txt` を再生成
 3. `py scripts/subset-fonts.py` を実行してフォントを再生成
 
 ### PWAアイコンの更新
@@ -448,12 +457,11 @@ node scripts/create-template-image-mapping.mjs
 
 ### フォントサイズが目標範囲外の場合
 
-**サイズが大きすぎる（700KB以上）**:
+**基本フォントのサイズが大きすぎる（700KB以上）**:
 
-- `chars.txt` から使用頻度の低い文字を削除してください
-- JIS第一水準漢字から、医療・リハビリ関連の漢字のみに絞り込むことを検討してください
+- PDF に印刷できればよい文字は、`chars-ext.txt`（追加フォント）に移してください。文字を削ると PDF で文字化けします
 
-**サイズが小さすぎる（500KB未満）**:
+**サイズが小さすぎる（基本 500KB未満・追加 700KB未満）**:
 
 - 文字が不足している可能性があります
 - `chars.txt` の内容を確認し、必要な文字が含まれているか確認してください

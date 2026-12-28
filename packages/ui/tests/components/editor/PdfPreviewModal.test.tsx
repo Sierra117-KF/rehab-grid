@@ -1,5 +1,4 @@
 import {
-  createMissingImagesWarning,
   PDF_DOWNLOAD_LABEL,
   PDF_PREVIEW_FULLSCREEN_TOOLTIP,
   PDF_PREVIEW_TITLE,
@@ -29,7 +28,7 @@ function createDefaultProps() {
     open: true,
     onOpenChange: vi.fn(),
     pdfUrl: null as string | null,
-    missingImageCount: 0,
+    warnings: [] as string[],
     onDownload: vi.fn(),
   };
 }
@@ -94,18 +93,18 @@ describe("PdfPreviewModal", () => {
     });
   });
 
-  describe("画像が欠けているときの警告", () => {
-    it("欠けたカードがあるとき、枚数を入れた警告の帯を表示する", () => {
-      setupModal({ pdfUrl: MOCK_PDF_URL, missingImageCount: 2 });
+  describe("PDF の内容についての警告", () => {
+    it("警告があるとき、1 件ごとに帯を表示する", () => {
+      setupModal({ pdfUrl: MOCK_PDF_URL, warnings: ["警告A", "警告B"] });
 
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        createMissingImagesWarning(2)
-      );
+      expect(
+        screen.getAllByRole("alert").map((alert) => alert.textContent)
+      ).toEqual(["警告A", "警告B"]);
       expect(screen.getByTitle(PDF_PREVIEW_TITLE)).toBeInTheDocument();
     });
 
-    it("欠けたカードがないとき、警告の帯を表示しない", () => {
-      setupModal({ pdfUrl: MOCK_PDF_URL, missingImageCount: 0 });
+    it("警告がないとき、帯を表示しない", () => {
+      setupModal({ pdfUrl: MOCK_PDF_URL, warnings: [] });
 
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });

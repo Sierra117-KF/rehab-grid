@@ -6,3 +6,4 @@
  */
 
 export { buildPdfDocument } from "./document";
+export { collectUnprintableChars } from "./unprintableChars";

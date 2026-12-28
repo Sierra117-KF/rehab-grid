@@ -5,6 +5,7 @@ import {
   createEmptyStateShowAllTemplatesLabel,
   createImagesFailedMessage,
   createNonImageFilesIgnoredMessage,
+  createUnprintableCharsWarning,
   MAX_ITEM_COUNT,
 } from "@rehab-grid/core/lib/constants";
 import { describe, expect, it } from "vitest";
@@ -39,5 +40,20 @@ describe("写真からカードを作るときのメッセージ", () => {
 describe("createEmptyStateShowAllTemplatesLabel", () => {
   it("テンプレートの件数を括弧で添える", () => {
     expect(createEmptyStateShowAllTemplatesLabel(14)).toBe("すべて見る（14）");
+  });
+});
+
+describe("createUnprintableCharsWarning", () => {
+  it("印刷できない文字を並べて伝える", () => {
+    expect(createUnprintableCharsWarning(["☑", "😊"])).toBe(
+      "「☑」「😊」は PDF に正しく印刷できません。別の文字に置き換えて、もう一度出力してください"
+    );
+  });
+
+  it("10 文字を超えた分は、文字数だけを伝える", () => {
+    const message = createUnprintableCharsWarning(Array.from("abcdefghijkl"));
+
+    expect(message).toContain("「j」ほか2文字は");
+    expect(message).not.toContain("「k」");
   });
 });

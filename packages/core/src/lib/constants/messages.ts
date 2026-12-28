@@ -462,6 +462,25 @@ export function createMissingImagesWarning(count: number): string {
   return `${String(count)}枚のカードの画像を読み込めず、画像なしで出力しました。印刷する前に内容を確認してください`;
 }
 
+/** 印刷できない文字の警告に並べる文字数の上限（超えた分は文字数だけを出す） */
+const UNPRINTABLE_CHARS_DISPLAY_LIMIT = 10;
+
+/**
+ * PDF に印刷できない文字があったときの警告を生成
+ *
+ * @param chars - 印刷できない文字（重複なし）
+ * @returns 表示用メッセージ
+ */
+export function createUnprintableCharsWarning(chars: string[]): string {
+  const shown = chars
+    .slice(0, UNPRINTABLE_CHARS_DISPLAY_LIMIT)
+    .map((char) => `「${char}」`)
+    .join("");
+  const restCount = chars.length - UNPRINTABLE_CHARS_DISPLAY_LIMIT;
+  const rest = restCount > 0 ? `ほか${String(restCount)}文字` : "";
+  return `${shown}${rest}は PDF に正しく印刷できません。別の文字に置き換えて、もう一度出力してください`;
+}
+
 /** Workerエラー時のデフォルトメッセージ */
 export const WORKER_ERROR_MESSAGE = "Worker でエラーが発生しました";
 
