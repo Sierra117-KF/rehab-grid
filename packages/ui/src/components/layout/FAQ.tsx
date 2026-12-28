@@ -1,17 +1,15 @@
 "use client";
 
-import { GITHUB_REPO_URL } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
-import { ExternalLink } from "@rehab-grid/ui/components/wrapped/ExternalLink";
-import { ChevronDown, HelpCircle } from "lucide-react";
-import React, { useState } from "react";
+import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
 
 /**
  * FAQアイテムのデータ構造
  */
 export type FAQItem = {
   question: string;
-  answer: string | React.ReactNode;
+  answer: string;
 };
 
 /**
@@ -21,78 +19,26 @@ export type FAQItem = {
 export const FAQ_ITEMS: FAQItem[] = [
   {
     question: "利用料金はかかりますか？",
-    answer:
-      "全ての機能を「無料」で使えます。本アプリを無料で公開することで業務負担を少しでも減らし、結果として日本中の患者さんや利用者さんの利益に繋がって欲しいと考えています。",
+    answer: "全ての機能を無料で使えます。",
   },
   {
     question: "会員登録やログインは必要ですか？",
-    answer:
-      "不要です。アカウント作成やログインをせず、自主トレ指導箋を作成できます。",
+    answer: "不要です。アカウントを作らずに、指導箋を作成できます。",
   },
   {
-    question: "自主トレ画像を用意する方法は？",
+    question: "自分で撮った写真も使えますか？",
     answer:
-      "作成画面左側の画像ライブラリには、AIで生成したサンプル画像を多数用意しています。ご自身の写真は、キャンバスへ直接ドラッグ＆ドロップ（複数枚まとめて可）したり、貼り付け（Ctrl+V）やファイル選択（モバイルではカメラ撮影も可）からカードとして追加できます。画像ライブラリに取り込んで管理することも可能です。",
+      "使えます。ドラッグ＆ドロップ、貼り付け（Ctrl+V）、ファイル選択のほか、スマートフォンではカメラで撮影して追加できます。",
   },
   {
-    question: "スマートフォンでも使えますか？",
+    question: "データはどこに保存されますか？",
     answer:
-      "使えます。タブレットを含むモバイル端末では、内蔵カメラで撮影した画像を追加することもできます。ただし、操作性（ドラッグ＆ドロップ）や一部の機能（PDFプレビュー）が制限されるため、PCでの使用をお勧めします。",
-  },
-  {
-    question: "指導箋の見本はありますか？",
-    answer:
-      "見本となるテンプレートを複数用意しています。作成画面上部（ヘッダー）の「テンプレート」から選択できますので、最初は既存のテンプレートを修正して作ってみてください。",
-  },
-  {
-    question: "運動メニューのレイアウト（列数・スライド）を変更する方法は？",
-    answer:
-      "作成画面の「デザイン設定」（パソコンでは右側のパネル、スマートフォン・タブレットでは左上のメニュー）から、1～4列まで選択できます。1列表示では文字が大きく表示され、「文字の大きさ」で「大」「特大」を選ぶとさらに読みやすくなります。PDFの用紙は、1～2列はA4縦、3～4列はA4横が既定で、「デザイン設定」の「詳細設定」にある「用紙の向き」で変更できます（1列は常に縦）。「スライド」を選ぶと、A4横の1ページに運動を1つずつ大きく載せる形式になります（用紙は常に横、ヘッダーは全ページに表示）。",
-  },
-  {
-    question: "作成した指導箋を印刷する方法は？",
-    answer:
-      "作成画面右上の「ダウンロード」ボタンから「PDFプレビュー」を開いて印刷するか、「PDFダウンロード」でファイルを保存してから印刷してください。※プレビュー機能はPC版のみ",
+      "お使いの端末内（ブラウザ）に自動保存されます。外部へは一切送信されません。大切なデータは「まとめてバックアップ（ZIP）」で書き出しておけます。",
   },
   {
     question: "PowerPointで編集できますか？",
     answer:
-      "できます。作成画面右上の「ダウンロード」ボタンから「PowerPointダウンロード」を選ぶと、編集できるスライド形式（.pptx）のファイルを保存できます。列数の設定に関わらず、A4横の1枚に運動を1つずつ載せた形式で出力されます。文字や画像を直接修正したり、院内ロゴや矢印を追加したりして仕上げにお使いください（フォントは游ゴシックを指定しています）。",
-  },
-  {
-    question: "使用したデータはどこに保存されますか？",
-    answer:
-      "お使いの端末内（ブラウザのIndexedDB）に自動保存されます。ブラウザを閉じてもデータは保持されますが、アプリ内で削除操作をするか、ブラウザのキャッシュ消去、シークレットモード終了時などに失われます。重要なデータはヘッダーの「書き出し」から「まとめてバックアップ（ZIP）」でダウンロードしておき、必要なときは「読み込み」から復元してください。",
-  },
-  {
-    question: "使用したデータは外部へ送信されますか？",
-    answer: (
-      <>
-        一切送信されません。また、本アプリをオープンソースソフトウェア（OSS）として公開することで、データを外部送信していないことを保証しています。詳しくは
-        <ExternalLink
-          href={GITHUB_REPO_URL}
-          className="inline-flex items-center gap-1 text-primary hover:underline"
-        >
-          GitHub
-        </ExternalLink>
-        をご覧ください。
-      </>
-    ),
-  },
-  {
-    question: "医療機関等で使用する場合の注意点は？",
-    answer:
-      "本アプリはMicrosoft WordやExcel等と同様の資料作成ツールです。所属機関のセキュリティポリシーに従ってご利用ください。なお、患者様の画像や病歴等の要配慮個人情報の入力は禁止しています。",
-  },
-  {
-    question: "医療情報ガイドラインに適合していますか？",
-    answer:
-      "本アプリは個人情報の入力を禁止しており、また外部サーバーにデータを送信しない完全ローカル動作のツールであるため、経産省・総務省の「医療情報を取り扱う情報システム・サービスの提供事業者における安全管理ガイドライン」の対象事業者には該当しません。",
-  },
-  {
-    question: "推奨環境は？",
-    answer:
-      "最新のChrome、Firefox、Safari、Edgeでの使用を推奨します。モバイルではiOS 16.4以上、Android最新版での動作を確認しています。古いブラウザや非推奨環境では、一部機能が制限される場合があります。",
+      "できます。A4横の1枚に運動を1つずつ載せた、編集できるスライド（.pptx）で保存できます。",
   },
   {
     question: "このアプリの開発者は誰？",
@@ -115,30 +61,19 @@ type FAQItemProps = {
  */
 function FAQItemComponent({ item, index, isOpen, onToggle }: FAQItemProps) {
   const contentId = `faq-content-${index}`;
+  const Icon = isOpen ? Minus : Plus;
 
   return (
-    <div
-      className={cn(
-        "group border rounded-lg overflow-hidden transition-all duration-200",
-        isOpen
-          ? "border-primary/30 bg-primary/5"
-          : "border-border bg-card/30 hover:border-primary/20"
-      )}
-    >
+    <div className="border-t border-border">
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-4 md:p-5 text-left cursor-pointer"
+        className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left focus-visible:outline-3 focus-visible:outline-foreground"
         aria-expanded={isOpen}
         aria-controls={contentId}
       >
-        <span className="font-bold text-foreground pr-4">{item.question}</span>
-        <ChevronDown
-          className={cn(
-            "size-5 text-muted-foreground shrink-0 transition-transform duration-200",
-            isOpen && "rotate-180 text-primary"
-          )}
-        />
+        <span className="font-bold">{item.question}</span>
+        <Icon className="size-4 shrink-0 text-orange-700" aria-hidden="true" />
       </button>
       <div
         id={contentId}
@@ -149,9 +84,7 @@ function FAQItemComponent({ item, index, isOpen, onToggle }: FAQItemProps) {
         )}
       >
         <div className="overflow-hidden">
-          <p className="px-4 md:px-5 pb-4 md:pb-5 text-muted-foreground leading-relaxed">
-            {item.answer}
-          </p>
+          <p className="pr-8 pb-4.5 leading-[1.8]">{item.answer}</p>
         </div>
       </div>
     </div>
@@ -162,7 +95,7 @@ function FAQItemComponent({ item, index, isOpen, onToggle }: FAQItemProps) {
  * FAQセクションコンポーネント
  *
  * @remarks
- * - トップページの機能セクションと更新履歴セクションの間に表示
+ * - 外側の余白と幅は、置く側（トップページ）が決める
  * - 初めて使用するユーザー向けのよくある質問を掲載
  * - アコーディオン形式で開閉可能
  */
@@ -178,29 +111,19 @@ export function FAQ() {
   };
 
   return (
-    <section className="py-10 md:py-12 px-6 relative">
-      <div className="mx-auto max-w-4xl">
-        {/* セクションヘッダー */}
-        <div className="flex items-center justify-center md:justify-start gap-3 mb-8">
-          <HelpCircle className="size-5 text-primary" />
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
-            よくある質問
-          </h2>
-        </div>
-
-        {/* FAQリスト */}
-        <div className="space-y-3">
-          {FAQ_ITEMS.map((item, index) => (
-            <FAQItemComponent
-              key={item.question}
-              item={item}
-              index={index}
-              isOpen={openIndex === index}
-              onToggle={() => handleToggle(index)}
-            />
-          ))}
-        </div>
-      </div>
+    <section>
+      <h2 className="mb-4 text-[clamp(24px,2.4vw,34px)] leading-[1.3] font-bold tracking-[-0.02em]">
+        よくある質問
+      </h2>
+      {FAQ_ITEMS.map((item, index) => (
+        <FAQItemComponent
+          key={item.question}
+          item={item}
+          index={index}
+          isOpen={openIndex === index}
+          onToggle={() => handleToggle(index)}
+        />
+      ))}
     </section>
   );
 }

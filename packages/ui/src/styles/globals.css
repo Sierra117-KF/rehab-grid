@@ -240,18 +240,15 @@ input[data-slot="input"].input-orange:focus-visible {
   }
 }
 
-/* スクロールアニメーション（Intersection Observer連携） */
-.scroll-animate {
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 0.6s ease-out,
-    transform 0.6s ease-out;
-}
-
-.scroll-animate.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+/* 開始姿勢と終了姿勢の切り替え（トップページ。2 つを横に並べた画像の見せる側を step-end で変える） */
+@keyframes pose-flip {
+  0% {
+    object-position: left;
+  }
+  50%,
+  100% {
+    object-position: right;
+  }
 }
 
 /* フェードイン */
@@ -387,51 +384,4 @@ input[data-slot="input"].input-orange:focus-visible {
   > [data-slot="hover-card-content"].pointer-events-none
 ) {
   pointer-events: none;
-}
-
-/* ========================================
- * ヒーローグリッド（インタラクティブ2D）
- * ======================================== */
-
-/* グリッドコンテナ */
-.hero-grid {
-  transform: rotate(3deg);
-  transition: transform 0.4s ease;
-}
-
-.hero-grid:hover {
-  transform: rotate(0deg);
-}
-
-/* グリッドカード基本スタイル */
-.hero-grid-card {
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease,
-    border-color 0.3s ease;
-}
-
-/* 各カードのホバーアクション（異なる動き） */
-.hero-grid-card:nth-child(1):hover {
-  transform: translateY(-8px) rotate(-2deg);
-  box-shadow: 0 12px 24px -8px rgb(0 0 0 / 0.15);
-}
-
-.hero-grid-card:nth-child(2):hover {
-  transform: translateY(-6px) rotate(3deg);
-  box-shadow: 0 12px 24px -8px rgb(0 0 0 / 0.15);
-}
-
-.hero-grid-card:nth-child(3):hover {
-  transform: translateX(-6px) rotate(-1deg);
-  box-shadow: 0 12px 24px -8px rgb(0 0 0 / 0.15);
-}
-
-/* アクセントカード（オレンジ）の特別なホバー */
-.hero-grid-card-accent:hover {
-  transform: scale(1.08);
-  border-color: var(--primary);
-  box-shadow:
-    0 12px 24px -8px rgb(0 0 0 / 0.15),
-    0 0 20px -4px var(--primary);
 }

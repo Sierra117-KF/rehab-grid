@@ -35,9 +35,7 @@ function createProject(title: string): ProjectFile {
 describe("openTemplateInEditor", () => {
   beforeEach(async () => {
     // モジュール読み込み時の初期化を終えてから、前回の指導箋がある状態を作る
-    await vi.waitFor(() =>
-      expect(useEditorStore.getState().isLoaded).toBe(true)
-    );
+    await vi.waitUntil(() => useEditorStore.getState().isLoaded);
     await Promise.all([db.projects.clear(), db.images.clear()]);
     const previous = createProject("前回の指導箋");
     await saveProject(PREVIOUS_ID, previous);

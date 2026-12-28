@@ -1,0 +1,28 @@
+/**
+ * Windows 版の案内（PC のみ表示）
+ */
+export function WindowsDownload() {
+  return (
+    <div className="mt-8.5 hidden rounded-xl bg-background p-6 desktop:block">
+      <h3 className="text-lg font-bold">Windows版もあります</h3>
+      <p className="mt-1 leading-[1.8]">
+        <span className="block">
+          ブラウザを開かずに、
+          <span className="inline-block whitespace-nowrap">
+            デスクトップから起動できます。
+          </span>
+        </span>
+        <span className="block">Windows 10/11（64bit）対応。</span>
+      </p>
+      {/* 最新リリースのページを指し、リリースごとの更新を不要にする */}
+      <a
+        href="https://github.com/Sierra117-KF/rehab-grid/releases/latest"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-bold underline underline-offset-5 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foreground"
+      >
+        ダウンロード
+      </a>
+    </div>
+  );
+}
