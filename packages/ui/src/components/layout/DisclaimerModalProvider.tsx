@@ -23,6 +23,7 @@ export function DisclaimerModalProvider() {
   const pathname = usePathname();
   const {
     isSecurityDisclaimerOpen,
+    afterConsent,
     closeSecurityDisclaimer,
     recordDisclaimerConsent,
   } = useModalStore();
@@ -33,17 +34,26 @@ export function DisclaimerModalProvider() {
    * 同意後の処理ハンドラ
    *
    * @remarks
-   * 同意を記録し、モーダルを閉じる。
-   * すでにエディタページにいる場合は遷移をスキップする。
+   * 同意を記録し、モーダルを閉じてから、モーダルを開いた側が渡した処理を実行する
+   * （閉じるとストアの afterConsent は消えるが、ここでは描画時の値を使うので残る）。
+   * 渡されていなければ /training へ遷移し、すでにいる場合は何もしない。
    */
   const handleAgree = useCallback(() => {
     recordDisclaimerConsent();
     closeSecurityDisclaimer();
-    // すでに /training にいる場合は遷移不要
-    if (pathname !== "/training") {
+    if (afterConsent) {
+      afterConsent();
+    } else if (pathname !== "/training") {
       router.push("/training");
     }
-  }, [closeSecurityDisclaimer, recordDisclaimerConsent, router, pathname]);
+  }, [
+    afterConsent,
+    closeSecurityDisclaimer,
+    recordDisclaimerConsent,
+    router,
+    pathname,
+  ]);
+
   /**
    * キャンセル時の処理ハンドラ
    *

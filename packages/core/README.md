@@ -286,6 +286,8 @@ const {
   openSecurityDisclaimer,
   closeSecurityDisclaimer,
   checkDisclaimerRequired,
+  tryNavigateToEditor, // (router, openEditor?) — 同意が要ればモーダルを開き、不要なら openEditor（省略時は /training へ遷移）を実行
+  afterConsent, // 同意後に実行する処理（モーダルを閉じたら捨てる）
   isDesignSettingsOpen, // デザイン設定ダイアログ（モバイルのみ。デスクトップは useEditorStore の rightPanelTab）
   designSettingsSection, // 開いたときに表示するセクション（"sheet" = ヘッダー・チェック表）
   setDesignSettingsOpen, // (open, section?) — モバイルのキャンバスの要約からは setDesignSettingsOpen(true, "sheet")

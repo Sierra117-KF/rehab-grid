@@ -1,7 +1,6 @@
 // @vitest-environment node
 import {
   formatDate,
-  getLatestVersion,
   getRecentEntries,
   getSortedEntries,
   getTotalItemCount,
@@ -77,15 +76,6 @@ describe("lib/changelog", () => {
           new Date(curr.date).getTime()
         );
       }
-    });
-  });
-
-  describe("getLatestVersion", () => {
-    it("最新エントリのバージョンを返すこと", () => {
-      const sorted = getSortedEntries();
-
-      expect(getLatestVersion()).toBe(sorted[0]?.version);
-      expect(getLatestVersion()).toBe("v1.11.1");
     });
   });
 

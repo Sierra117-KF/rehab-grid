@@ -20,7 +20,9 @@ import { create } from "zustand";
 export const useModalStore = create<ModalState>((set, get) => ({
   isSecurityDisclaimerOpen: false,
   openSecurityDisclaimer: () => set({ isSecurityDisclaimerOpen: true }),
-  closeSecurityDisclaimer: () => set({ isSecurityDisclaimerOpen: false }),
+  closeSecurityDisclaimer: () =>
+    set({ isSecurityDisclaimerOpen: false, afterConsent: null }),
+  afterConsent: null,
 
   checkDisclaimerRequired: () => {
     // 1. sessionStorage チェック（同一タブ内）
@@ -49,11 +51,14 @@ export const useModalStore = create<ModalState>((set, get) => ({
     );
   },
 
-  tryNavigateToEditor: (router) => {
+  tryNavigateToEditor: (
+    router,
+    openEditor = () => router.push("/training")
+  ) => {
     if (get().checkDisclaimerRequired()) {
-      get().openSecurityDisclaimer();
+      set({ isSecurityDisclaimerOpen: true, afterConsent: openEditor });
     } else {
-      router.push("/training");
+      openEditor();
     }
   },
 
