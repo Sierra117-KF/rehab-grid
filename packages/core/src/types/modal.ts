@@ -20,8 +20,10 @@ export type ModalState = {
   isSecurityDisclaimerOpen: boolean;
   /** セキュリティ免責モーダルを開く */
   openSecurityDisclaimer: () => void;
-  /** セキュリティ免責モーダルを閉じる */
+  /** セキュリティ免責モーダルを閉じる（同意後に実行する処理も捨てる） */
   closeSecurityDisclaimer: () => void;
+  /** 同意後に実行する処理（モーダルを閉じたら捨てる） */
+  afterConsent: (() => void) | null;
   /**
    * セキュリティモーダルの表示が必要かどうかを判定
    *
@@ -44,10 +46,12 @@ export type ModalState = {
    *
    * @remarks
    * モーダル表示が必要な場合はモーダルを開き、不要な場合は直接エディタへ遷移する。
+   * テンプレートを開くなど、遷移のほかにすることがあるときは openEditor で渡す。
    *
    * @param router - ルーターオブジェクト（Next.js の useRouter()）
+   * @param openEditor - エディタを開く処理（省略時は /training へ遷移するだけ）
    */
-  tryNavigateToEditor: (router: RouterLike) => void;
+  tryNavigateToEditor: (router: RouterLike, openEditor?: () => void) => void;
   /** デザイン設定ダイアログ（モバイルのみ。デスクトップは右パネルのタブ）の開閉状態 */
   isDesignSettingsOpen: boolean;
   /** デザイン設定ダイアログを開いたときに表示するセクション（null は先頭） */

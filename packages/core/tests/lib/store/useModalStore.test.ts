@@ -15,6 +15,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 const INITIAL_STATE = {
   isSecurityDisclaimerOpen: false,
+  afterConsent: null,
   isDesignSettingsOpen: false,
   isTemplateSelectOpen: false,
 };
@@ -226,6 +227,48 @@ describe("useModalStore", () => {
       tryNavigateToEditor(mockRouter);
 
       expect(useModalStore.getState().isSecurityDisclaimerOpen).toBeFalsy();
+      expect(mockRouter.push).toHaveBeenCalledWith("/training");
+    });
+
+    it("同意が不要なら、渡した処理をすぐ実行する", () => {
+      sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
+      const mockRouter = { push: vi.fn() };
+      const openEditor = vi.fn();
+
+      useModalStore.getState().tryNavigateToEditor(mockRouter, openEditor);
+
+      expect(openEditor).toHaveBeenCalledTimes(1);
+      // 遷移も渡した処理に任せる
+      expect(mockRouter.push).not.toHaveBeenCalled();
+      expect(useModalStore.getState().isSecurityDisclaimerOpen).toBeFalsy();
+    });
+
+    it("同意が必要なら、渡した処理を実行せずに覚えてモーダルを開く", () => {
+      const openEditor = vi.fn();
+
+      useModalStore
+        .getState()
+        .tryNavigateToEditor({ push: vi.fn() }, openEditor);
+
+      expect(openEditor).not.toHaveBeenCalled();
+      expect(useModalStore.getState().isSecurityDisclaimerOpen).toBeTruthy();
+      expect(useModalStore.getState().afterConsent).toBe(openEditor);
+    });
+
+    it("モーダルを閉じると処理を捨て、次に開いたときに持ち越さない", () => {
+      const mockRouter = { push: vi.fn() };
+      const openTemplate = vi.fn();
+      const { tryNavigateToEditor, closeSecurityDisclaimer } =
+        useModalStore.getState();
+
+      tryNavigateToEditor(mockRouter, openTemplate);
+      closeSecurityDisclaimer();
+      expect(useModalStore.getState().afterConsent).toBeNull();
+
+      tryNavigateToEditor(mockRouter);
+      useModalStore.getState().afterConsent?.();
+
+      expect(openTemplate).not.toHaveBeenCalled();
       expect(mockRouter.push).toHaveBeenCalledWith("/training");
     });
   });
