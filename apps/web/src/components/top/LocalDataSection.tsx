@@ -9,8 +9,9 @@ export function LocalDataSection() {
       <div className="px-[max(5vw,20px)] pt-16 lg:order-last lg:self-center lg:px-0 lg:py-[clamp(64px,7.5vw,108px)]">
         <h2 className="text-[clamp(33px,4.3vw,62px)] leading-tight font-bold tracking-[-0.02em]">
           <span className="block">データは、</span>
-          <span className="inline-block whitespace-nowrap">この端末から</span>
-          <span className="inline-block whitespace-nowrap">出ない。</span>
+          <span className="inline-block whitespace-nowrap">
+            この端末で完結。
+          </span>
         </h2>
         <p className="mt-4.5 max-w-[34em] text-[clamp(17px,1.35vw,19px)] leading-[1.9] font-bold">
           <span className="block">
@@ -19,9 +20,7 @@ export function LocalDataSection() {
               外部のサーバーには送りません。
             </span>
           </span>
-          <span className="block">
-            保存先は、お使いのブラウザの中だけ。
-          </span>
+          <span className="block">保存先は、お使いのブラウザの中だけ。</span>
           <span className="block">
             ソースコードを公開しているので、
             <span className="inline-block whitespace-nowrap">

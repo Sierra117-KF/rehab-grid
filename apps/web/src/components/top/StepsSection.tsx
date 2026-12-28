@@ -36,7 +36,7 @@ const FLIP_ORDER = [0, 4, 2, 3, 1, 5];
 const FLIP_DELAYS = EXERCISE_IDS.map(
   (_, index) =>
     (FLIP_ORDER.indexOf(index) - (index % 2 === 0 ? 6 : 12)) *
-    FLIP_INTERVAL_SECONDS
+    FLIP_INTERVAL_SECONDS,
 );
 
 /** 運動の標準テキストから運動名を取り出す */
@@ -84,8 +84,8 @@ type SellingPointProps = {
   icon: LucideIcon;
   /** 強調する文 */
   title: ReactNode;
-  /** 補足 */
-  children: ReactNode;
+  /** 補足（なければ、強調する文をアイコンの縦中央に揃える） */
+  children?: ReactNode;
 };
 
 /**
@@ -95,7 +95,12 @@ function SellingPoint({ icon, title, children }: SellingPointProps) {
   const Icon = icon;
 
   return (
-    <div className="mt-6 grid grid-cols-[48px_minmax(0,1fr)] gap-x-4">
+    <div
+      className={cn(
+        "mt-6 grid grid-cols-[48px_minmax(0,1fr)] gap-x-4",
+        children === undefined && "items-center",
+      )}
+    >
       <span className="grid size-12 place-items-center rounded-xl bg-primary text-white">
         <Icon className="size-6.5" aria-hidden="true" />
       </span>
@@ -103,7 +108,9 @@ function SellingPoint({ icon, title, children }: SellingPointProps) {
         <p className="text-[clamp(18px,5.4vw,20px)] leading-[1.4] font-bold tracking-[-0.01em] lg:text-[clamp(20px,1.75vw,25px)]">
           {title}
         </p>
-        <div className="mt-0.5 leading-[1.7]">{children}</div>
+        {children !== undefined && (
+          <div className="mt-0.5 leading-[1.7]">{children}</div>
+        )}
       </div>
     </div>
   );
@@ -154,12 +161,8 @@ export function StepsSection() {
                   <span className="block">スマホならその場で撮影。</span>
                 </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  <span className={NO_BREAK_CLASS}>
-                    患者さんが写った画像の
-                  </span>
-                  <span className={NO_BREAK_CLASS}>
-                    使用は禁止しています。
-                  </span>
+                  <span className={NO_BREAK_CLASS}>患者さんが写った画像の</span>
+                  <span className={NO_BREAK_CLASS}>使用は禁止しています。</span>
                 </p>
               </SellingPoint>
             </>
@@ -219,7 +222,7 @@ export function StepsSection() {
                 height={1133}
                 className={cn(
                   "col-start-1 row-start-1 h-auto w-full",
-                  id !== selectedId && "invisible"
+                  id !== selectedId && "invisible",
                 )}
               />
             ))}
@@ -251,9 +254,7 @@ export function StepsSection() {
                     </span>
                   </>
                 }
-              >
-                <p>矢印や院内ロゴを足して仕上げられます。</p>
-              </SellingPoint>
+              />
             </>
           }
         >
