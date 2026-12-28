@@ -1147,9 +1147,6 @@ export const CTA_BUTTON_LABEL_CREATE = "指導箋を作成";
 /** 続きから再開ボタンのラベル（リピーター向け） */
 export const CTA_BUTTON_LABEL_RESUME = "続きから再開";
 
-/** 使ってみるボタンのラベル（初回ユーザー向け） */
-export const CTA_BUTTON_LABEL_TRY = "使ってみる";
-
 // 一括バックアップ・復元関連メッセージ
 /** 書き出しメニューの見出し（現在の指導箋） */
 export const BACKUP_MENU_CURRENT_SECTION = "この指導箋";

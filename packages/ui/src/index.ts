@@ -43,7 +43,6 @@ export { MobileDropdownMenu } from "./components/layout/MobileDropdownMenu";
 export { MobileFloatingHeader } from "./components/layout/MobileFloatingHeader";
 export { MobileSidebar } from "./components/layout/MobileSidebar";
 export { RecentUpdates } from "./components/layout/RecentUpdates";
-export { ScrollAnimationSection } from "./components/layout/ScrollAnimationSection";
 export { SecurityDisclaimerModal } from "./components/layout/SecurityDisclaimerModal";
 
 // ========================================

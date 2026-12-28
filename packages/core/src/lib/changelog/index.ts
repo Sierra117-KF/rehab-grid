@@ -4,7 +4,6 @@
  * @remarks
  * 更新エントリの管理とユーティリティ関数を提供
  */
-import { APP_VERSION } from "@rehab-grid/core/lib/constants";
 import type { ChangelogEntry } from "@rehab-grid/core/types";
 
 import { entries } from "./entries";
@@ -67,21 +66,6 @@ export function getSortedEntries(): ChangelogEntry[] {
     if (dateDiff !== 0) return dateDiff;
     return compareVersionDesc(a.version, b.version);
   });
-}
-
-/**
- * 最新バージョンを取得
- *
- * @remarks
- * エントリがある場合は最新エントリのバージョンを返す。
- * エントリがない場合はAPP_VERSIONにフォールバック。
- *
- * @returns 最新バージョン文字列（例: "v0.1.0"）
- */
-export function getLatestVersion(): string {
-  const sorted = getSortedEntries();
-  const latest = sorted[0];
-  return latest ? latest.version : `v${APP_VERSION}`;
 }
 
 /**
