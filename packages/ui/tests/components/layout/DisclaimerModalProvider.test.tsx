@@ -56,9 +56,13 @@ vi.mock("@/lib/store/useModalStore", () => ({
 /**
  * モーダルストアの状態をセットアップするヘルパー
  */
-function setupModalStore(isOpen: boolean) {
+function setupModalStore(
+  isOpen: boolean,
+  afterConsent: (() => void) | null = null
+) {
   mockUseModalStore.mockReturnValue({
     isSecurityDisclaimerOpen: isOpen,
+    afterConsent,
     openSecurityDisclaimer: mockOpenSecurityDisclaimer,
     closeSecurityDisclaimer: mockCloseSecurityDisclaimer,
     checkDisclaimerRequired: mockCheckDisclaimerRequired,
@@ -71,11 +75,16 @@ function setupModalStore(isOpen: boolean) {
  *
  * @param isOpen モーダルの初期表示状態
  * @param pathname 現在のパス名（デフォルト: "/"）
+ * @param afterConsent 同意後に実行する処理（デフォルト: なし）
  */
-function setupProvider(isOpen = false, pathname = "/") {
+function setupProvider(
+  isOpen = false,
+  pathname = "/",
+  afterConsent: (() => void) | null = null
+) {
   mockUsePathname.mockReturnValue(pathname);
   mockCheckDisclaimerRequired.mockReturnValue(false);
-  setupModalStore(isOpen);
+  setupModalStore(isOpen, afterConsent);
   render(<DisclaimerModalProvider />);
 }
 
@@ -197,6 +206,38 @@ describe("DisclaimerModalProvider", () => {
 
         expect(mockPush).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe("同意後に実行する処理が渡されている場合", () => {
+    it("同意すると、モーダルを閉じた後に 1 回だけ実行し、遷移は任せる", async () => {
+      const user = userEvent.setup();
+      const afterConsent = vi.fn();
+      setupProvider(true, "/", afterConsent);
+
+      await user.click(
+        screen.getByRole("checkbox", {
+          name: SECURITY_DISCLAIMER_CHECKBOX_LABEL,
+        })
+      );
+      await user.click(
+        screen.getByRole("button", { name: SECURITY_DISCLAIMER_AGREE_BUTTON })
+      );
+
+      expect(afterConsent).toHaveBeenCalledTimes(1);
+      expect(mockCloseSecurityDisclaimer).toHaveBeenCalledBefore(afterConsent);
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it("キャンセルすると実行しない", async () => {
+      const user = userEvent.setup();
+      const afterConsent = vi.fn();
+      setupProvider(true, "/", afterConsent);
+
+      await user.click(screen.getByRole("button", { name: BUTTON_CANCEL }));
+
+      expect(afterConsent).not.toHaveBeenCalled();
+      expect(mockCloseSecurityDisclaimer).toHaveBeenCalledTimes(1);
     });
   });
 

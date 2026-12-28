@@ -135,7 +135,7 @@ export function Header() {
       </header>
 
       {/* デスクトップ用ヘッダー（マウス操作PC向け） */}
-      <header className="fixed z-50 bg-white/80 backdrop-blur-md top-0 left-0 right-0 border-b border-border/40 hidden desktop:block">
+      <header className="fixed z-50 bg-white top-0 left-0 right-0 border-b border-border/40 hidden desktop:block">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           {/* ロゴ（左配置） */}
           <Link

@@ -1,7 +1,6 @@
 // @vitest-environment node
 import {
   formatDate,
-  getLatestVersion,
   getRecentEntries,
   getSortedEntries,
   getTotalItemCount,
@@ -16,6 +15,9 @@ describe("lib/changelog", () => {
       const versions = sorted.map((entry) => entry.version);
 
       // 同日バージョン（例: v1.9.0・v1.8.1 や v1.2.0〜v1.3.3）でもセマンティックバージョンの降順になる
+      expect(versions.indexOf("v1.12.0")).toBeLessThan(
+        versions.indexOf("v1.11.1")
+      );
       expect(versions.indexOf("v1.11.1")).toBeLessThan(
         versions.indexOf("v1.11.0")
       );
@@ -67,7 +69,7 @@ describe("lib/changelog", () => {
       expect(versions.indexOf("v1.3.0")).toBeLessThan(
         versions.indexOf("v1.2.0")
       );
-      expect(versions[0]).toBe("v1.11.1");
+      expect(versions[0]).toBe("v1.12.0");
 
       // 全体として日付の降順が保たれている
       for (let i = 1; i < sorted.length; i += 1) {
@@ -80,22 +82,13 @@ describe("lib/changelog", () => {
     });
   });
 
-  describe("getLatestVersion", () => {
-    it("最新エントリのバージョンを返すこと", () => {
-      const sorted = getSortedEntries();
-
-      expect(getLatestVersion()).toBe(sorted[0]?.version);
-      expect(getLatestVersion()).toBe("v1.11.1");
-    });
-  });
-
   describe("getRecentEntries", () => {
     it("指定件数の最新エントリを新しい順で返すこと", () => {
       const recent = getRecentEntries(2);
 
       expect(recent).toHaveLength(2);
-      expect(recent[0]?.version).toBe("v1.11.1");
-      expect(recent[1]?.version).toBe("v1.11.0");
+      expect(recent[0]?.version).toBe("v1.12.0");
+      expect(recent[1]?.version).toBe("v1.11.1");
     });
   });
 

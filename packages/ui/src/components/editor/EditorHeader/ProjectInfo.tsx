@@ -60,6 +60,8 @@ export function ProjectInfo({ variant = "desktop" }: ProjectInfoProps) {
   /** キーボードイベントのハンドリング */
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
+      // IME の変換中の Enter / Esc は変換の確定・取り消しに使う
+      if (event.nativeEvent.isComposing) return;
       if (event.key === "Enter") {
         event.preventDefault();
         handleConfirm();

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createMissingImagesWarning,
   PDF_DOWNLOAD_LABEL,
   PDF_PREVIEW_FULLSCREEN_TOOLTIP,
   PDF_PREVIEW_TITLE,
@@ -13,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@rehab-grid/ui/components/wrapped/Dialog";
-import { Download, Maximize2, Minimize2, X } from "lucide-react";
+import { AlertTriangle, Download, Maximize2, Minimize2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // ==============================================================================
@@ -34,6 +35,8 @@ type PdfPreviewModalProps = {
    * 生成と解放（`URL.revokeObjectURL`）は呼び出し側がイベントハンドラで行う
    */
   pdfUrl: string | null;
+  /** 画像が欠けているカードの枚数（1 以上のとき警告の帯を出す） */
+  missingImageCount: number;
   /** ダウンロードボタン押下時のハンドラ */
   onDownload: () => void;
 };
@@ -51,6 +54,7 @@ export function PdfPreviewModal({
   open,
   onOpenChange: handleOpenChange,
   pdfUrl,
+  missingImageCount,
   onDownload: handleDownload,
 }: PdfPreviewModalProps) {
   // フルスクリーン状態
@@ -175,6 +179,17 @@ export function PdfPreviewModal({
             </Button>
           </div>
         </DialogHeader>
+
+        {/* 画像が欠けているときの警告（背後のトーストは気づきにくいため、モーダルの中に出す） */}
+        {missingImageCount > 0 ? (
+          <p
+            role="alert"
+            className="flex shrink-0 items-start gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
+          >
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+            <span>{createMissingImagesWarning(missingImageCount)}</span>
+          </p>
+        ) : null}
 
         {/* PDFビューア */}
         <div className="flex-1 overflow-hidden bg-muted">

@@ -17,17 +17,6 @@ const FAQ_ANSWERS = {
   second: FAQ_ITEMS[1]!.answer,
 } as const;
 
-/**
- * FAQの回答（string | ReactNode）をテスト用に文字列へ正規化する
- *
- * @remarks
- * 本テストは「文字列の回答」を前提としているため、ReactNode の場合は例外とする。
- */
-function normalizeAnswerToText(answer: string | React.ReactNode): string {
-  if (typeof answer === "string") return answer;
-  throw new Error("このテストは文字列の回答のみを対象としています。");
-}
-
 describe("FAQ", () => {
   describe("初期表示", () => {
     it("「よくある質問」見出しが表示される", () => {
@@ -75,9 +64,7 @@ describe("FAQ", () => {
       await user.click(firstQuestion);
 
       expect(firstQuestion).toHaveAttribute("aria-expanded", "true");
-      expect(
-        screen.getByText(normalizeAnswerToText(FAQ_ANSWERS.first))
-      ).toBeVisible();
+      expect(screen.getByText(FAQ_ANSWERS.first)).toBeVisible();
     });
 
     it("開いている項目を再度クリックすると閉じる", async () => {
@@ -129,9 +116,7 @@ describe("FAQ", () => {
 
       await user.click(secondQuestion);
 
-      expect(
-        screen.getByText(normalizeAnswerToText(FAQ_ANSWERS.second))
-      ).toBeVisible();
+      expect(screen.getByText(FAQ_ANSWERS.second)).toBeVisible();
     });
   });
 
@@ -175,9 +160,7 @@ describe("FAQ", () => {
       const contentRegion = regions.find((region) => region.id === controlsId)!;
 
       expect(
-        within(contentRegion).getByText(
-          normalizeAnswerToText(FAQ_ANSWERS.first)
-        )
+        within(contentRegion).getByText(FAQ_ANSWERS.first)
       ).toBeVisible();
     });
   });

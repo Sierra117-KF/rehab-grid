@@ -82,6 +82,7 @@ packages/ui/
 │   │   │   ├── SettingsSelect.tsx
 │   │   │   ├── SettingsSwitch.tsx
 │   │   │   ├── SheetSettings.tsx
+│   │   │   ├── StorageFailureBanner.tsx
 │   │   │   ├── TabList.tsx
 │   │   │   ├── TemplatePreviewImage.tsx
 │   │   │   ├── TemplateSelectModal.tsx
@@ -89,6 +90,7 @@ packages/ui/
 │   │   │   ├── ThemeColorSelector.tsx
 │   │   │   └── UserTemplateThumbnail.tsx
 │   │   ├── layout/                 # レイアウトUI
+│   │   │   ├── AppErrorScreen.tsx
 │   │   │   ├── DisclaimerModalProvider.tsx
 │   │   │   ├── FAQ.tsx
 │   │   │   ├── Footer.tsx
@@ -97,7 +99,6 @@ packages/ui/
 │   │   │   ├── MobileFloatingHeader.tsx
 │   │   │   ├── MobileSidebar.tsx
 │   │   │   ├── RecentUpdates.tsx
-│   │   │   ├── ScrollAnimationSection.tsx
 │   │   │   ├── SecurityDisclaimerModal.tsx
 │   │   │   └── useDisclaimerOnEditor.ts # エディタを開いたときの免責モーダル表示（Web・Desktop 共用）
 │   │   ├── ui/                     # shadcn/ui（直接編集禁止）
@@ -126,8 +127,8 @@ packages/ui/
 │       └── globals.css             # Tailwind CSS v4 グローバルスタイル
 ├── tests/                          # テストファイル
 │   └── components/
-│       ├── editor/                 # エディタコンポーネントテスト（19ファイル）
-│       ├── layout/                 # レイアウトコンポーネントテスト（10ファイル）
+│       ├── editor/                 # エディタコンポーネントテスト（20ファイル）
+│       ├── layout/                 # レイアウトコンポーネントテスト（11ファイル）
 │       └── wrapped/                # ラッパーコンポーネントテスト（1ファイル）
 ├── package.json
 ├── tsconfig.json
@@ -183,6 +184,7 @@ import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 | `PrecautionSnippetDialog` | 注意点スニペット挿入（先頭の「マイ定型文」は登録・削除できる） | - |
 | `ProjectListModal` | マイ指導箋（保存した指導箋の一覧・タイトル検索・切り替え・新規作成・複製・削除） | - |
 | `PropertyPanel` | 選択カードの編集パネル | - |
+| `StorageFailureBanner` | 自動保存・起動時の読み込みの失敗を知らせる帯（失敗している間だけ出る） | - |
 | `TemplateSelectModal` | 公式テンプレート（仕上がりサムネイル付き2列グリッド）／マイテンプレート（2×2サムネイル）のタブで選択（新しい指導箋で開く／上書きを選択）。開閉は `useModalStore`、適用は `applyTemplate` を使用 | `TabList`, `TemplatePreviewImage`, `UserTemplateThumbnail` |
 | `TwoPanelModal` | 取り込み画像 2 枚の左右 2 分割合成モーダル（コマごとのドラッグ位置合わせ・拡大・左右入替・インライン画像ピッカー） | `TwoPanelImagePicker` |
 
@@ -238,13 +240,13 @@ import { ImageLibraryPanel } from "@rehab-grid/ui";
 | `Header` | ナビゲーションヘッダー |
 | `Footer` | フッター（リンク、コピーライト） |
 | `FAQ` | FAQアコーディオンセクション |
+| `AppErrorScreen` | 描画中の例外で画面を表示できなかったときの案内（各アプリの `error.tsx` から使う） |
 | `DisclaimerModalProvider` | 免責モーダル表示制御プロバイダー |
 | `SecurityDisclaimerModal` | セキュリティ免責事項モーダル |
 | `MobileSidebar` | モバイル用サイドバーナビゲーション |
 | `MobileFloatingHeader` | モバイル用浮遊ヘッダー |
 | `MobileDropdownMenu` | モバイル用ドロップダウンメニュー |
 | `RecentUpdates` | 最近の更新情報表示 |
-| `ScrollAnimationSection` | スクロールアニメーション付きセクション |
 
 #### FAQ
 
@@ -370,7 +372,7 @@ import { Button, Dialog, Input } from "@rehab-grid/ui";
 ```
 tests/
 └── components/
-    ├── editor/          # 19ファイル
+    ├── editor/          # 20ファイル
     │   ├── applyTemplate.test.ts
     │   ├── BackupDialogs.test.tsx
     │   ├── Canvas.test.tsx
@@ -388,9 +390,11 @@ tests/
     │   ├── PrecautionSnippetDialog.test.tsx
     │   ├── ProjectListModal.test.tsx
     │   ├── PropertyPanel.test.tsx
+    │   ├── StorageFailureBanner.test.tsx
     │   ├── TemplateSelectModal.test.tsx
     │   └── TwoPanelModal.test.tsx
-    ├── layout/          # 10ファイル
+    ├── layout/          # 11ファイル
+    │   ├── AppErrorScreen.test.tsx
     │   ├── DisclaimerModalProvider.test.tsx
     │   ├── FAQ.test.tsx
     │   ├── Footer.test.tsx
@@ -399,7 +403,6 @@ tests/
     │   ├── MobileFloatingHeader.test.tsx
     │   ├── MobileSidebar.test.tsx
     │   ├── RecentUpdates.test.tsx
-    │   ├── ScrollAnimationSection.test.tsx
     │   └── SecurityDisclaimerModal.test.tsx
     └── wrapped/         # 1ファイル
         └── ExternalLink.test.tsx

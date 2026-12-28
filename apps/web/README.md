@@ -35,7 +35,7 @@ apps/web/
 │   ├── icons/                      # PWA/ロゴアイコン
 │   ├── images/
 │   │   ├── og-image.png            # OGP画像（SNS共有用）
-│   │   ├── bento-grid/             # トップページ装飾画像
+│   │   ├── top-page/               # トップページの画像（指導箋の見本・運動）
 │   │   └── samples/                # サンプル運動画像（自動コピー）
 │   └── templates/                  # テンプレートJSON（自動コピー）
 │
@@ -43,6 +43,7 @@ apps/web/
 │   ├── layout.tsx                  # ルートレイアウト（PWA設定、CSP、フォントの先読み）
 │   ├── page.tsx                    # トップページ（アプリ紹介）
 │   ├── manifest.ts                 # PWAマニフェスト
+│   ├── error.tsx                   # 画面を表示できなかったときの案内
 │   ├── not-found.tsx               # 404エラーページ
 │   ├── (editor)/                   # エディタページグループ
 │   │   ├── layout.tsx
@@ -54,7 +55,8 @@ apps/web/
 │       └── terms/page.tsx          # /terms - 利用規約
 │
 ├── src/components/
-│   └── ServiceWorkerUpdater.tsx    # Service Worker の登録と更新通知（Web 版専用）
+│   ├── ServiceWorkerUpdater.tsx    # Service Worker の登録と更新通知（Web 版専用）
+│   └── top/                        # トップページの部品（page.tsx は並べるだけ）
 │
 ├── tests/                          # 統合テスト（ブラウザモード）
 │   ├── setup.browser.ts            # テストセットアップ
@@ -138,12 +140,14 @@ pnpm copy-assets
 
 アプリケーションの紹介ページ。以下のセクションで構成：
 
-1. **ヒーローセクション**: タイトル、バージョン表示、メインCTA
-2. **機能紹介**: ベントグリッドレイアウトで3大機能を紹介
-3. **FAQセクション**: よくある質問
-4. **最新更新情報**: 最新バージョンの変更内容
-5. **コールアウト**: 最終CTA
-6. **Windows版ダウンロード（PC専用）**: Desktop版インストーラーへの導線
+1. **ヒーロー**（`HeroSection` / `LayoutPreview`）: 見出しと作成ボタン、1〜4列・スライドを切り替えられる見本
+2. **テンプレートの棚**（`TemplateShelf`）: 代表の6本。押すと、免責事項の同意を経て新しい指導箋として編集画面で開く
+3. **指導箋ができるまで**（`StepsSection`）: 選ぶ → 書き込む → 印刷する
+4. **データは端末から出ない**（`LocalDataSection`）
+5. **よくある質問・更新履歴**（`FAQ` / `RecentUpdates`）と **Windows版の案内**（`WindowsDownload`、PC専用）
+6. **最後の作成ボタン**（`ClosingCta`）
+
+見本（`public/images/top-page/`）は、実際の PDF 出力や編集画面を画像にしたもの。PDF のレイアウト・カードの編集パネル・標準テキストを変えたら作り直し、ページ数（`LayoutPreview` の `SAMPLE_SHEETS`）も見直す。
 
 ### エディタページ (`/training`)
 
@@ -173,9 +177,11 @@ pnpm copy-assets
 | `image-edit.browser.test.ts`            | 画像編集（反転・回転等） |
 | `image-library.browser.test.tsx`        | 画像ライブラリ操作・検索 |
 | `import-project.browser.test.tsx`       | インポート機能           |
+| `open-template.browser.test.ts`         | トップページからテンプレートを開く処理 |
 | `paste-image.browser.test.tsx`          | 画像ペースト             |
 | `output-export.browser.test.tsx`        | PDF・PowerPoint出力      |
 | `template-select.browser.test.tsx`      | テンプレート選択         |
+| `top-page.browser.test.tsx`             | トップページの操作       |
 | `training-page-mobile.browser.test.tsx` | モバイルビュー           |
 | `training-page.browser.test.tsx`        | エディタメインフロー     |
 

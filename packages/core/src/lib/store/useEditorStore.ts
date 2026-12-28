@@ -112,6 +112,10 @@ type EditorState = EditorSnapshot & {
    * held-elsewhere の間は、同じ指導箋を別のタブが編集しているため、編集もオートセーブもしない
    */
   editLock: EditLockStatus;
+  /** 今の指導箋の自動保存に失敗し、まだ保存できていないか */
+  isSaveFailed: boolean;
+  /** 起動時に保存済みの指導箋を読み込めなかったか */
+  isLoadFailed: boolean;
 
   // 編集履歴（永続化しない）
   /** Undo で戻れる過去の状態（末尾が直前の状態） */
@@ -625,6 +629,28 @@ export function stateToProjectFile(state: EditorSnapshot): ProjectFile {
 let failedSave: { projectId: string; state: EditorSnapshot } | null = null;
 
 /**
+ * まだ DB に書き込めていない最新の内容（保留中・書き込み中・失敗済みを含む。なければ null）
+ *
+ * @remarks
+ * 書き込み中に次の編集が入ることがあるため、書き終えた内容と参照を比べて、最新の内容のときだけ消す
+ */
+let unsavedSnapshot: EditorSnapshot | null = null;
+
+/**
+ * 今閉じると失われる編集があるか
+ *
+ * @remarks
+ * 別のタブが編集中なら、このタブからは保存できず引き止めても意味がないため、ないものとする
+ * （ロックの判定中に編集した後で、別のタブが編集中と決まることがある）
+ */
+function hasUnsavedChanges(): boolean {
+  return (
+    unsavedSnapshot !== null &&
+    useEditorStore.getState().editLock !== "held-elsewhere"
+  );
+}
+
+/**
  * 指導箋を DB に書き込んでよいか（このタブが編集ロックを持っているか）
  *
  * @remarks
@@ -648,11 +674,13 @@ async function canWriteProject(projectId: string): Promise<boolean> {
 }
 
 /**
- * オートセーブの保存処理（失敗時は再試行用に控える）
+ * オートセーブの保存処理（失敗時は再試行用に控え、画面で知らせる）
  *
  * @remarks
  * 別のタブが編集中の指導箋は、相手の保存を古い内容で上書きしないよう書き込まずに終える
- * （失敗ではないので再試行用にも控えない）
+ * （失敗ではないので再試行用にも控えない）。
+ * 結果を画面と再試行用に残すのは、書いた内容が今も最新のときだけ。後の編集がある・別の指導箋へ移った後に
+ * 届いた結果は残さない（古い内容での上書き、削除した指導箋の復活、今の指導箋の操作が前の失敗で止まるのを防ぐ）
  */
 async function performAutosave(
   projectId: string,
@@ -661,11 +689,16 @@ async function performAutosave(
   if (!(await canWriteProject(projectId))) return;
   try {
     await saveProject(projectId, stateToProjectFile(state));
-    if (failedSave?.projectId === projectId) {
+    if (unsavedSnapshot === state) {
+      unsavedSnapshot = null;
       failedSave = null;
+      useEditorStore.setState({ isSaveFailed: false });
     }
   } catch (error) {
-    failedSave = { projectId, state };
+    if (unsavedSnapshot === state) {
+      failedSave = { projectId, state };
+      useEditorStore.setState({ isSaveFailed: true });
+    }
     throw error;
   }
 }
@@ -680,15 +713,35 @@ async function performAutosave(
 const debouncedSave = debounce(performAutosave, AUTOSAVE_DELAY);
 
 /**
+ * 今の内容の保存を予約する（保留中・失敗済みの分は、新しい内容で置き換える）
+ */
+function scheduleAutosave(projectId: string, snapshot: EditorSnapshot): void {
+  failedSave = null;
+  unsavedSnapshot = snapshot;
+  debouncedSave(projectId, snapshot);
+}
+
+/** 最後に始めた確定処理の完了（失敗しても reject しない） */
+let lastFlush: Promise<void> = Promise.resolve();
+
+/**
  * 保留中・失敗済みのオートセーブを確定して完了を待つ
+ *
+ * @remarks
+ * 「もう一度保存」の途中で切り替えなどが重なっても、保存の結果を待たずに進まないよう 1 つずつ実行する。
+ * 前の確定処理が失敗していれば、後の呼び出しが控えられた分を保存し直す
  */
 async function flushPendingAutosave(): Promise<void> {
-  await debouncedSave.flush();
-  if (failedSave !== null) {
-    const retry = failedSave;
-    failedSave = null;
-    await performAutosave(retry.projectId, retry.state);
-  }
+  const flush = lastFlush.then(async () => {
+    await debouncedSave.flush();
+    if (failedSave !== null) {
+      const retry = failedSave;
+      failedSave = null;
+      await performAutosave(retry.projectId, retry.state);
+    }
+  });
+  lastFlush = flush.catch(() => undefined);
+  return flush;
 }
 
 /**
@@ -697,6 +750,7 @@ async function flushPendingAutosave(): Promise<void> {
 function cancelPendingAutosave(): void {
   debouncedSave.cancel();
   failedSave = null;
+  unsavedSnapshot = null;
 }
 
 /**
@@ -831,6 +885,8 @@ export const useEditorStore = create<EditorState & EditorActions>()(
       isSwitchingProject: false,
       // 初期 ID はどのタブも持たない新しい ID なので、ロックを取らなくても競合しない
       editLock: "acquired",
+      isSaveFailed: false,
+      isLoadFailed: false,
       ...projectToState(initialProject),
 
       // モバイルUI用ステートの初期値
@@ -848,7 +904,15 @@ export const useEditorStore = create<EditorState & EditorActions>()(
             set({ editLock: settledLock });
           }
         });
-        set({ isLoaded: true, projectId, editLock, ...projectToState(data) });
+        set({
+          isLoaded: true,
+          projectId,
+          editLock,
+          // 別の指導箋を開いたら、前の失敗は関係なくなる
+          isSaveFailed: false,
+          isLoadFailed: false,
+          ...projectToState(data),
+        });
         // 読み込んだ内容は DB と同じなので、この set を拾ったオートセーブは捨てる
         // （開いただけで更新日時が変わり、一覧の並び順が入れ替わるのを防ぐ）
         cancelPendingAutosave();
@@ -885,8 +949,9 @@ export const useEditorStore = create<EditorState & EditorActions>()(
             projectId === get().projectId &&
             (await canWriteProject(projectId))
           ) {
-            cancelPendingAutosave();
-            await saveProject(projectId, stateToProjectFile(get()));
+            // 未編集の新規プロジェクトには保留中の保存がないため、予約してから確定する
+            scheduleAutosave(projectId, toSnapshot(get()));
+            await flushPendingAutosave();
           }
           const newId = await duplicateProjectInDB(projectId);
           if (newId !== undefined) void requestPersistentStorage();
@@ -1216,9 +1281,25 @@ export const useEditorStore = create<EditorState & EditorActions>()(
             return true;
           }
 
+          const hadUnsavedSnapshot = unsavedSnapshot !== null;
           // 保留中の保存が削除後に発火して、消したプロジェクトを復活させないよう捨てる
           cancelPendingAutosave();
-          await deleteProjectFromDB(projectId);
+          try {
+            await deleteProjectFromDB(projectId);
+          } catch (error) {
+            // 未保存の編集を捨てたままにしないよう、保存の対象に戻す
+            if (hadUnsavedSnapshot) {
+              const snapshot = toSnapshot(get());
+              if (get().isSaveFailed) {
+                // 失敗の帯が出ているので、自動ではやり直さず「もう一度保存」を待つ
+                unsavedSnapshot = snapshot;
+                failedSave = { projectId, state: snapshot };
+              } else {
+                scheduleAutosave(projectId, snapshot);
+              }
+            }
+            throw error;
+          }
 
           // 残りのうち最新のプロジェクトを開く（なければ新しい空のプロジェクト）
           await openLatestProject();
@@ -1277,15 +1358,43 @@ useEditorStore.subscribe(
       state.editLock !== "held-elsewhere"
     ) {
       // 保存先はこの時点のプロジェクトID（実行時に読むと切り替え先へ書き込む恐れがある）
-      failedSave = null;
-      debouncedSave(state.projectId, toSnapshot(state));
+      scheduleAutosave(state.projectId, toSnapshot(state));
     }
   },
   { equalityFn: shallow }
 );
 
 // アプリ更新などの外部処理から保留中のオートセーブを確定できるよう登録する
-registerAutosaveFlusher(async () => useEditorStore.getState().flushAutosave());
+registerAutosaveFlusher(
+  async () => useEditorStore.getState().flushAutosave(),
+  () => useEditorStore.getState().isSaveFailed
+);
+
+/**
+ * 画面を離れるときに、待ち時間を打ち切って保存する
+ *
+ * @remarks
+ * エディタを開いた後にアプリ内の別のページへ移ってから閉じても効くよう、
+ * コンポーネントのフックではなくモジュールスコープで登録する
+ */
+if (typeof window !== "undefined") {
+  const saveNow = () => {
+    // 失敗は isSaveFailed の帯で知らせるため、ここでは捨てる
+    flushPendingAutosave().catch(() => undefined);
+  };
+
+  // タブの切り替えや、スマートフォンでアプリを離れたとき（そのまま閉じられることがある）
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveNow();
+  });
+
+  window.addEventListener("beforeunload", (event) => {
+    if (!hasUnsavedChanges()) return;
+    saveNow();
+    // 離脱直前の書き込みは完了が保証されないため、ブラウザの確認を出して保存の時間を作る
+    event.preventDefault();
+  });
+}
 
 /**
  * モジュール読み込み時にDBからプロジェクトを初期化
@@ -1326,7 +1435,8 @@ if (typeof window !== "undefined") {
             }
           })
           .catch(() => {
-            // 2回目も失敗した場合は無視（空状態で継続）
+            // 2回目も失敗した場合は、空の状態のまま画面で知らせる
+            useEditorStore.setState({ isLoadFailed: true });
           });
       }, 0);
     });

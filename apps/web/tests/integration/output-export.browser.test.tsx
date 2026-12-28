@@ -9,6 +9,7 @@
  *   （実 .pptx の構造は core の document.test.ts、Turbopack のバンドルは本番ビルドで確認する）
  */
 import {
+  createMissingImagesWarning,
   OUTPUT_MENU_TOOLTIP,
   OUTPUT_PDF_DOWNLOAD_LABEL,
   OUTPUT_PDF_PREVIEW_LABEL,
@@ -56,6 +57,7 @@ let confirmSpy: MockInstance | undefined;
 const {
   mockToastSuccess,
   mockToastError,
+  mockToastWarning,
   mockToastInfo,
   mockGeneratePdf,
   mockDownloadBlob,
@@ -66,6 +68,7 @@ const {
 } = vi.hoisted(() => ({
   mockToastSuccess: vi.fn(),
   mockToastError: vi.fn(),
+  mockToastWarning: vi.fn(),
   mockToastInfo: vi.fn(),
   mockGeneratePdf: vi.fn(),
   mockDownloadBlob: vi.fn(),
@@ -80,6 +83,7 @@ vi.mock("sonner", () => ({
   toast: {
     success: mockToastSuccess,
     error: mockToastError,
+    warning: mockToastWarning,
     info: mockToastInfo,
   },
 }));
@@ -451,6 +455,13 @@ describe("PDF出力（EditorHeader経由）", () => {
     );
     expect(mockGeneratePdf).toHaveBeenCalledTimes(1);
     expect(mockDownloadBlob).toHaveBeenCalledWith(blob, "test.pdf");
+
+    // 画像が欠けたことを、成功の通知の代わりに警告で知らせる
+    expect(mockToastWarning).toHaveBeenCalledWith(
+      createMissingImagesWarning(1),
+      { duration: Infinity, closeButton: true }
+    );
+    expect(mockToastSuccess).not.toHaveBeenCalled();
   });
 
   it("（参考）空状態はダウンロードボタン無効のため、実行時エラー（トースト）は発生しない", async () => {

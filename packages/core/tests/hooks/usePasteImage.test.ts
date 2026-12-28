@@ -1,26 +1,12 @@
 import { usePasteImage } from "@rehab-grid/core/hooks/usePasteImage";
-import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-/**
- * モック関数の定義
- *
- * @remarks
- * vi.hoisted でモック関数を事前定義し、vi.mock 内で参照できるようにする
- */
-const { mockProcessAndSaveImage } = vi.hoisted(() => ({
-  mockProcessAndSaveImage: vi.fn(),
-}));
-
-vi.mock("@/utils/image", () => ({
-  processAndSaveImage: mockProcessAndSaveImage,
-}));
+import { renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
  * テスト用の画像ファイルを生成
  */
-function createTestImageFile(): File {
-  return new File(["dummy"], "test.png", { type: "image/png" });
+function createTestImageFile(name = "test.png", type = "image/png"): File {
+  return new File(["dummy"], name, { type });
 }
 
 /**
@@ -37,6 +23,20 @@ function createDataTransferItem(
     getAsString: vi.fn(),
     webkitGetAsEntry: vi.fn(),
   };
+}
+
+/**
+ * ファイルから DataTransferItem を生成
+ */
+function createFileItem(file: File): DataTransferItem {
+  return createDataTransferItem(file.type, file);
+}
+
+/**
+ * 文字（text/plain）の DataTransferItem を生成
+ */
+function createTextItem(): DataTransferItem {
+  return createDataTransferItem("text/plain", null);
 }
 
 /**
@@ -64,322 +64,244 @@ function createDataTransferItemList(
 }
 
 /**
- * 空の FileList を生成（jsdom環境用）
+ * 貼り付けイベントを発火する
+ *
+ * @param items - クリップボードの中身（null の場合は clipboardData が null）
+ * @param target - 貼り付け先の要素
  */
-function createEmptyFileList(): FileList {
-  return {
-    length: 0,
-    item: () => null,
-    [Symbol.iterator]: function* () {
-      // empty iterator
-    },
-  } as unknown as FileList;
+function paste(
+  items: DataTransferItem[] | null,
+  target: EventTarget = document.body
+): void {
+  const event = new Event("paste", { bubbles: true });
+  Object.defineProperty(event, "clipboardData", {
+    value: items === null ? null : { items: createDataTransferItemList(items) },
+  });
+  target.dispatchEvent(event);
 }
 
 /**
- * テスト用の ClipboardEvent を生成
+ * 要素を body に追加して返す
  */
-function createPasteEvent(items: DataTransferItem[] | null): ClipboardEvent {
-  if (items === null) {
-    // clipboardData が null のケース
-    const event = new Event("paste", { bubbles: true }) as ClipboardEvent;
-    Object.defineProperty(event, "clipboardData", { value: null });
-    return event;
+function appendElement(
+  tagName: string,
+  attributes: Record<string, string> = {}
+): HTMLElement {
+  const element = document.createElement(tagName);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, value);
   }
-
-  const clipboardData = {
-    items: createDataTransferItemList(items),
-    files: createEmptyFileList(),
-    types: [],
-    getData: vi.fn(),
-    setData: vi.fn(),
-    clearData: vi.fn(),
-    setDragImage: vi.fn(),
-    dropEffect: "none" as const,
-    effectAllowed: "none" as const,
-  } as unknown as DataTransfer;
-
-  const event = new Event("paste", { bubbles: true }) as ClipboardEvent;
-  Object.defineProperty(event, "clipboardData", { value: clipboardData });
-  return event;
+  document.body.append(element);
+  return element;
 }
 
 describe("usePasteImage", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  afterEach(() => {
+    document.body.replaceChildren();
   });
 
   describe("基本動作", () => {
-    it("画像をペーストすると onPaste コールバックが正しいimageIdで呼ばれる", async () => {
+    it("画像をペーストすると、そのファイルで onPaste が呼ばれる", () => {
       const onPaste = vi.fn();
-      const testImageId = "test-image-123";
       const imageFile = createTestImageFile();
-
-      mockProcessAndSaveImage.mockResolvedValue({
-        success: true,
-        imageId: testImageId,
-      });
-
       renderHook(() => usePasteImage({ onPaste }));
 
-      const pasteEvent = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
+      paste([createFileItem(imageFile)]);
 
-      await act(async () => {
-        document.dispatchEvent(pasteEvent);
-        await Promise.resolve(); // マイクロタスクをフラッシュ
-      });
-
-      expect(mockProcessAndSaveImage).toHaveBeenCalledTimes(1);
-      expect(mockProcessAndSaveImage).toHaveBeenCalledWith(
-        imageFile,
-        expect.any(Function), // nanoid
-        expect.any(Function) // saveImage
-      );
       expect(onPaste).toHaveBeenCalledTimes(1);
-      expect(onPaste).toHaveBeenCalledWith(testImageId);
+      expect(onPaste).toHaveBeenCalledWith(imageFile);
     });
 
-    it("テキストをペーストすると onPaste は呼ばれない", async () => {
+    it("テキストをペーストすると onPaste は呼ばれない", () => {
       const onPaste = vi.fn();
-
       renderHook(() => usePasteImage({ onPaste }));
 
-      const pasteEvent = createPasteEvent([
-        createDataTransferItem("text/plain", null),
-      ]);
+      paste([createTextItem()]);
 
-      await act(async () => {
-        document.dispatchEvent(pasteEvent);
-        await Promise.resolve();
-      });
-
-      expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
       expect(onPaste).not.toHaveBeenCalled();
     });
 
-    it("clipboardData が null の場合は静かにスキップ", async () => {
+    it("clipboardData が null の場合は静かにスキップ", () => {
       const onPaste = vi.fn();
-
       renderHook(() => usePasteImage({ onPaste }));
 
-      const pasteEvent = createPasteEvent(null);
+      paste(null);
 
-      await act(async () => {
-        document.dispatchEvent(pasteEvent);
-        await Promise.resolve();
-      });
-
-      expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
       expect(onPaste).not.toHaveBeenCalled();
     });
 
-    it("複数のアイテムがある場合、最初の画像を処理する", async () => {
+    it("入力欄の外では、文字と一緒に入っている最初の画像だけを渡す", () => {
       const onPaste = vi.fn();
-      const testImageId = "first-image";
-      const imageFile = createTestImageFile();
-
-      mockProcessAndSaveImage.mockResolvedValue({
-        success: true,
-        imageId: testImageId,
-      });
-
+      const firstImage = createTestImageFile("first.png");
       renderHook(() => usePasteImage({ onPaste }));
 
-      const pasteEvent = createPasteEvent([
-        createDataTransferItem("text/plain", null),
-        createDataTransferItem("image/png", imageFile),
-        createDataTransferItem("image/jpeg", createTestImageFile()),
+      paste([
+        createTextItem(),
+        createFileItem(firstImage),
+        createFileItem(createTestImageFile("second.jpg", "image/jpeg")),
       ]);
 
-      await act(async () => {
-        document.dispatchEvent(pasteEvent);
-        await Promise.resolve();
-      });
+      expect(onPaste).toHaveBeenCalledTimes(1);
+      expect(onPaste).toHaveBeenCalledWith(firstImage);
+    });
+  });
 
-      // 最初の画像のみ処理される
-      expect(mockProcessAndSaveImage).toHaveBeenCalledTimes(1);
-      expect(mockProcessAndSaveImage).toHaveBeenCalledWith(
-        imageFile,
-        expect.any(Function),
-        expect.any(Function)
+  describe("貼り付けた場所", () => {
+    it("入力欄に文字と画像をペーストすると onPaste は呼ばれない", () => {
+      const onPaste = vi.fn();
+      renderHook(() => usePasteImage({ onPaste }));
+
+      paste(
+        [createTextItem(), createFileItem(createTestImageFile())],
+        appendElement("textarea")
       );
-      expect(onPaste).toHaveBeenCalledWith(testImageId);
+
+      expect(onPaste).not.toHaveBeenCalled();
+    });
+
+    it("入力欄に画像だけをペーストすると onPaste が呼ばれる", () => {
+      const onPaste = vi.fn();
+      const imageFile = createTestImageFile();
+      renderHook(() => usePasteImage({ onPaste }));
+
+      paste([createFileItem(imageFile)], appendElement("textarea"));
+
+      expect(onPaste).toHaveBeenCalledWith(imageFile);
+    });
+
+    it("入力欄に HTML と画像をペーストすると、文字の貼り付けとみなさず onPaste が呼ばれる", () => {
+      const onPaste = vi.fn();
+      const imageFile = createTestImageFile();
+      renderHook(() => usePasteImage({ onPaste }));
+
+      // ブラウザで画像をコピーすると、text/html と画像の組になることがある
+      paste(
+        [createDataTransferItem("text/html", null), createFileItem(imageFile)],
+        appendElement("textarea")
+      );
+
+      expect(onPaste).toHaveBeenCalledWith(imageFile);
+    });
+
+    it("入力欄に .txt ファイルと画像をペーストすると、文字の貼り付けとみなさず onPaste が呼ばれる", () => {
+      const onPaste = vi.fn();
+      const imageFile = createTestImageFile();
+      renderHook(() => usePasteImage({ onPaste }));
+
+      paste(
+        [
+          createFileItem(new File(["memo"], "memo.txt", { type: "text/plain" })),
+          createFileItem(imageFile),
+        ],
+        appendElement("textarea")
+      );
+
+      expect(onPaste).toHaveBeenCalledWith(imageFile);
+    });
+
+    it.each(["dialog", "alertdialog"])(
+      "%s が開いているときは onPaste は呼ばれない",
+      (role) => {
+        const onPaste = vi.fn();
+        renderHook(() => usePasteImage({ onPaste }));
+        appendElement("div", { role });
+
+        paste([createFileItem(createTestImageFile())]);
+
+        expect(onPaste).not.toHaveBeenCalled();
+      }
+    );
+  });
+
+  describe("画像の選び方", () => {
+    it("対応していない形式（SVG）が先にあっても、対応している形式を渡す", () => {
+      const onPaste = vi.fn();
+      const pngFile = createTestImageFile();
+      renderHook(() => usePasteImage({ onPaste }));
+
+      paste([
+        createFileItem(createTestImageFile("test.svg", "image/svg+xml")),
+        createFileItem(pngFile),
+      ]);
+
+      expect(onPaste).toHaveBeenCalledTimes(1);
+      expect(onPaste).toHaveBeenCalledWith(pngFile);
+    });
+
+    it("対応していない形式（SVG）だけのときは onPaste は呼ばれない", () => {
+      const onPaste = vi.fn();
+      renderHook(() => usePasteImage({ onPaste }));
+
+      paste([createFileItem(createTestImageFile("test.svg", "image/svg+xml"))]);
+
+      expect(onPaste).not.toHaveBeenCalled();
+    });
+
+    it("先頭の画像を取り出せないときは、次の画像を渡す", () => {
+      const onPaste = vi.fn();
+      const nextImage = createTestImageFile("next.png");
+      const unreadableItem = createFileItem(createTestImageFile());
+      vi.spyOn(unreadableItem, "getAsFile").mockReturnValue(null);
+      renderHook(() => usePasteImage({ onPaste }));
+
+      paste([unreadableItem, createFileItem(nextImage)]);
+
+      expect(onPaste).toHaveBeenCalledTimes(1);
+      expect(onPaste).toHaveBeenCalledWith(nextImage);
     });
   });
 
   describe("enabled オプション", () => {
-    it("enabled 未指定（デフォルト true）のとき、pasteイベントリスナーが登録される", async () => {
+    it("enabled=false のとき、onPaste は呼ばれない", () => {
       const onPaste = vi.fn();
-      const imageFile = createTestImageFile();
-
-      mockProcessAndSaveImage.mockResolvedValue({
-        success: true,
-        imageId: "test-id",
-      });
-
-      renderHook(() => usePasteImage({ onPaste }));
-
-      const pasteEvent = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
-
-      await act(async () => {
-        document.dispatchEvent(pasteEvent);
-        await Promise.resolve();
-      });
-
-      expect(onPaste).toHaveBeenCalledTimes(1);
-    });
-
-    it("enabled=false のとき、pasteイベントリスナーが登録されない", async () => {
-      const onPaste = vi.fn();
-      const imageFile = createTestImageFile();
-
       renderHook(() => usePasteImage({ onPaste, enabled: false }));
 
-      const pasteEvent = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
+      paste([createFileItem(createTestImageFile())]);
 
-      await act(async () => {
-        document.dispatchEvent(pasteEvent);
-        await Promise.resolve();
-      });
-
-      expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
       expect(onPaste).not.toHaveBeenCalled();
     });
 
-    it("enabled が true→false に変わるとリスナーが解除される", async () => {
+    it("enabled が true→false に変わるとリスナーが解除される", () => {
       const onPaste = vi.fn();
-      const imageFile = createTestImageFile();
-
-      mockProcessAndSaveImage.mockResolvedValue({
-        success: true,
-        imageId: "test-id",
-      });
-
       const { rerender } = renderHook(
         ({ enabled }) => usePasteImage({ onPaste, enabled }),
         { initialProps: { enabled: true } }
       );
 
-      // 最初は有効
-      const pasteEvent1 = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
-      await act(async () => {
-        document.dispatchEvent(pasteEvent1);
-        await Promise.resolve();
-      });
+      paste([createFileItem(createTestImageFile())]);
       expect(onPaste).toHaveBeenCalledTimes(1);
 
-      // enabled を false に変更
       rerender({ enabled: false });
 
-      // ペーストしても反応しない
-      const pasteEvent2 = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
-      await act(async () => {
-        document.dispatchEvent(pasteEvent2);
-        await Promise.resolve();
-      });
+      paste([createFileItem(createTestImageFile())]);
       expect(onPaste).toHaveBeenCalledTimes(1); // 回数は増えない
     });
 
-    it("enabled が false→true に変わるとリスナーが再登録される", async () => {
+    it("enabled が false→true に変わるとリスナーが再登録される", () => {
       const onPaste = vi.fn();
-      const imageFile = createTestImageFile();
-
-      mockProcessAndSaveImage.mockResolvedValue({
-        success: true,
-        imageId: "test-id",
-      });
-
       const { rerender } = renderHook(
         ({ enabled }) => usePasteImage({ onPaste, enabled }),
         { initialProps: { enabled: false } }
       );
 
-      // 最初は無効
-      const pasteEvent1 = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
-      await act(async () => {
-        document.dispatchEvent(pasteEvent1);
-        await Promise.resolve();
-      });
+      paste([createFileItem(createTestImageFile())]);
       expect(onPaste).not.toHaveBeenCalled();
 
-      // enabled を true に変更
       rerender({ enabled: true });
 
-      // ペーストが処理される
-      const pasteEvent2 = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
-      await act(async () => {
-        document.dispatchEvent(pasteEvent2);
-        await Promise.resolve();
-      });
+      paste([createFileItem(createTestImageFile())]);
       expect(onPaste).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe("エラーハンドリング", () => {
-    it("processAndSaveImage が失敗した場合、onPaste は呼ばれない", async () => {
-      const onPaste = vi.fn();
-      const imageFile = createTestImageFile();
-
-      mockProcessAndSaveImage.mockResolvedValue({
-        success: false,
-        error: "圧縮に失敗しました",
-      });
-
-      renderHook(() => usePasteImage({ onPaste }));
-
-      const pasteEvent = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
-
-      await act(async () => {
-        document.dispatchEvent(pasteEvent);
-        await Promise.resolve();
-      });
-
-      expect(mockProcessAndSaveImage).toHaveBeenCalledTimes(1);
-      expect(onPaste).not.toHaveBeenCalled();
-    });
-  });
-
   describe("クリーンアップ", () => {
-    it("アンマウント時にイベントリスナーが解除される", async () => {
+    it("アンマウント時にイベントリスナーが解除される", () => {
       const onPaste = vi.fn();
-      const imageFile = createTestImageFile();
-
-      mockProcessAndSaveImage.mockResolvedValue({
-        success: true,
-        imageId: "test-id",
-      });
-
       const { unmount } = renderHook(() => usePasteImage({ onPaste }));
 
-      // アンマウント
       unmount();
+      paste([createFileItem(createTestImageFile())]);
 
-      // ペーストしても反応しない
-      const pasteEvent = createPasteEvent([
-        createDataTransferItem("image/png", imageFile),
-      ]);
-      await act(async () => {
-        document.dispatchEvent(pasteEvent);
-        await Promise.resolve();
-      });
-
-      expect(mockProcessAndSaveImage).not.toHaveBeenCalled();
       expect(onPaste).not.toHaveBeenCalled();
     });
   });

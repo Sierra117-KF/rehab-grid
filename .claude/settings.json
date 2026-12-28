@@ -11,12 +11,10 @@
       "Bash(pnpm dlx eslint *)",
       "Bash(mkdir *)",
       "mcp__ide__getDiagnostics",
-      "Skill(vitest-guideline)",
       "Skill(frontend-design)"
     ],
     "deny": [
-      "Bash(rm:-rf:*)",
-      "Bash(del:*)",
+      "Bash(rm -rf:*)",
       "Bash(dd:*)",
       "Bash(rmdir:*)",
       "Bash(rd:*)",
@@ -31,11 +29,9 @@
       "Bash(nc:*)",
       "Bash(find:*)",
       "Bash(fd:*)",
-      "Bash(cat:*)",
       "Bash(chmod:*)",
       "Bash(apt:*)",
       "Bash(yum:*)",
-      "Bash(mv:*)",
       "Bash(npm:*)"
     ]
   },

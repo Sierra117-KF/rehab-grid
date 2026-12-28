@@ -1,6 +1,5 @@
 import "@rehab-grid/ui/styles/globals.css";
 
-import { DisclaimerModalProvider } from "@rehab-grid/ui/components/layout/DisclaimerModalProvider";
 import { Toaster } from "@rehab-grid/ui/components/wrapped/Toaster";
 import type { Metadata } from "next";
 import { preload } from "react-dom";
@@ -115,7 +114,6 @@ export default function RootLayout({
       <body className="antialiased">
         {children}
         <Toaster />
-        <DisclaimerModalProvider />
         <ServiceWorkerUpdater />
       </body>
     </html>

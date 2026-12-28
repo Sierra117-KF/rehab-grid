@@ -2,6 +2,7 @@
 
 import { cn } from "@rehab-grid/core/lib/utils";
 import { FileText, History, Home, Shield } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /**
@@ -21,6 +22,9 @@ const NAV_ITEMS = [
  * 全ページの下部に固定表示され、ページ間のナビゲーションを提供。
  * 現在のページはハイライト表示され、視覚的なフィードバックを与える。
  *
+ * ページを読み込み直すと、編集の直後や保存に失敗しているときにブラウザの確認が出て、
+ * 続けると未保存の編集を失うため、`<Link>` でエディタの状態を残したまま移る。
+ *
  * Web版のHeader/Footerとは異なり、Desktop版ではこのシンプルな
  * タブバー風ナビゲーションで統一されたUXを実現。
  */
@@ -37,7 +41,7 @@ export function DesktopNavFooter() {
           const isActive = pathname === item.href;
           const IconComponent = item.icon;
           return (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               aria-current={isActive ? "page" : undefined}
@@ -51,7 +55,7 @@ export function DesktopNavFooter() {
             >
               <IconComponent className="size-5" aria-hidden="true" />
               <span>{item.label}</span>
-            </a>
+            </Link>
           );
         })}
       </div>

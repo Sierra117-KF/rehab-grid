@@ -1,6 +1,6 @@
 import type { ChangelogEntry } from "@rehab-grid/core/types";
 import { RecentUpdates } from "@rehab-grid/ui/components/layout/RecentUpdates";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -72,19 +72,19 @@ describe("RecentUpdates", () => {
 
       // セクションが表示されないことを確認（nullを返すため）
       expect(
-        screen.queryByRole("heading", { name: "最新の更新" })
+        screen.queryByRole("heading", { name: "更新履歴" })
       ).not.toBeInTheDocument();
     });
   });
 
   describe("セクションヘッダー", () => {
-    it("セクションタイトル「最新の更新」が表示される", () => {
+    it("セクションタイトル「更新履歴」が表示される", () => {
       setupMocks([createTestEntry()]);
 
       render(<RecentUpdates />);
 
       expect(
-        screen.getByRole("heading", { name: "最新の更新", level: 2 })
+        screen.getByRole("heading", { name: "更新履歴", level: 2 })
       ).toBeInTheDocument();
     });
 
@@ -163,43 +163,6 @@ describe("RecentUpdates", () => {
       expect(
         screen.getByRole("heading", { name: "更新C", level: 3 })
       ).toBeInTheDocument();
-    });
-  });
-
-  describe("NEWバッジ", () => {
-    it("最新の1件にNEWバッジが表示される", () => {
-      setupMocks([
-        createTestEntry({ version: "v1.2.0", title: "最新" }),
-        createTestEntry({ version: "v1.1.0", title: "2番目" }),
-      ]);
-
-      render(<RecentUpdates />);
-
-      // NEWバッジが1つだけ存在することを確認
-      const newBadges = screen.getAllByText("NEW");
-      expect(newBadges).toHaveLength(1);
-
-      // 最新エントリカード内にNEWバッジがあることを確認
-      const latestCard = screen.getByTestId("entry-card-v1.2.0");
-      expect(within(latestCard).getByText("NEW")).toBeInTheDocument();
-    });
-
-    it("2件目以降にはNEWバッジが表示されない", () => {
-      setupMocks([
-        createTestEntry({ version: "v1.2.0", title: "最新" }),
-        createTestEntry({ version: "v1.1.0", title: "2番目" }),
-        createTestEntry({ version: "v1.0.0", title: "3番目" }),
-      ]);
-
-      render(<RecentUpdates />);
-
-      // 2番目のエントリカードにNEWバッジがないことを確認
-      const secondCard = screen.getByTestId("entry-card-v1.1.0");
-      expect(within(secondCard).queryByText("NEW")).not.toBeInTheDocument();
-
-      // 3番目のエントリカードにNEWバッジがないことを確認
-      const thirdCard = screen.getByTestId("entry-card-v1.0.0");
-      expect(within(thirdCard).queryByText("NEW")).not.toBeInTheDocument();
     });
   });
 });
