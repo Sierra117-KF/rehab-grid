@@ -1721,14 +1721,14 @@ describe("EditorHeader", () => {
 
         expect(mockToastWarning).toHaveBeenCalledExactlyOnceWith(
           createMissingImagesWarning(1),
-          { duration: Infinity, closeButton: true }
+          expect.objectContaining({ duration: Infinity, closeButton: true })
         );
         expect(mockToastSuccess).not.toHaveBeenCalled();
         expect(mockToastError).not.toHaveBeenCalled();
       }
     );
 
-    it("PDF に印刷できない文字があれば、画像の欠けとは別の警告で知らせる", async () => {
+    it("画像の欠けと印刷できない文字が重なったら、1 件の警告にまとめて両方を知らせる", async () => {
       const items = [createTestItem({ imageSource: "img1" })];
       mockStoreState.items = items;
       mockPreparePdfGenerationData.mockResolvedValueOnce({ items, images: {} });
@@ -1739,10 +1739,10 @@ describe("EditorHeader", () => {
 
       await download(OUTPUT_PDF_DOWNLOAD_LABEL);
 
-      expect(mockToastWarning.mock.calls.map(([message]) => message)).toEqual([
-        createMissingImagesWarning(1),
-        createUnprintableCharsWarning(["☑"]),
-      ]);
+      expect(mockToastWarning).toHaveBeenCalledExactlyOnceWith(
+        `${createMissingImagesWarning(1)}\n${createUnprintableCharsWarning(["☑"])}`,
+        expect.objectContaining({ duration: Infinity, closeButton: true })
+      );
       expect(mockToastSuccess).not.toHaveBeenCalled();
     });
 

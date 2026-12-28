@@ -571,6 +571,7 @@ type LayoutType = "grid1" | "grid2" | "grid3" | "grid4" | "slide"; // slide: A4 
 ```
 lib/pdf/
 ├── index.ts      # buildPdfDocument を export
+├── normalizeText.ts # normalizePdfData（描く前に、化ける原因になる見えない文字を取り除く）
 ├── unprintableChars.ts # collectUnprintableChars（組み立てた要素から、フォントに字形のない文字を集める）
 ├── document.ts   # buildPdfDocument（設定の不正値は resolveProjectSettings で補う。カードは列数ごとの行 View（wrap={false}）にまとめる。スライドはカード 1 枚ごとに Page を作る）
 ├── card.ts       # createCard（画像・タイトル・説明・用量・注意点。用量の区切り線はテーマカラー）、createSlideCard（スライドの横長カード。左に画像と用量、右に説明と注意点）

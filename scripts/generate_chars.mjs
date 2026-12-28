@@ -29,9 +29,12 @@ function decodeRange(encoding, [leadFrom, leadTo], [trailFrom, trailTo]) {
 const ascii = [];
 for (let i = 0x20; i <= 0x7e; i++) ascii.push(String.fromCharCode(i));
 
-// 2. Hiragana (U+3040-309F)
+// 2. Hiragana (U+3041-309F)
 const hiragana = [];
-for (let i = 0x3040; i <= 0x309f; i++) hiragana.push(String.fromCharCode(i));
+for (let i = 0x3041; i <= 0x309f; i++) {
+  // U+3097・U+3098 は文字が割り当てられていない
+  if (i !== 0x3097 && i !== 0x3098) hiragana.push(String.fromCharCode(i));
+}
 
 // 3. Katakana (U+30A0-30FF)
 const katakana = [];
@@ -107,13 +110,15 @@ const baseChars = new Set(allChars);
 
 // 追加フォント: 文字を手で足さず、文字集合ごと収録する（手で足す方式では欠落を繰り返すため）
 const SJIS_TRAILS = [0x40, 0xfc];
+// 元の Noto Sans JP に字形がない文字（PDF では印刷できない文字として警告される）
+const NO_GLYPH_CHARS = "≒";
 const extChars = new Set(
   [
     ...decodeRange("euc-jp", [0xa0 + 48, 0xa0 + 84], EUC_CELLS), // JIS 第2水準漢字
     ...decodeRange("shift_jis", [0xfa, 0xfc], SJIS_TRAILS), // IBM 拡張文字（髙・﨑 など）
     ...decodeRange("shift_jis", [0x87, 0x87], SJIS_TRAILS), // NEC 特殊文字（㈱・㍉ など）
     ...decodeRange("euc-jp", [0xa0 + 1, 0xa0 + 8], EUC_CELLS), // JIS 記号・罫線など
-  ].filter((char) => !baseChars.has(char))
+  ].filter((char) => !baseChars.has(char) && !NO_GLYPH_CHARS.includes(char))
 );
 
 for (const [fileName, chars] of [

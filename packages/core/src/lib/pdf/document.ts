@@ -27,6 +27,7 @@ import {
 } from "./checkTable";
 import { createFooter } from "./footer";
 import { createHeader } from "./header";
+import { normalizePdfData } from "./normalizeText";
 import { pdfStyles as styles } from "./styles";
 
 /**
@@ -36,18 +37,23 @@ import { pdfStyles as styles } from "./styles";
  * 実施チェック表は、1週間ならカードの後ろに、1か月なら A4 横の別ページに置く。
  * スライドはカード 1 枚ごとにヘッダー付きの A4 横のページを作る（buildSlidePages）。
  * 2 ページ以上になるときは全ページの下端にページ番号を出す。
+ * PDF に描けない見えない文字（BOM など）は、組み立てる前に取り除く（normalizePdfData）。
  * Worker へはメッセージ経由でデータが渡るため、設定の不正値はデフォルト値として扱う
  * （レイアウトタイプは grid2）。
  *
- * @param data - PDF生成に必要なデータ（メタ情報、設定、アイテム、画像等）
+ * @param rawData - PDF生成に必要なデータ（メタ情報、設定、アイテム、画像等）
  * @param outputDate - 出力日（ヘッダーの日付欄を「出力日を印字」にしたときに使う。省略時は現在）
  * @returns react-pdf/renderer の Document 要素
  */
 export function buildPdfDocument(
-  data: PdfGenerationData,
+  rawData: PdfGenerationData,
   outputDate: Date = new Date()
 ): ReactElement<DocumentProps> {
-  const settings = resolveProjectSettings(data.settings);
+  const data = normalizePdfData({
+    ...rawData,
+    settings: resolveProjectSettings(rawData.settings),
+  });
+  const { settings } = data;
   const { layoutType, pageOrientation, printColorMode, checkTable } = settings;
   const sortedItems = [...data.items].sort((a, b) => a.order - b.order);
 

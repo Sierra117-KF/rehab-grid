@@ -160,9 +160,12 @@ function notifyDownloadDone(successMessage: string, warnings: string[]) {
     toast.success(successMessage);
     return;
   }
-  for (const warning of warnings) {
-    toast.warning(warning, { duration: Infinity, closeButton: true });
-  }
+  // 通知を分けると重なって後ろの警告が読めないため、1 件にまとめて改行で並べる
+  toast.warning(warnings.join("\n"), {
+    className: "whitespace-pre-line",
+    duration: Infinity,
+    closeButton: true,
+  });
 }
 
 /**

@@ -673,6 +673,24 @@ describe("文中の **太字**（実際の PDF レンダリングで枠からは
   });
 });
 
+describe("互換漢字の折り返し（実際の PDF レンダリング）", () => {
+  it("﨑だけが続く説明も、ほかの漢字と同じ位置で折り返す", async () => {
+    const heights = await Promise.all(
+      ["﨑", "崎"].map(async (char) => {
+        const layout = await computePdfLayoutTree(
+          [createTestItem({ title: "カード1", description: `膝${char.repeat(60)}` })],
+          resolveProjectSettings({ layoutType: "grid4" })
+        );
+        const card = layout.children.flatMap(collectCards)[0]!;
+        expectNoHorizontalOverflow(card);
+        return card.box?.height;
+      })
+    );
+
+    expect(heights[0]).toBe(heights[1]);
+  });
+});
+
 describe("追加フォント（実際の PDF レンダリングで化けないこと）", () => {
   /** PDF に埋め込まれたフォント名（字形のない文字があると Helvetica が入る） */
   async function listEmbeddedFonts(title: string): Promise<string[]> {
@@ -694,6 +712,12 @@ describe("追加フォント（実際の PDF レンダリングで化けない�
     const fontNames = await listEmbeddedFonts("膀胱訓練 髙橋 﨑山 渡邉 跛行 橈骨 肩甲棘 臍 顆");
 
     expect(fontNames).toContainEqual(expect.stringContaining("NotoSansJP"));
+    expect(fontNames).not.toContainEqual(expect.stringContaining("Helvetica"));
+  });
+
+  it("貼り付けに混ざる見えない文字があっても、標準フォントの別の文字に化けない", async () => {
+    const fontNames = await listEmbeddedFonts("\uFEFF膝を\u202C伸ばす\t10回\u00A0\u205F3セット\u2063");
+
     expect(fontNames).not.toContainEqual(expect.stringContaining("Helvetica"));
   });
 

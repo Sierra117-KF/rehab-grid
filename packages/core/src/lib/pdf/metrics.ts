@@ -7,6 +7,7 @@
 
 import {
   CARD_NUMBER_BADGE_RATIO,
+  CJK_CHAR_RANGE,
   CJK_PATTERN,
   FONT_SIZES_LARGE,
   FONT_SIZES_SINGLE_COLUMN,
@@ -392,8 +393,10 @@ type PdfTextLine = {
  * 実際の PDF 生成（Worker のハイフネーション設定）では CJK を含む語全体を文字単位で分割するため、
  * 半角文字と CJK が空白なしで隣接する箇所では見積もりが安全側（多め）に倒れる。
  */
-const BREAK_UNIT_PATTERN =
-  /[\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF]| +|[^\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF ]+/g;
+const BREAK_UNIT_PATTERN = new RegExp(
+  `[${CJK_CHAR_RANGE}]| +|[^${CJK_CHAR_RANGE} ]+`,
+  "g"
+);
 
 /**
  * 1 段落を折り返しの単位に分ける

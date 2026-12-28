@@ -462,8 +462,14 @@ export const PDF_SUPPORTED_IMAGE_PREFIXES = [
 ] as const;
 
 /**
- * CJK（中国語・日本語・韓国語）および全角英数字・記号の正規表現パターン
+ * CJK（中国語・日本語・韓国語。﨑などの互換漢字を含む）および全角英数字・記号の範囲（正規表現の文字クラスの中身）
+ */
+export const CJK_CHAR_RANGE =
+  "\\u3000-\\u9FFF\\uAC00-\\uD7AF\\uF900-\\uFAFF\\uFF00-\\uFFEF";
+
+/**
+ * CJK・全角文字の正規表現パターン
  *
  * 日本語や全角文字は単語境界がないため、文字単位で分割を許可するために使用
  */
-export const CJK_PATTERN = /[\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF]/;
+export const CJK_PATTERN = new RegExp(`[${CJK_CHAR_RANGE}]`);

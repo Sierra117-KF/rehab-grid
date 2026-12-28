@@ -43,7 +43,7 @@ def subset_font(input_path: Path, output_path: Path, chars_file: Path, flavor: s
         # 追加の最適化オプション
         "--notdef-outline",     # .notdefグリフのアウトラインを保持（互換性）
         "--recommended-glyphs", # .notdef, space, CR, NULLを含む
-        "--ignore-missing-glyphs",  # 欠落グリフを無視
+        "--ignore-missing-glyphs",  # 欠落グリフを無視（文字リストの文字が収録されたかは fonts.test.ts で確認）
         "--no-prune-unicode-ranges",  # unicodeRangesを維持（ブラウザ互換性）
     ]
     

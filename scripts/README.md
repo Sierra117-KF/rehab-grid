@@ -44,7 +44,7 @@ scripts/
 **`chars.txt` の文字セット**（画面にも使い、最初の表示で先読みするため小さく保つ）:
 
 - ASCII文字（U+0020-007E）
-- ひらがな（U+3040-309F）
+- ひらがな（U+3041-309F）
 - カタカナ（U+30A0-30FF）
 - 半角カタカナ（U+FF65-FF9F）
 - 記号・句読点
@@ -55,7 +55,7 @@ scripts/
 
 - JIS第二水準漢字（膀、胱、跛、橈、棘など）
 - IBM拡張文字（髙、﨑など）・NEC特殊文字（㈱など）
-- JIS の記号・罫線
+- JIS の記号・罫線（元の Noto Sans JP に字形がない「≒」を除く）
 
 **使用方法**:
 
@@ -454,6 +454,10 @@ node scripts/create-template-image-mapping.mjs
 **エラー: `fonttools` が見つかりません**
 
 - `pip install fonttools brotli` を実行してパッケージをインストールしてください
+
+**`fonts.test.ts` の「文字リストの文字がすべて収録されている」が失敗する**
+
+- 元の Noto Sans JP に字形がない文字は、エラーにならずに収録から漏れます。`generate_chars.mjs` の `NO_GLYPH_CHARS` に加えて、文字リストを作り直してください
 
 ### フォントサイズが目標範囲外の場合
 

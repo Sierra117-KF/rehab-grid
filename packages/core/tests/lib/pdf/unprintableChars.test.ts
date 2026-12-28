@@ -43,9 +43,20 @@ describe("collectUnprintableChars", () => {
     expect(collectFromProject("膝の運動", [createTestItem()])).toEqual([]);
   });
 
-  it("見た目を持たない文字は、字形がなくても集めない", () => {
-    const text = createElement("TEXT", null, "a\n\t\u200B\u00A0\uFE0F\u{E0100}\uFEFF");
+  it("改行と異体字セレクタは、字形がなくても化けないので集めない", () => {
+    const text = createElement("TEXT", null, "a\n\uFE0F\u{E0100}");
 
     expect(collectUnprintableChars(text, (cp) => cp === 0x61)).toEqual([]);
+  });
+
+  it("複数のコードポイントでできた絵文字は、見た目の 1 文字にまとめる", () => {
+    const text = createElement("TEXT", null, "🇯🇵👍🏻1️⃣👨\u200D👩\u200D👧1");
+
+    expect(collectUnprintableChars(text, (cp) => cp === 0x31)).toEqual([
+      "🇯🇵",
+      "👍🏻",
+      "1️⃣",
+      "👨\u200D👩\u200D👧",
+    ]);
   });
 });

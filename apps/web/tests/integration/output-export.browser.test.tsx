@@ -459,7 +459,7 @@ describe("PDF出力（EditorHeader経由）", () => {
     // 画像が欠けたことを、成功の通知の代わりに警告で知らせる
     expect(mockToastWarning).toHaveBeenCalledWith(
       createMissingImagesWarning(1),
-      { duration: Infinity, closeButton: true }
+      expect.objectContaining({ duration: Infinity, closeButton: true })
     );
     expect(mockToastSuccess).not.toHaveBeenCalled();
   });

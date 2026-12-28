@@ -185,6 +185,19 @@ describe("PDF 用サブセットフォントの文字収録", () => {
   });
 
   it.each([
+    { list: "chars.txt", fonts: loadedFonts },
+    { list: "chars-ext.txt", fonts: extFonts },
+  ])("$list の文字がすべて収録されている（元フォントに字形がない文字を見逃さない）", ({ list, fonts }) => {
+    const chars = readFileSync(
+      fileURLToPath(new URL(`../../../../../scripts/${list}`, import.meta.url)),
+      "utf8"
+    );
+    for (const { codePoints } of fonts) {
+      expect(findMissingChars(chars, codePoints)).toEqual([]);
+    }
+  });
+
+  it.each([
     // EUC-JP の先頭バイトは 0xA0 + 区
     { name: "JIS 第1水準漢字", encoding: "euc-jp", from: 0xb0, to: 0xcf, count: 2965 },
     { name: "JIS 第2水準漢字", encoding: "euc-jp", from: 0xd0, to: 0xf4, count: 3390 },
