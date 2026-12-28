@@ -7,8 +7,15 @@
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-28
+
+### Added
+
+- Web 版のトップページから代表的な公式テンプレート 6 種類を選んで、免責事項への同意を経てそのまま「新しい指導箋」として編集画面で開けるようにした（`useModalStore` の `afterConsent`・`DisclaimerModalProvider`・`openTemplateInEditor`・`TemplateShelf`）。「すべてのテンプレートを見る」からはテンプレート選択モーダルを開いた状態で編集画面へ移る
+
 ### Changed
 
+- Web 版のトップページを、1〜4 列・スライドの出来上がり見本を切り替えられるヒーロー（`HeroSection`・`LayoutPreview`）、テンプレートからすぐ始められる棚（`TemplateShelf`）、選ぶ・書き込む・印刷するの流れを実物見本で確かめられる 3 ステップ（`StepsSection`・`PoseTile`）、完全ローカル動作の案内（`LocalDataSection`）を中心とした構成へ刷新した。あわせて共通ヘッダーの PC 背景を不透明の白に揃え、`FAQ`（6 項目に整理）・`RecentUpdates` を罫線の一覧へ刷新し、旧トップページ専用の部品・画像・定数（`ScrollAnimationSection`・`bento-grid` 画像・`CTA_BUTTON_LABEL_TRY`・`getLatestVersion`）を削除した
 - 「まとめてバックアップ」に入れられる取り込み画像の上限を 300 枚から 1,000 枚に引き上げた（`MAX_BACKUP_IMAGE_COUNT`）。ZIP のサイズの上限（200MB）は変わらない。画像が 300 枚を超えるバックアップは v1.11.1 以前では復元できないため、復元する側も新しい版に更新する必要がある（これまでのバックアップはそのまま復元できる）
 - バックアップのサイズが上限を超えたときの案内に、指導箋を 1 件ずつ「画像付き（ZIP）」で書き出す方法を加えた（`BACKUP_EXPORT_ERROR_TOO_LARGE`）
 
@@ -24,6 +31,7 @@
 - 画像の貼り付けに失敗しても何も表示されない問題と、処理中に指導箋を切り替えると切り替え先にカードが入る問題を修正した。取り込みをキャンバスへのドロップと同じ処理にまとめ、成功時は「元に戻す」付きのトーストを出し、画像ライブラリにファイル名を残すようにした（`TrainingPage`）
 - カードの画像を読み込めないと、画像枠が空白のまま PDF・PowerPoint が出力され、成功の通知だけが出る問題を修正した。出力は止めず、ダウンロードでは成功の通知の代わりに閉じるまで消えない警告を、PDF プレビューではプレビューの中に警告の帯を、画像が欠けたカードの枚数とともに出すようにした（`countCardsWithMissingImage`・`EditorHeader`・`PdfPreviewModal`）
 - 指導箋名の入力中、漢字変換を確定する Enter で名前の編集まで終わり、変換を取り消す Esc で入力した内容が捨てられる問題を修正した（`ProjectInfo`）
+- Desktop 版の依存パッケージ（`zbus`、`tauri-plugin-opener` の Linux 向け間接依存）のセキュリティ脆弱性（RUSTSEC-2026-0724）を `5.19.1` へ更新して解消した
 
 ## [1.11.1] - 2026-12-26
 
@@ -344,7 +352,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.11.1...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.3...v1.11.0
 [1.10.3]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.2...v1.10.3
