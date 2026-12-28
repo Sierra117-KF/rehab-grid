@@ -8,7 +8,6 @@
 
 import { Font, pdf } from "@react-pdf/renderer";
 import {
-  CJK_PATTERN,
   PDF_EXT_FONT_FAMILY,
   PDF_EXT_FONT_PATHS,
   PDF_FONT_FAMILY,
@@ -17,6 +16,7 @@ import {
 import {
   buildPdfDocument,
   collectUnprintableChars,
+  splitPdfWord,
 } from "@rehab-grid/core/lib/pdf";
 import { type PdfWorkerRequest } from "@rehab-grid/core/types";
 
@@ -54,18 +54,8 @@ async function registerFonts(): Promise<void> {
     });
   }
 
-  // CJK文字の折り返しを有効にするHyphenation callbackを登録
-  // 日本語は単語境界がないため、文字単位で分割を許可する
-  Font.registerHyphenationCallback((word) => {
-    // CJK文字を含む場合は空文字挿入方式でハイフン表示を無効化
-    // v4.xのtextkitでは各文字の後に空文字を挿入することで
-    // ハイフン文字を明示的に空に置き換える（最も信頼性が高い方式）
-    if (CJK_PATTERN.test(word)) {
-      return Array.from(word).flatMap((char) => [char, ""]);
-    }
-    // 半角文字のみの場合はそのまま返す（既存の英語折り返しを維持）
-    return [word];
-  });
+  // 日本語は単語境界がないため、文字単位の折り返しを許可する
+  Font.registerHyphenationCallback(splitPdfWord);
 
   // Font.load()で事前ロードし、失敗を即座に捕捉
   try {

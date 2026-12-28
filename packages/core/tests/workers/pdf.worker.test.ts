@@ -6,6 +6,7 @@
  */
 
 import type * as PdfModule from "@rehab-grid/core/lib/pdf";
+import { splitPdfWord } from "@rehab-grid/core/lib/pdf";
 import { type PdfGenerationData, type PdfWorkerRequest } from "@rehab-grid/core/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -177,16 +178,12 @@ describe("pdf.worker.ts", () => {
       });
     });
 
-    it("CJK文字・全角英数字を含む単語は文字単位で分割され、半角のみの単語は分割されない", async () => {
+    it("折り返し位置の設定が登録される", async () => {
       await registerFonts();
 
-      const callback = mockFontRegisterHyphenationCallback.mock.calls[0]?.[0] as
-        | ((word: string) => string[])
-        | undefined;
-      expect(callback).toBeDefined();
-      expect(callback!("日本語")).toEqual(["日", "", "本", "", "語", ""]);
-      expect(callback!("ｒｑ")).toEqual(["ｒ", "", "ｑ", ""]);
-      expect(callback!("Hello")).toEqual(["Hello"]);
+      expect(mockFontRegisterHyphenationCallback).toHaveBeenCalledWith(
+        splitPdfWord
+      );
     });
 
     it.each(["NotoSansJP", "NotoSansJPExt"])(

@@ -571,6 +571,7 @@ type LayoutType = "grid1" | "grid2" | "grid3" | "grid4" | "slide"; // slide: A4 
 ```
 lib/pdf/
 ├── index.ts      # buildPdfDocument を export
+├── hyphenation.ts # splitPdfWord（折り返し位置の設定。日本語は 1 文字ずつ、行末にハイフンを付けない）
 ├── normalizeText.ts # normalizePdfData（描く前に、化ける原因になる見えない文字を取り除く）
 ├── unprintableChars.ts # collectUnprintableChars（組み立てた要素から、フォントに字形のない文字を集める）
 ├── document.ts   # buildPdfDocument（設定の不正値は resolveProjectSettings で補う。カードは列数ごとの行 View（wrap={false}）にまとめる。スライドはカード 1 枚ごとに Page を作る）

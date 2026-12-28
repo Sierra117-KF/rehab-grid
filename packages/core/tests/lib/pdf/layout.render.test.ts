@@ -12,7 +12,6 @@ import { fileURLToPath } from "node:url";
 import { type DocumentProps, Font, pdf } from "@react-pdf/renderer";
 import type * as Constants from "@rehab-grid/core/lib/constants";
 import {
-  CJK_PATTERN,
   PDF_EXT_FONT_FAMILY,
   PDF_FONT_FAMILY,
 } from "@rehab-grid/core/lib/constants";
@@ -35,6 +34,7 @@ vi.mock("@rehab-grid/core/lib/constants", async (importOriginal) => ({
 const LAYOUT_DATA_KEY = "_INTERNAL__LAYOUT__DATA_";
 
 import { buildPdfDocument } from "@/lib/pdf/document";
+import { splitPdfWord } from "@/lib/pdf/hyphenation";
 import { estimatePdfCardHeight, estimatePdfLayout } from "@/lib/pdf/layout";
 
 import { createTestItem, createTestMeta } from "./pdfTestUtils";
@@ -73,12 +73,8 @@ beforeAll(() => {
       ],
     });
   }
-  // pdf.worker.ts と同じ設定（日本語を含む語は 1 文字ずつ折り返せるようにする）
-  Font.registerHyphenationCallback((word) =>
-    CJK_PATTERN.test(word)
-      ? Array.from(word).flatMap((char) => [char, ""])
-      : [word]
-  );
+  // pdf.worker.ts と同じ設定
+  Font.registerHyphenationCallback(splitPdfWord);
 });
 
 /** 実際のレイアウトツリー全体を取得する */
@@ -671,6 +667,39 @@ describe("文中の **太字**（実際の PDF レンダリングで枠からは
       1
     );
   });
+});
+
+/** レイアウト結果のノードから、行ごとの文字列をすべて集める */
+function collectLineStrings(node: LayoutNode): string[] {
+  return [
+    ...(node.lines ?? []).map((line) => line.string ?? ""),
+    ...(node.children ?? []).flatMap(collectLineStrings),
+  ];
+}
+
+describe("英数字と日本語の境目の折り返し（実際の PDF レンダリング）", () => {
+  it.each(["TheraBand", "Theraband-X"])(
+    "「%s」の直後で改行しても、行末に余計なハイフンが付かない",
+    async (word) => {
+      // 前に置く漢字を 1 文字ずつ増やす。次の「を」と同じ幅ずつずれるので、境目で改行する行が必ずできる
+      const items = Array.from({ length: 20 }, (_, i) =>
+        createTestItem({
+          id: `item-${String(i)}`,
+          order: i,
+          title: `カード${String(i + 1)}`,
+          description: `${"膝".repeat(i)}${word}を使って行う運動です`,
+        })
+      );
+      const layout = await computePdfLayoutTree(
+        items,
+        resolveProjectSettings({ layoutType: "grid4" })
+      );
+
+      const lines = layout.children.flatMap(collectLineStrings);
+      expect(lines.some((line) => line.trimEnd().endsWith(word))).toBeTruthy();
+      expect(lines.filter((line) => line.trimEnd().endsWith("-"))).toEqual([]);
+    }
+  );
 });
 
 describe("互換漢字の折り返し（実際の PDF レンダリング）", () => {

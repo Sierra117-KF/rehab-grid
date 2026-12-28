@@ -6,4 +6,5 @@
  */
 
 export { buildPdfDocument } from "./document";
+export { splitPdfWord } from "./hyphenation";
 export { collectUnprintableChars } from "./unprintableChars";
