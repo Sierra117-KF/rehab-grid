@@ -1,4 +1,5 @@
 import {
+  createMissingImagesWarning,
   PDF_DOWNLOAD_LABEL,
   PDF_PREVIEW_FULLSCREEN_TOOLTIP,
   PDF_PREVIEW_TITLE,
@@ -28,6 +29,7 @@ function createDefaultProps() {
     open: true,
     onOpenChange: vi.fn(),
     pdfUrl: null as string | null,
+    missingImageCount: 0,
     onDownload: vi.fn(),
   };
 }
@@ -89,6 +91,23 @@ describe("PdfPreviewModal", () => {
       const iframe = screen.getByTitle(PDF_PREVIEW_TITLE);
       expect(iframe).toHaveAttribute("src", MOCK_PDF_URL);
       expect(screen.queryByText(LOADING_TEXT)).not.toBeInTheDocument();
+    });
+  });
+
+  describe("画像が欠けているときの警告", () => {
+    it("欠けたカードがあるとき、枚数を入れた警告の帯を表示する", () => {
+      setupModal({ pdfUrl: MOCK_PDF_URL, missingImageCount: 2 });
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        createMissingImagesWarning(2)
+      );
+      expect(screen.getByTitle(PDF_PREVIEW_TITLE)).toBeInTheDocument();
+    });
+
+    it("欠けたカードがないとき、警告の帯を表示しない", () => {
+      setupModal({ pdfUrl: MOCK_PDF_URL, missingImageCount: 0 });
+
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
   });
 

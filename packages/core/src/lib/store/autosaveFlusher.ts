@@ -1,5 +1,5 @@
 /**
- * エディタのオートセーブ確定処理を外部（Web 版のアプリ更新通知など）から呼ぶための登録口
+ * エディタのオートセーブ確定処理を外部（Web 版のアプリ更新通知、Desktop 版のウィンドウを閉じる処理など）から呼ぶための登録口
  *
  * @remarks
  * ルートレイアウトから `useEditorStore` を直接・動的に import すると、
@@ -13,15 +13,28 @@ type AutosaveFlusher = () => Promise<void>;
 /** 登録済みのオートセーブ確定処理（エディタ未読み込み時は undefined） */
 let registeredFlusher: AutosaveFlusher | undefined;
 
+/** 登録済みの「自動保存に失敗したままか」の判定（エディタ未読み込み時は undefined） */
+let registeredIsSaveFailed: (() => boolean) | undefined;
+
 /**
  * オートセーブの確定処理を登録する
  *
  * @param flusher - 保留中のオートセーブを確定する関数（undefined で解除）
+ * @param isSaveFailed - 自動保存に失敗したままかを返す関数
  */
 export function registerAutosaveFlusher(
-  flusher: AutosaveFlusher | undefined
+  flusher: AutosaveFlusher | undefined,
+  isSaveFailed?: () => boolean
 ): void {
   registeredFlusher = flusher;
+  registeredIsSaveFailed = isSaveFailed;
+}
+
+/**
+ * 自動保存に失敗したままか（エディタがまだ開かれていなければ false）
+ */
+export function isRegisteredSaveFailed(): boolean {
+  return registeredIsSaveFailed?.() ?? false;
 }
 
 /**

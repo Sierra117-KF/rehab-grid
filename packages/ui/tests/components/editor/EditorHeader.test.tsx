@@ -3,6 +3,7 @@ import {
   BACKUP_EXPORT_SUCCESS_MESSAGE,
   BUTTON_CANCEL,
   BUTTON_DELETE,
+  createMissingImagesWarning,
   DEFAULT_PROJECT_TITLE,
   DESIGN_SETTINGS_LABEL,
   EXPORT_JSON_LABEL,
@@ -23,6 +24,7 @@ import {
   OUTPUT_PPTX_DOWNLOAD_DESCRIPTION,
   OUTPUT_PPTX_DOWNLOAD_LABEL,
   OVERWRITE_CURRENT_PROJECT_LABEL,
+  PDF_DOWNLOAD_SUCCESS,
   PDF_GENERATING_SHORT,
   PDF_NO_CARDS_ERROR,
   PPTX_DOWNLOAD_SUCCESS,
@@ -54,7 +56,13 @@ import {
   type OutputMenuProps,
 } from "@rehab-grid/ui/components/editor/EditorHeader/OutputMenu";
 import { ProjectInfo } from "@rehab-grid/ui/components/editor/EditorHeader/ProjectInfo";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -64,6 +72,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const {
   mockToastSuccess,
   mockToastError,
+  mockToastWarning,
   mockToastInfo,
   mockToastLoading,
   mockToastDismiss,
@@ -95,6 +104,7 @@ const {
   mockSaveUserTemplate: vi.fn().mockResolvedValue("user-template-1"),
   mockToastSuccess: vi.fn(),
   mockToastError: vi.fn(),
+  mockToastWarning: vi.fn(),
   mockToastInfo: vi.fn(),
   mockToastLoading: vi.fn().mockReturnValue("loading-toast-id"),
   mockToastDismiss: vi.fn(),
@@ -116,8 +126,10 @@ const {
   mockGeneratePdf: vi
     .fn()
     .mockResolvedValue(new Blob(["pdf"], { type: "application/pdf" })),
-  mockPreparePdfGenerationData: vi.fn().mockResolvedValue({}),
-  mockGeneratePptx: vi.fn(),
+  mockPreparePdfGenerationData: vi
+    .fn()
+    .mockResolvedValue({ items: [], images: {} }),
+  mockGeneratePptx: vi.fn().mockResolvedValue(new Blob(["pptx"])),
   mockPreparePptxGenerationData: vi.fn(),
   mockDownloadBlob: vi.fn(),
   mockDownloadProjectAsJSON: vi.fn(),
@@ -186,6 +198,7 @@ vi.mock("sonner", () => ({
   toast: {
     success: mockToastSuccess,
     error: mockToastError,
+    warning: mockToastWarning,
     info: mockToastInfo,
     loading: mockToastLoading,
     dismiss: mockToastDismiss,
@@ -337,13 +350,19 @@ vi.mock("@/components/editor/PdfPreviewModal", () => ({
     open,
     onOpenChange,
     pdfUrl,
+    missingImageCount,
   }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     pdfUrl: string | null;
+    missingImageCount: number;
   }) =>
     open ? (
-      <div data-testid="pdf-preview-modal" data-pdf-url={pdfUrl ?? ""}>
+      <div
+        data-testid="pdf-preview-modal"
+        data-pdf-url={pdfUrl ?? ""}
+        data-missing-image-count={missingImageCount}
+      >
         <button type="button" onClick={() => onOpenChange(false)}>
           プレビューを閉じる
         </button>
@@ -883,6 +902,25 @@ describe("ProjectInfo", () => {
       // setProjectTitle は呼ばれない
       expect(mockSetProjectTitle).not.toHaveBeenCalled();
     });
+
+    it.each(["Enter", "Escape"])(
+      "漢字変換中の %s では編集を終えない",
+      async (key) => {
+        const user = userEvent.setup();
+        render(<ProjectInfo />);
+
+        await user.click(
+          screen.getByRole("button", { name: "テストプロジェクト" })
+        );
+        const input = screen.getByRole("textbox");
+        await user.clear(input);
+        await user.type(input, "変換中");
+        fireEvent.keyDown(input, { key, isComposing: true });
+
+        expect(screen.getByRole("textbox")).toHaveValue("変換中");
+        expect(mockSetProjectTitle).not.toHaveBeenCalled();
+      }
+    );
 
     it("blur で確定される", async () => {
       const user = userEvent.setup();
@@ -1534,7 +1572,10 @@ describe("EditorHeader", () => {
 
     it("生成中はボタンが無効になり二重実行できず、完了すると元に戻る", async () => {
       mockStoreState.items = [createTestItem()];
-      mockPreparePptxGenerationData.mockResolvedValueOnce({});
+      mockPreparePptxGenerationData.mockResolvedValueOnce({
+        items: [],
+        images: {},
+      });
       let resolveGenerate: (blob: Blob) => void = () => {};
       mockGeneratePptx.mockReturnValueOnce(
         new Promise<Blob>((resolve) => {
@@ -1563,7 +1604,10 @@ describe("EditorHeader", () => {
 
     it("生成に失敗したらエラーを通知し、ダウンロードしない", async () => {
       mockStoreState.items = [createTestItem()];
-      mockPreparePptxGenerationData.mockResolvedValueOnce({});
+      mockPreparePptxGenerationData.mockResolvedValueOnce({
+        items: [],
+        images: {},
+      });
       mockGeneratePptx.mockRejectedValueOnce(new Error("PPTX生成エラー"));
       const user = userEvent.setup();
       render(<EditorHeader />);
@@ -1623,7 +1667,7 @@ describe("EditorHeader", () => {
       });
       expect(generatingButton).toBeDisabled();
 
-      resolvePrepare({});
+      resolvePrepare({ items: [], images: {} });
 
       await waitFor(() => {
         expect(
@@ -1633,6 +1677,68 @@ describe("EditorHeader", () => {
       expect(mockGeneratePdf).toHaveBeenCalledTimes(1);
       expect(mockDownloadBlob).toHaveBeenCalledTimes(1);
     });
+  });
+
+  describe("画像が欠けたままダウンロードした場合", () => {
+    /** メニューからダウンロードし、終わるまで待つ */
+    async function download(menuLabel: string) {
+      const user = userEvent.setup();
+      render(<EditorHeader />);
+      await user.click(
+        screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+      );
+      await user.click(screen.getByRole("menuitem", { name: menuLabel }));
+      await waitFor(() => {
+        expect(mockDownloadBlob).toHaveBeenCalledTimes(1);
+      });
+    }
+
+    const cases = [
+      {
+        label: OUTPUT_PDF_DOWNLOAD_LABEL,
+        prepare: mockPreparePdfGenerationData,
+        successMessage: PDF_DOWNLOAD_SUCCESS,
+      },
+      {
+        label: OUTPUT_PPTX_DOWNLOAD_LABEL,
+        prepare: mockPreparePptxGenerationData,
+        successMessage: PPTX_DOWNLOAD_SUCCESS,
+      },
+    ];
+
+    it.each(cases)(
+      "$label: 画像が欠けていれば、成功の通知の代わりに閉じるまで残る警告を出す",
+      async ({ label, prepare }) => {
+        const items = [createTestItem({ imageSource: "img1" })];
+        mockStoreState.items = items;
+        prepare.mockResolvedValueOnce({ items, images: {} });
+
+        await download(label);
+
+        expect(mockToastWarning).toHaveBeenCalledExactlyOnceWith(
+          createMissingImagesWarning(1),
+          { duration: Infinity, closeButton: true }
+        );
+        expect(mockToastSuccess).not.toHaveBeenCalled();
+        expect(mockToastError).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each(cases)(
+      "$label: 画像が揃っていれば、成功の通知だけを出す",
+      async ({ label, prepare, successMessage }) => {
+        const items = [createTestItem({ imageSource: "img1" })];
+        mockStoreState.items = items;
+        prepare.mockResolvedValueOnce({ items, images: { img1: "data:" } });
+
+        await download(label);
+
+        expect(mockToastSuccess).toHaveBeenCalledExactlyOnceWith(
+          successMessage
+        );
+        expect(mockToastWarning).not.toHaveBeenCalled();
+      }
+    );
   });
 
   describe("PDFの準備中に画面を離れた場合", () => {
@@ -1717,6 +1823,40 @@ describe("EditorHeader", () => {
       } finally {
         createSpy.mockRestore();
         revokeSpy.mockRestore();
+      }
+    });
+
+    it("画像が欠けたカードの枚数をプレビューに渡す", async () => {
+      const createSpy = vi
+        .spyOn(URL, "createObjectURL")
+        .mockReturnValue("blob:http://localhost/preview-pdf");
+      try {
+        const items = [
+          createTestItem({ id: "item-1", imageSource: "img-1" }),
+          createTestItem({ id: "item-2", imageSource: "img-2" }),
+        ];
+        mockStoreState.items = items;
+        mockPreparePdfGenerationData.mockResolvedValueOnce({
+          items,
+          images: {},
+        });
+        const user = userEvent.setup();
+        render(<EditorHeader />);
+
+        await user.click(
+          screen.getByRole("button", { name: OUTPUT_MENU_TOOLTIP })
+        );
+        await user.click(
+          screen.getByRole("menuitem", { name: OUTPUT_PDF_PREVIEW_LABEL })
+        );
+
+        expect(await screen.findByTestId("pdf-preview-modal")).toHaveAttribute(
+          "data-missing-image-count",
+          "2"
+        );
+        expect(mockToastWarning).not.toHaveBeenCalled();
+      } finally {
+        createSpy.mockRestore();
       }
     });
   });

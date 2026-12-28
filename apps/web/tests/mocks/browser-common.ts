@@ -231,6 +231,8 @@ export function getInitialEditorState(
     isLoaded: true,
     // 別のタブとの競合がない（編集できる）状態から始める
     editLock: "acquired" as const,
+    isSaveFailed: false,
+    isLoadFailed: false,
     meta: createTestMeta({ title: "無題の指導箋" }),
     items: [] as EditorItem[],
     settings: DEFAULT_TEST_SETTINGS,
@@ -419,10 +421,14 @@ export function createPasteEvent(items: DataTransferItem[] | null): Event {
  * ペーストイベントを生成してディスパッチ
  *
  * @param items - DataTransferItem の配列（nullの場合は clipboardData が null）
+ * @param target - 貼り付け先（省略時は document）
  */
-export function dispatchPasteEvent(items: DataTransferItem[] | null): void {
+export function dispatchPasteEvent(
+  items: DataTransferItem[] | null,
+  target: EventTarget = document
+): void {
   const event = createPasteEvent(items);
-  document.dispatchEvent(event);
+  target.dispatchEvent(event);
 }
 
 // ========== 待機用ヘルパー ==========

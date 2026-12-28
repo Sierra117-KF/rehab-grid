@@ -9,6 +9,7 @@ import {
 } from "@rehab-grid/core/lib/constants";
 import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { cn } from "@rehab-grid/core/lib/utils";
+import { DisclaimerModalProvider } from "@rehab-grid/ui/components/layout/DisclaimerModalProvider";
 import { FAQ } from "@rehab-grid/ui/components/layout/FAQ";
 import { Footer } from "@rehab-grid/ui/components/layout/Footer";
 import { Header } from "@rehab-grid/ui/components/layout/Header";
@@ -258,6 +259,7 @@ export default function HomePage() {
 
         <Footer />
       </main>
+      <DisclaimerModalProvider />
     </div>
   );
 }

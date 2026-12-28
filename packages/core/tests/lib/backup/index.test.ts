@@ -535,6 +535,30 @@ describe("lib/backup", () => {
         )
       );
     });
+
+    it("1,000 枚目の画像は 4 桁のファイル名で格納される", async () => {
+      const sharedBlob = createPngBlob("SHARED");
+      const images: ImageRecord[] = Array.from({ length: 1000 }, (_, i) => ({
+        id: `img-${String(i)}`,
+        blob: sharedBlob,
+        createdAt: new Date("2026-11-26T00:00:00.000Z"),
+      }));
+
+      const blob = await createBackupZIP(
+        {
+          projects: [],
+          userTemplates: [],
+          exerciseCards: [],
+          customSnippets: [],
+          images,
+        },
+        ALL_BACKUP_CATEGORIES_SELECTED
+      );
+
+      const zip = await JSZip.loadAsync(blob);
+      expect(zip.file("images/img_999.png")).not.toBeNull();
+      expect(zip.file("images/img_1000.png")).not.toBeNull();
+    });
   });
 
   describe("parseBackupZIP", () => {
@@ -561,6 +585,38 @@ describe("lib/backup", () => {
       );
       expect(parsed.images.get("images/img_001.png")?.fileName).toBe("共有画像");
       expect(parsed.unusedImagePaths.has("images/img_002.png")).toBeTruthy();
+    });
+
+    it("4 桁のファイル名の画像を読み戻せる", async () => {
+      const path = "images/img_1000.png";
+      const zip = new JSZip();
+      zip.file(
+        BACKUP_MANIFEST_FILENAME,
+        JSON.stringify({
+          format: BACKUP_FORMAT,
+          schemaVersion: BACKUP_SCHEMA_VERSION,
+          appVersion: APP_VERSION,
+          exportedAt: "2026-11-26T00:00:00.000Z",
+          images: [
+            {
+              path,
+              fileName: "1000枚目",
+              createdAt: "2026-11-26T00:00:00.000Z",
+            },
+          ],
+        })
+      );
+      zip.file(path, createPngBytes("LAST"));
+      const bytes = (await zip.generateAsync({
+        type: "uint8array",
+      })) as Uint8Array<ArrayBuffer>;
+
+      const parsed = await parseBackupZIP(
+        createZipFileFromBytes("four-digits.zip", bytes)
+      );
+
+      expect(parsed.images.get(path)?.blob.type).toBe("image/png");
+      expect(parsed.images.get(path)?.fileName).toBe("1000枚目");
     });
 
     it("スライドの指導箋・テンプレートを書き出して読み戻すとレイアウトが保たれる", async () => {

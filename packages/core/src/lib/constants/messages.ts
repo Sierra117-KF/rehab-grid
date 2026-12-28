@@ -398,6 +398,37 @@ export const PROJECT_OVERWRITE_LOCKED_MESSAGE =
 export const BACKUP_REPLACE_LOCKED_MESSAGE =
   "別のタブで指導箋を編集中のため、すべて置き換えることはできません。ほかのタブを閉じてから、もう一度お試しください";
 
+// 保存・読み込みの失敗の通知関連メッセージ
+/** 自動保存に失敗しているときの案内 */
+export const SAVE_FAILED_NOTICE =
+  "変更を自動保存できていません。このまま閉じると、変更が失われます。もう一度保存しても直らないときは、「書き出し」メニューからファイルに保存してください";
+
+/** 自動保存をやり直すボタンのラベル */
+export const SAVE_FAILED_RETRY_LABEL = "もう一度保存";
+
+/** 保存のやり直しにも失敗したときのメッセージ */
+export const SAVE_RETRY_FAILED_MESSAGE =
+  "保存できませんでした。端末の空き容量を確認してください";
+
+/** 起動時に保存済みの指導箋を読み込めなかったときの案内 */
+export const LOAD_FAILED_NOTICE =
+  "保存済みの指導箋を読み込めませんでした。ページを再読み込みしてください";
+
+/** 再読み込みボタンのラベル */
+export const LOAD_FAILED_RELOAD_LABEL = "再読み込み";
+
+// 画面を表示できなかったときの案内画面関連メッセージ
+/** 案内画面の見出し */
+export const APP_ERROR_TITLE = "画面を表示できませんでした";
+
+/** 案内画面の説明（原因を問わず出るため、データの読み込みの失敗は「起こりうる原因」として書く） */
+export const APP_ERROR_DESCRIPTION =
+  "保存済みのデータを読み込めないときなどに起こります。再読み込みしても直らないときは、この画面を閉じてから開き直してください。";
+
+/** 案内画面で、保存データを消さないよう促す注意 */
+export const APP_ERROR_DATA_WARNING =
+  "ブラウザやアプリのデータを削除すると、保存済みの指導箋も消えます。直そうとして削除しないでください。";
+
 // PDF出力関連メッセージ
 /** 出力対象のカードがない場合のエラーメッセージ（PDF・PowerPoint 共通） */
 export const PDF_NO_CARDS_ERROR = "出力するカードがありません";
@@ -420,6 +451,16 @@ export const PPTX_DOWNLOAD_SUCCESS = "PowerPoint をダウンロードしまし�
 
 /** PowerPoint生成失敗メッセージ */
 export const PPTX_GENERATE_FAILED = "PowerPoint 生成に失敗しました";
+
+/**
+ * 画像が欠けたまま出力したときの警告を生成（PDF・PowerPoint 共通）
+ *
+ * @param count - 画像が欠けているカードの枚数
+ * @returns 表示用メッセージ
+ */
+export function createMissingImagesWarning(count: number): string {
+  return `${String(count)}枚のカードの画像を読み込めず、画像なしで出力しました。印刷する前に内容を確認してください`;
+}
 
 /** Workerエラー時のデフォルトメッセージ */
 export const WORKER_ERROR_MESSAGE = "Worker でエラーが発生しました";
@@ -1229,8 +1270,7 @@ export const BACKUP_ERROR_UNSUPPORTED_VERSION =
   "このバージョンでは読み込めないバックアップ形式です";
 
 /** バックアップのファイルサイズまたは展開後サイズが上限を超えたエラー */
-export const BACKUP_EXPORT_ERROR_TOO_LARGE =
-  "バックアップのサイズが上限を超えているため作成できません。対象を絞って書き出してください";
+export const BACKUP_EXPORT_ERROR_TOO_LARGE = `バックアップのサイズが上限を超えているため作成できません。対象を絞るか、指導箋を1件ずつ開いて「${EXPORT_ZIP_LABEL}」で書き出してください`;
 
 /**
  * バックアップのカテゴリ件数が上限を超えたエラーメッセージを生成

@@ -28,8 +28,14 @@ export const MAX_BACKUP_EXTRACTED_SIZE = 250 * 1024 * 1024;
 /** 一括バックアップ内 backup.json の最大サイズ（20MB） */
 export const MAX_BACKUP_JSON_SIZE = 20 * 1024 * 1024;
 
-/** 一括バックアップZIPファイル内の画像の最大数（ZIP爆弾対策） */
-export const MAX_BACKUP_IMAGE_COUNT = 300;
+/**
+ * 一括バックアップZIPファイル内の画像の最大数
+ *
+ * @remarks
+ * 容量の歯止めはサイズの上限が担う（書き出しは `MAX_BACKUP_ZIP_SIZE`、
+ * 復元時の ZIP 爆弾対策は `MAX_BACKUP_EXTRACTED_SIZE`）
+ */
+export const MAX_BACKUP_IMAGE_COUNT = 1000;
 
 /** 一括バックアップ内の各カテゴリの最大レコード数（DoS対策） */
 export const MAX_BACKUP_RECORD_COUNT = 500;
