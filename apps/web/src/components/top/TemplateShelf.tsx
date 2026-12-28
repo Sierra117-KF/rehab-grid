@@ -60,12 +60,12 @@ export function TemplateShelf() {
 
   return (
     <section className="px-page py-[clamp(64px,7.5vw,108px)]">
-      <h2 className="text-[clamp(30px,3.7vw,54px)] leading-[1.3] font-bold tracking-[-0.02em]">
+      <h2 className="text-center text-[clamp(30px,3.7vw,54px)] leading-[1.3] font-bold tracking-[-0.02em] lg:text-left">
         10種類以上の
         <span className="inline-block">テンプレートを用意</span>
       </h2>
       <div className="mt-2.5 mb-[clamp(26px,3vw,42px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2.5 lg:items-center">
-        <p className="text-[clamp(17px,1.35vw,19px)] leading-[1.8] font-bold">
+        <p className="w-full text-center text-[clamp(17px,1.35vw,19px)] leading-[1.8] font-bold lg:w-auto lg:text-left">
           <span className="block lg:inline">
             選ぶと、そのまま編集画面で開きます。
           </span>
@@ -80,7 +80,7 @@ export function TemplateShelf() {
           type="button"
           disabled={openingTemplateId !== null}
           onClick={() => tryNavigateToEditor(router, openAllTemplates)}
-          className="min-h-11 cursor-pointer font-bold text-blue-700 underline decoration-blue-700/40 underline-offset-6 hover:decoration-current focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foreground disabled:cursor-wait disabled:opacity-50"
+          className="ml-auto min-h-11 cursor-pointer font-bold text-blue-700 underline decoration-blue-700/40 underline-offset-6 hover:decoration-current focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foreground disabled:cursor-wait disabled:opacity-50"
         >
           すべてのテンプレートを見る
         </button>

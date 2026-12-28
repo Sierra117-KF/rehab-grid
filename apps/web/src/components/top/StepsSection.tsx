@@ -127,7 +127,7 @@ export function StepsSection() {
 
   return (
     <section className="bg-background px-page py-[clamp(64px,7.5vw,108px)]">
-      <h2 className="text-[clamp(30px,3.7vw,54px)] leading-[1.3] font-bold tracking-[-0.02em]">
+      <h2 className="text-center text-[clamp(30px,3.7vw,54px)] leading-[1.3] font-bold tracking-[-0.02em] lg:text-left">
         指導箋ができるまで
       </h2>
       <ol>
@@ -351,7 +351,7 @@ function PrintSample({
         height={848}
         className="h-auto w-full shadow-[0_0_0_1px_var(--color-zinc-300),0_14px_30px_-22px_#0008]"
       />
-      <figcaption className="mt-2 text-sm text-muted-foreground">
+      <figcaption className="mt-2 text-right text-sm text-muted-foreground">
         {caption}
       </figcaption>
     </figure>

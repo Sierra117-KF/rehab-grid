@@ -7,9 +7,9 @@ import { LayoutPreview } from "./LayoutPreview";
 export function HeroSection() {
   return (
     <section className="grid grid-cols-1 bg-background lg:min-h-[clamp(640px,100svh,920px)] lg:grid-cols-[max(24px,calc((100%-1104px)/2))_min(42%,30rem)_minmax(0,1fr)]">
-      <div className="self-center px-5 pt-28 pb-10 lg:col-start-2 lg:w-fit lg:px-0 lg:pt-21">
-        {/* 文字の内側の余白のぶん左へ寄せ、下の文章と左端を揃えて見せる */}
-        <h1 className="-ml-[0.06em] w-max text-[clamp(60px,20vw,120px)] leading-[0.94] font-bold tracking-[-0.05em] lg:text-[clamp(96px,10vw,140px)]">
+      <div className="self-center px-5 pt-28 pb-10 text-center lg:col-start-2 lg:w-fit lg:px-0 lg:pt-21 lg:text-left">
+        {/* PC では、文字の内側の余白のぶん左へ寄せ、下の文章と左端を揃えて見せる */}
+        <h1 className="mx-auto w-max text-[clamp(60px,20vw,120px)] leading-[0.94] font-bold tracking-[-0.05em] lg:mx-0 lg:-ml-[0.06em] lg:text-[clamp(96px,10vw,140px)]">
           REHAB <span className="block text-right text-primary">GRID</span>
         </h1>
         <p className="mt-6 text-[clamp(19px,2vw,28px)] leading-relaxed font-bold">
