@@ -25,7 +25,7 @@ export default function HomePage() {
         <TemplateShelf />
         <StepsSection />
         <LocalDataSection />
-        <div className="grid grid-cols-1 gap-x-[6vw] gap-y-12 px-[max(5vw,20px)] py-[clamp(64px,7.5vw,108px)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-x-16 gap-y-12 px-page py-[clamp(64px,7.5vw,108px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <FAQ />
           <div>
             <RecentUpdates />

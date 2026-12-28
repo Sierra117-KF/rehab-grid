@@ -19,7 +19,7 @@ export function WindowsDownload() {
         href="https://github.com/Sierra117-KF/rehab-grid/releases/latest"
         target="_blank"
         rel="noopener noreferrer"
-        className="font-bold underline underline-offset-5 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foreground"
+        className="font-bold text-blue-700 underline decoration-blue-700/40 underline-offset-6 hover:decoration-current focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foreground"
       >
         ダウンロード
       </a>

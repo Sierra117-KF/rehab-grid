@@ -59,28 +59,26 @@ export function TemplateShelf() {
   };
 
   return (
-    <section className="px-[max(5vw,20px)] py-[clamp(64px,7.5vw,108px)]">
-      <div className="mb-[clamp(26px,3vw,42px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2.5">
-        <div>
-          <h2 className="text-[clamp(30px,3.7vw,54px)] leading-[1.3] font-bold tracking-[-0.02em]">
-            10種類以上の
-            <span className="inline-block">テンプレートから始める</span>
-          </h2>
-          <p className="mt-2.5 text-[clamp(17px,1.35vw,19px)] leading-[1.8] font-bold">
-            <span className="block">選ぶと、そのまま編集画面で開きます。</span>
-            <span className="block">
-              患者さんに合わせて
-              <span className="inline-block whitespace-nowrap">
-                書き換えてください。
-              </span>
+    <section className="px-page py-[clamp(64px,7.5vw,108px)]">
+      <h2 className="text-[clamp(30px,3.7vw,54px)] leading-[1.3] font-bold tracking-[-0.02em]">
+        10種類以上の
+        <span className="inline-block">テンプレートから始める</span>
+      </h2>
+      <div className="mt-2.5 mb-[clamp(26px,3vw,42px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2.5">
+        <p className="text-[clamp(17px,1.35vw,19px)] leading-[1.8] font-bold">
+          <span className="block">選ぶと、そのまま編集画面で開きます。</span>
+          <span className="block">
+            患者さんに合わせて
+            <span className="inline-block whitespace-nowrap">
+              書き換えてください。
             </span>
-          </p>
-        </div>
+          </span>
+        </p>
         <button
           type="button"
           disabled={openingTemplateId !== null}
           onClick={() => tryNavigateToEditor(router, openAllTemplates)}
-          className="min-h-11 cursor-pointer font-bold underline decoration-border underline-offset-6 hover:decoration-current focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foreground disabled:cursor-wait disabled:opacity-50"
+          className="min-h-11 cursor-pointer font-bold text-blue-700 underline decoration-blue-700/40 underline-offset-6 hover:decoration-current focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foreground disabled:cursor-wait disabled:opacity-50"
         >
           すべてのテンプレートを見る
         </button>

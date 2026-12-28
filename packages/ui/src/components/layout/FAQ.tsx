@@ -68,12 +68,12 @@ function FAQItemComponent({ item, index, isOpen, onToggle }: FAQItemProps) {
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left focus-visible:outline-3 focus-visible:outline-foreground"
+        className="flex w-full cursor-pointer items-center gap-3 py-4 text-left lg:py-5 focus-visible:outline-3 focus-visible:outline-foreground"
         aria-expanded={isOpen}
         aria-controls={contentId}
       >
-        <span className="font-bold">{item.question}</span>
         <Icon className="size-4 shrink-0 text-orange-700" aria-hidden="true" />
+        <span className="font-bold lg:text-[17px]">{item.question}</span>
       </button>
       <div
         id={contentId}
@@ -84,7 +84,7 @@ function FAQItemComponent({ item, index, isOpen, onToggle }: FAQItemProps) {
         )}
       >
         <div className="overflow-hidden">
-          <p className="pr-8 pb-4.5 leading-[1.8]">{item.answer}</p>
+          <p className="pb-4.5 pl-7 leading-[1.8]">{item.answer}</p>
         </div>
       </div>
     </div>

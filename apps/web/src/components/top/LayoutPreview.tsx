@@ -37,7 +37,7 @@ export function LayoutPreview() {
   const { isLandscape, pageCount } = SAMPLE_SHEETS[layout];
 
   return (
-    <div className="flex flex-col items-center gap-4 bg-primary px-5 pt-6 pb-6 lg:gap-8 lg:px-[clamp(20px,3vw,48px)] lg:pt-21 lg:pb-7">
+    <div className="flex flex-col items-center gap-4 bg-primary px-5 pt-6 pb-6 lg:gap-8 lg:pt-21 lg:pr-[max(20px,calc((100vw-1104px)/4))] lg:pb-7 lg:pl-[clamp(20px,3vw,40px)]">
       {/* 紙の全体が収まるよう、この枠の幅と高さ（cqw・cqh）の小さいほうに合わせる */}
       <div className="grid h-[calc((100vw-40px)*1.18)] max-h-160 w-full place-items-center [container-type:size] lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1">
         <div
@@ -98,10 +98,7 @@ export function LayoutPreview() {
             </button>
           ))}
         </div>
-        <p
-          aria-live="polite"
-          className="text-sm font-bold whitespace-nowrap"
-        >
+        <p aria-live="polite" className="text-sm font-bold whitespace-nowrap">
           {`運動${SAMPLE_EXERCISE_COUNT}つの見本：A4${isLandscape ? "横" : "縦"}${pageCount}ページ`}
         </p>
       </div>

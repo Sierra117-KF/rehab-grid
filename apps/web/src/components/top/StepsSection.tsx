@@ -36,7 +36,7 @@ const FLIP_ORDER = [0, 4, 2, 3, 1, 5];
 const FLIP_DELAYS = EXERCISE_IDS.map(
   (_, index) =>
     (FLIP_ORDER.indexOf(index) - (index % 2 === 0 ? 6 : 12)) *
-    FLIP_INTERVAL_SECONDS,
+    FLIP_INTERVAL_SECONDS
 );
 
 /** 運動の標準テキストから運動名を取り出す */
@@ -63,7 +63,7 @@ type StepProps = {
  */
 function Step({ number, title, description, children }: StepProps) {
   return (
-    <li className="grid grid-cols-1 items-center gap-5.5 border-t border-border py-[clamp(36px,4.4vw,64px)] first:border-t-0 first:pt-[clamp(20px,2.5vw,36px)] last:pb-0 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-[clamp(24px,5vw,84px)]">
+    <li className="grid grid-cols-1 items-center gap-5.5 border-t border-border py-[clamp(36px,4.4vw,64px)] first:border-t-0 first:pt-[clamp(20px,2.5vw,36px)] last:pb-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-12">
       <div>
         <h3 className="mb-3 flex items-baseline gap-3.5 text-[clamp(30px,3vw,44px)] leading-[1.3] font-bold">
           <span className="text-orange-700">{number}</span>
@@ -84,7 +84,7 @@ type SellingPointProps = {
   icon: LucideIcon;
   /** 強調する文 */
   title: ReactNode;
-  /** 補足（なければ、強調する文をアイコンの縦中央に揃える） */
+  /** 補足 */
   children?: ReactNode;
 };
 
@@ -95,23 +95,16 @@ function SellingPoint({ icon, title, children }: SellingPointProps) {
   const Icon = icon;
 
   return (
-    <div
-      className={cn(
-        "mt-6 grid grid-cols-[48px_minmax(0,1fr)] gap-x-4",
-        children === undefined && "items-center",
-      )}
-    >
+    <div className="mt-6 grid grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4">
       <span className="grid size-12 place-items-center rounded-xl bg-primary text-white">
         <Icon className="size-6.5" aria-hidden="true" />
       </span>
-      <div>
-        <p className="text-[clamp(18px,5.4vw,20px)] leading-[1.4] font-bold tracking-[-0.01em] lg:text-[clamp(20px,1.75vw,25px)]">
-          {title}
-        </p>
-        {children !== undefined && (
-          <div className="mt-0.5 leading-[1.7]">{children}</div>
-        )}
-      </div>
+      <p className="text-[clamp(18px,5.4vw,20px)] leading-[1.4] font-bold tracking-[-0.01em] lg:text-[clamp(20px,1.75vw,23px)]">
+        {title}
+      </p>
+      {children !== undefined && (
+        <div className="col-start-2 leading-[1.7]">{children}</div>
+      )}
     </div>
   );
 }
@@ -131,7 +124,7 @@ export function StepsSection() {
   const [isPaused, setIsPaused] = useState(false);
 
   return (
-    <section className="bg-background px-[max(5vw,20px)] py-[clamp(64px,7.5vw,108px)]">
+    <section className="bg-background px-page py-[clamp(64px,7.5vw,108px)]">
       <h2 className="text-[clamp(30px,3.7vw,54px)] leading-[1.3] font-bold tracking-[-0.02em]">
         指導箋ができるまで
       </h2>
@@ -212,7 +205,7 @@ export function StepsSection() {
           }
         >
           {/* 押した瞬間に変わるよう、全部のカードを同じ場所に重ねて読み込んでおく */}
-          <div className="grid w-full max-w-107.5 justify-self-center overflow-hidden rounded-[14px] shadow-[0_14px_30px_-20px_#0007]">
+          <div className="grid w-full max-w-107.5 justify-self-center lg:justify-self-start overflow-hidden rounded-[14px] shadow-[0_14px_30px_-20px_#0007]">
             {EXERCISE_IDS.map((id) => (
               <Image
                 key={id}
@@ -222,7 +215,7 @@ export function StepsSection() {
                 height={1133}
                 className={cn(
                   "col-start-1 row-start-1 h-auto w-full",
-                  id !== selectedId && "invisible",
+                  id !== selectedId && "invisible"
                 )}
               />
             ))}

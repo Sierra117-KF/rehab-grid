@@ -5,9 +5,9 @@ import Image from "next/image";
  */
 export function LocalDataSection() {
   return (
-    <section className="grid grid-cols-1 overflow-clip bg-primary-light lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-[6vw] lg:pr-[max(5vw,20px)]">
-      <div className="px-[max(5vw,20px)] pt-16 lg:order-last lg:self-center lg:px-0 lg:py-[clamp(64px,7.5vw,108px)]">
-        <h2 className="text-[clamp(33px,4.3vw,62px)] leading-tight font-bold tracking-[-0.02em]">
+    <section className="grid grid-cols-1 overflow-clip bg-primary-light lg:grid-cols-[min(39vw,650px)_minmax(0,1fr)]">
+      <div className="px-5 pt-16 lg:order-last lg:self-center lg:px-0 lg:py-[clamp(64px,7.5vw,108px)]">
+        <h2 className="text-[clamp(33px,5vw,80px)] leading-tight font-bold tracking-[-0.02em]">
           <span className="block">データは、</span>
           <span className="inline-block whitespace-nowrap">
             この端末で完結。
@@ -34,7 +34,7 @@ export function LocalDataSection() {
         alt="テーブルに手を添えて、片脚を横へ開く運動"
         width={1138}
         height={1276}
-        className="mt-6 h-auto w-[88%] max-w-140 self-end lg:mt-[clamp(36px,4vw,60px)] lg:w-full"
+        className="mt-6 h-auto w-[88%] max-w-140 self-end lg:mt-[clamp(36px,4vw,60px)] lg:w-[111%] lg:max-w-none"
       />
     </section>
   );

@@ -31,7 +31,7 @@ export function RecentUpdates() {
         </h2>
         <Link
           href="/changelog"
-          className="flex items-center gap-1.5 text-sm font-bold underline decoration-border underline-offset-6 hover:decoration-current"
+          className="flex items-center gap-1.5 text-sm font-bold text-blue-700 underline decoration-blue-700/40 underline-offset-6 hover:decoration-current"
         >
           すべて見る
           <ArrowRight className="size-4" aria-hidden="true" />
