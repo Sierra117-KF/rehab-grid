@@ -99,12 +99,14 @@ function SellingPoint({ icon, title, children }: SellingPointProps) {
       <span className="grid size-12 place-items-center rounded-xl bg-primary text-white">
         <Icon className="size-6.5" aria-hidden="true" />
       </span>
-      <p className="text-[clamp(18px,5.4vw,20px)] leading-[1.4] font-bold tracking-[-0.01em] lg:text-[clamp(20px,1.75vw,23px)]">
-        {title}
-      </p>
-      {children !== undefined && (
-        <div className="col-start-2 leading-[1.7]">{children}</div>
-      )}
+      <div>
+        <p className="text-[clamp(18px,5.4vw,20px)] leading-[1.4] font-bold tracking-[-0.01em] lg:text-[clamp(20px,1.75vw,23px)]">
+          {title}
+        </p>
+        {children !== undefined && (
+          <div className="mt-1 leading-[1.7]">{children}</div>
+        )}
+      </div>
     </div>
   );
 }
@@ -134,16 +136,12 @@ export function StepsSection() {
           title="選ぶ"
           description={
             <>
-              <p className={LEAD_CLASS}>
-                80種類以上のサンプル画像から、
-                <span className={NO_BREAK_CLASS}>運動を選びます。</span>
-              </p>
               <SellingPoint
                 icon={Camera}
                 title={
                   <>
-                    自分で撮った写真も
-                    <span className={NO_BREAK_CLASS}>使えます。</span>
+                    自分で撮った写真で
+                    <span className={NO_BREAK_CLASS}>作れます。</span>
                   </>
                 }
               >
@@ -154,10 +152,18 @@ export function StepsSection() {
                   <span className="block">スマホならその場で撮影。</span>
                 </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  <span className={NO_BREAK_CLASS}>患者さんが写った画像の</span>
+                  <span className={NO_BREAK_CLASS}>
+                    ※患者さんが写った画像の
+                  </span>
                   <span className={NO_BREAK_CLASS}>使用は禁止しています。</span>
                 </p>
               </SellingPoint>
+              <p className="mt-5 leading-[1.8]">
+                写真がなくても
+                <span className={NO_BREAK_CLASS}>
+                  サンプル画像から選べます。
+                </span>
+              </p>
             </>
           }
         >
@@ -195,30 +201,33 @@ export function StepsSection() {
             <>
               <p className={LEAD_CLASS}>
                 <span className="block">
-                  説明・回数・注意点は、
-                  <span className={NO_BREAK_CLASS}>最初から入っています。</span>
+                  サンプル画像なら、
+                  <span className={NO_BREAK_CLASS}>説明も回数も入力済み。</span>
                 </span>
-                <span className="block">患者さんに合わせて直すだけです。</span>
+                <span className="block">患者さんに合わせて直すだけ。</span>
               </p>
               <p className={NOTE_CLASS}>大事なところは太字にできます。</p>
             </>
           }
         >
-          {/* 押した瞬間に変わるよう、全部のカードを同じ場所に重ねて読み込んでおく */}
-          <div className="grid w-full max-w-107.5 justify-self-center lg:justify-self-start overflow-hidden rounded-[14px] shadow-[0_14px_30px_-20px_#0007]">
-            {EXERCISE_IDS.map((id) => (
-              <Image
-                key={id}
-                src={`/images/top-page/card-${id}.webp`}
-                alt={`${getExerciseTitle(id)}のカード。説明、回数、注意点が入っている`}
-                width={846}
-                height={1133}
-                className={cn(
-                  "col-start-1 row-start-1 h-auto w-full",
-                  id !== selectedId && "invisible"
-                )}
-              />
-            ))}
+          {/* 2 枚の高さが揃うよう、画像の縦横比に合わせて列の幅を分ける */}
+          <div className="mx-auto grid w-full max-w-107.5 items-start gap-5 md:max-w-162.5 md:grid-cols-[1.172fr_1fr]">
+            <SelectedExerciseImage
+              kind="card"
+              selectedId={selectedId}
+              altSuffix="のカード。説明、回数、注意点が入っている"
+              width={846}
+              height={1133}
+            />
+            {/* スマートフォンでは文字が読めない大きさになるため、カードだけを見せる */}
+            <SelectedExerciseImage
+              kind="panel"
+              selectedId={selectedId}
+              altSuffix="の編集画面。運動名、説明、用量、注意点を書き換えられる"
+              width={636}
+              height={998}
+              className="hidden ring-1 ring-zinc-300 md:grid"
+            />
           </div>
         </Step>
 
@@ -229,11 +238,7 @@ export function StepsSection() {
             <>
               <p className={LEAD_CLASS}>PDFにして、そのままA4で印刷。</p>
               <p className={NOTE_CLASS}>
-                <span className="block">文字の大きさは3段階。</span>
-                <span className="block">白黒印刷用の配色もあります。</span>
-                <span className="block">
-                  氏名欄や実施チェック表も付けられます。
-                </span>
+                氏名欄や実施チェック表も付けられます。
               </p>
               <SellingPoint
                 icon={Presentation}
@@ -266,6 +271,62 @@ export function StepsSection() {
         </Step>
       </ol>
     </section>
+  );
+}
+
+/**
+ * SelectedExerciseImage コンポーネントの Props
+ */
+type SelectedExerciseImageProps = {
+  /** 画像の種類（ファイル名の先頭） */
+  kind: "card" | "panel";
+  /** 見せる運動の ID */
+  selectedId: ExerciseId;
+  /** 代替テキストのうち、運動名に続く部分 */
+  altSuffix: string;
+  /** 画像の幅 */
+  width: number;
+  /** 画像の高さ */
+  height: number;
+  /** 枠に足すクラス */
+  className?: string;
+};
+
+/**
+ * 選んだ運動の画像
+ *
+ * @remarks
+ * 押した瞬間に変わるよう、全部の運動の画像を同じ場所に重ねて読み込んでおく
+ */
+function SelectedExerciseImage({
+  kind,
+  selectedId,
+  altSuffix,
+  width,
+  height,
+  className,
+}: SelectedExerciseImageProps) {
+  return (
+    <div
+      className={cn(
+        "grid overflow-hidden rounded-[14px] shadow-[0_14px_30px_-20px_#0007]",
+        className
+      )}
+    >
+      {EXERCISE_IDS.map((id) => (
+        <Image
+          key={id}
+          src={`/images/top-page/${kind}-${id}.webp`}
+          alt={`${getExerciseTitle(id)}${altSuffix}`}
+          width={width}
+          height={height}
+          className={cn(
+            "col-start-1 row-start-1 h-auto w-full",
+            id !== selectedId && "invisible"
+          )}
+        />
+      ))}
+    </div>
   );
 }
 

@@ -62,12 +62,14 @@ export function TemplateShelf() {
     <section className="px-page py-[clamp(64px,7.5vw,108px)]">
       <h2 className="text-[clamp(30px,3.7vw,54px)] leading-[1.3] font-bold tracking-[-0.02em]">
         10種類以上の
-        <span className="inline-block">テンプレートから始める</span>
+        <span className="inline-block">テンプレートを用意</span>
       </h2>
-      <div className="mt-2.5 mb-[clamp(26px,3vw,42px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2.5">
+      <div className="mt-2.5 mb-[clamp(26px,3vw,42px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2.5 lg:items-center">
         <p className="text-[clamp(17px,1.35vw,19px)] leading-[1.8] font-bold">
-          <span className="block">選ぶと、そのまま編集画面で開きます。</span>
-          <span className="block">
+          <span className="block lg:inline">
+            選ぶと、そのまま編集画面で開きます。
+          </span>
+          <span className="block lg:inline">
             患者さんに合わせて
             <span className="inline-block whitespace-nowrap">
               書き換えてください。

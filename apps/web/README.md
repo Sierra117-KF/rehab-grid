@@ -147,7 +147,7 @@ pnpm copy-assets
 5. **よくある質問・更新履歴**（`FAQ` / `RecentUpdates`）と **Windows版の案内**（`WindowsDownload`、PC専用）
 6. **最後の作成ボタン**（`ClosingCta`）
 
-見本（`public/images/top-page/`）は、実際の PDF 出力などを画像にしたもの。PDF のレイアウトや標準テキストを変えたら作り直し、ページ数（`LayoutPreview` の `SAMPLE_SHEETS`）も見直す。
+見本（`public/images/top-page/`）は、実際の PDF 出力や編集画面を画像にしたもの。PDF のレイアウト・カードの編集パネル・標準テキストを変えたら作り直し、ページ数（`LayoutPreview` の `SAMPLE_SHEETS`）も見直す。
 
 ### エディタページ (`/training`)
 
