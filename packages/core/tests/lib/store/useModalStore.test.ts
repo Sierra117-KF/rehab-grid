@@ -1,7 +1,7 @@
 import {
   SECURITY_DISCLAIMER_EXPIRY_MS,
-  SECURITY_DISCLAIMER_SESSION_KEY,
   SECURITY_DISCLAIMER_TIMESTAMP_KEY,
+  SECURITY_DISCLAIMER_VERSION_KEY,
 } from "@rehab-grid/core/lib/constants";
 import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +25,6 @@ describe("useModalStore", () => {
     // テスト間の独立性を確保するため、ストアを初期状態にリセット
     useModalStore.setState(INITIAL_STATE);
     // ストレージをクリア
-    sessionStorage.clear();
     localStorage.clear();
   });
 
@@ -130,70 +129,48 @@ describe("useModalStore", () => {
   });
 
   describe("checkDisclaimerRequired", () => {
-    it("sessionStorage にフラグがあれば false を返す", () => {
-      sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
-      const { checkDisclaimerRequired } = useModalStore.getState();
-
-      expect(checkDisclaimerRequired()).toBeFalsy();
+    it("まだ同意していなければ true を返す", () => {
+      expect(useModalStore.getState().checkDisclaimerRequired()).toBeTruthy();
     });
 
-    it("localStorage のタイムスタンプが有効期限内であれば false を返す", () => {
-      // 現在時刻から10分前のタイムスタンプ（有効期限30分以内）
-      const recentTimestamp = Date.now() - 10 * 60 * 1000;
-      localStorage.setItem(
-        SECURITY_DISCLAIMER_TIMESTAMP_KEY,
-        recentTimestamp.toString()
-      );
-      const { checkDisclaimerRequired } = useModalStore.getState();
+    it("同意してから 30 日たつまでは false、30 日たつと true を返す", () => {
+      vi.useFakeTimers();
+      const { checkDisclaimerRequired, recordDisclaimerConsent } =
+        useModalStore.getState();
 
+      recordDisclaimerConsent();
+      vi.advanceTimersByTime(SECURITY_DISCLAIMER_EXPIRY_MS - 1);
+      // 新しいタブには sessionStorage が引き継がれない
+      sessionStorage.clear();
       expect(checkDisclaimerRequired()).toBeFalsy();
+
+      vi.advanceTimersByTime(1);
+      expect(checkDisclaimerRequired()).toBeTruthy();
+      vi.useRealTimers();
     });
 
-    it("sessionStorage も localStorage もなければ true を返す", () => {
-      const { checkDisclaimerRequired } = useModalStore.getState();
+    it("30 日以内でも、同意した後に文面のバージョンが変わっていれば true を返す", () => {
+      const { checkDisclaimerRequired, recordDisclaimerConsent } =
+        useModalStore.getState();
+
+      recordDisclaimerConsent();
+      localStorage.setItem(SECURITY_DISCLAIMER_VERSION_KEY, "0");
 
       expect(checkDisclaimerRequired()).toBeTruthy();
     });
 
-    it("localStorage のタイムスタンプが有効期限切れであれば true を返す", () => {
-      // 有効期限を過ぎたタイムスタンプ
-      const expiredTimestamp = Date.now() - SECURITY_DISCLAIMER_EXPIRY_MS - 1000;
+    it("バージョンを記録していなかった頃の同意だけなら true を返す", () => {
       localStorage.setItem(
         SECURITY_DISCLAIMER_TIMESTAMP_KEY,
-        expiredTimestamp.toString()
+        Date.now().toString()
       );
-      const { checkDisclaimerRequired } = useModalStore.getState();
 
-      expect(checkDisclaimerRequired()).toBeTruthy();
-    });
-
-    it("sessionStorage があれば localStorage のタイムスタンプが切れていても false を返す", () => {
-      // sessionStorage にフラグあり
-      sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
-      // localStorage は期限切れ
-      const expiredTimestamp = Date.now() - SECURITY_DISCLAIMER_EXPIRY_MS - 1000;
-      localStorage.setItem(
-        SECURITY_DISCLAIMER_TIMESTAMP_KEY,
-        expiredTimestamp.toString()
-      );
-      const { checkDisclaimerRequired } = useModalStore.getState();
-
-      expect(checkDisclaimerRequired()).toBeFalsy();
+      expect(useModalStore.getState().checkDisclaimerRequired()).toBeTruthy();
     });
   });
 
   describe("recordDisclaimerConsent", () => {
-    it("sessionStorage にフラグを設定する", () => {
-      const { recordDisclaimerConsent } = useModalStore.getState();
-
-      recordDisclaimerConsent();
-
-      expect(sessionStorage.getItem(SECURITY_DISCLAIMER_SESSION_KEY)).toBe(
-        "true"
-      );
-    });
-
-    it("localStorage にタイムスタンプを設定する", () => {
+    it("有効期限と「続きから再開」の判定に使う同意時刻を localStorage に残す", () => {
       const now = Date.now();
       vi.setSystemTime(now);
       const { recordDisclaimerConsent } = useModalStore.getState();
@@ -219,8 +196,8 @@ describe("useModalStore", () => {
     });
 
     it("モーダル表示が不要な場合は router.push を呼ぶ", () => {
-      // sessionStorage にフラグを設定してモーダルをスキップ
-      sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
+      // 同意済みにしてモーダルをスキップ
+      useModalStore.getState().recordDisclaimerConsent();
       const mockRouter = { push: vi.fn() };
       const { tryNavigateToEditor } = useModalStore.getState();
 
@@ -231,7 +208,7 @@ describe("useModalStore", () => {
     });
 
     it("同意が不要なら、渡した処理をすぐ実行する", () => {
-      sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
+      useModalStore.getState().recordDisclaimerConsent();
       const mockRouter = { push: vi.fn() };
       const openEditor = vi.fn();
 

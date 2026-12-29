@@ -235,23 +235,22 @@ export function PrivacyPage() {
               </strong>
               。お使いの端末やブラウザがマルウェア等に侵害されている場合、本サービスで入力した情報を保護することはできません。
             </p>
-            <p>より安全にご利用いただくため、以下の環境での使用を推奨します:</p>
-            <ul className="list-disc list-inside space-y-2 ml-2">
-              <li>
-                <strong className="text-foreground">ゲストモード</strong>または
-                <strong className="text-foreground">シークレットモード</strong>:
-                ブラウザ拡張機能がデフォルトで無効になり、悪意のある拡張機能によるデータ読み取りリスクを低減できます
-              </li>
-              <li>
-                最新バージョンのブラウザ:
-                セキュリティアップデートが適用された状態でご利用ください
-              </li>
-            </ul>
+            <p>
+              セキュリティアップデートが適用された
+              <strong className="text-foreground">最新バージョンのブラウザ</strong>
+              でご利用ください。
+            </p>
+            <p>
+              共有PCにデータを残したくない場合や、ブラウザ拡張機能によるデータの読み取りが心配な場合は、
+              <strong className="text-foreground">ゲストモード</strong>や
+              <strong className="text-foreground">シークレットモード</strong>
+              も使えます。ブラウザ拡張機能がデフォルトで無効になり、終了時にデータが消去されます。
+            </p>
             <div className="bg-card/50 border border-border/60 rounded-lg p-4 mt-4">
               <p className="text-sm">
                 <span className="text-primary font-semibold">注意:</span>
                 <br />
-                シークレットモードではブラウザ終了時にIndexedDBのデータが消去されます。必ずZIP形式でバックアップを取ってからブラウザを閉じてください。
+                ゲストモードやシークレットモードでは、終了時に指導箋やマイ運動などの保存データがすべて消去されます。残したいデータは、必ずZIP形式でバックアップを取ってからブラウザを閉じてください。
               </p>
             </div>
           </div>
@@ -322,7 +321,7 @@ export function PrivacyPage() {
       {/* フッター */}
       <footer className="mt-16 pt-8 border-t border-border/60">
         <p className="text-sm text-muted-foreground">
-          最終更新日: 2026年12月17日
+          最終更新日: 2026年12月29日
         </p>
       </footer>
     </article>

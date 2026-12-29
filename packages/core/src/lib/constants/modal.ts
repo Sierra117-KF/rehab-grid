@@ -3,31 +3,38 @@
  */
 
 /**
- * セキュリティモーダルの有効期限（ミリ秒）
+ * セキュリティモーダルの文面のバージョン
  *
  * @remarks
- * この期間内に再度エディタへ遷移する場合、モーダルをスキップする。
- * 必要に応じてこの値を変更することで有効期限を調整可能。
- * ただしsessionStorageが存在している間はモーダルがスキップされる。
- * タブを閉じるとsessionStorageがクリアされる。
+ * 同意したときのバージョンと異なる場合は、有効期限内でもモーダルを再表示する。
+ * 利用者にもう一度確認してほしい変更を文面に加えたら、この値を上げる
+ * （誤字の修正など、意味が変わらない変更では上げない）。
  */
-export const SECURITY_DISCLAIMER_EXPIRY_MS = 30 * 60 * 1000;
+export const SECURITY_DISCLAIMER_VERSION = "1";
+
+/**
+ * 同意の有効期限（ミリ秒）。30 日
+ *
+ * @remarks
+ * 要配慮個人情報の入力禁止などを定期的に確認してもらうため、
+ * 前回の同意からこの期間を過ぎたらモーダルを再表示する。
+ */
+export const SECURITY_DISCLAIMER_EXPIRY_MS = 30 * 24 * 60 * 60 * 1000;
+
+/**
+ * LocalStorage キー: 同意した文面のバージョン
+ *
+ * @remarks
+ * ブラウザ全体で共有され、モーダルを再表示するかどうかの判定に使用される。
+ */
+export const SECURITY_DISCLAIMER_VERSION_KEY = "rehabgrid_disclaimer_version";
 
 /**
  * LocalStorage キー: 同意タイムスタンプ
  *
  * @remarks
  * 最後にセキュリティモーダルに同意した時刻（Unix timestamp）を保存する。
- * ブラウザ全体で共有され、有効期限の判定に使用される。
+ * 有効期限と、エディタを使ったことがあるかどうか（「続きから再開」の表示）の判定に使用される。
  */
 export const SECURITY_DISCLAIMER_TIMESTAMP_KEY =
   "rehabgrid_disclaimer_timestamp";
-
-/**
- * sessionStorage キー: セッション内同意フラグ
- *
- * @remarks
- * 同一タブ内での往復時にモーダルをスキップするためのフラグ。
- * タブを閉じると自動的にクリアされる。
- */
-export const SECURITY_DISCLAIMER_SESSION_KEY = "rehabgrid_disclaimer_session";

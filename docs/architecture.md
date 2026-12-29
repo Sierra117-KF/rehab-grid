@@ -188,4 +188,4 @@ Desktop 版の UI 差異:
 
 - ランディングページなし（起動時に即エディタ）
 - 専用ヘッダー（`apps/desktop/src/components/DesktopEditorHeader.tsx`）に情報ページへのリンクを配置
-- 起動時にセキュリティ免責モーダルを自動表示（セッション/時間ベースの判定）
+- 起動時、未同意ならセキュリティ免責モーダルを自動表示（判定は Web 版と同じ。同意した文面のバージョンと時刻を localStorage に残し、前回の同意から 30 日を過ぎたときと、`SECURITY_DISCLAIMER_VERSION` を上げたときに再表示）。データの保存とバックアップの説明は Desktop 版専用の文面

@@ -9,7 +9,6 @@ import {
   BUTTON_CANCEL,
   SECURITY_DISCLAIMER_AGREE_BUTTON,
   SECURITY_DISCLAIMER_CHECKBOX_LABEL,
-  SECURITY_DISCLAIMER_SESSION_KEY,
 } from "@rehab-grid/core/lib/constants";
 import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { getTemplateById } from "@rehab-grid/core/lib/templates";
@@ -66,7 +65,6 @@ async function agreeToDisclaimer() {
 
 describe("トップページ", () => {
   beforeEach(() => {
-    sessionStorage.clear();
     localStorage.clear();
     useModalStore.setState({
       isSecurityDisclaimerOpen: false,
@@ -106,7 +104,7 @@ describe("トップページ", () => {
     });
 
     it("同意済みなら、モーダルを挟まずに開く", async () => {
-      sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
+      useModalStore.getState().recordDisclaimerConsent();
       await render(<TemplateShelf />);
 
       await userEvent.click(
@@ -118,7 +116,7 @@ describe("トップページ", () => {
     });
 
     it("編集画面のコードを読み込めなかったら、もう一度押せる状態に戻す", async () => {
-      sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
+      useModalStore.getState().recordDisclaimerConsent();
       mockOpenTemplateInEditor.mockRejectedValue(new Error("offline"));
       await render(<TemplateShelf />);
       const template = page.getByRole("button", { name: FIRST_TEMPLATE_NAME });
@@ -149,7 +147,7 @@ describe("トップページ", () => {
     });
 
     it("「すべてのテンプレートを見る」は、一覧を開いた状態で編集画面へ移る", async () => {
-      sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
+      useModalStore.getState().recordDisclaimerConsent();
       await render(<TemplateShelf />);
 
       await userEvent.click(

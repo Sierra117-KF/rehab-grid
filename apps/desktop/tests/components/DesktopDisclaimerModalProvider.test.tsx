@@ -1,5 +1,6 @@
 import {
   SECURITY_DISCLAIMER_AGREE_BUTTON,
+  SECURITY_DISCLAIMER_BACKUP_DESCRIPTION_DESKTOP,
   SECURITY_DISCLAIMER_CHECKBOX_LABEL,
   SECURITY_DISCLAIMER_TITLE,
 } from "@rehab-grid/core/lib/constants";
@@ -101,6 +102,10 @@ describe("DesktopDisclaimerModalProvider", () => {
       setupProvider(true);
 
       expect(screen.getByText(SECURITY_DISCLAIMER_TITLE)).toBeInTheDocument();
+      // ブラウザの案内ではなく、Desktop 版の文面を出す
+      expect(
+        screen.getByText(SECURITY_DISCLAIMER_BACKUP_DESCRIPTION_DESKTOP),
+      ).toBeInTheDocument();
     });
 
     it("キャンセルボタンは表示されない（showCancelButton=false）", () => {

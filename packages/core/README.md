@@ -278,7 +278,7 @@ const canUndo = useEditorStore((state) => state.past.length > 0);
 
 #### useModalStore
 
-複数のコンポーネントから開くモーダルの状態管理。セキュリティ免責モーダルは 2 層キャッシュ（SessionStorage + LocalStorage）を使用。
+複数のコンポーネントから開くモーダルの状態管理。セキュリティ免責モーダルは、同意した文面のバージョンと時刻を LocalStorage に残し、前回の同意から 30 日（`SECURITY_DISCLAIMER_EXPIRY_MS`）を過ぎたときと、`SECURITY_DISCLAIMER_VERSION` が変わったときに再表示する。
 
 ```typescript
 const {
@@ -335,7 +335,7 @@ const safeText = sanitizeText(userInput);
 | `externalLinks.ts` | `GITHUB_REPO_URL`, `GITHUB_ISSUES_URL`, `GITHUB_LICENSE_URL`, `FEEDBACK_FORM_URL`, `ALLOWED_EXTERNAL_URLS` |
 | `image.ts` | `MAX_FILE_SIZE`, `IMAGE_ACCEPT_TYPES`, `MAX_IMPORT_ZIP_SIZE`, 画像編集（注釈色・線幅・ズーム上限・刻み）、2分割画像の保存名 |
 | `messages.ts` | UI メッセージ（140 以上） |
-| `modal.ts` | `SECURITY_DISCLAIMER_EXPIRY_MS` |
+| `modal.ts` | `SECURITY_DISCLAIMER_VERSION`（免責モーダルの文面のバージョン）, `SECURITY_DISCLAIMER_EXPIRY_MS`（同意の有効期限。30 日）, `SECURITY_DISCLAIMER_VERSION_KEY`, `SECURITY_DISCLAIMER_TIMESTAMP_KEY` |
 | `pdf.ts` | `PDF_PAGE_SIZE`, `PDF_MARGINS`, `PDF_FONT_FAMILY`, `PDF_COLORS` |
 | `pptx.ts` | `PPTX_FONT_FAMILY`（游ゴシック）, `PPTX_LANG`, `PPTX_SLIDE_SIZE_A4_LANDSCAPE`, `PPTX_RIGHT_COLUMN_SCALES`, `PPTX_MIME_TYPE`, `PPTX_SLIDE_BACKGROUND_COLORS` |
 | `precautions.ts` | `PRECAUTION_SNIPPETS`, `PRECAUTION_SNIPPET_CATEGORIES` |

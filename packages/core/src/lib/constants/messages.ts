@@ -918,12 +918,16 @@ export const SECURITY_DISCLAIMER_PRIVACY_TITLE = "要配慮個人情報の入力
 export const SECURITY_DISCLAIMER_PRIVACY_DESCRIPTION =
   "患者様の顔写真、氏名、病歴等の要配慮個人情報の入力は禁止されています。禁止事項に違反した場合の責任は利用者に帰属します。";
 
-/** シークレットモードの推奨の見出し */
-export const SECURITY_DISCLAIMER_INCOGNITO_TITLE = "シークレットモードの推奨";
+/** データの保存とバックアップの見出し */
+export const SECURITY_DISCLAIMER_BACKUP_TITLE = "データの保存とバックアップ";
 
-/** シークレットモードの推奨の説明 */
-export const SECURITY_DISCLAIMER_INCOGNITO_DESCRIPTION =
-  "より安全にご利用いただくため、ブラウザのシークレットモード（プライベートブラウズ）のご利用を推奨します。※終了時にデータが自動削除されます";
+/** データの保存とバックアップの説明（Web 版） */
+export const SECURITY_DISCLAIMER_BACKUP_DESCRIPTION =
+  "作成した指導箋やマイ運動は、このブラウザに保存されます。閲覧データを削除すると消えるため、大切なデータはZIPで書き出してください。共有PCにデータを残したくない場合は、ゲストモードやシークレットモードも使えます（閉じるとデータは消えます）。";
+
+/** データの保存とバックアップの説明（Desktop 版） */
+export const SECURITY_DISCLAIMER_BACKUP_DESCRIPTION_DESKTOP =
+  "作成した指導箋やマイ運動は、このPCのアプリ内に保存されます。PCの故障や初期化で消えることがあるため、大切なデータはZIPで書き出してください。";
 
 /** 利用規約リンクテキスト */
 export const SECURITY_DISCLAIMER_TERMS_LINK =

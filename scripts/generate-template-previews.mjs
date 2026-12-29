@@ -36,8 +36,14 @@ const WEBP_QUALITY = 70;
 /** 撮影するときのビューポート（デスクトップ表示） */
 const VIEWPORT = { width: 1440, height: 1000 };
 
-/** 同意ダイアログを出さないための sessionStorage のキー（`SECURITY_DISCLAIMER_SESSION_KEY`） */
-const DISCLAIMER_SESSION_KEY = "rehabgrid_disclaimer_session";
+/** 同意ダイアログを出さないための localStorage のキー（`SECURITY_DISCLAIMER_VERSION_KEY`） */
+const DISCLAIMER_VERSION_KEY = "rehabgrid_disclaimer_version";
+
+/** 同意済みとして保存する文面のバージョン（`SECURITY_DISCLAIMER_VERSION`） */
+const DISCLAIMER_VERSION = "1";
+
+/** 同意した時刻を入れる localStorage のキー（`SECURITY_DISCLAIMER_TIMESTAMP_KEY`） */
+const DISCLAIMER_TIMESTAMP_KEY = "rehabgrid_disclaimer_timestamp";
 
 /** ヘッダーのテンプレートボタンのラベル（`TEMPLATE_BUTTON_LABEL`） */
 const TEMPLATE_BUTTON_LABEL = "テンプレート";
@@ -90,9 +96,13 @@ async function captureTemplate(browser, template) {
   // テンプレートごとに新しいコンテキストにする（IndexedDB が空になり、確認画面なしで適用される）
   const context = await browser.newContext({ viewport: VIEWPORT });
   try {
-    await context.addInitScript((key) => {
-      sessionStorage.setItem(key, "true");
-    }, DISCLAIMER_SESSION_KEY);
+    await context.addInitScript(
+      ([versionKey, version, timestampKey]) => {
+        localStorage.setItem(versionKey, version);
+        localStorage.setItem(timestampKey, Date.now().toString());
+      },
+      [DISCLAIMER_VERSION_KEY, DISCLAIMER_VERSION, DISCLAIMER_TIMESTAMP_KEY]
+    );
 
     const page = await context.newPage();
     await page.goto(`${BASE_URL}/training`);

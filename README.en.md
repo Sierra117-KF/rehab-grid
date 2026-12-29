@@ -109,7 +109,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 - **Network Restrictions (CSP)**: Zero outbound transmission comes from the app's design: it has no code that sends data externally. The Content Security Policy (CSP) is an additional layer of defense in case of bugs
   - **What CSP prevents**: `connect-src 'self'` restricts fetch / XHR / WebSocket destinations to the app's own origin, and `script-src` / `font-src` / `img-src` block loading scripts, fonts, and images from external CDNs. `form-action 'self'` restricts form submission targets, and `frame-ancestors 'none'` (web version) prevents embedding by other sites
   - **What CSP does not prevent**: Inline scripts are allowed (`'unsafe-inline'`) because of how Next.js static export works, so CSP alone does not stop script injection. Injection is defended against by React's output escaping and by Zod validation and DOMPurify sanitization on file import
-- **Recommended Environment**: For shared clinical workstations, use an up-to-date browser (and consider Guest or Incognito mode where extensions are disabled by default)
+- **Recommended Environment**: Use an up-to-date browser. If you do not want to leave data on a shared workstation, Guest or Incognito mode also works (extensions are disabled by default), but all saved sheets and exercises are erased when the session ends, so export anything you need as a ZIP first
 
 <details>
 <summary>View Content Security Policy (CSP) details</summary>
