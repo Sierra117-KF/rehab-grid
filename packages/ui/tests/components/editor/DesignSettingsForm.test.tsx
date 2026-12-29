@@ -12,6 +12,7 @@ import {
   SHEET_HEADER_SLIDE_NOTE,
   TEXT_SCALE_HINT,
   TEXT_SCALE_PPTX_NOTE,
+  TEXT_SCALE_SMALL_HINT,
   THEME_COLOR_HEX_INVALID_MESSAGE,
   THEME_COLOR_HEX_LABEL,
   THEME_COLOR_MONOCHROME_NOTE,
@@ -335,25 +336,27 @@ describe("DesignSettingsForm", () => {
   });
 
   describe("文字の大きさ・カード番号・白黒印刷", () => {
-    it("「特大」を選ぶと textScale が渡される", async () => {
+    it("「大」を選ぶと textScale が渡される", async () => {
       const user = userEvent.setup();
       const { props } = setupForm();
 
-      await user.click(getSectionButton("文字の大きさ", "特大"));
+      await user.click(getSectionButton("文字の大きさ", "大"));
 
       expect(props.onSettingsChange).toHaveBeenCalledExactlyOnceWith({
         textScale: "xlarge",
       });
     });
 
-    it("「標準」では選び方の目安を、「大」以上では PowerPoint の注意を表示する", () => {
+    it("「小」では選び方の目安を、「中」以上では「小」が向く場面と PowerPoint の注意を表示する", () => {
       const { rerenderWith } = setupForm();
       expect(screen.getByText(TEXT_SCALE_HINT)).toBeInTheDocument();
+      expect(screen.queryByText(TEXT_SCALE_SMALL_HINT)).not.toBeInTheDocument();
       expect(screen.queryByText(TEXT_SCALE_PPTX_NOTE)).not.toBeInTheDocument();
 
       rerenderWith({ textScale: "large" });
 
       expect(screen.queryByText(TEXT_SCALE_HINT)).not.toBeInTheDocument();
+      expect(screen.getByText(TEXT_SCALE_SMALL_HINT)).toBeInTheDocument();
       expect(screen.getByText(TEXT_SCALE_PPTX_NOTE)).toBeInTheDocument();
     });
 

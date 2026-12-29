@@ -78,7 +78,7 @@ export function getPdfCardImageSize(cardWidth: number): {
 /**
  * 説明と注意点だけを拡大したフォントサイズを求める（1列・スライド用）
  *
- * @param base - 標準の文字サイズでのフォントサイズ
+ * @param base - 文字サイズ「小」でのフォントサイズ
  * @param textScale - 文字サイズの設定
  * @returns カード内の各テキストのフォントサイズ
  */
@@ -579,13 +579,13 @@ export function getPdfCardDescriptionText(
 }
 
 /**
- * 拡大したカードの説明に出す文字列を作る（ページに収まる行数でさらに切り詰める）
+ * カードの説明に出す文字列を作る（ページに収まる行数でさらに切り詰める）
  *
  * @param description - 説明（記号付き）
  * @param contentWidth - カード内コンテンツの幅（ポイント単位）
  * @param fontSize - 説明のフォントサイズ（ポイント単位）
  * @param halfWidthRatio - 半角 1 文字の幅（parsePdfDescription）
- * @param maxLines - 行数の上限（getPdfCardTextLimits。null は追加の制限なし）
+ * @param maxLines - 行数の上限（getPdfCardTextLimits）
  * @returns 表示する文字列
  */
 export function getPdfCardLimitedDescriptionText(
@@ -593,12 +593,15 @@ export function getPdfCardLimitedDescriptionText(
   contentWidth: number,
   fontSize: number,
   halfWidthRatio: number,
-  maxLines: number | null
+  maxLines: number
 ): string {
-  const text = getPdfCardDescriptionText(description, contentWidth, fontSize);
-  return maxLines === null
-    ? text
-    : fitPdfTextToLines(text, maxLines, contentWidth, fontSize, halfWidthRatio);
+  return fitPdfTextToLines(
+    getPdfCardDescriptionText(description, contentWidth, fontSize),
+    maxLines,
+    contentWidth,
+    fontSize,
+    halfWidthRatio
+  );
 }
 
 /**
@@ -747,7 +750,7 @@ const PDF_DESCRIPTION_MIN_LINES = 3;
  * 決まった高さに収まるよう、説明と注意点に行数を配分する
  *
  * @remarks
- * 次の順で行数を決める。スライドと、文字を拡大した縦型カードの両方で使う。
+ * 次の順で行数を決める。スライドと縦型カードの両方で使う。
  * 1. 注意点 1 件あたり 3 行で、残りの高さに入るだけ説明を出す
  * 2. 説明が 3 行（説明がそれより短ければその行数）に届かなければ、注意点を 2 行、1 行と減らす
  *    （説明が空でも、注意点だけで高さを超えるなら減らす）

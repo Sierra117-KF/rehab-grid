@@ -70,23 +70,7 @@ describe("getPdfCardTextLimits", () => {
     precautions: LONG_PRECAUTIONS,
   });
 
-  it.each([
-    { layoutType: "grid1" },
-    { layoutType: "grid2" },
-    { layoutType: "grid2", textScale: "large" },
-  ] as const)(
-    "文字を拡大しない設定では、長文でも従来どおりの制限だけにする（%o）",
-    (overrides) => {
-      const settings = resolveProjectSettings(overrides);
-      const cardWidth = calculatePdfCardWidth(settings.layoutType);
-      expect(getPdfCardTextLimits(MAX_ITEM, cardWidth, settings)).toEqual({
-        descriptionLines: null,
-        precautionLines: 3,
-      });
-    }
-  );
-
-  it("短い文章なら、特大でも全文が入る", () => {
+  it("短い文章なら、「大」でも全文が入る", () => {
     const settings = resolveProjectSettings({
       layoutType: "grid2",
       textScale: "xlarge",
@@ -103,12 +87,16 @@ describe("getPdfCardTextLimits", () => {
 
   it.each([
     // [設定, 1 ページ目に置けるカードの高さ]
+    [{ layoutType: "grid1", textScale: "standard" }, 706.89],
+    [{ layoutType: "grid4", textScale: "standard" }, 460.28],
+    [{ layoutType: "grid3", textScale: "large" }, 460.28],
+    [{ layoutType: "grid4", textScale: "large" }, 460.28],
     [{ layoutType: "grid1", textScale: "large" }, 706.89],
     [{ layoutType: "grid1", textScale: "xlarge" }, 706.89],
     [{ layoutType: "grid2", textScale: "xlarge" }, 706.89],
     [{ layoutType: "grid3", textScale: "xlarge" }, 460.28],
     [{ layoutType: "grid4", textScale: "xlarge" }, 460.28],
-  ] as const)("文字を拡大した最大入力のカードを 1 ページの高さに収める（%o）", (overrides, limit) => {
+  ] as const)("どの文字サイズでも、最大入力のカードを 1 ページの高さに収める（%o）", (overrides, limit) => {
     const settings = resolveProjectSettings(overrides);
     const cardWidth = calculatePdfCardWidth(
       settings.layoutType,
@@ -124,7 +112,7 @@ describe("getPdfCardTextLimits", () => {
   });
 
   it("最低の行数でも高さを超える組み合わせでは、説明・注意点とも 1 行は残す", () => {
-    // 横向きの 2 列は画像が大きく、最大入力は標準サイズの時点で 1 ページの高さを超える
+    // 横向きの 2 列は画像が大きく、最大入力は「小」の時点で 1 ページの高さを超える
     const settings = resolveProjectSettings({
       layoutType: "grid2",
       textScale: "xlarge",
@@ -138,7 +126,7 @@ describe("getPdfCardTextLimits", () => {
     });
   });
 
-  it("説明が空でも、特大の注意点だけで高さを超えるなら注意点の行数を減らす", () => {
+  it("説明が空でも、「大」の注意点だけで高さを超えるなら注意点の行数を減らす", () => {
     const settings = resolveProjectSettings({
       layoutType: "grid4",
       textScale: "xlarge",

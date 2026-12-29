@@ -187,7 +187,7 @@ export type CanvasProps = {
   themeColor?: string;
   /** 印刷の色づかい（白黒ではテーマカラーの代わりに slate 系の色を使い、注意点の塗りつぶしをなくす。省略時はカラー） */
   printColorMode?: PrintColorMode;
-  /** カード内の文字サイズ（省略時は標準） */
+  /** カード内の文字サイズ（省略時は「小」） */
   textScale?: TextScale;
   /** 用紙の向きの設定（PDF の説明・注意点省略位置の計算に使う。省略時は自動） */
   pageOrientation?: PageOrientation;

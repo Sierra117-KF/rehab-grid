@@ -265,7 +265,7 @@ describe("computePptxRightColumnLayout", () => {
     );
 
     it.each(["color", "monochrome"] as const)(
-      "最大入力の特大でも、下限 0.72 までの縮小で切り詰めずに収める（%s）",
+      "最大入力の「大」でも、下限 0.72 までの縮小で切り詰めずに収める（%s）",
       (printColorMode) => {
         const layout = computePptxRightColumnLayout(
           LONG_ITEM,

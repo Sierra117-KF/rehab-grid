@@ -33,6 +33,7 @@ import {
   TEXT_SCALE_HINT,
   TEXT_SCALE_OPTIONS,
   TEXT_SCALE_PPTX_NOTE,
+  TEXT_SCALE_SMALL_HINT,
   THEME_COLOR_MONOCHROME_NOTE,
 } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
@@ -210,11 +211,14 @@ export function DesignSettingsForm({
           onChange={(textScale) => onSettingsChange({ textScale })}
           labelledBy={textScaleHeadingId}
         />
-        <SettingsHint>
-          {settings.textScale === "standard"
-            ? TEXT_SCALE_HINT
-            : TEXT_SCALE_PPTX_NOTE}
-        </SettingsHint>
+        {settings.textScale === "standard" ? (
+          <SettingsHint>{TEXT_SCALE_HINT}</SettingsHint>
+        ) : (
+          <>
+            <SettingsHint>{TEXT_SCALE_SMALL_HINT}</SettingsHint>
+            <SettingsHint>{TEXT_SCALE_PPTX_NOTE}</SettingsHint>
+          </>
+        )}
       </SettingsSection>
 
       <SettingsSection

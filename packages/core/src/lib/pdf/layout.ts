@@ -13,7 +13,6 @@
 import {
   getPdfContentSize,
   LAYOUT_COLUMNS,
-  LINE_CLAMP,
   PDF_CARD_FIT_MARGIN,
   PDF_CARD_STYLE,
   PDF_CHECK_TABLE,
@@ -49,6 +48,7 @@ import {
   parsePdfDescription,
   parsePdfPrecaution,
   type PdfCardFontSizes,
+  type PdfCardTextLines,
 } from "./metrics";
 
 /**
@@ -61,16 +61,6 @@ export type PdfLayoutEstimate = {
   firstCardIndexByPage: number[];
   /** 実施チェック表を置くページ（1 始まり。チェック表を出さないときは null） */
   checkTablePage: number | null;
-};
-
-/**
- * 1〜4 列のカードに出す行数の上限
- */
-export type PdfCardTextLimits = {
-  /** 説明の行数（null は追加の制限なし） */
-  descriptionLines: number | null;
-  /** 注意点 1 件あたりの行数 */
-  precautionLines: number;
 };
 
 /**
@@ -242,8 +232,8 @@ function estimatePrecautionBoxHeight(
  * 1〜4 列のカードの説明・注意点に出す行数の上限を求める
  *
  * @remarks
- * 1列の「大」「特大」と 2〜4列の「特大」は、カードが 1 ページ目（ヘッダーの下）に収まるよう行数を減らす。
- * それ以外は従来どおりの制限だけにし、既存の指導箋の見た目を変えない（ページに収まらない長文の扱いも変えない）。
+ * カードが 1 ページ目（ヘッダーの下）に収まるよう行数を減らす。
+ * 1 ページより高いカードは react-pdf に縦へ押し縮められ、行が次の項目に重なって読めなくなるため、文字サイズによらず行う。
  * PDF の描画・高さの見積もり・キャンバスで同じ結果を使う。
  *
  * @param item - エディタアイテム
@@ -255,15 +245,8 @@ export function getPdfCardTextLimits(
   item: EditorItem,
   cardWidth: number,
   settings: PdfCardLayoutSettings
-): PdfCardTextLimits {
+): PdfCardTextLines {
   const { layoutType, textScale, pageOrientation, printColorMode } = settings;
-  const shouldFitToPage =
-    textScale === "xlarge" ||
-    (layoutType === "grid1" && textScale === "large");
-  if (!shouldFitToPage) {
-    return { descriptionLines: null, precautionLines: LINE_CLAMP.precaution };
-  }
-
   const { width: contentWidth } = getPdfCardImageSize(cardWidth);
   const fontSizes = getPdfCardFontSizes(layoutType, textScale);
   const maxCardHeight =
@@ -427,7 +410,7 @@ function estimateSlideLayout(
  * カードは列数ごとの行にまとめられ、ページに収まらない行は丸ごと次のページへ送られる（document.ts）。
  * 行の高さはその行で最も高いカードで決まる。1 ページ目だけヘッダーの高さを差し引く。
  * 文字の折り返しは概算のため、ページ下端の PDF_PAGE_ESTIMATE_MARGIN 以内に掛かる行は次のページ扱いにする。
- * 1 ページより高い行（大きめの文字で説明・注意点が長いカードなど）は、react-pdf と同じく今のページに置く。
+ * 1 ページより高い行（行数を減らしても収まらないカード）は、react-pdf と同じく今のページに置く。
  * 1週間のチェック表はカードの後ろ、1か月のチェック表は常に別の 1 ページ。
  *
  * @param items - エディタアイテム（order の昇順に並べて見積もる）

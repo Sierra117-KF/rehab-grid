@@ -272,6 +272,7 @@ describe("lib/db", () => {
       expect(project.settings).toEqual({
         layoutType: "grid2",
         themeColor: "#3b82f6",
+        textScale: "large",
       });
       // Items
       expect(project.items).toHaveLength(0);

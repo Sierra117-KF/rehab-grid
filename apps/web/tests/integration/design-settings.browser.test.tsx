@@ -412,7 +412,7 @@ describe("デザイン設定（browser）", () => {
   // 2〜4 列の大きさは Tailwind のクラスで決まり、この環境では CSS を読み込まないため、
   // 倍率（インラインスタイル）で拡大する 1 列で確かめる
   it(
-    "文字の大きさ「特大」で全カードの説明と注意点が大きくなり、元に戻す 1 回で戻る（1列）",
+    "文字の大きさ「大」で全カードの説明と注意点が大きくなり、元に戻す 1 回で戻る（1列）",
     async () => {
       useEditorStore.setState((state) => ({
         settings: { ...state.settings, layoutType: "grid1" },
@@ -438,17 +438,17 @@ describe("デザイン設定（browser）", () => {
             )
           )
         );
-      const standardSizes = getFontSizes();
+      const smallSizes = getFontSizes();
 
       await userEvent.click(getDesignSettingsTab());
-      await userEvent.click(page.getByRole("button", { name: "特大" }));
+      await userEvent.click(page.getByRole("button", { name: "大", exact: true }));
 
       await expect
         .poll(getFontSizes)
-        .toEqual(standardSizes.map((size) => Math.round(size * 1.5)));
+        .toEqual(smallSizes.map((size) => Math.round(size * 1.5)));
 
       await userEvent.click(page.getByRole("button", { name: UNDO_TOOLTIP }));
-      await expect.poll(getFontSizes).toEqual(standardSizes);
+      await expect.poll(getFontSizes).toEqual(smallSizes);
     }
   );
 

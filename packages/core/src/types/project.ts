@@ -30,7 +30,7 @@ export type ProjectMeta = {
 export type PrintColorMode = "color" | "monochrome";
 
 /**
- * カード内の文字サイズ（standard: 標準 / large: 大 / xlarge: 特大）
+ * カード内の文字サイズ（standard: 小 / large: 中 / xlarge: 大）
  */
 export type TextScale = "standard" | "large" | "xlarge";
 
@@ -88,7 +88,7 @@ export type ProjectSettings = {
   themeColor: string;
   /** 印刷の色づかい（デフォルト: "color"） */
   printColorMode?: PrintColorMode;
-  /** カード内の文字サイズ（デフォルト: "standard"。レイアウトごとの基準サイズから拡大する） */
+  /** カード内の文字サイズ（未指定は "standard"。新しい指導箋は "large" で作る。レイアウトごとの基準サイズから拡大する） */
   textScale?: TextScale;
   /** PDF の用紙の向き（デフォルト: "auto"。1列は常に縦） */
   pageOrientation?: PageOrientation;

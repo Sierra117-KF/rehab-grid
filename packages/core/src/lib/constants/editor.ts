@@ -172,14 +172,16 @@ export const PRINT_COLOR_MODE_OPTIONS: readonly {
 
 /**
  * 文字サイズの選択肢（デザイン設定用）
+ *
+ * 値は保存データに入るため、表示名を変えても変えない
  */
 export const TEXT_SCALE_OPTIONS: readonly {
   value: TextScale;
   label: string;
 }[] = [
-  { value: "standard", label: "標準" },
-  { value: "large", label: "大" },
-  { value: "xlarge", label: "特大" },
+  { value: "standard", label: "小" },
+  { value: "large", label: "中" },
+  { value: "xlarge", label: "大" },
 ];
 
 /**
@@ -228,9 +230,9 @@ export const EDITOR_TEXT_STYLE = {
 } as const;
 
 /**
- * 文字サイズ「大」用エディタテキストスタイル設定
+ * 文字サイズ「中」用エディタテキストスタイル設定
  *
- * 2〜4列（およびモバイル表示）で文字サイズ「大」を選んだときに使う。
+ * 2〜4列（およびモバイル表示）で文字サイズ「中」を選んだときに使う。
  * PDF対応値は shared.ts の FONT_SIZES_LARGE を参照。
  */
 export const EDITOR_TEXT_STYLE_LARGE = {
@@ -249,9 +251,9 @@ export const EDITOR_TEXT_STYLE_LARGE = {
 } as const;
 
 /**
- * 文字サイズ「特大」用エディタテキストスタイル設定
+ * 文字サイズ「大」用エディタテキストスタイル設定
  *
- * 2〜4列（およびモバイル表示）で文字サイズ「特大」を選んだときに使う。
+ * 2〜4列（およびモバイル表示）で文字サイズ「大」を選んだときに使う。
  * PDF対応値は shared.ts の FONT_SIZES_XLARGE を参照。
  */
 export const EDITOR_TEXT_STYLE_XLARGE = {

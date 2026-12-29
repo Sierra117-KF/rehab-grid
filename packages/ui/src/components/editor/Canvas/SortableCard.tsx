@@ -107,7 +107,7 @@ export type SortableCardProps = {
   // レイアウト設定
   /** レイアウトタイプ（スライド表示の切り替え・1列拡大・4列時の用量レイアウト・PDF の説明・注意点省略位置の計算に使用） */
   layoutType?: LayoutType;
-  /** 文字サイズの設定（省略時は標準） */
+  /** 文字サイズの設定（省略時は「小」） */
   textScale?: TextScale;
   /** タイトルの左に表示するカード番号（省略時はバッジを表示しない） */
   cardNumber?: number;

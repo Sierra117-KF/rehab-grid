@@ -442,7 +442,7 @@ export const PDF_DEFAULT_LINE_HEIGHT = 1.448;
 export const PDF_PAGE_ESTIMATE_MARGIN = 8;
 
 /**
- * 文字を拡大した縦型カードを 1 ページに収めるときの、ページ下端の余裕（ポイント単位）
+ * 縦型カードを 1 ページに収めるときの、ページ下端の余裕（ポイント単位）
  *
  * @remarks
  * 描画テストは PDF_PAGE_ESTIMATE_MARGIN を 0 にして見積もりを確かめるため、描画する行数に関わる値は別に持つ

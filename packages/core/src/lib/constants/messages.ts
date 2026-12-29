@@ -971,10 +971,14 @@ export const PAGE_ORIENTATION_NARROW_NOTE =
 /** デザイン設定の文字の大きさセクションの見出し */
 export const DESIGN_SETTINGS_TEXT_SCALE_HEADING = "文字の大きさ";
 
-/** 文字の大きさの選び方の目安（「標準」のときに表示） */
-export const TEXT_SCALE_HINT = "高齢の方には「大」以上がおすすめです";
+/** 文字の大きさの選び方の目安（「小」のときに表示） */
+export const TEXT_SCALE_HINT = "高齢の方には「中」以上がおすすめです";
 
-/** PowerPoint では縮むことがある旨の案内（「大」「特大」のときに表示） */
+/** 小さい文字が向く場面の案内（「中」「大」のときに表示） */
+export const TEXT_SCALE_SMALL_HINT =
+  "4列のときや文章が長いときは「小」が向いています";
+
+/** PowerPoint では縮むことがある旨の案内（「中」「大」のときに表示） */
 export const TEXT_SCALE_PPTX_NOTE =
   "PowerPoint では、文章が長いと枠に収まるよう自動で小さくなります";
 

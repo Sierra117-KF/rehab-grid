@@ -287,7 +287,7 @@ describe("generatePptx", () => {
       precautions: [{ id: "p1", value: "痛みが出たら中止" }],
     });
 
-    it("「大」を説明・注意点に反映する", async () => {
+    it("「中」を説明・注意点に反映する", async () => {
       const { slides } = await generateAndExtract(
         createData([item], { textScale: "large" })
       );
@@ -298,7 +298,7 @@ describe("generatePptx", () => {
       expect(getRunProps(xml, "痛みが出たら中止")).toMatch(/sz="162[05]"/);
     });
 
-    it("「標準」は従来のサイズのまま、太字の指定を付けない", async () => {
+    it("「小」は従来のサイズのまま、太字の指定を付けない", async () => {
       const { slides } = await generateAndExtract(createData([item]));
       const xml = slides[0] ?? "";
 
