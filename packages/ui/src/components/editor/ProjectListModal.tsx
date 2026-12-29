@@ -148,7 +148,7 @@ function ProjectRow({
               {title}
             </span>
             {isCurrent ? (
-              <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-bold text-primary">
+              <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-bold text-primary-strong">
                 {PROJECT_LIST_CURRENT_BADGE}
               </span>
             ) : null}

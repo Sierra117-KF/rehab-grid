@@ -94,6 +94,16 @@ export const DOSAGE_SECTION_LABEL = "用量";
 export const DESCRIPTION_SELECTION_BOLD_ARIA_LABEL =
   "説明の選択範囲を太字にする";
 
+/**
+ * 注意点の入力欄の名前（支援技術向け）を作る
+ *
+ * @param position - 何番目の注意点か（1 始まり）
+ * @returns 入力欄の名前
+ */
+export function createPrecautionInputLabel(position: number): string {
+  return `注意点${String(position)}`;
+}
+
 /** 注意点の入力欄で、選択範囲を太字にするボタンの名前（支援技術向け） */
 export const PRECAUTION_SELECTION_BOLD_ARIA_LABEL =
   "注意点の選択範囲を太字にする";
@@ -695,6 +705,9 @@ export function createNonImageFilesIgnoredMessage(
 }
 
 // 画像ライブラリパネル関連
+/** カテゴリ選択のラベル（aria-label） */
+export const IMAGE_LIBRARY_CATEGORY_LABEL = "画像のカテゴリ";
+
 /** カテゴリ選択のプレースホルダー */
 export const IMAGE_LIBRARY_CATEGORY_PLACEHOLDER = "カテゴリを選択";
 

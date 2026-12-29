@@ -31,9 +31,9 @@ export const CATEGORY_ORDER: ChangelogCategory[] = [
  * アイコンはReactコンポーネントのため、ここには含めない。
  */
 export const CATEGORY_COLOR_CLASSES: Record<ChangelogCategory, string> = {
-  features: "text-primary bg-primary/10 border-primary/20",
+  features: "text-primary-strong bg-primary/10 border-primary/20",
   improvements:
-    "text-accent-secondary bg-accent-secondary/10 border-accent-secondary/20",
+    "text-blue-700 bg-accent-secondary/10 border-accent-secondary/20",
   fixes: "text-muted-foreground bg-muted/50 border-border",
 };
 

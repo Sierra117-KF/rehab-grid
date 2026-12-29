@@ -132,7 +132,7 @@ export function Footer() {
             <ExternalLink
               href={GITHUB_LICENSE_URL}
               showIcon={false}
-              className="text-primary hover:underline"
+              className="text-primary underline underline-offset-2 hover:text-primary-strong"
             >
               AGPL-3.0
             </ExternalLink>

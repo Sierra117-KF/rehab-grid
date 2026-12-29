@@ -42,7 +42,7 @@ function CategorySection({
             key={`${category}-${item}`}
             className="text-muted-foreground text-sm leading-relaxed flex items-start gap-2"
           >
-            <span className="text-white/20 mt-1.5">•</span>
+            <span className="mt-1.5">•</span>
             <span>{item}</span>
           </li>
         ))}
@@ -146,7 +146,7 @@ export function ChangelogPage() {
     <article className="animate-fade-up">
       {/* ページヘッダー */}
       <header className="mb-12 md:mb-16">
-        <p className="text-sm font-mono text-primary/70 uppercase tracking-wider mb-4">
+        <p className="text-sm font-mono text-primary-strong uppercase tracking-wider mb-4">
           Changelog
         </p>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tighter mb-6">

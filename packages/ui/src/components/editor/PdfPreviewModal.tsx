@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BUTTON_CLOSE,
   PDF_DOWNLOAD_LABEL,
   PDF_PREVIEW_FULLSCREEN_TOOLTIP,
   PDF_PREVIEW_TITLE,
@@ -147,6 +148,7 @@ export function PdfPreviewModal({
               className="size-8"
               onClick={() => void handleToggleFullscreen()}
               title={PDF_PREVIEW_FULLSCREEN_TOOLTIP}
+              aria-label={PDF_PREVIEW_FULLSCREEN_TOOLTIP}
             >
               {isFullscreen ? (
                 <Minimize2 className="size-4" />
@@ -162,6 +164,7 @@ export function PdfPreviewModal({
               className="size-8"
               onClick={handleDownload}
               title={PDF_DOWNLOAD_LABEL}
+              aria-label={PDF_DOWNLOAD_LABEL}
             >
               <Download className="size-4" />
             </Button>
@@ -172,7 +175,8 @@ export function PdfPreviewModal({
               size="icon"
               className="size-8"
               onClick={handleClose}
-              title="閉じる"
+              title={BUTTON_CLOSE}
+              aria-label={BUTTON_CLOSE}
             >
               <X className="size-4" />
             </Button>

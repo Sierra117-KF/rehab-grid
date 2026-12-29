@@ -33,7 +33,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           "cursor-pointer rounded-lg",
           variant === "default" &&
-            "shadow-[0_0_20px_-5px_var(--color-primary)]",
+            "shadow-[0_0_20px_-5px_var(--color-primary)] hover:bg-primary-strong",
           className
         )}
         {...props}

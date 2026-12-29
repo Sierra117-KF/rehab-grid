@@ -230,7 +230,7 @@ export const MONOCHROME_COLORS = {
   cardBorder: "#64748b",
   /** 用量の区切り線: slate-300 */
   dosageDivider: "#cbd5e1",
-  /** 用量ラベル: slate-600（slate-400 はグレースケール印刷で薄すぎるため） */
+  /** 用量ラベル: slate-600（グレースケール印刷でも判読できるよう、カラーの slate-500 より濃くする） */
   dosageLabel: "#475569",
   /** カード番号バッジの背景: slate-900 */
   cardNumberBackground: "#0f172a",
@@ -256,6 +256,6 @@ export const MONOCHROME_COLORS = {
 export const DOSAGE_COLORS = {
   /** 数値色: slate-800 */
   value: "#1e293b",
-  /** ラベル色: slate-400 */
-  label: "#94a3b8",
+  /** ラベル色: slate-500（白地でコントラスト比 4.5 以上） */
+  label: "#64748b",
 } as const;

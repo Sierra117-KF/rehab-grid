@@ -68,7 +68,7 @@ export function CardImage({
       ) : (
         // モバイル版ではタップオーバーレイが表示されるため、デフォルトプレースホルダーは非表示
         !isMobile && (
-          <div className="flex flex-col items-center gap-2 text-muted-foreground/50">
+          <div className="flex flex-col items-center gap-2 text-muted-foreground/80">
             <ImagePlus className="size-8" />
             <span className="text-xs">{LABELS.noImage}</span>
           </div>

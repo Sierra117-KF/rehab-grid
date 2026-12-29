@@ -488,7 +488,7 @@ export const ImageLibraryPanel = memo(function ImageLibraryPanelImpl({
   return (
     <div className="flex h-full flex-col">
       {/* 警告ラベル（デスクトップ・モバイル両対応） */}
-      <p className="text-xs text-amber-600 font-medium shrink-0 mb-3 flex items-center justify-center gap-1">
+      <p className="text-xs text-amber-800 font-medium shrink-0 mb-3 flex items-center justify-center gap-1">
         <AlertTriangle className="size-3.5" />
         {IMAGE_UPLOAD_WARNING}
       </p>

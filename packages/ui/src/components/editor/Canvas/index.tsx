@@ -70,7 +70,7 @@ function PageBreakDivider({ page }: { page: number }) {
     <div
       aria-hidden="true"
       data-testid="page-break"
-      className="col-span-full flex items-center gap-2 text-xs font-medium text-amber-700"
+      className="col-span-full flex items-center gap-2 text-xs font-medium text-amber-800"
     >
       <span className="h-px flex-1 bg-amber-400" />
       {createPageBreakLabel(page)}

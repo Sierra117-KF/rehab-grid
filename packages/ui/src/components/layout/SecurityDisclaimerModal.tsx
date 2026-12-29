@@ -249,7 +249,7 @@ export function SecurityDisclaimerModal({
           <p className="text-center text-sm text-muted-foreground">
             <Link
               href="/terms"
-              className="text-blue-600 underline underline-offset-2 transition-colors hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+              className="text-blue-700 underline underline-offset-2 transition-colors hover:text-blue-800"
               onClick={() => handleDialogOpenChange(false)}
             >
               {SECURITY_DISCLAIMER_TERMS_LINK}
@@ -288,7 +288,7 @@ export function SecurityDisclaimerModal({
             <Button
               onClick={handleAgreeClick}
               disabled={!isConfirmed}
-              className="bg-amber-600 text-white hover:bg-amber-700 disabled:bg-amber-600/50"
+              className="bg-amber-700 text-white hover:bg-amber-800 disabled:bg-amber-700/50"
             >
               {SECURITY_DISCLAIMER_AGREE_BUTTON}
               <ArrowRight className="ml-2 size-4" />

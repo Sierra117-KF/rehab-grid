@@ -10,7 +10,8 @@ export function HeroSection() {
       <div className="self-center px-5 pt-28 pb-10 text-center lg:col-start-2 lg:w-fit lg:px-0 lg:pt-21 lg:text-left">
         {/* PC では、文字の内側の余白のぶん左へ寄せ、下の文章と左端を揃えて見せる */}
         <h1 className="mx-auto w-max text-[clamp(60px,20vw,120px)] leading-[0.94] font-bold tracking-[-0.05em] lg:mx-0 lg:-ml-[0.06em] lg:text-[clamp(96px,10vw,140px)]">
-          REHAB <span className="block text-right text-primary">GRID</span>
+          REHAB{" "}
+          <span className="block text-right text-primary-vivid">GRID</span>
         </h1>
         <p className="mt-6 text-[clamp(19px,2vw,28px)] leading-relaxed font-bold">
           自主トレ指導箋の作成支援ツール

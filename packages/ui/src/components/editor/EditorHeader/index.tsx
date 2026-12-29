@@ -884,7 +884,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
                 title={PROJECT_LIST_TOOLTIP}
                 aria-label={PROJECT_LIST_LABEL}
               >
-                <Files className="size-4 text-orange-500" />
+                <Files className="size-4 text-orange-600" />
                 {/* ヘッダーに余裕のない幅（2xl 未満）ではアイコンのみ（ツールチップで補う）。
                     xl で出すと、長いタイトルのときに 1280px 前後で収まらない */}
                 <span className="hidden 2xl:inline">

@@ -81,7 +81,7 @@ export function CardTitle({
         <span
           className={cn(
             "min-w-0 truncate",
-            !title && "text-muted-foreground/50 italic",
+            !title && "text-muted-foreground/80 italic",
             inlineEdit.canEdit && "cursor-text"
           )}
           {...inlineEdit.triggerProps("title")}

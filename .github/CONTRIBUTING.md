@@ -68,7 +68,7 @@ contact_links: [] # 外部リンク（未設定）
 | ---------------------- | --------------- | ----------------------------- | ----------------------------------------- |
 | `ci.yml`               | CI              | main・`phase/**` への push/PR | リント、型チェック、テスト、ビルド        |
 | `release-desktop.yml`  | Release Desktop | `v*` タグ push                | Desktop版インストーラーのビルドとリリース |
-| `lighthouse.yml`       | Lighthouse CI   | main・`phase/**` への push/PR | PWA品質チェック                           |
+| `lighthouse.yml`       | Lighthouse CI   | main・`phase/**` への push/PR | 性能・アクセシビリティのチェック          |
 
 ---
 
@@ -149,23 +149,30 @@ audit ────────┘    test-browser ─┴──→ build
 
 #### 概要
 
-Web版のPWA品質、パフォーマンス、アクセシビリティを自動チェックします。
+Web版のパフォーマンス、アクセシビリティ、ベストプラクティス、SEOを自動チェックします。
 
 #### 計測対象
 
-- `/training` ページ（エディタ画面）
+- トップページ（`/index.html`）
+- エディタ画面（`/training.html`。カードのない最初の表示）
+- 更新履歴・利用規約・プライバシーポリシー（`/changelog.html`・`/terms.html`・`/privacy.html`）
 
-#### スコア閾値
+> **Note**: ダイアログの中や、カードを置いた後の画面は計測されません。これらの画面を変えたときは、ブラウザの開発者ツールなどで確認してください。
 
-| カテゴリ       | 閾値 | 説明                                 |
-| -------------- | ---- | ------------------------------------ |
-| PWA            | 90%  | Progressive Web App の要件準拠度     |
-| Performance    | 80%  | ページ読み込み・インタラクション速度 |
-| Accessibility  | 90%  | アクセシビリティ対応度               |
-| Best Practices | 90%  | Web開発のベストプラクティス準拠度    |
-| SEO            | 90%  | 検索エンジン最適化                   |
+#### 判定
 
-> **Note**: 閾値未満の場合は警告（warn）として表示されますが、ビルドは失敗しません。
+| カテゴリ       | 閾値 | 下回ったとき | 説明                                 |
+| -------------- | ---- | ------------ | ------------------------------------ |
+| Performance    | 80%  | 警告         | ページ読み込み・インタラクション速度 |
+| Accessibility  | 90%  | 失敗         | アクセシビリティ対応度               |
+| Best Practices | 90%  | 警告         | Web開発のベストプラクティス準拠度    |
+| SEO            | 90%  | 警告         | 検索エンジン最適化                   |
+
+カテゴリの点数は多くの検査の平均で、違反が1つあっても閾値を超えることがあります。そのため、次の検査は点数とは別に、違反が1件でもあれば失敗にします。
+
+- 文字のコントラスト比（`color-contrast`）と、文中のリンクの見分けやすさ（`link-in-text-block`）
+- ボタン・リンク・入力欄の名前（`button-name`・`link-name`・`label`・`select-name`・`aria-input-field-name`・`aria-toggle-field-name`）
+- 画像の代替テキスト（`image-alt`）
 
 #### レポートの確認
 
@@ -175,24 +182,7 @@ Web版のPWA品質、パフォーマンス、アクセシビリティを自動�
 
 #### 設定ファイル
 
-Lighthouse CI の設定は `lighthouserc.json`（リポジトリルート）で管理しています。
-
-```json
-{
-  "ci": {
-    "collect": {
-      "staticDistDir": "apps/web/out",
-      "url": ["http://localhost/training"],
-      "numberOfRuns": 3
-    },
-    "assert": {
-      "assertions": {
-        "categories:pwa": ["warn", { "minScore": 0.9 }]
-      }
-    }
-  }
-}
-```
+Lighthouse CI の設定は `apps/web/lighthouserc.json` で管理しています。
 
 ---
 
@@ -261,8 +251,8 @@ npx lighthouse http://localhost:3000/training --view
 | カテゴリ      | よくある原因         | 改善策                       |
 | ------------- | -------------------- | ---------------------------- |
 | Performance   | 画像サイズが大きい   | WebP形式で圧縮、遅延読み込み |
-| Accessibility | aria属性の不足       | スクリーンリーダー対応を追加 |
-| PWA           | Service Worker未登録 | sw.js の登録確認             |
+| Accessibility | 文字色が薄い         | `globals.css` の色の変数を使う（グレーの背景に置く小さいオレンジの文字は `text-primary-strong`） |
+| Accessibility | 操作部品に名前がない | `aria-label` か `<label>` を付ける |
 
 ---
 

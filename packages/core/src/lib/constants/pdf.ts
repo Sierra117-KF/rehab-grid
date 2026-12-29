@@ -287,7 +287,7 @@ export const PDF_TEXT_STYLE = {
 export const PDF_DOSAGE_COLORS = {
   /** 数値色: slate-800 */
   value: DOSAGE_COLORS.value,
-  /** ラベル色: slate-400 */
+  /** ラベル色: slate-500 */
   label: DOSAGE_COLORS.label,
 } as const;
 

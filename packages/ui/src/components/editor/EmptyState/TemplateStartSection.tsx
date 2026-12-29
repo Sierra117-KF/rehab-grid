@@ -124,7 +124,7 @@ export function TemplateStartSection({
         <Button
           variant="ghost"
           size="sm"
-          className="gap-1 text-primary hover:text-primary"
+          className="gap-1 text-primary-strong hover:text-primary-strong"
           onClick={onOpenAllTemplates}
           disabled={disabled}
         >

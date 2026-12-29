@@ -139,7 +139,7 @@ function SettingsHint({ children }: { children: React.ReactNode }) {
  * 設定の注意（選んだ組み合わせに応じて出すもの）
  */
 function SettingsNote({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-amber-700">{children}</p>;
+  return <p className="text-xs text-amber-800">{children}</p>;
 }
 
 /**

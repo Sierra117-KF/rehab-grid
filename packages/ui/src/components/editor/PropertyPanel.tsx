@@ -4,6 +4,7 @@ import {
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
   APPLY_TO_ALL_LABEL,
   createApplyDosagesToAllTooltip,
+  createPrecautionInputLabel,
   DELETE_CARD_BUTTON_LABEL,
   DELETE_CARD_BUTTON_SHORT_LABEL,
   DELETE_CONFIRM_DESCRIPTION,
@@ -262,11 +263,14 @@ function SelectionBoldButton({
  * 注意点 1 件の入力欄（削除ボタン付き。太字ボタンは入力中だけ、残り文字数は残りが少ないときだけ出す）
  */
 function PrecautionField({
+  label,
   value,
   onInput,
   onBoldToggle,
   onRemove,
 }: {
+  /** 入力欄の名前（支援技術向け） */
+  label: string;
   value: string;
   /** 文字を入力したとき */
   onInput: (value: string) => void;
@@ -282,6 +286,7 @@ function PrecautionField({
           ref={inputRef}
           value={value}
           onChange={(e) => onInput(e.target.value)}
+          aria-label={label}
           placeholder="注意点を入力"
           className="h-8 flex-1 text-xs"
           maxLength={TEXT_LIMITS.precaution}
@@ -535,7 +540,7 @@ export function PropertyPanel({
   return (
     <div className="flex h-full flex-col">
       {/* 警告ラベル */}
-      <p className="text-xs text-amber-600 font-medium shrink-0 pt-4 flex items-center justify-center gap-1">
+      <p className="text-xs text-amber-800 font-medium shrink-0 pt-4 flex items-center justify-center gap-1">
         <AlertTriangle className="size-3.5" />
         {PROPERTY_PANEL_WARNING}
       </p>
@@ -717,9 +722,10 @@ export function PropertyPanel({
                 ) : null}
               </div>
               <div className="space-y-1.5">
-                {(selectedItem.precautions ?? []).map((precaution) => (
+                {(selectedItem.precautions ?? []).map((precaution, index) => (
                   <PrecautionField
                     key={precaution.id}
+                    label={createPrecautionInputLabel(index + 1)}
                     value={precaution.value}
                     onInput={(value) =>
                       onItemChange(
@@ -782,7 +788,7 @@ export function PropertyPanel({
             <p className="text-sm font-medium text-muted-foreground">
               カードを選択
             </p>
-            <p className="mt-0.5 text-xs text-muted-foreground/60">
+            <p className="mt-0.5 text-xs text-muted-foreground/80">
               編集するカードをクリックしてください
             </p>
           </div>

@@ -13,7 +13,7 @@ export function TermsPage() {
     <article className="animate-fade-up">
       {/* ページヘッダー */}
       <header className="mb-12 md:mb-16">
-        <p className="text-sm font-mono text-primary/70 uppercase tracking-wider mb-4">
+        <p className="text-sm font-mono text-primary-strong uppercase tracking-wider mb-4">
           Terms of Service
         </p>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tighter mb-6">
@@ -26,7 +26,7 @@ export function TermsPage() {
 
       {/* ガイドライン適合性に関する重要事項 */}
       <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-6 mb-12">
-        <h2 className="text-lg font-bold text-orange-500 mb-3">
+        <h2 className="text-lg font-bold text-primary-strong mb-3">
           ⚠ 重要：本サービスの位置づけ
         </h2>
         <p className="text-muted-foreground leading-relaxed">
@@ -43,7 +43,7 @@ export function TermsPage() {
         {/* セクション01: 定義 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">01</span>
+            <span className="text-primary-strong font-mono text-lg">01</span>
             定義
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -72,7 +72,7 @@ export function TermsPage() {
         {/* セクション02: 利用規約への同意 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">02</span>
+            <span className="text-primary-strong font-mono text-lg">02</span>
             利用規約への同意
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -91,7 +91,7 @@ export function TermsPage() {
         {/* セクション03: サービスの概要 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">03</span>
+            <span className="text-primary-strong font-mono text-lg">03</span>
             サービスの概要
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -133,7 +133,7 @@ export function TermsPage() {
         {/* セクション04: 利用条件 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">04</span>
+            <span className="text-primary-strong font-mono text-lg">04</span>
             利用条件
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -160,7 +160,7 @@ export function TermsPage() {
         {/* セクション05: 免責事項 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">05</span>
+            <span className="text-primary-strong font-mono text-lg">05</span>
             免責事項
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -224,7 +224,7 @@ export function TermsPage() {
         {/* セクション06: 損害賠償 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">06</span>
+            <span className="text-primary-strong font-mono text-lg">06</span>
             損害賠償
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -244,7 +244,7 @@ export function TermsPage() {
         {/* セクション07: 禁止事項 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">07</span>
+            <span className="text-primary-strong font-mono text-lg">07</span>
             禁止事項
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -269,7 +269,7 @@ export function TermsPage() {
         {/* セクション08: オープンソースライセンス */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">08</span>
+            <span className="text-primary-strong font-mono text-lg">08</span>
             オープンソースライセンス
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -335,7 +335,7 @@ export function TermsPage() {
         {/* セクション09: サービスの変更・終了 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">09</span>
+            <span className="text-primary-strong font-mono text-lg">09</span>
             サービスの変更・終了
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -354,7 +354,7 @@ export function TermsPage() {
         {/* セクション10: 規約の変更 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">10</span>
+            <span className="text-primary-strong font-mono text-lg">10</span>
             規約の変更
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -373,7 +373,7 @@ export function TermsPage() {
         {/* セクション11: 準拠法・管轄 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">11</span>
+            <span className="text-primary-strong font-mono text-lg">11</span>
             準拠法・管轄
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -386,7 +386,7 @@ export function TermsPage() {
         {/* セクション12: お問い合わせ */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">12</span>
+            <span className="text-primary-strong font-mono text-lg">12</span>
             お問い合わせ
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
