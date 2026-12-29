@@ -297,6 +297,7 @@ node scripts/generate-sample-thumbnails.mjs
 
 **前提条件**:
 
+- Node.js 22.18 以降（同意ダイアログの定数を `packages/core` の TypeScript から直接読み込むため）
 - 開発サーバー（`pnpm dev:web`）が起動していること
 - `playwright`（Chromium）と `sharp`（ルートの devDependencies）
 

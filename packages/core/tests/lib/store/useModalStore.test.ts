@@ -4,7 +4,7 @@ import {
   SECURITY_DISCLAIMER_VERSION_KEY,
 } from "@rehab-grid/core/lib/constants";
 import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * ストアの初期状態
@@ -26,6 +26,11 @@ describe("useModalStore", () => {
     useModalStore.setState(INITIAL_STATE);
     // ストレージをクリア
     localStorage.clear();
+  });
+
+  afterEach(() => {
+    // 途中で失敗しても、フェイクタイマーを後続のテストに残さない
+    vi.useRealTimers();
   });
 
   describe("初期状態", () => {
@@ -146,7 +151,16 @@ describe("useModalStore", () => {
 
       vi.advanceTimersByTime(1);
       expect(checkDisclaimerRequired()).toBeTruthy();
-      vi.useRealTimers();
+    });
+
+    it("同意時刻が数値として読めなければ true を返す", () => {
+      const { checkDisclaimerRequired, recordDisclaimerConsent } =
+        useModalStore.getState();
+
+      recordDisclaimerConsent();
+      localStorage.setItem(SECURITY_DISCLAIMER_TIMESTAMP_KEY, "invalid");
+
+      expect(checkDisclaimerRequired()).toBeTruthy();
     });
 
     it("30 日以内でも、同意した後に文面のバージョンが変わっていれば true を返す", () => {
@@ -180,7 +194,6 @@ describe("useModalStore", () => {
       expect(localStorage.getItem(SECURITY_DISCLAIMER_TIMESTAMP_KEY)).toBe(
         now.toString()
       );
-      vi.useRealTimers();
     });
   });
 

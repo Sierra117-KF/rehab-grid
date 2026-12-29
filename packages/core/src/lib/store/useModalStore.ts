@@ -31,7 +31,9 @@ export const useModalStore = create<ModalState>((set, get) => ({
     const agreedAt = Number(
       localStorage.getItem(SECURITY_DISCLAIMER_TIMESTAMP_KEY)
     );
-    return Date.now() - agreedAt >= SECURITY_DISCLAIMER_EXPIRY_MS;
+    // 時刻が壊れていて NaN になったときも再表示するよう、「期限内である」ことを確かめる
+    const isWithinExpiry = Date.now() - agreedAt < SECURITY_DISCLAIMER_EXPIRY_MS;
+    return !isWithinExpiry;
   },
 
   recordDisclaimerConsent: () => {
