@@ -67,7 +67,8 @@ export const TEMPLATES: TemplateMetadata[] = [
   {
     id: "after-lower-limb-orthopedic-surgery",
     name: "下肢の整形外科術後の自主トレ",
-    description: "術後早期からベッド上で安全に取り組める下肢の自主トレ",
+    description:
+      "術後のベッド上で行う下肢の自主トレ（術式や荷重制限に合わせて調整してください）",
     cardCount: 8,
     path: "after-lower-limb-orthopedic-surgery",
   },

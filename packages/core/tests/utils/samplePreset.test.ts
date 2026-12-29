@@ -547,7 +547,10 @@ describe("resolveImageAssignment", () => {
         item: currentPresetItem,
       },
       { label: "ラベルを変えた後に標準テキストを入れた", item: itemWithUnit },
-      ...PAST_TEMPLATE_EXERCISE_VARIANTS.map((variant) => ({
+      // 差し替え先と同じ画像のカードは、差し替えにならないため除く
+      ...PAST_TEMPLATE_EXERCISE_VARIANTS.filter(
+        ({ imageId }) => imageId !== NEXT_IMAGE_ID
+      ).map((variant) => ({
         label: `以前の公式テンプレートの「${variant.title}」の`,
         item: {
           ...buildItemUpdatesFromPreset(variant),

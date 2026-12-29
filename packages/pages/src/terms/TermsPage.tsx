@@ -113,6 +113,20 @@ export function TermsPage() {
               として公開されており、AGPL-3.0ライセンス（GNU Affero General
               Public License v3.0）の下で提供されています。
             </p>
+
+            <div className="bg-card/50 border border-border/60 rounded-lg p-4 space-y-3">
+              <h3 className="font-semibold text-foreground">
+                サンプル画像と標準の文章について
+              </h3>
+              <p className="text-sm">
+                サンプル画像は、
+                <strong className="text-foreground">生成AIで作成</strong>
+                したものです。姿勢や関節の角度などが、実際の運動と異なる場合があります。
+              </p>
+              <p className="text-sm">
+                サンプル画像とテンプレートに付いている説明・回数・注意点は、理学療法士である開発者が用意した一般的な例です。対象の方の状態や主治医の指示に合わせて、内容を確認・調整してからお使いください。
+              </p>
+            </div>
           </div>
         </section>
 
@@ -404,7 +418,7 @@ export function TermsPage() {
       {/* フッター */}
       <footer className="mt-16 pt-8 border-t border-border/60">
         <p className="text-sm text-muted-foreground">
-          最終更新日: 2026年1月25日
+          最終更新日: 2026年12月30日
         </p>
       </footer>
     </article>

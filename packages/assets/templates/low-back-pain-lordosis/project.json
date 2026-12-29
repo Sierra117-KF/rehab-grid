@@ -42,7 +42,7 @@
       "order": 1,
       "title": "お腹の引き締め",
       "imageSource": "sample_lying_08",
-      "description": "仰向けで両膝を立て、**息を吐きながら**腰と床の隙間を埋めるように**お腹を薄く引き締めます**。",
+      "description": "仰向けで両膝を立て、**お腹を引き締めたまま**両脚を直角に持ち上げて保ち、ゆっくり下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -51,7 +51,7 @@
       "precautions": [
         {
           "id": "lordosisBracingP01",
-          "value": "力を入れたまま**5秒キープ**"
+          "value": "脚を上げたまま**5秒キープ**"
         },
         {
           "id": "lordosisBracingP02",
@@ -59,7 +59,7 @@
         },
         {
           "id": "lordosisBracingP03",
-          "value": "**肩や首に力を入れない**"
+          "value": "腰が反る・痛むときは**中止**"
         }
       ]
     },
@@ -146,7 +146,7 @@
       "order": 5,
       "title": "骨盤の前後傾（椅子）",
       "imageSource": "sample_sitting_24",
-      "description": "椅子に座って両手を骨盤に当て、**骨盤を後ろへ倒して腰を丸め**、次に元のまっすぐな姿勢へ戻します。",
+      "description": "椅子に座って両手を太ももに置き、**骨盤を後ろへ倒して腰を丸め**、次に元のまっすぐな姿勢へ戻します。",
       "dosages": {
         "reps": "10",
         "sets": "2",
