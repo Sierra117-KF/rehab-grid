@@ -1,19 +1,19 @@
 import {
+  BUTTON_CLOSE,
   PDF_DOWNLOAD_LABEL,
   PDF_PREVIEW_FULLSCREEN_TOOLTIP,
   PDF_PREVIEW_TITLE,
 } from "@rehab-grid/core/lib/constants";
 import { PdfPreviewModal } from "@rehab-grid/ui/components/editor/PdfPreviewModal";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 // ==============================================================================
 // テスト用定数
 // ==============================================================================
 
 const LOADING_TEXT = "PDFを読み込み中...";
-const CLOSE_BUTTON_TITLE = "閉じる";
 const MOCK_PDF_URL = "blob:http://localhost/mock-url";
 
 // ==============================================================================
@@ -68,7 +68,7 @@ describe("PdfPreviewModal", () => {
       const props = setupModal();
 
       const closeButton = screen.getByRole("button", {
-        name: CLOSE_BUTTON_TITLE,
+        name: BUTTON_CLOSE,
       });
       await user.click(closeButton);
 
@@ -125,6 +125,36 @@ describe("PdfPreviewModal", () => {
   });
 
   describe("フルスクリーン機能", () => {
+    /** 全画面の切り替えを再現する（jsdom は document.fullscreenElement を持たない） */
+    function changeFullscreen(element: Element | null) {
+      Object.defineProperty(document, "fullscreenElement", {
+        configurable: true,
+        value: element,
+      });
+      act(() => {
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+    }
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, "fullscreenElement");
+    });
+
+    it("全画面かどうかをボタンの押下状態で伝える", () => {
+      setupModal();
+      const fullscreenButton = screen.getByRole("button", {
+        name: PDF_PREVIEW_FULLSCREEN_TOOLTIP,
+      });
+      expect(fullscreenButton).toHaveAttribute("aria-pressed", "false");
+
+      changeFullscreen(screen.getByRole("dialog"));
+      expect(fullscreenButton).toHaveAttribute("aria-pressed", "true");
+
+      // Esc キーなど、ボタン以外で解除したときも戻る
+      changeFullscreen(null);
+      expect(fullscreenButton).toHaveAttribute("aria-pressed", "false");
+    });
+
     it("フルスクリーンボタンが表示される", () => {
       setupModal();
 

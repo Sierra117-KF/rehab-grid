@@ -149,6 +149,7 @@ export function PdfPreviewModal({
               onClick={() => void handleToggleFullscreen()}
               title={PDF_PREVIEW_FULLSCREEN_TOOLTIP}
               aria-label={PDF_PREVIEW_FULLSCREEN_TOOLTIP}
+              aria-pressed={isFullscreen}
             >
               {isFullscreen ? (
                 <Minimize2 className="size-4" />

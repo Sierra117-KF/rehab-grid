@@ -42,7 +42,7 @@ function CategorySection({
             key={`${category}-${item}`}
             className="text-muted-foreground text-sm leading-relaxed flex items-start gap-2"
           >
-            <span className="mt-1.5">•</span>
+            <span aria-hidden="true">•</span>
             <span>{item}</span>
           </li>
         ))}
