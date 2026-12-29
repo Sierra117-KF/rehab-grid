@@ -103,6 +103,7 @@ export function createDbMock() {
       settings: {
         layoutType: "grid2",
         themeColor: "#3b82f6",
+        textScale: "large",
       },
       items: [],
     }),
@@ -192,12 +193,12 @@ export function createTestItem(
   };
 }
 
-/** EditorStore の初期状態で使うプロジェクト設定 */
+/** EditorStore の初期状態で使うプロジェクト設定（新しい指導箋と同じ値） */
 const DEFAULT_TEST_SETTINGS: ResolvedProjectSettings = {
   layoutType: "grid2",
   themeColor: "#3b82f6",
   printColorMode: "color",
-  textScale: "standard",
+  textScale: "large",
   pageOrientation: "auto",
   showCardNumbers: false,
   dosageLabels: { reps: "回数", sets: "セット", frequency: "頻度" },

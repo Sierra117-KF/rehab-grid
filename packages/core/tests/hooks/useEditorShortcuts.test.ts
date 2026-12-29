@@ -15,7 +15,11 @@ vi.mock("@/lib/db", () => ({
       title: "無題の指導箋",
       projectType: "training",
     },
-    settings: { layoutType: "grid2", themeColor: "#3b82f6" },
+    settings: {
+      layoutType: "grid2",
+      themeColor: "#3b82f6",
+      textScale: "large",
+    },
     items: [],
   }),
 }));

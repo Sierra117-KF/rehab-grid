@@ -491,10 +491,12 @@ describe("最大入力のカード（実際の PDF レンダリングで 1 ペ�
   it.each([
     { layoutType: "grid1", textScale: "standard" },
     { layoutType: "grid1", textScale: "xlarge" },
+    { layoutType: "grid2", textScale: "xlarge" },
     { layoutType: "grid3", textScale: "large" },
     { layoutType: "grid3", textScale: "xlarge" },
     { layoutType: "grid4", textScale: "standard" },
     { layoutType: "grid4", textScale: "large" },
+    { layoutType: "grid4", textScale: "xlarge" },
   ] as const)(
     "1 ページに収まり、中身がカードからはみ出さず、行も重ならない（$layoutType・$textScale）",
     { timeout: 60_000 },
@@ -522,6 +524,47 @@ describe("最大入力のカード（実際の PDF レンダリングで 1 ペ�
       );
       // 枠線 1 + 余白 8 の内側に収まる
       expect(measureContentBottom(card)).toBeLessThanOrEqual(cardHeight - 9 + 0.01);
+      expectNoHorizontalOverflow(card);
+      expectNoLineOverlap(card);
+    }
+  );
+
+  it(
+    "1 行ずつに減らしても 1 ページ目に入らない 2列横向き・大は、次のページに送られ、行は重ならない",
+    { timeout: 60_000 },
+    async () => {
+      const settings = resolveProjectSettings({
+        layoutType: "grid2",
+        textScale: "xlarge",
+        pageOrientation: "landscape",
+        printColorMode: "monochrome",
+        showCardNumbers: true,
+      });
+      const item = createTestItem({
+        title: "カード1",
+        description: SAMPLE_TEXT.repeat(3).slice(0, 200),
+        dosages: { reps: "10回", sets: "3セット", frequency: "1日2回" },
+        precautions: Array.from({ length: 5 }, (_, i) => ({
+          id: `p-${String(i)}`,
+          value: SAMPLE_TEXT.slice(0, 50),
+        })),
+      });
+
+      const layout = await computePdfLayoutTree([item], settings);
+
+      expect(layout.children.map((page) => collectCards(page).length)).toEqual([
+        0, 1,
+      ]);
+      const card = layout.children.flatMap(collectCards)[0]!;
+      // ページに押し込まれて縮んでいない（見積もりどおりの高さで描かれている）
+      expect(card.box?.height).toBeCloseTo(
+        estimatePdfCardHeight(
+          item,
+          calculatePdfCardWidth("grid2", "landscape"),
+          settings
+        ),
+        1
+      );
       expectNoHorizontalOverflow(card);
       expectNoLineOverlap(card);
     }

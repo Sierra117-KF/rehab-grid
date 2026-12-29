@@ -265,7 +265,7 @@ describe("getPdfCardFontSizes（文字サイズの設定）", () => {
     }
   );
 
-  it("スライドの標準は、スライド用のサイズをそのまま返す", () => {
+  it("スライドの「小」は、スライド用のサイズをそのまま返す", () => {
     expect(getPdfCardFontSizes("slide")).toEqual(FONT_SIZES_SLIDE);
   });
 });

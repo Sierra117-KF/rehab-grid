@@ -129,6 +129,7 @@ vi.mock("@/lib/db", () => ({
     settings: {
       layoutType: "grid2",
       themeColor: "#3b82f6",
+      textScale: "large",
     },
     items: [],
   }),

@@ -1193,7 +1193,7 @@ describe("Canvas", () => {
       expect(shown.length).toBeLessThan(longPrecaution.length + 2);
     });
 
-    it("同じ注意点でも 2 列や 4 列横向き（標準文字）など収まる設定では「…」を付けずに全文表示する", () => {
+    it("同じ注意点でも 2 列や 4 列横向き（文字サイズ「小」）など収まる設定では「…」を付けずに全文表示する", () => {
       setupCanvas({
         items: [itemWithLongPrecaution],
         layoutType: "grid4",

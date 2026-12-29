@@ -353,11 +353,13 @@ describe("DesignSettingsForm", () => {
       expect(screen.queryByText(TEXT_SCALE_SMALL_HINT)).not.toBeInTheDocument();
       expect(screen.queryByText(TEXT_SCALE_PPTX_NOTE)).not.toBeInTheDocument();
 
-      rerenderWith({ textScale: "large" });
+      for (const textScale of ["large", "xlarge"] as const) {
+        rerenderWith({ textScale });
 
-      expect(screen.queryByText(TEXT_SCALE_HINT)).not.toBeInTheDocument();
-      expect(screen.getByText(TEXT_SCALE_SMALL_HINT)).toBeInTheDocument();
-      expect(screen.getByText(TEXT_SCALE_PPTX_NOTE)).toBeInTheDocument();
+        expect(screen.queryByText(TEXT_SCALE_HINT)).not.toBeInTheDocument();
+        expect(screen.getByText(TEXT_SCALE_SMALL_HINT)).toBeInTheDocument();
+        expect(screen.getByText(TEXT_SCALE_PPTX_NOTE)).toBeInTheDocument();
+      }
     });
 
     it("カード番号のスイッチで showCardNumbers を切り替える", async () => {

@@ -111,8 +111,8 @@ describe("getPdfCardTextLimits", () => {
     ).toBeGreaterThanOrEqual(1);
   });
 
-  it("最低の行数でも高さを超える組み合わせでは、説明・注意点とも 1 行は残す", () => {
-    // 横向きの 2 列は画像が大きく、最大入力は「小」の時点で 1 ページの高さを超える
+  it("最低の行数でも 1 ページ目に入らない組み合わせでは、説明・注意点とも 1 行は残す", () => {
+    // 横向きの 2 列は画像が大きく、最低の行数にしても 1 ページ目（ヘッダーの下）には入らない（次のページには入る）
     const settings = resolveProjectSettings({
       layoutType: "grid2",
       textScale: "xlarge",
