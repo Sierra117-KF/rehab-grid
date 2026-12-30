@@ -7,8 +7,4 @@ ignore = [
     "RUSTSEC-2026-0194",
     # Unbounded namespace-declaration allocation in NsReader
     "RUSTSEC-2026-0195",
-    # TEMPORARY: zbus D-Bus denial of service. Already fixed in the locked 5.19.1,
-    # but the advisory lists only >=6.9.0 as patched.
-    # Remove once https://github.com/rustsec/advisory-db/pull/3841 is merged
-    "RUSTSEC-2026-0724",
 ]
