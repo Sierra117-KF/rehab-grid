@@ -348,7 +348,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_lying_11",
     title: "寝返り練習",
     description:
-      "胸の前で両腕を交差し、膝を曲げながら**体全体を横向きへ**ゆっくり倒します。",
+      "胸の前で両手を組み、両膝を立てて**体全体を横向きへ**ゆっくり倒します。",
     dosages: {
       reps: "5",
       sets: "1",

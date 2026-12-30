@@ -32,22 +32,6 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
     ],
   },
   {
-    imageId: "sample_lying_11",
-    title: "寝返り練習",
-    description:
-      "胸の前で両手を組み、両膝を立てて**体全体を横向きへ**ゆっくり倒します。",
-    dosages: {
-      reps: "5",
-      sets: "1",
-      frequency: "1日3回",
-    },
-    precautions: [
-      "麻痺側の手は**必ず胸かお腹の前**に置く",
-      "難しいときは**ベッド柵を持つ**",
-      "転落しそうなときは**中止して人を呼ぶ**",
-    ],
-  },
-  {
     imageId: "sample_sitting_13",
     title: "座って膝伸ばし",
     description:
