@@ -314,7 +314,7 @@ describe("createCard", () => {
     });
 
     it("長いカスタム用量ラベルも狭い幅では自動で縮小される", () => {
-      // 3列縦向き相当の狭いカード幅 163pt × 文字サイズ「大きめ」（基準ラベル 9pt）
+      // 3列縦向き相当の狭いカード幅 163pt × 文字サイズ「中」（基準ラベル 9pt）
       const card = createCard(
         createTestItem({
           dosages: { reps: "10回", sets: "3", frequency: "毎日" },
@@ -374,7 +374,7 @@ describe("createCard", () => {
     });
 
     it("狭いカードで 3 行に収まらない注意点は「…」で省略される", () => {
-      // 4列縦（幅 119.82pt）・大きめ文字（10pt）では 50 文字の注意点は 3 行に収まらない
+      // 4列縦（幅 119.82pt）・文字サイズ「中」（10pt）では 50 文字の注意点は 3 行に収まらない
       const card = createCard(
         createTestItem({
           precautions: [{ id: "p1", value: "あ".repeat(TEXT_LIMITS.precaution) }],
@@ -528,12 +528,12 @@ describe("createCard", () => {
       return getStyle(title)?.fontSize;
     }
 
-    it("2〜4列で「大きめ」を選ぶと、タイトルが標準より大きくなる", () => {
+    it("2〜4列で「中」を選ぶと、タイトルが「小」より大きくなる", () => {
       expect(getTitleFontSize(createSettings({ textScale: "large" }))).toBe(18);
       expect(getTitleFontSize(createSettings())).toBe(14);
     });
 
-    it("1列は「大きめ」を選んでも 1 列用の拡大サイズのまま", () => {
+    it("1列は「中」を選んでも 1 列用の拡大サイズのまま", () => {
       expect(
         getTitleFontSize(createSettings({ layoutType: "grid1", textScale: "large" }))
       ).toBe(24);
@@ -552,7 +552,7 @@ describe("createCard", () => {
       );
     }
 
-    it("「特大」を説明・注意点に反映し、見出しも注意点と同じ大きさにする", () => {
+    it("「大」を説明・注意点に反映し、見出しも注意点と同じ大きさにする", () => {
       const card = createCard(
         STYLED_ITEM,
         251.64,

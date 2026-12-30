@@ -680,9 +680,9 @@ describe("Canvas", () => {
     });
 
     it.each([
-      ["2列で「大きめ」", "grid2", false, EDITOR_TEXT_STYLE_LARGE.titleSize],
-      ["モバイルの1列表示で「大きめ」", "grid1", true, EDITOR_TEXT_STYLE_LARGE.titleSize],
-      ["デスクトップの1列は「大きめ」でも1列用", "grid1", false, EDITOR_TEXT_STYLE_SINGLE_COLUMN.titleSize],
+      ["2列で「中」", "grid2", false, EDITOR_TEXT_STYLE_LARGE.titleSize],
+      ["モバイルの1列表示で「中」", "grid1", true, EDITOR_TEXT_STYLE_LARGE.titleSize],
+      ["デスクトップの1列は「中」でも1列用", "grid1", false, EDITOR_TEXT_STYLE_SINGLE_COLUMN.titleSize],
     ] as const)("%s の文字サイズで表示する", (_, layoutType, isMobile, titleClass) => {
       setupCanvas({
         items: [createTestItem({ title: "運動A" })],
@@ -1193,7 +1193,7 @@ describe("Canvas", () => {
       expect(shown.length).toBeLessThan(longPrecaution.length + 2);
     });
 
-    it("同じ注意点でも 2 列や 4 列横向き（標準文字）など収まる設定では「…」を付けずに全文表示する", () => {
+    it("同じ注意点でも 2 列や 4 列横向き（文字サイズ「小」）など収まる設定では「…」を付けずに全文表示する", () => {
       setupCanvas({
         items: [itemWithLongPrecaution],
         layoutType: "grid4",
@@ -1204,7 +1204,7 @@ describe("Canvas", () => {
       expect(screen.getByText(`• ${longPrecaution}`)).toBeInTheDocument();
     });
 
-    it("4列横向きでも文字サイズを「大きめ」にすると収まらなくなり「…」で表示される", () => {
+    it("4列横向きでも文字サイズを「中」にすると収まらなくなり「…」で表示される", () => {
       setupCanvas({
         items: [itemWithLongPrecaution],
         layoutType: "grid4",
@@ -1261,7 +1261,7 @@ describe("Canvas", () => {
           node?.tagName === "DIV" && node.textContent === "膝を伸ばす"
       );
 
-    it("1列の「特大」は、専用の大きな文字を基準に、説明・注意点（見出しを含む）を拡大する", () => {
+    it("1列の「大」は、専用の大きな文字を基準に、説明・注意点（見出しを含む）を拡大する", () => {
       setupCanvas({
         items: [shortItem],
         layoutType: "grid1",
@@ -1277,7 +1277,7 @@ describe("Canvas", () => {
       );
     });
 
-    it("2〜4列の「特大」は、専用のクラスで大きくし、倍率は掛けない", () => {
+    it("2〜4列の「大」は、専用のクラスで大きくし、倍率は掛けない", () => {
       setupCanvas({
         items: [shortItem],
         layoutType: "grid2",
@@ -1309,7 +1309,7 @@ describe("Canvas", () => {
       );
     });
 
-    it("特大の長文は、PDF と同じ位置で切り詰める（縦型カード）", () => {
+    it("「大」の長文は、PDF と同じ位置で切り詰める（縦型カード）", () => {
       setupCanvas({
         items: [longItem],
         layoutType: "grid3",
@@ -1346,7 +1346,7 @@ describe("Canvas", () => {
       expect(screen.getAllByText(expectedPrecaution)).toHaveLength(5);
     });
 
-    it("特大の長文は、PDF と同じ位置で切り詰める（スライド）", () => {
+    it("「大」の長文は、PDF と同じ位置で切り詰める（スライド）", () => {
       setupCanvas({
         items: [longItem],
         layoutType: "slide",

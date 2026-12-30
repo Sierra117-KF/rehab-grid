@@ -116,6 +116,7 @@ vi.mock("@/lib/db", () => ({
     settings: {
       layoutType: "grid2",
       themeColor: "#3b82f6",
+      textScale: "large",
     },
     items: [],
   }),
@@ -1313,6 +1314,7 @@ describe("useEditorStore", () => {
         layoutType: "grid2",
         themeColor: "#3b82f6",
         ...DEFAULT_PRINT_STYLE,
+        textScale: "large",
       });
       expect(state.selectedItemId).toBeNull();
     });
@@ -1454,6 +1456,7 @@ describe("useEditorStore", () => {
       const state = useEditorStore.getState();
       expect(state.projectId).not.toBe("project-a");
       expect(state.items).toEqual([]);
+      expect(state.settings.textScale).toBe("large");
     });
 
     it("duplicateProject は編集中のプロジェクトを最新の内容で保存してから複製する（開いているプロジェクトは変えない）", async () => {

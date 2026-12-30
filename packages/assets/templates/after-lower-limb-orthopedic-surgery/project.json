@@ -112,7 +112,7 @@
       "order": 4,
       "title": "足上げ運動（SLR）",
       "imageSource": "sample_lying_02",
-      "description": "反対側の膝を立て、運動する脚は**膝を伸ばしたまま45°ほど**持ち上げてゆっくり下ろします。",
+      "description": "反対側の膝を立て、運動する脚は**膝を伸ばしたまま45°まで**持ち上げてゆっくり下ろします。",
       "dosages": {
         "reps": "10",
         "sets": "3",
@@ -125,7 +125,7 @@
         },
         {
           "id": "aosQsUj9_XsBYecIJNrk9",
-          "value": "**反動をつけずに**、ゆっくり動かす"
+          "value": "荷重や動きは**主治医の制限を守る**"
         },
         {
           "id": "51kKP0ikSRtyz7_J4qhd9",
@@ -147,7 +147,7 @@
       "precautions": [
         {
           "id": "W98iLp-yaQA093fq9H-tf",
-          "value": "**腰が動かない**よう、手で押さえる"
+          "value": "股関節術後は**主治医の制限角度を守る**"
         },
         {
           "id": "yXdk8bHLjGlXGyTqbEtaS",
@@ -173,7 +173,7 @@
       "precautions": [
         {
           "id": "F8RZTp3B310Em30YzXeEc",
-          "value": "**お腹に力を入れる**"
+          "value": "荷重や動きは**主治医の制限を守る**"
         },
         {
           "id": "yWC1ZB5Vq1DmikMvyKKq8",
@@ -207,7 +207,7 @@
         },
         {
           "id": "4aHUY_yp-ynHxEX59t3Jo",
-          "value": "**最初は小さく**、徐々に大きく"
+          "value": "股関節術後は**主治医の制限角度を守る**"
         }
       ]
     }

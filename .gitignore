@@ -35,6 +35,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+# Chromium 系のプログラムが起動フォルダに書き出すログ
+debug.log
 
 # local env files
 .env*.local

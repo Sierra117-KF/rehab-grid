@@ -260,7 +260,7 @@ import { FAQ, FAQ_ITEMS } from "@rehab-grid/ui";
 
 #### SecurityDisclaimerModal
 
-初回起動時またはセッション開始時に表示される免責モーダル：
+初回利用時と、前回の同意から 30 日を過ぎたとき、文面のバージョン（`SECURITY_DISCLAIMER_VERSION`）が変わったときに表示される免責モーダル：
 
 ```typescript
 import { DisclaimerModalProvider, SecurityDisclaimerModal } from "@rehab-grid/ui";

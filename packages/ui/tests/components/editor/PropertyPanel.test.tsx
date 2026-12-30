@@ -2,6 +2,7 @@ import {
   APPLY_DOSAGES_TO_ALL_TOOLTIP,
   APPLY_PRECAUTIONS_TO_ALL_TOOLTIP,
   createApplyDosagesToAllTooltip,
+  createPrecautionInputLabel,
   DELETE_CARD_BUTTON_LABEL,
   DELETE_CONFIRM_DESCRIPTION,
   DELETE_CONFIRM_TITLE,
@@ -463,6 +464,21 @@ describe("PropertyPanel", () => {
 
       const addButton = screen.getByRole("button", { name: /追加/ });
       expect(addButton).toBeDisabled();
+    });
+
+    it("注意点の入力欄を、何番目かが分かる名前で見分けられる", () => {
+      setupPropertyPanel({
+        selectedItem: createTestItem({
+          precautions: [
+            { id: "p1", value: "痛みが出たら中止" },
+            { id: "p2", value: "反動をつけない" },
+          ],
+        }),
+      });
+
+      expect(
+        screen.getByRole("textbox", { name: createPrecautionInputLabel(2) })
+      ).toHaveValue("反動をつけない");
     });
 
     it("注意点に maxLength が設定されている", () => {

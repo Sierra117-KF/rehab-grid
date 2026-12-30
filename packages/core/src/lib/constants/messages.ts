@@ -94,6 +94,16 @@ export const DOSAGE_SECTION_LABEL = "用量";
 export const DESCRIPTION_SELECTION_BOLD_ARIA_LABEL =
   "説明の選択範囲を太字にする";
 
+/**
+ * 注意点の入力欄の名前（支援技術向け）を作る
+ *
+ * @param position - 何番目の注意点か（1 始まり）
+ * @returns 入力欄の名前
+ */
+export function createPrecautionInputLabel(position: number): string {
+  return `注意点${String(position)}`;
+}
+
 /** 注意点の入力欄で、選択範囲を太字にするボタンの名前（支援技術向け） */
 export const PRECAUTION_SELECTION_BOLD_ARIA_LABEL =
   "注意点の選択範囲を太字にする";
@@ -462,6 +472,25 @@ export function createMissingImagesWarning(count: number): string {
   return `${String(count)}枚のカードの画像を読み込めず、画像なしで出力しました。印刷する前に内容を確認してください`;
 }
 
+/** 印刷できない文字の警告に並べる文字数の上限（超えた分は文字数だけを出す） */
+const UNPRINTABLE_CHARS_DISPLAY_LIMIT = 10;
+
+/**
+ * PDF に印刷できない文字があったときの警告を生成
+ *
+ * @param chars - 印刷できない文字（重複なし）
+ * @returns 表示用メッセージ
+ */
+export function createUnprintableCharsWarning(chars: string[]): string {
+  const shown = chars
+    .slice(0, UNPRINTABLE_CHARS_DISPLAY_LIMIT)
+    .map((char) => `「${char}」`)
+    .join("");
+  const restCount = chars.length - UNPRINTABLE_CHARS_DISPLAY_LIMIT;
+  const rest = restCount > 0 ? `ほか${String(restCount)}文字` : "";
+  return `${shown}${rest}は PDF に正しく印刷できません。別の文字に置き換えて、もう一度出力してください`;
+}
+
 /** Workerエラー時のデフォルトメッセージ */
 export const WORKER_ERROR_MESSAGE = "Worker でエラーが発生しました";
 
@@ -676,6 +705,9 @@ export function createNonImageFilesIgnoredMessage(
 }
 
 // 画像ライブラリパネル関連
+/** カテゴリ選択のラベル（aria-label） */
+export const IMAGE_LIBRARY_CATEGORY_LABEL = "画像のカテゴリ";
+
 /** カテゴリ選択のプレースホルダー */
 export const IMAGE_LIBRARY_CATEGORY_PLACEHOLDER = "カテゴリを選択";
 
@@ -899,12 +931,16 @@ export const SECURITY_DISCLAIMER_PRIVACY_TITLE = "要配慮個人情報の入力
 export const SECURITY_DISCLAIMER_PRIVACY_DESCRIPTION =
   "患者様の顔写真、氏名、病歴等の要配慮個人情報の入力は禁止されています。禁止事項に違反した場合の責任は利用者に帰属します。";
 
-/** シークレットモードの推奨の見出し */
-export const SECURITY_DISCLAIMER_INCOGNITO_TITLE = "シークレットモードの推奨";
+/** データの保存とバックアップの見出し */
+export const SECURITY_DISCLAIMER_BACKUP_TITLE = "データの保存とバックアップ";
 
-/** シークレットモードの推奨の説明 */
-export const SECURITY_DISCLAIMER_INCOGNITO_DESCRIPTION =
-  "より安全にご利用いただくため、ブラウザのシークレットモード（プライベートブラウズ）のご利用を推奨します。※終了時にデータが自動削除されます";
+/** データの保存とバックアップの説明（Web 版） */
+export const SECURITY_DISCLAIMER_BACKUP_DESCRIPTION =
+  "作成した指導箋やマイ運動は、このブラウザに保存されます。閲覧データを削除すると消えるため、大切なデータはZIPで書き出してください。共有PCにデータを残したくない場合は、ゲストモードやシークレットモードも使えます（閉じるとデータは消えます）。";
+
+/** データの保存とバックアップの説明（Desktop 版） */
+export const SECURITY_DISCLAIMER_BACKUP_DESCRIPTION_DESKTOP =
+  "作成した指導箋やマイ運動は、このPCのアプリ内に保存されます。PCの故障や初期化で消えることがあるため、大切なデータはZIPで書き出してください。";
 
 /** 利用規約リンクテキスト */
 export const SECURITY_DISCLAIMER_TERMS_LINK =
@@ -952,10 +988,14 @@ export const PAGE_ORIENTATION_NARROW_NOTE =
 /** デザイン設定の文字の大きさセクションの見出し */
 export const DESIGN_SETTINGS_TEXT_SCALE_HEADING = "文字の大きさ";
 
-/** 文字の大きさの選び方の目安（「標準」のときに表示） */
-export const TEXT_SCALE_HINT = "高齢の方には「大」以上がおすすめです";
+/** 文字の大きさの選び方の目安（「小」のときに表示） */
+export const TEXT_SCALE_HINT = "高齢の方には「中」以上がおすすめです";
 
-/** PowerPoint では縮むことがある旨の案内（「大」「特大」のときに表示） */
+/** 小さい文字が向く場面の案内（「中」「大」のときに表示） */
+export const TEXT_SCALE_SMALL_HINT =
+  "4列のときや文章が長いときは「小」が向いています";
+
+/** PowerPoint では縮むことがある旨の案内（「中」「大」のときに表示） */
 export const TEXT_SCALE_PPTX_NOTE =
   "PowerPoint では、文章が長いと枠に収まるよう自動で小さくなります";
 

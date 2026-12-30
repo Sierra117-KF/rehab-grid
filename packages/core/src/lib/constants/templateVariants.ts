@@ -58,7 +58,7 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
       frequency: "1日3回",
     },
     precautions: [
-      "**顔より高く上げすぎない**",
+      "肩に痛みが出たら**中止**",
       "**痛くない範囲**で動かす",
       "**反動をつけずに**、ゆっくり動かす",
     ],
@@ -322,7 +322,7 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
     imageId: "sample_lying_02",
     title: "足上げ運動（SLR）",
     description:
-      "反対側の膝を立て、運動する脚は**膝を伸ばしたまま45°ほど**持ち上げてゆっくり下ろします。",
+      "反対側の膝を立て、運動する脚は**膝を伸ばしたまま45°まで**持ち上げてゆっくり下ろします。",
     dosages: {
       reps: "10",
       sets: "3",
@@ -330,8 +330,56 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
     },
     precautions: [
       "**膝が曲がらない**ように保つ",
-      "**反動をつけずに**、ゆっくり動かす",
+      "荷重や動きは**主治医の制限を守る**",
       "**痛くない範囲**で動かす",
+    ],
+  },
+  {
+    imageId: "sample_lying_04",
+    title: "仰向け横足開き",
+    description:
+      "仰向けで両手を腰に当て、脚を**ベッドに軽く擦るように**外側へ開いてゆっくり戻します。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "股関節術後は**主治医の制限角度を守る**",
+      "つま先が外へ倒れないよう**天井に向ける**",
+      "**痛くない範囲**で動かす",
+    ],
+  },
+  {
+    imageId: "sample_lying_01",
+    title: "お尻上げ（ブリッジ）",
+    description:
+      "両膝を立てて仰向けになり、**お尻をゆっくり持ち上げて**下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "荷重や動きは**主治医の制限を守る**",
+      "**腰を反らさない**",
+      "**痛くない範囲**で動かす",
+    ],
+  },
+  {
+    imageId: "sample_lying_06",
+    title: "太もも抱え膝伸ばし",
+    description:
+      "運動する脚の太もも裏を両手で抱え、**膝を天井方向へ**ゆっくり伸ばして曲げます。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**痛くない範囲**で動かす",
+      "膝を曲げるときは**足の重みを利用する**",
+      "股関節術後は**主治医の制限角度を守る**",
     ],
   },
   {
@@ -440,6 +488,7 @@ export const TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
  * - v1.11.0 までの「全身のストレッチ」（用量のラベルを「秒数」にして、値を数字だけで書いていた）
  * - v1.7.0〜v1.10.1 のテンプレート（秒数を「30秒」の形で書いていた、など。太字の記号がなかった頃の文章）
  * - v1.9.0〜v1.10.1 の標準テキスト（同上。上のテンプレートの文章と同じものは除く）
+ * - v1.12.0 までの標準テキストとテンプレート（画像と食い違っていた説明・注意点を直す前の文章）
  */
 export const PAST_TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = [
   {
@@ -762,6 +811,183 @@ export const PAST_TEMPLATE_EXERCISE_VARIANTS: readonly SampleExercisePreset[] = 
       "必ず安定したテーブルに手を添える",
       "目線は正面に向けて姿勢を保つ",
       "ふらついたらすぐに足を広げる",
+    ],
+  },
+  // v1.12.0 まで（画像と食い違っていた説明・注意点を直す前の文章）
+  {
+    imageId: "sample_lying_02",
+    title: "足上げ運動（SLR）",
+    description:
+      "反対側の膝を立て、運動する脚は**膝を伸ばしたまま床から30〜45°**持ち上げてゆっくり下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "**膝が曲がらない**ように保つ",
+      "**反動をつけずに**、ゆっくり動かす",
+      "片方が終われば**反対側も**行う",
+    ],
+  },
+  {
+    imageId: "sample_lying_08",
+    title: "お腹の引き締め",
+    description:
+      "仰向けで両膝を立て、**息を吐きながら**腰と床の隙間を埋めるように**お腹を薄く引き締めます**。",
+    dosages: {
+      reps: "10",
+      sets: "2",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "力を入れたまま**5秒キープ**",
+      "**呼吸は止めず**浅く続ける",
+      "**肩や首に力を入れない**",
+    ],
+  },
+  {
+    imageId: "sample_lying_19",
+    title: "四つ這い足上げ",
+    description:
+      "四つ這いになり、**背筋をまっすぐ保ったまま**片脚を後ろへ水平に持ち上げてゆっくり戻します。",
+    dosages: {
+      reps: "10",
+      sets: "左右各2",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "脚を高く上げすぎて**腰を反らさない**",
+      "骨盤が傾かないよう**お腹に力を入れる**",
+      "手首や膝が痛いときは**タオルを敷く**",
+    ],
+  },
+  {
+    imageId: "sample_sitting_24",
+    title: "骨盤の前後傾（椅子）",
+    description:
+      "椅子に座って両手を骨盤に当て、**骨盤を後ろへ倒して腰を丸め**、次に元のまっすぐな姿勢へ戻します。",
+    dosages: {
+      reps: "10",
+      sets: "2",
+      frequency: "1日数回",
+    },
+    precautions: [
+      "**腰を強く反らしすぎない**",
+      "肩が上下に動かないよう**骨盤だけ動かす**",
+      "**座り仕事の合間**にも効果的",
+    ],
+  },
+  {
+    imageId: "sample_sitting_21",
+    title: "座って前かがみ練習",
+    description:
+      "椅子に浅く座り、**お辞儀をするように**上体をゆっくり前へ傾けて戻します。",
+    dosages: {
+      reps: "10",
+      sets: "2",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**両足をしっかり床につける**",
+      "**前へ倒れ込まない**よう注意する",
+      "めまいがしたら**休む**",
+    ],
+  },
+  {
+    imageId: "sample_sitting_04",
+    title: "麻痺側の手挙げ練習",
+    description:
+      "椅子に座り、**良い方の手で支えながら**麻痺側の手をゆっくり持ち上げて下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**顔より高く上げすぎない**",
+      "**反動をつけずに**、ゆっくり動かす",
+      "**痛くない範囲**で動かす",
+    ],
+  },
+  {
+    imageId: "sample_sitting_09",
+    title: "棒体操",
+    description:
+      "椅子に座って棒やタオルを両手で持ち、**肘を伸ばしたまま**頭の上へゆっくり持ち上げます。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "朝・晩",
+    },
+    precautions: [
+      "**背筋をまっすぐ**にする",
+      "**痛くない範囲**で動かす",
+      "めまいがしたら**休む**",
+    ],
+  },
+  {
+    imageId: "sample_sitting_26",
+    title: "手指のグーパー運動",
+    description:
+      "胸の前で指をしっかり握って**「グー」**にし、次に指を大きく開いて**「パー」**にします。",
+    dosages: {
+      reps: "20",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**力を入れすぎず**、ゆっくり開閉する",
+      "指が開きにくいときは**反対の手で助ける**",
+      "**無理をしない**",
+    ],
+  },
+  {
+    imageId: "sample_standing_05",
+    title: "スクワット",
+    description:
+      "テーブルに両手を添え、足を肩幅に開いて立ち、**お尻を後ろに引くように**ゆっくり膝を曲げ伸ばしします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日2回",
+    },
+    precautions: [
+      "**膝がつま先より前に出すぎない**よう注意",
+      "**息を止めずに**、ゆっくり呼吸する",
+      "膝に痛みが出たら**浅めに行う**",
+    ],
+  },
+  {
+    imageId: "sample_sitting_04",
+    title: "麻痺側の手挙げ練習",
+    description:
+      "**良い方の手で麻痺側の手首や手を支えながら**、ゆっくり前方へ持ち上げて下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**顔より高く上げすぎない**",
+      "**痛くない範囲**で動かす",
+      "**反動をつけずに**、ゆっくり動かす",
+    ],
+  },
+  {
+    imageId: "sample_lying_02",
+    title: "足上げ運動（SLR）",
+    description:
+      "反対側の膝を立て、運動する脚は**膝を伸ばしたまま45°ほど**持ち上げてゆっくり下ろします。",
+    dosages: {
+      reps: "10",
+      sets: "3",
+      frequency: "1日3回",
+    },
+    precautions: [
+      "**膝が曲がらない**ように保つ",
+      "**反動をつけずに**、ゆっくり動かす",
+      "**痛くない範囲**で動かす",
     ],
   },
 ];

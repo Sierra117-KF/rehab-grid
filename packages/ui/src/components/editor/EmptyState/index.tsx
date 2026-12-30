@@ -87,7 +87,7 @@ export function EditorEmptyState({
       {/* 区切り */}
       <div
         aria-hidden="true"
-        className="animate-fade-up animate-fade-up-delay-2 flex items-center gap-3 text-xs font-medium text-muted-foreground/70"
+        className="animate-fade-up animate-fade-up-delay-2 flex items-center gap-3 text-xs font-medium text-muted-foreground/80"
       >
         <span className="h-px flex-1 bg-border" />
         {EMPTY_STATE_OR_LABEL}

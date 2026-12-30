@@ -3,11 +3,11 @@
 import {
   BUTTON_CANCEL,
   SECURITY_DISCLAIMER_AGREE_BUTTON,
+  SECURITY_DISCLAIMER_BACKUP_DESCRIPTION,
+  SECURITY_DISCLAIMER_BACKUP_TITLE,
   SECURITY_DISCLAIMER_CHECKBOX_LABEL,
   SECURITY_DISCLAIMER_DEVICE_DESCRIPTION,
   SECURITY_DISCLAIMER_DEVICE_TITLE,
-  SECURITY_DISCLAIMER_INCOGNITO_DESCRIPTION,
-  SECURITY_DISCLAIMER_INCOGNITO_TITLE,
   SECURITY_DISCLAIMER_PRIVACY_DESCRIPTION,
   SECURITY_DISCLAIMER_PRIVACY_TITLE,
   SECURITY_DISCLAIMER_SCROLL_HINT,
@@ -30,7 +30,7 @@ import { Label } from "@rehab-grid/ui/components/wrapped/Label";
 import {
   AlertTriangle,
   ArrowRight,
-  EyeOff,
+  HardDrive,
   Monitor,
   ShieldAlert,
   UserX,
@@ -58,6 +58,8 @@ export type SecurityDisclaimerModalProps = {
   preventDismiss?: boolean;
   /** キャンセルボタンを表示するかどうか（デフォルト: true） */
   showCancelButton?: boolean;
+  /** データの保存とバックアップの説明（デフォルト: ブラウザ向けの文面） */
+  backupDescription?: string;
 };
 
 /**
@@ -87,7 +89,7 @@ type DisclaimerItemCardProps = {
 // ==============================================================================
 
 /**
- * 注意事項リスト
+ * 注意事項リスト（データの保存とバックアップは説明が Web 版と Desktop 版で異なるため、別に表示する）
  */
 const DISCLAIMER_ITEMS: DisclaimerItem[] = [
   {
@@ -105,11 +107,6 @@ const DISCLAIMER_ITEMS: DisclaimerItem[] = [
     icon: <Monitor className="size-5" />,
     title: SECURITY_DISCLAIMER_DEVICE_TITLE,
     description: SECURITY_DISCLAIMER_DEVICE_DESCRIPTION,
-  },
-  {
-    icon: <EyeOff className="size-5" />,
-    title: SECURITY_DISCLAIMER_INCOGNITO_TITLE,
-    description: SECURITY_DISCLAIMER_INCOGNITO_DESCRIPTION,
   },
 ];
 
@@ -170,6 +167,7 @@ export function SecurityDisclaimerModal({
   onCancel: handleCancel,
   preventDismiss = false,
   showCancelButton = true,
+  backupDescription = SECURITY_DISCLAIMER_BACKUP_DESCRIPTION,
 }: SecurityDisclaimerModalProps) {
   const [isConfirmed, setIsConfirmed] = useState(false);
 
@@ -235,6 +233,13 @@ export function SecurityDisclaimerModal({
             {DISCLAIMER_ITEMS.map((item) => (
               <DisclaimerItemCard key={item.title} item={item} />
             ))}
+            <DisclaimerItemCard
+              item={{
+                icon: <HardDrive className="size-5" />,
+                title: SECURITY_DISCLAIMER_BACKUP_TITLE,
+                description: backupDescription,
+              }}
+            />
           </div>
         </div>
 
@@ -244,7 +249,7 @@ export function SecurityDisclaimerModal({
           <p className="text-center text-sm text-muted-foreground">
             <Link
               href="/terms"
-              className="text-blue-600 underline underline-offset-2 transition-colors hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+              className="text-blue-700 underline underline-offset-2 transition-colors hover:text-blue-800"
               onClick={() => handleDialogOpenChange(false)}
             >
               {SECURITY_DISCLAIMER_TERMS_LINK}
@@ -283,7 +288,7 @@ export function SecurityDisclaimerModal({
             <Button
               onClick={handleAgreeClick}
               disabled={!isConfirmed}
-              className="bg-amber-600 text-white hover:bg-amber-700 disabled:bg-amber-600/50"
+              className="bg-amber-700 text-white hover:bg-amber-800 disabled:bg-amber-700/50"
             >
               {SECURITY_DISCLAIMER_AGREE_BUTTON}
               <ArrowRight className="ml-2 size-4" />

@@ -17,6 +17,7 @@ import {
   BUTTON_DELETE,
   createBackupRestoreSuccessMessage,
   createMissingImagesWarning,
+  createUnprintableCharsWarning,
   EXPORT_FAILED_MESSAGE,
   HOME_LINK_TOOLTIP,
   IMPORT_FAILED_MESSAGE,
@@ -131,14 +132,37 @@ type EditorHeaderProps = {
 };
 
 /**
- * ダウンロードの完了を知らせる（画像が欠けていれば、代わりに閉じるまで残る警告を出す）
+ * 出力した内容についての警告（画像の欠け・印刷できない文字）を集める
+ *
+ * @param data - 出力に使ったデータ
+ * @param unprintableChars - 印刷できない文字（PDF のみ。PowerPoint は開いた PC のフォントで表示される）
  */
-function notifyDownloadDone(successMessage: string, missingImageCount: number) {
-  if (missingImageCount === 0) {
+function collectOutputWarnings(
+  data: Parameters<typeof countCardsWithMissingImage>[0],
+  unprintableChars: string[] = []
+): string[] {
+  const missingImageCount = countCardsWithMissingImage(data);
+  return [
+    ...(missingImageCount > 0
+      ? [createMissingImagesWarning(missingImageCount)]
+      : []),
+    ...(unprintableChars.length > 0
+      ? [createUnprintableCharsWarning(unprintableChars)]
+      : []),
+  ];
+}
+
+/**
+ * ダウンロードの完了を知らせる（警告があれば、代わりに閉じるまで残る警告を出す）
+ */
+function notifyDownloadDone(successMessage: string, warnings: string[]) {
+  if (warnings.length === 0) {
     toast.success(successMessage);
     return;
   }
-  toast.warning(createMissingImagesWarning(missingImageCount), {
+  // 通知を分けると重なって後ろの警告が読めないため、1 件にまとめて改行で並べる
+  toast.warning(warnings.join("\n"), {
+    className: "whitespace-pre-line",
     duration: Infinity,
     closeButton: true,
   });
@@ -190,7 +214,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
   const [previewPdf, setPreviewPdf] = useState<{
     blob: Blob;
     url: string;
-    missingImageCount: number;
+    warnings: string[];
   } | null>(null);
 
   // 指導箋一覧（マイ指導箋）の開閉
@@ -286,13 +310,13 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
       toast.info(PDF_PREVIEW_GENERATING);
 
-      const blob = await generatePdf(pdfData);
+      const result = await generatePdf(pdfData);
 
-      if (blob) {
+      if (result) {
         setPreviewPdf({
-          blob,
-          url: URL.createObjectURL(blob),
-          missingImageCount: countCardsWithMissingImage(pdfData),
+          blob: result.blob,
+          url: URL.createObjectURL(result.blob),
+          warnings: collectOutputWarnings(pdfData, result.unprintableChars),
         });
       } else {
         toast.error(PDF_GENERATE_FAILED);
@@ -331,13 +355,13 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
 
       toast.info(PDF_GENERATING_MESSAGE);
 
-      const blob = await generatePdf(pdfData);
+      const result = await generatePdf(pdfData);
 
-      if (blob) {
-        downloadBlob(blob, generatePdfFilename(meta.title));
+      if (result) {
+        downloadBlob(result.blob, generatePdfFilename(meta.title));
         notifyDownloadDone(
           PDF_DOWNLOAD_SUCCESS,
-          countCardsWithMissingImage(pdfData)
+          collectOutputWarnings(pdfData, result.unprintableChars)
         );
       } else {
         toast.error(PDF_GENERATE_FAILED);
@@ -383,7 +407,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
       downloadBlob(blob, generatePptxFilename(meta.title));
       notifyDownloadDone(
         PPTX_DOWNLOAD_SUCCESS,
-        countCardsWithMissingImage(pptxData)
+        collectOutputWarnings(pptxData)
       );
     } catch (error) {
       const message =
@@ -860,7 +884,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
                 title={PROJECT_LIST_TOOLTIP}
                 aria-label={PROJECT_LIST_LABEL}
               >
-                <Files className="size-4 text-orange-500" />
+                <Files className="size-4 text-orange-600" />
                 {/* ヘッダーに余裕のない幅（2xl 未満）ではアイコンのみ（ツールチップで補う）。
                     xl で出すと、長いタイトルのときに 1280px 前後で収まらない */}
                 <span className="hidden 2xl:inline">
@@ -976,7 +1000,7 @@ export function EditorHeader({ hideAppName = false }: EditorHeaderProps) {
         open={previewPdf !== null}
         onOpenChange={handleClosePreview}
         pdfUrl={previewPdf?.url ?? null}
-        missingImageCount={previewPdf?.missingImageCount ?? 0}
+        warnings={previewPdf?.warnings ?? []}
         onDownload={handleDownloadFromPreview}
       />
 

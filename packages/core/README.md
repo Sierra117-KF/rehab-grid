@@ -278,7 +278,7 @@ const canUndo = useEditorStore((state) => state.past.length > 0);
 
 #### useModalStore
 
-複数のコンポーネントから開くモーダルの状態管理。セキュリティ免責モーダルは 2 層キャッシュ（SessionStorage + LocalStorage）を使用。
+複数のコンポーネントから開くモーダルの状態管理。セキュリティ免責モーダルは、同意した文面のバージョンと時刻を LocalStorage に残し、前回の同意から 30 日（`SECURITY_DISCLAIMER_EXPIRY_MS`）を過ぎたときと、`SECURITY_DISCLAIMER_VERSION` が変わったときに再表示する。
 
 ```typescript
 const {
@@ -335,7 +335,7 @@ const safeText = sanitizeText(userInput);
 | `externalLinks.ts` | `GITHUB_REPO_URL`, `GITHUB_ISSUES_URL`, `GITHUB_LICENSE_URL`, `FEEDBACK_FORM_URL`, `ALLOWED_EXTERNAL_URLS` |
 | `image.ts` | `MAX_FILE_SIZE`, `IMAGE_ACCEPT_TYPES`, `MAX_IMPORT_ZIP_SIZE`, 画像編集（注釈色・線幅・ズーム上限・刻み）、2分割画像の保存名 |
 | `messages.ts` | UI メッセージ（140 以上） |
-| `modal.ts` | `SECURITY_DISCLAIMER_EXPIRY_MS` |
+| `modal.ts` | `SECURITY_DISCLAIMER_VERSION`（免責モーダルの文面のバージョン）, `SECURITY_DISCLAIMER_EXPIRY_MS`（同意の有効期限。30 日）, `SECURITY_DISCLAIMER_VERSION_KEY`, `SECURITY_DISCLAIMER_TIMESTAMP_KEY` |
 | `pdf.ts` | `PDF_PAGE_SIZE`, `PDF_MARGINS`, `PDF_FONT_FAMILY`, `PDF_COLORS` |
 | `pptx.ts` | `PPTX_FONT_FAMILY`（游ゴシック）, `PPTX_LANG`, `PPTX_SLIDE_SIZE_A4_LANDSCAPE`, `PPTX_RIGHT_COLUMN_SCALES`, `PPTX_MIME_TYPE`, `PPTX_SLIDE_BACKGROUND_COLORS` |
 | `precautions.ts` | `PRECAUTION_SNIPPETS`, `PRECAUTION_SNIPPET_CATEGORIES` |
@@ -566,11 +566,14 @@ type LayoutType = "grid1" | "grid2" | "grid3" | "grid4" | "slide"; // slide: A4 
 
 ### pdf.worker.ts
 
-`@react-pdf/renderer` を使用して PDF をメインスレッドをブロックせずに生成。Worker 自体はフォント登録（`registerFonts`）・メッセージ処理・Blob 化だけを担い、ドキュメント要素の組み立ては `lib/pdf/` の `buildPdfDocument` に任せる。
+`@react-pdf/renderer` を使用して PDF をメインスレッドをブロックせずに生成。Worker 自体はフォント登録（`registerFonts`。基本フォントと PDF 専用の追加フォント）・印刷できない文字の検出・メッセージ処理・Blob 化だけを担い、ドキュメント要素の組み立ては `lib/pdf/` の `buildPdfDocument` に任せる。
 
 ```
 lib/pdf/
 ├── index.ts      # buildPdfDocument を export
+├── hyphenation.ts # splitPdfWord（折り返し位置の設定。日本語は 1 文字ずつ、行末にハイフンを付けない）
+├── normalizeText.ts # normalizePdfData（描く前に、化ける原因になる見えない文字を取り除く）
+├── unprintableChars.ts # collectUnprintableChars（組み立てた要素から、フォントに字形のない文字を集める）
 ├── document.ts   # buildPdfDocument（設定の不正値は resolveProjectSettings で補う。カードは列数ごとの行 View（wrap={false}）にまとめる。スライドはカード 1 枚ごとに Page を作る）
 ├── card.ts       # createCard（画像・タイトル・説明・用量・注意点。用量の区切り線はテーマカラー）、createSlideCard（スライドの横長カード。左に画像と用量、右に説明と注意点）
 ├── header.ts     # createHeader（タイトル・日付欄・氏名欄。1ページ目のみ。スライドは全ページ）

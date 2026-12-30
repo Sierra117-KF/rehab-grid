@@ -227,7 +227,7 @@ export function Header() {
               )}
             >
               {/* セクションタイトル */}
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-primary mb-2 px-1">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-primary-strong mb-2 px-1">
                 {section.titleEn}
               </h3>
               {/* セクションリンク */}

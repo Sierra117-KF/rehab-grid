@@ -1,7 +1,8 @@
 import {
   SECURITY_DISCLAIMER_EXPIRY_MS,
-  SECURITY_DISCLAIMER_SESSION_KEY,
   SECURITY_DISCLAIMER_TIMESTAMP_KEY,
+  SECURITY_DISCLAIMER_VERSION,
+  SECURITY_DISCLAIMER_VERSION_KEY,
 } from "@rehab-grid/core/lib/constants";
 import type { ModalState } from "@rehab-grid/core/types";
 import { create } from "zustand";
@@ -13,9 +14,8 @@ import { create } from "zustand";
  * セキュリティ免責モーダルなど、複数のコンポーネントから参照されるモーダルの
  * 状態を一元管理することで、DRY原則を遵守し、コードの重複を防ぐ。
  *
- * モーダル表示の判定には2層のキャッシュ戦略を採用：
- * - sessionStorage: 同一タブ内の往復をスキップ
- * - localStorage: 時間ベースの有効期限管理
+ * セキュリティ免責モーダルは、同意した文面のバージョンと時刻を localStorage に残し、
+ * 文面のバージョンが変わったときと、有効期限を過ぎたときに再表示する。
  */
 export const useModalStore = create<ModalState>((set, get) => ({
   isSecurityDisclaimerOpen: false,
@@ -25,26 +25,22 @@ export const useModalStore = create<ModalState>((set, get) => ({
   afterConsent: null,
 
   checkDisclaimerRequired: () => {
-    // 1. sessionStorage チェック（同一タブ内）
-    const sessionFlag = sessionStorage.getItem(SECURITY_DISCLAIMER_SESSION_KEY);
-    if (sessionFlag !== null) {
-      return false;
-    }
+    const agreedVersion = localStorage.getItem(SECURITY_DISCLAIMER_VERSION_KEY);
+    if (agreedVersion !== SECURITY_DISCLAIMER_VERSION) return true;
 
-    // 2. localStorage チェック（時間ベース）
-    const timestamp = localStorage.getItem(SECURITY_DISCLAIMER_TIMESTAMP_KEY);
-    if (timestamp !== null) {
-      const elapsed = Date.now() - parseInt(timestamp, 10);
-      if (elapsed < SECURITY_DISCLAIMER_EXPIRY_MS) {
-        return false;
-      }
-    }
-
-    return true; // モーダル表示が必要
+    const agreedAt = Number(
+      localStorage.getItem(SECURITY_DISCLAIMER_TIMESTAMP_KEY)
+    );
+    // 時刻が壊れていて NaN になったときも再表示するよう、「期限内である」ことを確かめる
+    const isWithinExpiry = Date.now() - agreedAt < SECURITY_DISCLAIMER_EXPIRY_MS;
+    return !isWithinExpiry;
   },
 
   recordDisclaimerConsent: () => {
-    sessionStorage.setItem(SECURITY_DISCLAIMER_SESSION_KEY, "true");
+    localStorage.setItem(
+      SECURITY_DISCLAIMER_VERSION_KEY,
+      SECURITY_DISCLAIMER_VERSION
+    );
     localStorage.setItem(
       SECURITY_DISCLAIMER_TIMESTAMP_KEY,
       Date.now().toString()

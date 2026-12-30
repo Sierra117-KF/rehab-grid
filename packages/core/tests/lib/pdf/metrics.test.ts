@@ -235,7 +235,7 @@ describe("getPdfCardFontSizes（文字サイズの設定）", () => {
   );
 
   it.each(["grid2", "grid3", "grid4"] as const)(
-    "%s の「特大」は、説明と注意点だけを「大」より大きくする",
+    "%s の「大」は、説明と注意点だけを「中」より大きくする",
     (layoutType) => {
       expect(getPdfCardFontSizes(layoutType, "xlarge")).toEqual({
         ...getPdfCardFontSizes(layoutType, "large"),
@@ -247,11 +247,11 @@ describe("getPdfCardFontSizes（文字サイズの設定）", () => {
   );
 
   it.each([
-    // [レイアウト, 説明 標準/大/特大, 注意点 標準/大/特大]
+    // [レイアウト, 説明 小/中/大, 注意点 小/中/大]
     ["grid1", [16, 20, 24], [14, 17.5, 21]],
     ["slide", [14, 17.5, 21], [13, 16.25, 19.5]],
   ] as const)(
-    "%s は専用の基準サイズの説明・注意点に、標準 1・大 1.25・特大 1.5 の倍率を掛ける",
+    "%s は専用の基準サイズの説明・注意点に、小 1・中 1.25・大 1.5 の倍率を掛ける",
     (layoutType, descriptionSizes, precautionSizes) => {
       const base = getPdfCardFontSizes(layoutType);
       (["standard", "large", "xlarge"] as const).forEach((textScale, index) => {
@@ -265,7 +265,7 @@ describe("getPdfCardFontSizes（文字サイズの設定）", () => {
     }
   );
 
-  it("スライドの標準は、スライド用のサイズをそのまま返す", () => {
+  it("スライドの「小」は、スライド用のサイズをそのまま返す", () => {
     expect(getPdfCardFontSizes("slide")).toEqual(FONT_SIZES_SLIDE);
   });
 });

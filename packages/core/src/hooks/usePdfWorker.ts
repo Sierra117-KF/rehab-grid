@@ -10,6 +10,7 @@ import { useIsUnmountedRef } from "@rehab-grid/core/hooks/useIsUnmountedRef";
 import { WORKER_ERROR_MESSAGE } from "@rehab-grid/core/lib/constants";
 import {
   type PdfGenerationData,
+  type PdfGenerationResult,
   type PdfGenerationState,
   type PdfWorkerResponse,
 } from "@rehab-grid/core/types";
@@ -22,7 +23,7 @@ type UsePdfWorkerReturn = {
   /** 生成状態 */
   state: PdfGenerationState;
   /** PDF生成を開始 */
-  generatePdf: (data: PdfGenerationData) => Promise<Blob | null>;
+  generatePdf: (data: PdfGenerationData) => Promise<PdfGenerationResult | null>;
   /** 生成をキャンセル */
   cancel: () => void;
 };
@@ -39,14 +40,14 @@ type UsePdfWorkerReturn = {
  * const { state, generatePdf, cancel } = usePdfWorker();
  *
  * const handleExport = async () => {
- *   const blob = await generatePdf({
+ *   const result = await generatePdf({
  *     meta: project.meta,
  *     settings: resolveProjectSettings(project.settings),
  *     items: project.items,
  *     images: imageDataUrls,
  *   });
- *   if (blob) {
- *     downloadBlob(blob, "training-sheet.pdf");
+ *   if (result) {
+ *     downloadBlob(result.blob, "training-sheet.pdf");
  *   }
  * };
  * ```
@@ -59,7 +60,9 @@ export function usePdfWorker(): UsePdfWorkerReturn {
   });
 
   const workerRef = useRef<Worker | null>(null);
-  const resolveRef = useRef<((blob: Blob | null) => void) | null>(null);
+  const resolveRef = useRef<
+    ((result: PdfGenerationResult | null) => void) | null
+  >(null);
   const rejectRef = useRef<((error: Error) => void) | null>(null);
   const isUnmountedRef = useIsUnmountedRef();
 
@@ -97,7 +100,10 @@ export function usePdfWorker(): UsePdfWorkerReturn {
 
         case "success":
           setState({ isGenerating: false, progress: 100, error: null });
-          resolveRef.current?.(response.blob);
+          resolveRef.current?.({
+            blob: response.blob,
+            unprintableChars: response.unprintableChars,
+          });
           resolveRef.current = null;
           rejectRef.current = null;
           break;
@@ -120,7 +126,7 @@ export function usePdfWorker(): UsePdfWorkerReturn {
    * PDF生成を開始
    */
   const generatePdf = useCallback(
-    async (data: PdfGenerationData): Promise<Blob | null> => {
+    async (data: PdfGenerationData): Promise<PdfGenerationResult | null> => {
       return new Promise((resolve, reject) => {
         // 画像の準備中に画面を離れた場合。ここで Worker を作ると終了する機会がなく残り続ける
         if (isUnmountedRef.current) {

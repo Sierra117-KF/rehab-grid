@@ -49,7 +49,7 @@ export function DesktopNavFooter() {
                 "flex flex-1 flex-col items-center gap-1 py-2 text-xs transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                 isActive
-                  ? "text-primary"
+                  ? "text-primary-strong"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >

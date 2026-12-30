@@ -3,17 +3,31 @@
  *
  * メインスレッドをブロックせずにPDFを生成するためのWorker
  * ドキュメント要素の組み立ては lib/pdf の buildPdfDocument に任せ、
- * ここではフォント登録とBlob化のみを行う
+ * ここではフォント登録・印刷できない文字の検出・Blob化のみを行う
  */
 
 import { Font, pdf } from "@react-pdf/renderer";
 import {
-  CJK_PATTERN,
+  PDF_EXT_FONT_FAMILY,
+  PDF_EXT_FONT_PATHS,
   PDF_FONT_FAMILY,
   PDF_FONT_PATHS,
 } from "@rehab-grid/core/lib/constants";
-import { buildPdfDocument } from "@rehab-grid/core/lib/pdf";
+import {
+  buildPdfDocument,
+  collectUnprintableChars,
+  splitPdfWord,
+} from "@rehab-grid/core/lib/pdf";
 import { type PdfWorkerRequest } from "@rehab-grid/core/types";
+
+/** 登録するフォント（前にあるものから順に、字形を持つフォントが文字ごとに使われる） */
+const FONTS = [
+  { family: PDF_FONT_FAMILY, paths: PDF_FONT_PATHS },
+  { family: PDF_EXT_FONT_FAMILY, paths: PDF_EXT_FONT_PATHS },
+];
+
+/** どのフォントにも字形がないときに react-pdf が使う標準フォント（欧文の一部はこれで正しく出る） */
+const FALLBACK_FONT_FAMILY = "Helvetica";
 
 /**
  * フォントを登録
@@ -30,39 +44,47 @@ async function registerFonts(): Promise<void> {
   const baseUrl = self.location.origin;
 
   // URL文字列でフォントを登録
-  Font.register({
-    family: PDF_FONT_FAMILY,
-    fonts: [
-      { src: `${baseUrl}${PDF_FONT_PATHS.regular}`, fontWeight: "normal" },
-      { src: `${baseUrl}${PDF_FONT_PATHS.bold}`, fontWeight: "bold" },
-    ],
-  });
+  for (const { family, paths } of FONTS) {
+    Font.register({
+      family,
+      fonts: [
+        { src: `${baseUrl}${paths.regular}`, fontWeight: "normal" },
+        { src: `${baseUrl}${paths.bold}`, fontWeight: "bold" },
+      ],
+    });
+  }
 
-  // CJK文字の折り返しを有効にするHyphenation callbackを登録
-  // 日本語は単語境界がないため、文字単位で分割を許可する
-  Font.registerHyphenationCallback((word) => {
-    // CJK文字を含む場合は空文字挿入方式でハイフン表示を無効化
-    // v4.xのtextkitでは各文字の後に空文字を挿入することで
-    // ハイフン文字を明示的に空に置き換える（最も信頼性が高い方式）
-    if (CJK_PATTERN.test(word)) {
-      return Array.from(word).flatMap((char) => [char, ""]);
-    }
-    // 半角文字のみの場合はそのまま返す（既存の英語折り返しを維持）
-    return [word];
-  });
+  // 日本語は単語境界がないため、文字単位の折り返しを許可する
+  Font.registerHyphenationCallback(splitPdfWord);
 
   // Font.load()で事前ロードし、失敗を即座に捕捉
   try {
-    await Promise.all([
-      Font.load({ fontFamily: PDF_FONT_FAMILY, fontWeight: 400 }),
-      Font.load({ fontFamily: PDF_FONT_FAMILY, fontWeight: 700 }),
-    ]);
+    await Promise.all(
+      FONTS.flatMap(({ family }) => [
+        Font.load({ fontFamily: family, fontWeight: 400 }),
+        Font.load({ fontFamily: family, fontWeight: 700 }),
+      ])
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`フォントの読み込みに失敗しました: ${message}`, {
       cause: error,
     });
   }
+}
+
+/**
+ * 読み込み済みのフォントに、その文字の字形があるかどうか
+ *
+ * 標準と太字は同じ文字リストから作るため、標準だけを調べる
+ */
+function hasGlyph(codePoint: number): boolean {
+  return [...FONTS.map(({ family }) => family), FALLBACK_FONT_FAMILY].some(
+    (fontFamily) =>
+      Font.getFont({ fontFamily, fontWeight: 400 }).data?.hasGlyphForCodePoint(
+        codePoint
+      )
+  );
 }
 
 // =====================================
@@ -93,7 +115,11 @@ self.onmessage = async (event: MessageEvent<PdfWorkerRequest>) => {
     const blob = await pdf(document).toBlob();
 
     self.postMessage({ type: "progress", progress: 100 });
-    self.postMessage({ type: "success", blob });
+    self.postMessage({
+      type: "success",
+      blob,
+      unprintableChars: collectUnprintableChars(document, hasGlyph),
+    });
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : "PDF生成に失敗しました";

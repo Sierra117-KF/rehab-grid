@@ -19,6 +19,7 @@ import {
   IMAGE_DRAG_TYPE,
   IMAGE_LIBRARY_BULK_DELETE,
   IMAGE_LIBRARY_BULK_DELETE_END,
+  IMAGE_LIBRARY_CATEGORY_LABEL,
   IMAGE_LIBRARY_CLICK_INSTRUCTION,
   IMAGE_LIBRARY_DROP_INSTRUCTION,
   IMAGE_LIBRARY_IMPORTED_LABEL,
@@ -325,11 +326,13 @@ describe("ImageLibraryPanel", () => {
   });
 
   describe("フィルター機能", () => {
-    it("フィルターコンボボックスが表示される", () => {
+    it("フィルターコンボボックスが名前付きで表示される", () => {
       setupImageLibraryPanel();
 
       // フィルタードロップダウンが存在する
-      const filterTrigger = screen.getByRole("combobox");
+      const filterTrigger = screen.getByRole("combobox", {
+        name: IMAGE_LIBRARY_CATEGORY_LABEL,
+      });
       expect(filterTrigger).toBeInTheDocument();
     });
 

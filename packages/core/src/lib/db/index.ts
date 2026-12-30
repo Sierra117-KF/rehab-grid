@@ -378,6 +378,8 @@ export function createNewProject(title = DEFAULT_PROJECT_TITLE): ProjectFile {
     settings: {
       layoutType: "grid2",
       themeColor: DEFAULT_THEME_COLOR,
+      // 高齢の方にも読みやすいよう「中」にする（未指定の補完は、保存済みの指導箋の見た目を変えないよう「小」のまま）
+      textScale: "large",
     },
     items: [],
   };

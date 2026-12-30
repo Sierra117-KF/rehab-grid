@@ -43,8 +43,10 @@ apps/web & apps/desktop
 ```
 assets/
 ├── fonts/              # PDF生成用日本語フォント
-│   ├── NotoSansJP-Regular.woff
-│   └── NotoSansJP-Bold.woff
+│   ├── NotoSansJP-Regular.woff      # 基本（画面・PDF）
+│   ├── NotoSansJP-Bold.woff
+│   ├── NotoSansJP-Ext-Regular.woff  # 追加の漢字・記号（PDF 専用）
+│   └── NotoSansJP-Ext-Bold.woff
 ├── icons/              # アプリアイコン
 │   └── logo.png
 ├── images/

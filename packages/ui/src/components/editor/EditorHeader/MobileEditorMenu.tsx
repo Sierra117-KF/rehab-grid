@@ -312,7 +312,7 @@ export function MobileEditorMenu({
         iconColor="text-sky-500"
         rightContent={
           <span className="flex items-center gap-1 text-sm text-muted-foreground">
-            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-bold text-primary">
+            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-bold text-primary-strong">
               {getLayoutLabel(layoutType)}
             </span>
             <ChevronRight className="size-4" />

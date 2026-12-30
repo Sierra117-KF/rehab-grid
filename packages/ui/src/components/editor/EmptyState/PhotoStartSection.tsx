@@ -160,7 +160,7 @@ export function PhotoStartSection({
         </div>
 
         {/* 写真を取り込む操作のすぐそばに、患者様の写真は使えないことを出す */}
-        <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
+        <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
           <AlertTriangle className="size-3.5 shrink-0" />
           {IMAGE_UPLOAD_WARNING}
         </p>

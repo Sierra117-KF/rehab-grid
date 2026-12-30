@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  createMissingImagesWarning,
+  BUTTON_CLOSE,
   PDF_DOWNLOAD_LABEL,
   PDF_PREVIEW_FULLSCREEN_TOOLTIP,
   PDF_PREVIEW_TITLE,
@@ -35,8 +35,8 @@ type PdfPreviewModalProps = {
    * 生成と解放（`URL.revokeObjectURL`）は呼び出し側がイベントハンドラで行う
    */
   pdfUrl: string | null;
-  /** 画像が欠けているカードの枚数（1 以上のとき警告の帯を出す） */
-  missingImageCount: number;
+  /** PDF の内容についての警告（画像の欠け・印刷できない文字。1 件ごとに帯を出す） */
+  warnings: string[];
   /** ダウンロードボタン押下時のハンドラ */
   onDownload: () => void;
 };
@@ -54,7 +54,7 @@ export function PdfPreviewModal({
   open,
   onOpenChange: handleOpenChange,
   pdfUrl,
-  missingImageCount,
+  warnings,
   onDownload: handleDownload,
 }: PdfPreviewModalProps) {
   // フルスクリーン状態
@@ -148,6 +148,8 @@ export function PdfPreviewModal({
               className="size-8"
               onClick={() => void handleToggleFullscreen()}
               title={PDF_PREVIEW_FULLSCREEN_TOOLTIP}
+              aria-label={PDF_PREVIEW_FULLSCREEN_TOOLTIP}
+              aria-pressed={isFullscreen}
             >
               {isFullscreen ? (
                 <Minimize2 className="size-4" />
@@ -163,6 +165,7 @@ export function PdfPreviewModal({
               className="size-8"
               onClick={handleDownload}
               title={PDF_DOWNLOAD_LABEL}
+              aria-label={PDF_DOWNLOAD_LABEL}
             >
               <Download className="size-4" />
             </Button>
@@ -173,23 +176,25 @@ export function PdfPreviewModal({
               size="icon"
               className="size-8"
               onClick={handleClose}
-              title="閉じる"
+              title={BUTTON_CLOSE}
+              aria-label={BUTTON_CLOSE}
             >
               <X className="size-4" />
             </Button>
           </div>
         </DialogHeader>
 
-        {/* 画像が欠けているときの警告（背後のトーストは気づきにくいため、モーダルの中に出す） */}
-        {missingImageCount > 0 ? (
+        {/* PDF の内容についての警告（背後のトーストは気づきにくいため、モーダルの中に出す） */}
+        {warnings.map((warning) => (
           <p
+            key={warning}
             role="alert"
             className="flex shrink-0 items-start gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
-            <span>{createMissingImagesWarning(missingImageCount)}</span>
+            <span>{warning}</span>
           </p>
-        ) : null}
+        ))}
 
         {/* PDFビューア */}
         <div className="flex-1 overflow-hidden bg-muted">

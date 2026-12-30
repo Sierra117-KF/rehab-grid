@@ -28,13 +28,20 @@ export type PdfWorkerRequest = {
 };
 
 /**
+ * PDF生成の結果
+ */
+export type PdfGenerationResult = {
+  /** 生成した PDF */
+  blob: Blob;
+  /** フォントに字形がなく、正しく印刷できない文字（重複なし） */
+  unprintableChars: string[];
+};
+
+/**
  * Web Worker からの応答
  */
 export type PdfWorkerResponse =
-  | {
-      type: "success";
-      blob: Blob;
-    }
+  | ({ type: "success" } & PdfGenerationResult)
   | {
       type: "error";
       message: string;

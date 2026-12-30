@@ -90,7 +90,7 @@ export function ImageDropzone({
               {IMAGE_LIBRARY_DROP_INSTRUCTION}
             </p>
           </div>
-          <p className="text-xs text-muted-foreground/60">
+          <p className="text-xs text-muted-foreground/80">
             {IMAGE_LIBRARY_CLICK_INSTRUCTION}
           </p>
         </>

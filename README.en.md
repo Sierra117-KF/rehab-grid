@@ -60,7 +60,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 | ---------- | ----------------- | ---------- |
 | Layout alignment | Manually resizing images, borders, and text boxes | Automatic 1–4 column grid or slide layout as you add cards |
 | Reusing frequent exercises | Digging through old files to copy and paste | Built-in My Sheets, My Templates, My Exercises, and My Snippets |
-| Print & accessibility tweaks | Reformatting every document for monochrome or older adults | One-click presets (Standard Color, Monochrome / Ink-Saver, Large Text for Seniors) |
+| Print & accessibility tweaks | Reformatting every document for monochrome or older adults | Switch text size (Small / Medium / Large) and monochrome printing for the whole sheet at once |
 | Data security | Cloud sync or external upload concerns | Strictly local-only execution with zero outbound transmission (network destinations restricted to the app's own origin by CSP) |
 
 ---
@@ -76,7 +76,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 
 ### Image Library & Client-Side Image Editor
 
-- **Built-In Exercise Library**: 42 two-panel sample exercise illustrations (10 standing, 12 sitting, 20 lying) with lightweight thumbnails for fast browsing and forgiving keyword search (ignoring kana/width variations)
+- **Built-In Exercise Library**: 82 two-panel sample exercise illustrations (24 standing, 28 sitting, 30 lying) with lightweight thumbnails for fast browsing and forgiving keyword search (ignoring kana/width variations)
 - **Flexible Image Import**: Local file upload, drag and drop (JPEG / PNG / GIF / WebP, up to 20 MB), or direct clipboard paste (`Ctrl+V` / `Cmd+V`), with automatic client-side compression
 - **Image Editor Modal**: Full or per-panel horizontal flip, 90° rotation, 5:3 cropping, and arrow/line/circle/rectangle annotations (saves as a new image while keeping the original intact)
 
@@ -84,8 +84,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 
 - **Customizable Print Design**:
   - Theme colors (6 print-friendly presets + custom color picker / hex input)
-  - Page orientation (Auto / Portrait / Landscape), print color mode (Color / Monochrome Ink-Saver), text scale (Standard / Large), optional card numbers, and customizable dosage labels
-  - Quick presets for Standard Color, Monochrome / Ink-Saver, and Senior-Friendly layouts
+  - Page orientation (Auto / Portrait / Landscape), print color mode (Color / Monochrome Ink-Saver), text scale (Small / Medium / Large), optional card numbers, and customizable dosage labels
 - **Sheet Header & Adherence Checklists**: Optional date field (blank line or print date), handwritten patient name box (no patient name input stored), weekly or monthly adherence check tables, and automatic multi-page numbering
 - **A4 Page Fit Guide**: Real-time estimated page count and page-break indicators directly inside the editor
 - **Non-Blocking Client-Side PDF**: Embedded local Japanese fonts (Noto Sans JP) rendered inside a Web Worker; precached by the Service Worker so PDF export works even offline
@@ -94,7 +93,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 ### Personal Libraries, Storage & Backup
 
 - **My Sheets (Multi-Project Library)**: Save and manage multiple instruction sheets locally in IndexedDB with search, switching, duplication, deletion, and 2-second debounced auto-save
-- **My Templates, My Exercises & My Snippets**: Alongside 8 official preset templates and built-in precaution snippets, save your own templates, individual exercise cards, and custom precaution phrases
+- **My Templates, My Exercises & My Snippets**: Alongside 14 official preset templates and built-in precaution snippets, save your own templates, individual exercise cards, and custom precaution phrases
 - **Portable Backups**: Export lightweight text-only `.json` or full `.zip` backups (including images). All imports are validated and sanitized with Zod + DOMPurify, with a choice to open as a new sheet or overwrite the current one
 
 ---
@@ -110,7 +109,7 @@ Built as a **100% client-side, local-first application**, Rehab-Grid processes a
 - **Network Restrictions (CSP)**: Zero outbound transmission comes from the app's design: it has no code that sends data externally. The Content Security Policy (CSP) is an additional layer of defense in case of bugs
   - **What CSP prevents**: `connect-src 'self'` restricts fetch / XHR / WebSocket destinations to the app's own origin, and `script-src` / `font-src` / `img-src` block loading scripts, fonts, and images from external CDNs. `form-action 'self'` restricts form submission targets, and `frame-ancestors 'none'` (web version) prevents embedding by other sites
   - **What CSP does not prevent**: Inline scripts are allowed (`'unsafe-inline'`) because of how Next.js static export works, so CSP alone does not stop script injection. Injection is defended against by React's output escaping and by Zod validation and DOMPurify sanitization on file import
-- **Recommended Environment**: For shared clinical workstations, use an up-to-date browser (and consider Guest or Incognito mode where extensions are disabled by default)
+- **Recommended Environment**: Use an up-to-date browser. If you do not want to leave data on a shared workstation, Guest or Incognito mode also works (extensions are disabled by default), but all saved sheets and exercises are erased when the session ends, so export anything you need as a ZIP first
 
 <details>
 <summary>View Content Security Policy (CSP) details</summary>

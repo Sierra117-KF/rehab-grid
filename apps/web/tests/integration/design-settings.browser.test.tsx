@@ -21,6 +21,7 @@ import {
   RIGHT_PANEL_CARD_TAB_LABEL,
   SHEET_DATE_MODE_LABEL,
   SHEET_SUMMARY_BUTTON_LABEL,
+  TEXT_SCALE_SMALL_HINT,
   UNDO_TOOLTIP,
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
@@ -130,6 +131,7 @@ vi.mock("@/lib/db", () => ({
     settings: {
       layoutType: "grid2",
       themeColor: "#3b82f6",
+      textScale: "large",
     },
     items: [],
   }),
@@ -409,13 +411,32 @@ describe("デザイン設定（browser）", () => {
     });
   });
 
+  it("新しい指導箋を作ると、文字の大きさは「中」で、「小」が向く場面の案内が出る", async () => {
+    useEditorStore.setState((state) => ({
+      settings: { ...state.settings, textScale: "standard" },
+    }));
+    await renderEditor();
+
+    await useEditorStore.getState().createProject();
+    await userEvent.click(getDesignSettingsTab());
+
+    await expect
+      .element(page.getByRole("button", { name: "中", exact: true }))
+      .toHaveAttribute("aria-pressed", "true");
+    await expect.element(page.getByText(TEXT_SCALE_SMALL_HINT)).toBeVisible();
+  });
+
   // 2〜4 列の大きさは Tailwind のクラスで決まり、この環境では CSS を読み込まないため、
   // 倍率（インラインスタイル）で拡大する 1 列で確かめる
   it(
-    "文字の大きさ「特大」で全カードの説明と注意点が大きくなり、元に戻す 1 回で戻る（1列）",
+    "文字の大きさ「大」で全カードの説明と注意点が大きくなり、元に戻す 1 回で戻る（1列）",
     async () => {
       useEditorStore.setState((state) => ({
-        settings: { ...state.settings, layoutType: "grid1" },
+        settings: {
+          ...state.settings,
+          layoutType: "grid1",
+          textScale: "standard",
+        },
         items: ["item-1", "item-2"].map((id, order) =>
           createTestItem({
             id,
@@ -438,17 +459,17 @@ describe("デザイン設定（browser）", () => {
             )
           )
         );
-      const standardSizes = getFontSizes();
+      const smallSizes = getFontSizes();
 
       await userEvent.click(getDesignSettingsTab());
-      await userEvent.click(page.getByRole("button", { name: "特大" }));
+      await userEvent.click(page.getByRole("button", { name: "大", exact: true }));
 
       await expect
         .poll(getFontSizes)
-        .toEqual(standardSizes.map((size) => Math.round(size * 1.5)));
+        .toEqual(smallSizes.map((size) => Math.round(size * 1.5)));
 
       await userEvent.click(page.getByRole("button", { name: UNDO_TOOLTIP }));
-      await expect.poll(getFontSizes).toEqual(standardSizes);
+      await expect.poll(getFontSizes).toEqual(smallSizes);
     }
   );
 

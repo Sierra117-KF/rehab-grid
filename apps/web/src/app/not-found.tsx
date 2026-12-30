@@ -73,7 +73,7 @@ export default function NotFound() {
 
         {/* 404 大型表示 */}
         <h1 className="mt-8 text-[10rem] md:text-[14rem] lg:text-[18rem] font-black leading-none tracking-tighter animate-fade-up animate-fade-up-delay-1">
-          <span className="text-transparent bg-clip-text bg-linear-to-br from-primary via-primary-light to-primary">
+          <span className="text-transparent bg-clip-text bg-linear-to-br from-primary via-primary-vivid to-primary">
             404
           </span>
         </h1>
@@ -94,7 +94,7 @@ export default function NotFound() {
           <div className="flex items-center justify-center gap-2 text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <span className="text-sm">
-                <span className="font-mono text-lg font-bold text-primary tabular-nums">
+                <span className="font-mono text-lg font-bold text-primary-strong tabular-nums">
                   {countdown}
                 </span>
                 秒後にトップページへ移動します

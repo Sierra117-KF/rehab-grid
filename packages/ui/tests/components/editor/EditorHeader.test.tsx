@@ -4,6 +4,7 @@ import {
   BUTTON_CANCEL,
   BUTTON_DELETE,
   createMissingImagesWarning,
+  createUnprintableCharsWarning,
   DEFAULT_PROJECT_TITLE,
   DESIGN_SETTINGS_LABEL,
   EXPORT_JSON_LABEL,
@@ -123,9 +124,10 @@ const {
   mockSetProjectTitle: vi.fn(),
   mockUndo: vi.fn(),
   mockRedo: vi.fn(),
-  mockGeneratePdf: vi
-    .fn()
-    .mockResolvedValue(new Blob(["pdf"], { type: "application/pdf" })),
+  mockGeneratePdf: vi.fn().mockResolvedValue({
+    blob: new Blob(["pdf"], { type: "application/pdf" }),
+    unprintableChars: [],
+  }),
   mockPreparePdfGenerationData: vi
     .fn()
     .mockResolvedValue({ items: [], images: {} }),
@@ -350,19 +352,21 @@ vi.mock("@/components/editor/PdfPreviewModal", () => ({
     open,
     onOpenChange,
     pdfUrl,
-    missingImageCount,
+    warnings,
   }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     pdfUrl: string | null;
-    missingImageCount: number;
+    warnings: string[];
   }) =>
     open ? (
       <div
         data-testid="pdf-preview-modal"
         data-pdf-url={pdfUrl ?? ""}
-        data-missing-image-count={missingImageCount}
       >
+        {warnings.map((warning) => (
+          <p key={warning}>{warning}</p>
+        ))}
         <button type="button" onClick={() => onOpenChange(false)}>
           プレビューを閉じる
         </button>
@@ -1679,7 +1683,7 @@ describe("EditorHeader", () => {
     });
   });
 
-  describe("画像が欠けたままダウンロードした場合", () => {
+  describe("画像の欠けや印刷できない文字があるままダウンロードした場合", () => {
     /** メニューからダウンロードし、終わるまで待つ */
     async function download(menuLabel: string) {
       const user = userEvent.setup();
@@ -1717,12 +1721,30 @@ describe("EditorHeader", () => {
 
         expect(mockToastWarning).toHaveBeenCalledExactlyOnceWith(
           createMissingImagesWarning(1),
-          { duration: Infinity, closeButton: true }
+          expect.objectContaining({ duration: Infinity, closeButton: true })
         );
         expect(mockToastSuccess).not.toHaveBeenCalled();
         expect(mockToastError).not.toHaveBeenCalled();
       }
     );
+
+    it("画像の欠けと印刷できない文字が重なったら、1 件の警告にまとめて両方を知らせる", async () => {
+      const items = [createTestItem({ imageSource: "img1" })];
+      mockStoreState.items = items;
+      mockPreparePdfGenerationData.mockResolvedValueOnce({ items, images: {} });
+      mockGeneratePdf.mockResolvedValueOnce({
+        blob: new Blob(["pdf"]),
+        unprintableChars: ["☑"],
+      });
+
+      await download(OUTPUT_PDF_DOWNLOAD_LABEL);
+
+      expect(mockToastWarning).toHaveBeenCalledExactlyOnceWith(
+        `${createMissingImagesWarning(1)}\n${createUnprintableCharsWarning(["☑"])}`,
+        expect.objectContaining({ duration: Infinity, closeButton: true })
+      );
+      expect(mockToastSuccess).not.toHaveBeenCalled();
+    });
 
     it.each(cases)(
       "$label: 画像が揃っていれば、成功の通知だけを出す",
@@ -1826,7 +1848,7 @@ describe("EditorHeader", () => {
       }
     });
 
-    it("画像が欠けたカードの枚数をプレビューに渡す", async () => {
+    it("画像の欠けと印刷できない文字の警告をプレビューに渡す", async () => {
       const createSpy = vi
         .spyOn(URL, "createObjectURL")
         .mockReturnValue("blob:http://localhost/preview-pdf");
@@ -1840,6 +1862,10 @@ describe("EditorHeader", () => {
           items,
           images: {},
         });
+        mockGeneratePdf.mockResolvedValueOnce({
+          blob: new Blob(["pdf"]),
+          unprintableChars: ["☑"],
+        });
         const user = userEvent.setup();
         render(<EditorHeader />);
 
@@ -1850,10 +1876,9 @@ describe("EditorHeader", () => {
           screen.getByRole("menuitem", { name: OUTPUT_PDF_PREVIEW_LABEL })
         );
 
-        expect(await screen.findByTestId("pdf-preview-modal")).toHaveAttribute(
-          "data-missing-image-count",
-          "2"
-        );
+        const modal = await screen.findByTestId("pdf-preview-modal");
+        expect(modal).toHaveTextContent(createMissingImagesWarning(2));
+        expect(modal).toHaveTextContent(createUnprintableCharsWarning(["☑"]));
         expect(mockToastWarning).not.toHaveBeenCalled();
       } finally {
         createSpy.mockRestore();

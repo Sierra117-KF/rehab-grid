@@ -129,6 +129,7 @@ vi.mock("@/lib/db", () => ({
     settings: {
       layoutType: "grid2",
       themeColor: "#3b82f6",
+      textScale: "large",
     },
     items: [],
   }),
@@ -277,7 +278,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {},
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -321,7 +322,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {},
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -351,7 +352,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {},
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -393,7 +394,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {},
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -441,7 +442,7 @@ describe("PDF出力（EditorHeader経由）", () => {
       items,
       images: {}, // 画像取得/変換に失敗したケースを想定
     });
-    mockGeneratePdf.mockResolvedValueOnce(blob);
+    mockGeneratePdf.mockResolvedValueOnce({ blob, unprintableChars: [] });
 
     await renderHeader();
 
@@ -459,7 +460,7 @@ describe("PDF出力（EditorHeader経由）", () => {
     // 画像が欠けたことを、成功の通知の代わりに警告で知らせる
     expect(mockToastWarning).toHaveBeenCalledWith(
       createMissingImagesWarning(1),
-      { duration: Infinity, closeButton: true }
+      expect.objectContaining({ duration: Infinity, closeButton: true })
     );
     expect(mockToastSuccess).not.toHaveBeenCalled();
   });

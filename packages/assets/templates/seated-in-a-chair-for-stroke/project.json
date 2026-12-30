@@ -94,7 +94,7 @@
       "order": 3,
       "title": "座って前かがみ練習",
       "imageSource": "sample_sitting_21",
-      "description": "椅子に浅く座り、**お辞儀をするように**上体をゆっくり前へ傾けて戻します。",
+      "description": "椅子に浅く座って両手を組み、**腕を前へ伸ばしながら**上体をゆっくり前へ傾けて戻します。",
       "dosages": {
         "reps": "10",
         "sets": "2",
@@ -129,7 +129,7 @@
       "precautions": [
         {
           "id": "fu1pGoww6jbK_Ypf6m4uZ",
-          "value": "**顔より高く上げすぎない**"
+          "value": "肩に痛みが出たら**中止**"
         },
         {
           "id": "j9Apuj99cImpizdUlfPjM",

@@ -6,7 +6,7 @@
  * 基準サイズのクラスは親要素に付け、このスタイルは子要素に付ける
  *
  * @param scale - 文字サイズの倍率（TEXT_SCALE_RATIOS）
- * @returns 文字サイズのスタイル（標準サイズなら undefined）
+ * @returns 文字サイズのスタイル（倍率が 1 なら undefined）
  */
 export function getTextScaleStyle(
   scale: number

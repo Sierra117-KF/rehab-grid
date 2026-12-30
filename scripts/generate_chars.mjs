@@ -1,15 +1,40 @@
 import fs from "fs";
 import path from "path";
 
-console.log("Generating chars.txt...");
+/**
+ * フォントサブセット用の文字リストを生成する
+ *
+ * - chars.txt: 基本フォント（画面と PDF。最初の表示で先読みするので小さく保つ）
+ * - chars-ext.txt: 追加フォント（PDF 専用。基本フォントにない JIS 第2水準漢字・拡張漢字・記号）
+ */
+console.log("Generating chars.txt / chars-ext.txt...");
+
+/**
+ * 2 バイト文字を先頭バイト・後続バイトの範囲で総当たりし、文字の配列にする
+ */
+function decodeRange(encoding, [leadFrom, leadTo], [trailFrom, trailTo]) {
+  const decoder = new TextDecoder(encoding);
+  const chars = [];
+  for (let lead = leadFrom; lead <= leadTo; lead++) {
+    for (let trail = trailFrom; trail <= trailTo; trail++) {
+      const decoded = Array.from(decoder.decode(new Uint8Array([lead, trail])));
+      // 割り当てのないコードは U+FFFD を含む結果になる
+      if (decoded.length === 1 && decoded[0] !== "\uFFFD") chars.push(decoded[0]);
+    }
+  }
+  return chars;
+}
 
 // 1. ASCII (U+0020-007E)
 const ascii = [];
 for (let i = 0x20; i <= 0x7e; i++) ascii.push(String.fromCharCode(i));
 
-// 2. Hiragana (U+3040-309F)
+// 2. Hiragana (U+3041-309F)
 const hiragana = [];
-for (let i = 0x3040; i <= 0x309f; i++) hiragana.push(String.fromCharCode(i));
+for (let i = 0x3041; i <= 0x309f; i++) {
+  // U+3097・U+3098 は文字が割り当てられていない
+  if (i !== 0x3097 && i !== 0x3098) hiragana.push(String.fromCharCode(i));
+}
 
 // 3. Katakana (U+30A0-30FF)
 const katakana = [];
@@ -42,34 +67,9 @@ const symbolStr = [
 const symbols = Array.from(symbolStr);
 
 // 6. JIS Level 1 Kanji (EUC-JP Rows 16-47)
-const jisL1 = [];
-try {
-  // Check if TextDecoder supports euc-jp
-  // Node.js environments typically support this with full-icu or modern Node versions
-  const decoder = new TextDecoder("euc-jp", { fatal: false });
-  for (let row = 16; row <= 47; row++) {
-    for (let cell = 1; cell <= 94; cell++) {
-      // EUC-JP encoding:
-      // Byte 1: 0xA0 + row
-      // Byte 2: 0xA0 + cell
-      const b1 = 0xa0 + row;
-      const b2 = 0xa0 + cell;
-      const buffer = new Uint8Array([b1, b2]);
-      try {
-        const char = decoder.decode(buffer);
-        // TextDecoder return U+FFFD for invalid
-        if (char && char !== "\uFFFD") {
-          jisL1.push(char);
-        }
-      } catch (e) {
-        // ignore
-      }
-    }
-  }
-} catch (e) {
-  console.error("TextDecoder/EUC-JP error:", e);
-  process.exit(1);
-}
+// EUC-JP の各バイトは 0xA0 + 区・点（点は 1〜94）
+const EUC_CELLS = [0xa1, 0xfe];
+const jisL1 = decodeRange("euc-jp", [0xa0 + 16, 0xa0 + 47], EUC_CELLS);
 
 // 7. Medical Terms (from provided list + JIS L2 rehab/medical/common kanji)
 const medicalRaw = `
@@ -106,14 +106,26 @@ const allChars = [
 ];
 
 // Deduplicate (Set preserves insertion order)
-const uniqueChars = new Set(allChars);
+const baseChars = new Set(allChars);
 
-const result = Array.from(uniqueChars).join("");
+// 追加フォント: 文字を手で足さず、文字集合ごと収録する（手で足す方式では欠落を繰り返すため）
+const SJIS_TRAILS = [0x40, 0xfc];
+// 元の Noto Sans JP に字形がない文字（PDF では印刷できない文字として警告される）
+const NO_GLYPH_CHARS = "≒";
+const extChars = new Set(
+  [
+    ...decodeRange("euc-jp", [0xa0 + 48, 0xa0 + 84], EUC_CELLS), // JIS 第2水準漢字
+    ...decodeRange("shift_jis", [0xfa, 0xfc], SJIS_TRAILS), // IBM 拡張文字（髙・﨑 など）
+    ...decodeRange("shift_jis", [0x87, 0x87], SJIS_TRAILS), // NEC 特殊文字（㈱・㍉ など）
+    ...decodeRange("euc-jp", [0xa0 + 1, 0xa0 + 8], EUC_CELLS), // JIS 記号・罫線など
+  ].filter((char) => !baseChars.has(char) && !NO_GLYPH_CHARS.includes(char))
+);
 
-// Verify output size
-console.log(`Generated ${uniqueChars.size} unique characters.`);
-
-// Write to file
-const outputPath = path.join(process.cwd(), "scripts", "chars.txt");
-fs.writeFileSync(outputPath, result, "utf8");
-console.log(`Success! File written to: ${outputPath}`);
+for (const [fileName, chars] of [
+  ["chars.txt", baseChars],
+  ["chars-ext.txt", extChars],
+]) {
+  const outputPath = path.join(process.cwd(), "scripts", fileName);
+  fs.writeFileSync(outputPath, Array.from(chars).join(""), "utf8");
+  console.log(`${fileName}: ${chars.size} unique characters -> ${outputPath}`);
+}

@@ -204,7 +204,7 @@ export const CHECK_TABLE_WEEKDAYS = [
 export const CHECK_TABLE_MONTH_DAYS = 31;
 
 /**
- * フォントファイルのパス
+ * 基本フォントのパス（画面の @font-face・先読みと同じ URL）
  */
 export const PDF_FONT_PATHS = {
   regular: "/fonts/NotoSansJP-Regular.woff",
@@ -212,9 +212,24 @@ export const PDF_FONT_PATHS = {
 } as const;
 
 /**
- * フォントファミリー名
+ * 基本フォントのファミリー名
  */
 export const PDF_FONT_FAMILY = "NotoSansJP";
+
+/**
+ * 追加フォントのパス（基本フォントにない JIS 第2水準漢字・拡張漢字・記号。PDF 専用）
+ *
+ * 画面では先読みせず、最初の PDF 生成時に読み込む（最初の表示を重くしないため）
+ */
+export const PDF_EXT_FONT_PATHS = {
+  regular: "/fonts/NotoSansJP-Ext-Regular.woff",
+  bold: "/fonts/NotoSansJP-Ext-Bold.woff",
+} as const;
+
+/**
+ * 追加フォントのファミリー名（基本フォントにない文字だけに使われる）
+ */
+export const PDF_EXT_FONT_FAMILY = "NotoSansJPExt";
 
 /**
  * カードの画像アスペクト比（5:3）
@@ -272,7 +287,7 @@ export const PDF_TEXT_STYLE = {
 export const PDF_DOSAGE_COLORS = {
   /** 数値色: slate-800 */
   value: DOSAGE_COLORS.value,
-  /** ラベル色: slate-400 */
+  /** ラベル色: slate-500 */
   label: DOSAGE_COLORS.label,
 } as const;
 
@@ -427,7 +442,7 @@ export const PDF_DEFAULT_LINE_HEIGHT = 1.448;
 export const PDF_PAGE_ESTIMATE_MARGIN = 8;
 
 /**
- * 文字を拡大した縦型カードを 1 ページに収めるときの、ページ下端の余裕（ポイント単位）
+ * 縦型カードを 1 ページに収めるときの、ページ下端の余裕（ポイント単位）
  *
  * @remarks
  * 描画テストは PDF_PAGE_ESTIMATE_MARGIN を 0 にして見積もりを確かめるため、描画する行数に関わる値は別に持つ
@@ -447,8 +462,14 @@ export const PDF_SUPPORTED_IMAGE_PREFIXES = [
 ] as const;
 
 /**
- * CJK（中国語・日本語・韓国語）および全角英数字・記号の正規表現パターン
+ * CJK（中国語・日本語・韓国語。﨑などの互換漢字を含む）および全角英数字・記号の範囲（正規表現の文字クラスの中身）
+ */
+export const CJK_CHAR_RANGE =
+  "\\u3000-\\u9FFF\\uAC00-\\uD7AF\\uF900-\\uFAFF\\uFF00-\\uFFEF";
+
+/**
+ * CJK・全角文字の正規表現パターン
  *
  * 日本語や全角文字は単語境界がないため、文字単位で分割を許可するために使用
  */
-export const CJK_PATTERN = /[\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF]/;
+export const CJK_PATTERN = new RegExp(`[${CJK_CHAR_RANGE}]`);

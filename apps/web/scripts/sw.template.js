@@ -51,6 +51,9 @@ const STATIC_ASSETS = [
   // 画面・PDF 生成用フォント（packages/core の PDF_FONT_PATHS と揃える）
   "/fonts/NotoSansJP-Regular.woff",
   "/fonts/NotoSansJP-Bold.woff",
+  // PDF 専用の追加フォント（packages/core の PDF_EXT_FONT_PATHS と揃える）
+  "/fonts/NotoSansJP-Ext-Regular.woff",
+  "/fonts/NotoSansJP-Ext-Bold.woff",
 ];
 
 /**

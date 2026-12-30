@@ -1,5 +1,6 @@
 "use client";
 
+import { SECURITY_DISCLAIMER_BACKUP_DESCRIPTION_DESKTOP } from "@rehab-grid/core/lib/constants";
 import { useModalStore } from "@rehab-grid/core/lib/store/useModalStore";
 import { SecurityDisclaimerModal } from "@rehab-grid/ui/components/layout/SecurityDisclaimerModal";
 import { useDisclaimerOnEditor } from "@rehab-grid/ui/components/layout/useDisclaimerOnEditor";
@@ -13,7 +14,8 @@ import { useCallback } from "react";
  * - エディタページ（/）にいる時のみモーダルを表示（ページに置き、エラーの案内画面にはかぶせない）
  * - 常にpreventDismiss=true（外側クリック・Escape無効）
  * - キャンセルボタン非表示（showCancelButton=false）
- * - 他ページから戻った時もモーダルを再表示（useDisclaimerOnEditor が pathname を監視）
+ * - 未同意のまま他ページから戻った時もモーダルを再表示（useDisclaimerOnEditor が pathname を監視）
+ * - データの保存とバックアップの説明は、ブラウザに触れない Desktop 版の文面にする
  */
 export function DesktopDisclaimerModalProvider() {
   const {
@@ -53,6 +55,7 @@ export function DesktopDisclaimerModalProvider() {
       onAgree={handleAgree}
       preventDismiss
       showCancelButton={false}
+      backupDescription={SECURITY_DISCLAIMER_BACKUP_DESCRIPTION_DESKTOP}
     />
   );
 }

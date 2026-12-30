@@ -25,10 +25,14 @@ packages/assets/
 
 ### 現在のフォント
 
-| ファイル名                | サイズ   | 用途                             |
-| ------------------------- | -------- | -------------------------------- |
-| `NotoSansJP-Regular.woff` | 約 604KB | 本文用（サブセット済み）         |
-| `NotoSansJP-Bold.woff`    | 約 610KB | 見出し・強調用（サブセット済み） |
+| ファイル名                    | サイズ   | 用途                                         |
+| ----------------------------- | -------- | -------------------------------------------- |
+| `NotoSansJP-Regular.woff`     | 約 604KB | 本文用（画面・PDF。最初の表示で先読みする）  |
+| `NotoSansJP-Bold.woff`        | 約 610KB | 見出し・強調用（同上）                       |
+| `NotoSansJP-Ext-Regular.woff` | 約 776KB | 追加の漢字・記号の本文用（PDF 専用）         |
+| `NotoSansJP-Ext-Bold.woff`    | 約 784KB | 追加の漢字・記号の見出し・強調用（PDF 専用） |
+
+`Ext` は基本フォントにない JIS 第2水準漢字・拡張漢字（髙・﨑 など）・記号を収めたものです。最初の表示を重くしないため画面では使わず（画面は OS のフォントで補われる）、最初の PDF 生成時に読み込みます。どのフォントにもない文字（絵文字など）は、PDF の生成時に検出して警告します。
 
 ### `originals/` サブディレクトリ
 
@@ -40,7 +44,7 @@ packages/assets/
 2. `scripts/` 内のサブセット生成スクリプトを使用して WOFF 形式に変換
 3. 生成されたサブセットフォントを `fonts/` に配置
 4. ファイル名を変えた場合は、次の URL をすべてそろえて更新
-   - PDF 生成: `packages/core/src/lib/constants/pdf.ts` の `PDF_FONT_PATHS`
+   - PDF 生成: `packages/core/src/lib/constants/pdf.ts` の `PDF_FONT_PATHS`（追加フォントは `PDF_EXT_FONT_PATHS`）
    - 画面: `packages/ui/src/styles/globals.css` の `@font-face`
    - 先読み: `apps/web/src/app/layout.tsx` の preload、`apps/web/scripts/sw.template.js` の `STATIC_ASSETS`
 

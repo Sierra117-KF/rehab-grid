@@ -11,7 +11,10 @@ import { fileURLToPath } from "node:url";
 
 import { type DocumentProps, Font, pdf } from "@react-pdf/renderer";
 import type * as Constants from "@rehab-grid/core/lib/constants";
-import { CJK_PATTERN, PDF_FONT_FAMILY } from "@rehab-grid/core/lib/constants";
+import {
+  PDF_EXT_FONT_FAMILY,
+  PDF_FONT_FAMILY,
+} from "@rehab-grid/core/lib/constants";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
 import {
   type EditorItem,
@@ -31,6 +34,7 @@ vi.mock("@rehab-grid/core/lib/constants", async (importOriginal) => ({
 const LAYOUT_DATA_KEY = "_INTERNAL__LAYOUT__DATA_";
 
 import { buildPdfDocument } from "@/lib/pdf/document";
+import { splitPdfWord } from "@/lib/pdf/hyphenation";
 import { estimatePdfCardHeight, estimatePdfLayout } from "@/lib/pdf/layout";
 
 import { createTestItem, createTestMeta } from "./pdfTestUtils";
@@ -38,7 +42,7 @@ import { createTestItem, createTestMeta } from "./pdfTestUtils";
 /** レイアウト結果のノード（必要な項目だけ） */
 type LayoutLine = {
   string?: string;
-  box?: { width: number };
+  box?: { width: number; height: number };
   runs?: { positions?: { xAdvance?: number }[] }[];
 };
 
@@ -53,26 +57,24 @@ type LayoutNode = {
 };
 
 beforeAll(() => {
-  const fontPath = (weight: string) =>
+  const fontPath = (name: string) =>
     fileURLToPath(
-      new URL(
-        `../../../../assets/fonts/NotoSansJP-${weight}.woff`,
-        import.meta.url
-      )
+      new URL(`../../../../assets/fonts/${name}.woff`, import.meta.url)
     );
-  Font.register({
-    family: PDF_FONT_FAMILY,
-    fonts: [
-      { src: fontPath("Regular"), fontWeight: "normal" },
-      { src: fontPath("Bold"), fontWeight: "bold" },
-    ],
-  });
-  // pdf.worker.ts と同じ設定（日本語を含む語は 1 文字ずつ折り返せるようにする）
-  Font.registerHyphenationCallback((word) =>
-    CJK_PATTERN.test(word)
-      ? Array.from(word).flatMap((char) => [char, ""])
-      : [word]
-  );
+  for (const [family, fileName] of [
+    [PDF_FONT_FAMILY, "NotoSansJP"],
+    [PDF_EXT_FONT_FAMILY, "NotoSansJP-Ext"],
+  ] as const) {
+    Font.register({
+      family,
+      fonts: [
+        { src: fontPath(`${fileName}-Regular`), fontWeight: "normal" },
+        { src: fontPath(`${fileName}-Bold`), fontWeight: "bold" },
+      ],
+    });
+  }
+  // pdf.worker.ts と同じ設定
+  Font.registerHyphenationCallback(splitPdfWord);
 });
 
 /** 実際のレイアウトツリー全体を取得する */
@@ -206,7 +208,7 @@ const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
   { name: "3列（横）", settings: { layoutType: "grid3" } },
   { name: "4列（横）", settings: { layoutType: "grid4" } },
   {
-    name: "2列 × 横向き × 大きめ × 番号",
+    name: "2列 × 横向き × 中 × 番号",
     settings: {
       layoutType: "grid2",
       pageOrientation: "landscape",
@@ -223,7 +225,7 @@ const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
     },
   },
   {
-    name: "4列 × 縦向き × 大きめ",
+    name: "4列 × 縦向き × 中",
     settings: { layoutType: "grid4", pageOrientation: "portrait", textScale: "large" },
   },
   {
@@ -241,11 +243,11 @@ const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
     settings: { layoutType: "grid3", checkTable: "monthly" },
   },
   { name: "スライド", settings: { layoutType: "slide" } },
-  { name: "1列 × 大", settings: { layoutType: "grid1", textScale: "large" } },
-  { name: "1列 × 特大", settings: { layoutType: "grid1", textScale: "xlarge" } },
-  { name: "2列 × 特大", settings: { layoutType: "grid2", textScale: "xlarge" } },
+  { name: "1列 × 中", settings: { layoutType: "grid1", textScale: "large" } },
+  { name: "1列 × 大", settings: { layoutType: "grid1", textScale: "xlarge" } },
+  { name: "2列 × 大", settings: { layoutType: "grid2", textScale: "xlarge" } },
   {
-    name: "4列 × 縦向き × 特大 × 白黒",
+    name: "4列 × 縦向き × 大 × 白黒",
     settings: {
       layoutType: "grid4",
       pageOrientation: "portrait",
@@ -254,7 +256,7 @@ const SCENARIOS: { name: string; settings: Partial<ProjectSettings> }[] = [
     },
   },
   {
-    name: "スライド × 特大 × 1週間",
+    name: "スライド × 大 × 1週間",
     settings: { layoutType: "slide", textScale: "xlarge", checkTable: "weekly" },
   },
   {
@@ -298,22 +300,22 @@ describe("用量の自動縮小（実際の PDF レンダリングで 1 行に�
     name: string;
     settings: Partial<ProjectSettings>;
   }[] = [
-    { name: "3列（横・標準）", settings: { layoutType: "grid3" } },
+    { name: "3列（横・小）", settings: { layoutType: "grid3" } },
     {
-      name: "3列（横・大きめ）",
+      name: "3列（横・中）",
       settings: { layoutType: "grid3", textScale: "large" },
     },
     {
-      name: "3列（縦・大きめ）",
+      name: "3列（縦・中）",
       settings: {
         layoutType: "grid3",
         pageOrientation: "portrait",
         textScale: "large",
       },
     },
-    { name: "4列（横・標準）", settings: { layoutType: "grid4" } },
+    { name: "4列（横・小）", settings: { layoutType: "grid4" } },
     {
-      name: "4列（縦・大きめ）",
+      name: "4列（縦・中）",
       settings: {
         layoutType: "grid4",
         pageOrientation: "portrait",
@@ -413,6 +415,25 @@ function expectNoHorizontalOverflow(node: LayoutNode) {
 }
 
 /**
+ * カード内のすべての TEXT ノードについて、行の高さの合計が自身の高さ（box.height）に収まることを検証する
+ *
+ * ページに入りきらないカードは縦に押し縮められ、箱からはみ出した行が次の項目に重なる
+ */
+function expectNoLineOverlap(node: LayoutNode) {
+  if (node.type === "TEXT" && node.lines !== undefined && node.box !== undefined) {
+    const linesHeight = node.lines.reduce(
+      (sum, line) => sum + (line.box?.height ?? 0),
+      0
+    );
+    // Yoga の丸め誤差のみ許容
+    expect(linesHeight).toBeLessThanOrEqual(node.box.height + 0.1);
+  }
+  for (const child of node.children ?? []) {
+    expectNoLineOverlap(child);
+  }
+}
+
+/**
  * ノードの上端から、子孫のうち最も下にある要素の下端までの高さ
  *
  * box.top は親の上端からの位置
@@ -430,7 +451,7 @@ function measureContentBottom(node: LayoutNode): number {
 
 describe("注意点の折り返し・省略（実際の PDF レンダリングで縦にも横にもはみ出さないこと）", () => {
   it(
-    "縦型カード（2列・4列縦大きめ）で長い全角・半角連続・改行入りの注意点が枠内に収まり、3行超は省略される",
+    "縦型カード（2列・4列縦・中）で長い全角・半角連続・改行入りの注意点が枠内に収まり、3行超は省略される",
     { timeout: 60_000 },
     async () => {
       const precautions = [
@@ -466,15 +487,21 @@ describe("注意点の折り返し・省略（実際の PDF レンダリング�
   );
 });
 
-describe("拡大したカード（実際の PDF レンダリングで 1 ページに収まること）", () => {
-  it.each(["grid1", "grid3"] as const)(
-    "最大入力・特大のカードが 1 ページに収まり、中身がカードからはみ出さない（%s）",
+describe("最大入力のカード（実際の PDF レンダリングで 1 ページに収まること）", () => {
+  it.each([
+    { layoutType: "grid1", textScale: "standard" },
+    { layoutType: "grid1", textScale: "xlarge" },
+    { layoutType: "grid2", textScale: "xlarge" },
+    { layoutType: "grid3", textScale: "large" },
+    { layoutType: "grid3", textScale: "xlarge" },
+    { layoutType: "grid4", textScale: "standard" },
+    { layoutType: "grid4", textScale: "large" },
+    { layoutType: "grid4", textScale: "xlarge" },
+  ] as const)(
+    "1 ページに収まり、中身がカードからはみ出さず、行も重ならない（$layoutType・$textScale）",
     { timeout: 60_000 },
-    async (layoutType) => {
-      const settings = resolveProjectSettings({
-        layoutType,
-        textScale: "xlarge",
-      });
+    async ({ layoutType, textScale }) => {
+      const settings = resolveProjectSettings({ layoutType, textScale });
       const item = createTestItem({
         title: "カード1",
         description: SAMPLE_TEXT.repeat(3).slice(0, 200),
@@ -498,14 +525,56 @@ describe("拡大したカード（実際の PDF レンダリングで 1 ペー�
       // 枠線 1 + 余白 8 の内側に収まる
       expect(measureContentBottom(card)).toBeLessThanOrEqual(cardHeight - 9 + 0.01);
       expectNoHorizontalOverflow(card);
+      expectNoLineOverlap(card);
+    }
+  );
+
+  it(
+    "1 行ずつに減らしても 1 ページ目に入らない 2列横向き・大は、次のページに送られ、行は重ならない",
+    { timeout: 60_000 },
+    async () => {
+      const settings = resolveProjectSettings({
+        layoutType: "grid2",
+        textScale: "xlarge",
+        pageOrientation: "landscape",
+        printColorMode: "monochrome",
+        showCardNumbers: true,
+      });
+      const item = createTestItem({
+        title: "カード1",
+        description: SAMPLE_TEXT.repeat(3).slice(0, 200),
+        dosages: { reps: "10回", sets: "3セット", frequency: "1日2回" },
+        precautions: Array.from({ length: 5 }, (_, i) => ({
+          id: `p-${String(i)}`,
+          value: SAMPLE_TEXT.slice(0, 50),
+        })),
+      });
+
+      const layout = await computePdfLayoutTree([item], settings);
+
+      expect(layout.children.map((page) => collectCards(page).length)).toEqual([
+        0, 1,
+      ]);
+      const card = layout.children.flatMap(collectCards)[0]!;
+      // ページに押し込まれて縮んでいない（見積もりどおりの高さで描かれている）
+      expect(card.box?.height).toBeCloseTo(
+        estimatePdfCardHeight(
+          item,
+          calculatePdfCardWidth("grid2", "landscape"),
+          settings
+        ),
+        1
+      );
+      expectNoHorizontalOverflow(card);
+      expectNoLineOverlap(card);
     }
   );
 });
 
 describe("スライドの最悪の入力（実際の PDF レンダリングでカードからはみ出さないこと）", () => {
   it.each([
-    { name: "標準", textScale: "standard" },
-    { name: "特大", textScale: "xlarge" },
+    { name: "小", textScale: "standard" },
+    { name: "大", textScale: "xlarge" },
   ] as const)(
     "日付印字・白黒・番号・用量・説明 200 文字・長い注意点 5 件でも、1 カード 1 ページでカードの中に収まる（$name）",
     { timeout: 60_000 },
@@ -643,7 +712,7 @@ describe("文中の **太字**（実際の PDF レンダリングで枠からは
     }
   );
 
-  it("最大入力・特大のカードでも 1 ページに収まり、見積もりどおりの高さになる", { timeout: 60_000 }, async () => {
+  it("最大入力・「大」のカードでも 1 ページに収まり、見積もりどおりの高さになる", { timeout: 60_000 }, async () => {
     const settings = resolveProjectSettings({
       layoutType: "grid3",
       textScale: "xlarge",
@@ -663,6 +732,94 @@ describe("文中の **太字**（実際の PDF レンダリングで枠からは
     expect(layout.children.flatMap(collectCards)[0]!.box?.height).toBeCloseTo(
       estimatePdfCardHeight(item, calculatePdfCardWidth("grid3"), settings),
       1
+    );
+  });
+});
+
+/** レイアウト結果のノードから、行ごとの文字列をすべて集める */
+function collectLineStrings(node: LayoutNode): string[] {
+  return [
+    ...(node.lines ?? []).map((line) => line.string ?? ""),
+    ...(node.children ?? []).flatMap(collectLineStrings),
+  ];
+}
+
+describe("英数字と日本語の境目の折り返し（実際の PDF レンダリング）", () => {
+  it.each(["TheraBand", "Theraband-X"])(
+    "「%s」の直後で改行しても、行末に余計なハイフンが付かない",
+    async (word) => {
+      // 前に置く漢字を 1 文字ずつ増やす。次の「を」と同じ幅ずつずれるので、境目で改行する行が必ずできる
+      const items = Array.from({ length: 20 }, (_, i) =>
+        createTestItem({
+          id: `item-${String(i)}`,
+          order: i,
+          title: `カード${String(i + 1)}`,
+          description: `${"膝".repeat(i)}${word}を使って行う運動です`,
+        })
+      );
+      const layout = await computePdfLayoutTree(
+        items,
+        resolveProjectSettings({ layoutType: "grid4" })
+      );
+
+      const lines = layout.children.flatMap(collectLineStrings);
+      expect(lines.some((line) => line.trimEnd().endsWith(word))).toBeTruthy();
+      expect(lines.filter((line) => line.trimEnd().endsWith("-"))).toEqual([]);
+    }
+  );
+});
+
+describe("互換漢字の折り返し（実際の PDF レンダリング）", () => {
+  it("﨑だけが続く説明も、ほかの漢字と同じ位置で折り返す", async () => {
+    const heights = await Promise.all(
+      ["﨑", "崎"].map(async (char) => {
+        const layout = await computePdfLayoutTree(
+          [createTestItem({ title: "カード1", description: `膝${char.repeat(60)}` })],
+          resolveProjectSettings({ layoutType: "grid4" })
+        );
+        const card = layout.children.flatMap(collectCards)[0]!;
+        expectNoHorizontalOverflow(card);
+        return card.box?.height;
+      })
+    );
+
+    expect(heights[0]).toBe(heights[1]);
+  });
+});
+
+describe("追加フォント（実際の PDF レンダリングで化けないこと）", () => {
+  /** PDF に埋め込まれたフォント名（字形のない文字があると Helvetica が入る） */
+  async function listEmbeddedFonts(title: string): Promise<string[]> {
+    const doc = buildPdfDocument({
+      meta: createTestMeta({ title }),
+      settings: resolveProjectSettings({}),
+      items: [createTestItem({ title, description: title })],
+      images: {},
+    });
+    const chunks: Uint8Array[] = [];
+    for await (const chunk of await pdf(doc).toBuffer()) {
+      chunks.push(chunk as unknown as Uint8Array);
+    }
+    const content = Buffer.concat(chunks).toString("latin1");
+    return Array.from(content.matchAll(/\/BaseFont \/([\w+-]+)/g), (m) => m[1]!);
+  }
+
+  it("第2水準漢字・拡張漢字を含んでも、標準フォントへ置き換わらない", async () => {
+    const fontNames = await listEmbeddedFonts("膀胱訓練 髙橋 﨑山 渡邉 跛行 橈骨 肩甲棘 臍 顆");
+
+    expect(fontNames).toContainEqual(expect.stringContaining("NotoSansJP"));
+    expect(fontNames).not.toContainEqual(expect.stringContaining("Helvetica"));
+  });
+
+  it("貼り付けに混ざる見えない文字があっても、標準フォントの別の文字に化けない", async () => {
+    const fontNames = await listEmbeddedFonts("\uFEFF膝を\u202C伸ばす\t10回\u00A0\u205F3セット\u2063");
+
+    expect(fontNames).not.toContainEqual(expect.stringContaining("Helvetica"));
+  });
+
+  it("どちらのフォントにもない文字は標準フォントへ置き換わる（警告が必要な理由）", async () => {
+    expect(await listEmbeddedFonts("☑ 運動")).toContainEqual(
+      expect.stringContaining("Helvetica")
     );
   });
 });

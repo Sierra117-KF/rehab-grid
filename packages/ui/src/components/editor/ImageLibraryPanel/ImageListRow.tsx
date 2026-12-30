@@ -19,7 +19,7 @@ import { ImageDeleteButton } from "./ImageDeleteButton";
 /** 姿勢ラベルの配色（すべて表示のときに姿勢を色でも見分けられるようにする） */
 const POSTURE_LABEL_CLASSES: Record<ImagePostureCategoryValue, string> = {
   standing: "bg-sky-100 text-sky-700",
-  sitting: "bg-amber-100 text-amber-700",
+  sitting: "bg-amber-100 text-amber-800",
   lying: "bg-violet-100 text-violet-700",
 };
 

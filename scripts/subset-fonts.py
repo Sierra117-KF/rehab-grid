@@ -21,7 +21,7 @@ def subset_font(input_path: Path, output_path: Path, chars_file: Path, flavor: s
     """
     フォントをサブセット化
 
-    chars.txt に含まれる文字のみを抽出してフォントサイズを削減する。
+    文字リストに含まれる文字のみを抽出してフォントサイズを削減する。
     
     Args:
         input_path: 入力フォントファイルのパス
@@ -43,7 +43,7 @@ def subset_font(input_path: Path, output_path: Path, chars_file: Path, flavor: s
         # 追加の最適化オプション
         "--notdef-outline",     # .notdefグリフのアウトラインを保持（互換性）
         "--recommended-glyphs", # .notdef, space, CR, NULLを含む
-        "--ignore-missing-glyphs",  # 欠落グリフを無視
+        "--ignore-missing-glyphs",  # 欠落グリフを無視（文字リストの文字が収録されたかは fonts.test.ts で確認）
         "--no-prune-unicode-ranges",  # unicodeRangesを維持（ブラウザ互換性）
     ]
     
@@ -66,13 +66,20 @@ def main():
     project_root = script_dir.parent
     fonts_dir = project_root / "packages" / "assets" / "fonts"
     originals_dir = fonts_dir / "originals"
-    chars_file = script_dir / "chars.txt"
+
+    # 文字リストごとの出力（接尾辞・1ファイルあたりの目標サイズ KB）
+    # chars.txt は画面にも使い最初の表示で先読みするため小さく保つ。chars-ext.txt は PDF 専用
+    subsets = [
+        (script_dir / "chars.txt", "", 500, 700),
+        (script_dir / "chars-ext.txt", "-Ext", 700, 900),
+    ]
 
     # 文字リストファイルの確認
-    if not chars_file.exists():
-        print(f"エラー: {chars_file} が存在しません")
-        print("scripts/chars.txt を作成してください")
-        sys.exit(1)
+    for chars_file, *_ in subsets:
+        if not chars_file.exists():
+            print(f"エラー: {chars_file} が存在しません")
+            print("node scripts/generate_chars.mjs を実行してください")
+            sys.exit(1)
 
     # 元フォントディレクトリの確認
     if not originals_dir.exists():
@@ -80,45 +87,35 @@ def main():
         print("元フォントファイルを packages/assets/fonts/originals/ に配置してください")
         sys.exit(1)
 
-    # 文字数をカウント
-    with open(chars_file, "r", encoding="utf-8") as f:
-        chars = f.read()
-        char_count = len(set(chars.replace("\n", "").replace("\r", "")))
-    
-    # WOFF形式で出力（@react-pdf/rendererがWOFF2非対応のため）
-    font_files = [
-        ("NotoSansJP-Regular.ttf", "NotoSansJP-Regular.woff"),
-        ("NotoSansJP-Bold.ttf", "NotoSansJP-Bold.woff"),
-    ]
-
     print("=" * 50)
     print("Noto Sans JP フォントサブセット化")
     print("=" * 50)
-    print(f"文字リスト: {chars_file}")
-    print(f"文字数: {char_count} 文字")
     print(f"出力形式: WOFF (Zlib圧縮)")
 
-    target_min = 500  # KB
-    target_max = 700  # KB
     all_success = True
 
-    for input_name, output_name in font_files:
-        input_path = originals_dir / input_name
-        output_path = fonts_dir / output_name
+    for chars_file, suffix, target_min, target_max in subsets:
+        char_count = len(set(chars_file.read_text(encoding="utf-8")))
+        print(f"\n文字リスト: {chars_file}（{char_count} 文字）")
 
-        if not input_path.exists():
-            print(f"スキップ: {input_path} が見つかりません")
-            continue
+        for weight in ("Regular", "Bold"):
+            input_path = originals_dir / f"NotoSansJP-{weight}.ttf"
+            output_path = fonts_dir / f"NotoSansJP{suffix}-{weight}.woff"
 
-        print(f"\n処理中: {input_name}")
-        input_size = input_path.stat().st_size / 1024 / 1024
-        print(f"  入力サイズ: {input_size:.2f} MB")
+            if not input_path.exists():
+                print(f"スキップ: {input_path} が見つかりません")
+                continue
 
-        if subset_font(input_path, output_path, chars_file, flavor="woff"):
+            print(f"\n処理中: {output_path.name}")
+            input_size = input_path.stat().st_size / 1024 / 1024
+            print(f"  入力サイズ: {input_size:.2f} MB")
+
+            if not subset_font(input_path, output_path, chars_file, flavor="woff"):
+                print(f"  失敗: {output_path.name} のサブセット化に失敗しました")
+                sys.exit(1)
+
             output_size = output_path.stat().st_size / 1024
             print(f"  出力サイズ: {output_size:.2f} KB")
-            reduction = (1 - output_size / 1024 / input_size) * 100
-            print(f"  削減率: {reduction:.1f}%")
 
             if output_size > target_max:
                 print(f"  ⚠️  警告: 目標サイズ（{target_max}KB）を超えています")
@@ -127,19 +124,14 @@ def main():
                 print(f"  ⚠️  注意: 目標サイズ（{target_min}KB）未満です（文字が不足している可能性）")
             else:
                 print(f"  ✅ 目標範囲内 ({target_min}-{target_max}KB)")
-        else:
-            print(f"  失敗: {input_name} のサブセット化に失敗しました")
-            sys.exit(1)
 
     print("\n" + "=" * 50)
     if all_success:
         print("✅ 完了! 全てのフォントが目標サイズ内です")
     else:
         print("⚠️  完了（警告あり）")
-        print("\nサイズ削減のヒント:")
-        print("  1. chars.txt から使用頻度の低い漢字を削除")
-        print("  2. JIS第一水準から医療・リハビリ関連の漢字のみに絞る")
-        print("  3. 記号や特殊文字を削減")
+        print("\n文字を削ると PDF で文字化けします。chars.txt を増やしたいときは、")
+        print("PDF 専用の chars-ext.txt に入れられないかを先に検討してください")
     print("=" * 50)
 
 

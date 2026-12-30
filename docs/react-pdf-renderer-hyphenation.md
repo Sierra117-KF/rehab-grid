@@ -2,6 +2,14 @@
 
 **v4.3.2で日本語テキストの行末にハイフンが表示される問題は、`Font.registerHyphenationCallback` の実装方法を変更することで解決できます。** 最も信頼性の高い解決策は、各文字の後に空文字列を挿入する `flatMap` 方式です。この問題は @react-pdf/textkit v6.1.0 で導入された新しいハイフネーションアルゴリズムの仕様変更に起因しており、従来の `word.split("")` だけでは不十分なケースがあります。
 
+> **追記（2026-12-29、`@react-pdf/renderer` 4.9.2・`@react-pdf/textkit` 7.1.0 で確認）**
+>
+> 以下は v4.3.2 時点の調査です。現在の実装（`packages/core/src/lib/pdf/hyphenation.ts` の `splitPdfWord`）は flatMap 方式ではなく、`{ string, hyphen: null }` を返す方式を使っています。
+>
+> - textkit 7.1.0 では、コールバックが文字列だけを返すと、漢字・ひらがな・カタカナ以外の語の切れ目に既定で「-」が付きます（ソフトハイフンの有無では決まりません）。`hyphen: null` を付けた単位には付きません
+> - textkit は文字種の切れ目でも語を分けるため、「TheraBandを使って」は「TheraBand」と「を使って」の 2 語になります。半角のみの語を `[word]` で返していたときは、この間で改行すると「TheraBand-」と表示されていました
+> - 日本語を含む語は、flatMap 方式と `hyphen: null` を付けて 1 文字ずつ返す方式で、折り返しの結果が同じになることを確認しています
+
 ## 問題の根本原因を理解する
 
 @react-pdf/renderer v4.x では、内部の **@react-pdf/textkit v6.1.0** でハイフネーションアルゴリズムが大幅に改修されました。この変更により、ハイフン表示の制御方法が変わっています。

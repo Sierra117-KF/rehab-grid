@@ -8,6 +8,7 @@ import {
   PDF_CHECK_TABLE,
   PDF_COLORS,
   PDF_DOSAGE_COLORS,
+  PDF_EXT_FONT_FAMILY,
   PDF_FONT_FAMILY,
   PDF_GRID_GAP,
   PDF_HEADER_HEIGHT,
@@ -23,7 +24,7 @@ import {
  */
 export const pdfStyles = StyleSheet.create({
   page: {
-    fontFamily: PDF_FONT_FAMILY,
+    fontFamily: [PDF_FONT_FAMILY, PDF_EXT_FONT_FAMILY],
     paddingTop: PDF_MARGINS.top,
     paddingBottom: PDF_MARGINS.bottom,
     paddingLeft: PDF_MARGINS.left,

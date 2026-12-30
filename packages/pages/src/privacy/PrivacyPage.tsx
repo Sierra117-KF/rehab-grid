@@ -13,7 +13,7 @@ export function PrivacyPage() {
     <article className="animate-fade-up">
       {/* ページヘッダー */}
       <header className="mb-12 md:mb-16">
-        <p className="text-sm font-mono text-primary/70 uppercase tracking-wider mb-4">
+        <p className="text-sm font-mono text-primary-strong uppercase tracking-wider mb-4">
           Privacy Policy
         </p>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tighter mb-6">
@@ -30,7 +30,7 @@ export function PrivacyPage() {
         {/* セクション01: 基本方針 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">01</span>
+            <span className="text-primary-strong font-mono text-lg">01</span>
             基本方針
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -54,7 +54,7 @@ export function PrivacyPage() {
         {/* セクション02: 運営者情報 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">02</span>
+            <span className="text-primary-strong font-mono text-lg">02</span>
             運営者情報
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -78,7 +78,7 @@ export function PrivacyPage() {
         {/* セクション03: お問い合わせ窓口 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">03</span>
+            <span className="text-primary-strong font-mono text-lg">03</span>
             お問い合わせ窓口
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -107,7 +107,7 @@ export function PrivacyPage() {
         {/* セクション04: 個人情報の収集について */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">04</span>
+            <span className="text-primary-strong font-mono text-lg">04</span>
             個人情報の収集について
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -133,7 +133,7 @@ export function PrivacyPage() {
         {/* セクション05: ガイドライン上の位置づけ */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">05</span>
+            <span className="text-primary-strong font-mono text-lg">05</span>
             ガイドライン上の位置づけ
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -154,7 +154,7 @@ export function PrivacyPage() {
         {/* セクション06: データの保存場所 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">06</span>
+            <span className="text-primary-strong font-mono text-lg">06</span>
             データの保存場所
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -180,7 +180,7 @@ export function PrivacyPage() {
         {/* セクション07: 外部サービスとの通信・第三者提供 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">07</span>
+            <span className="text-primary-strong font-mono text-lg">07</span>
             外部サービスとの通信・第三者提供
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -209,7 +209,7 @@ export function PrivacyPage() {
         {/* セクション08: Cookie */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">08</span>
+            <span className="text-primary-strong font-mono text-lg">08</span>
             Cookieの使用について
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -224,7 +224,7 @@ export function PrivacyPage() {
         {/* セクション09: セキュリティ推奨事項 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">09</span>
+            <span className="text-primary-strong font-mono text-lg">09</span>
             セキュリティ推奨事項
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -235,23 +235,22 @@ export function PrivacyPage() {
               </strong>
               。お使いの端末やブラウザがマルウェア等に侵害されている場合、本サービスで入力した情報を保護することはできません。
             </p>
-            <p>より安全にご利用いただくため、以下の環境での使用を推奨します:</p>
-            <ul className="list-disc list-inside space-y-2 ml-2">
-              <li>
-                <strong className="text-foreground">ゲストモード</strong>または
-                <strong className="text-foreground">シークレットモード</strong>:
-                ブラウザ拡張機能がデフォルトで無効になり、悪意のある拡張機能によるデータ読み取りリスクを低減できます
-              </li>
-              <li>
-                最新バージョンのブラウザ:
-                セキュリティアップデートが適用された状態でご利用ください
-              </li>
-            </ul>
+            <p>
+              セキュリティアップデートが適用された
+              <strong className="text-foreground">最新バージョンのブラウザ</strong>
+              でご利用ください。
+            </p>
+            <p>
+              共有PCにデータを残したくない場合や、ブラウザ拡張機能によるデータの読み取りが心配な場合は、
+              <strong className="text-foreground">ゲストモード</strong>や
+              <strong className="text-foreground">シークレットモード</strong>
+              も使えます。ブラウザ拡張機能がデフォルトで無効になり、終了時にデータが消去されます。
+            </p>
             <div className="bg-card/50 border border-border/60 rounded-lg p-4 mt-4">
               <p className="text-sm">
                 <span className="text-primary font-semibold">注意:</span>
                 <br />
-                シークレットモードではブラウザ終了時にIndexedDBのデータが消去されます。必ずZIP形式でバックアップを取ってからブラウザを閉じてください。
+                ゲストモードやシークレットモードでは、終了時に指導箋やマイ運動などの保存データがすべて消去されます。残したいデータは、必ずZIP形式でバックアップを取ってからブラウザを閉じてください。
               </p>
             </div>
           </div>
@@ -260,7 +259,7 @@ export function PrivacyPage() {
         {/* セクション10: 開示・訂正・削除請求について */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">10</span>
+            <span className="text-primary-strong font-mono text-lg">10</span>
             開示・訂正・削除請求について
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -288,7 +287,7 @@ export function PrivacyPage() {
         {/* セクション11: 要配慮個人情報の入力禁止 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">11</span>
+            <span className="text-primary-strong font-mono text-lg">11</span>
             要配慮個人情報の入力禁止
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -308,7 +307,7 @@ export function PrivacyPage() {
         {/* セクション12: 改定 */}
         <section className="space-y-4">
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-            <span className="text-primary font-mono text-lg">12</span>
+            <span className="text-primary-strong font-mono text-lg">12</span>
             プライバシーポリシーの改定
           </h2>
           <div className="pl-8 border-l border-border/60 space-y-4 text-muted-foreground leading-relaxed">
@@ -322,7 +321,7 @@ export function PrivacyPage() {
       {/* フッター */}
       <footer className="mt-16 pt-8 border-t border-border/60">
         <p className="text-sm text-muted-foreground">
-          最終更新日: 2026年12月17日
+          最終更新日: 2026年12月29日
         </p>
       </footer>
     </article>

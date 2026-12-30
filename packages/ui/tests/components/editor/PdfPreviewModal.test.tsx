@@ -1,20 +1,19 @@
 import {
-  createMissingImagesWarning,
+  BUTTON_CLOSE,
   PDF_DOWNLOAD_LABEL,
   PDF_PREVIEW_FULLSCREEN_TOOLTIP,
   PDF_PREVIEW_TITLE,
 } from "@rehab-grid/core/lib/constants";
 import { PdfPreviewModal } from "@rehab-grid/ui/components/editor/PdfPreviewModal";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 // ==============================================================================
 // テスト用定数
 // ==============================================================================
 
 const LOADING_TEXT = "PDFを読み込み中...";
-const CLOSE_BUTTON_TITLE = "閉じる";
 const MOCK_PDF_URL = "blob:http://localhost/mock-url";
 
 // ==============================================================================
@@ -29,7 +28,7 @@ function createDefaultProps() {
     open: true,
     onOpenChange: vi.fn(),
     pdfUrl: null as string | null,
-    missingImageCount: 0,
+    warnings: [] as string[],
     onDownload: vi.fn(),
   };
 }
@@ -69,7 +68,7 @@ describe("PdfPreviewModal", () => {
       const props = setupModal();
 
       const closeButton = screen.getByRole("button", {
-        name: CLOSE_BUTTON_TITLE,
+        name: BUTTON_CLOSE,
       });
       await user.click(closeButton);
 
@@ -94,18 +93,18 @@ describe("PdfPreviewModal", () => {
     });
   });
 
-  describe("画像が欠けているときの警告", () => {
-    it("欠けたカードがあるとき、枚数を入れた警告の帯を表示する", () => {
-      setupModal({ pdfUrl: MOCK_PDF_URL, missingImageCount: 2 });
+  describe("PDF の内容についての警告", () => {
+    it("警告があるとき、1 件ごとに帯を表示する", () => {
+      setupModal({ pdfUrl: MOCK_PDF_URL, warnings: ["警告A", "警告B"] });
 
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        createMissingImagesWarning(2)
-      );
+      expect(
+        screen.getAllByRole("alert").map((alert) => alert.textContent)
+      ).toEqual(["警告A", "警告B"]);
       expect(screen.getByTitle(PDF_PREVIEW_TITLE)).toBeInTheDocument();
     });
 
-    it("欠けたカードがないとき、警告の帯を表示しない", () => {
-      setupModal({ pdfUrl: MOCK_PDF_URL, missingImageCount: 0 });
+    it("警告がないとき、帯を表示しない", () => {
+      setupModal({ pdfUrl: MOCK_PDF_URL, warnings: [] });
 
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
@@ -126,6 +125,36 @@ describe("PdfPreviewModal", () => {
   });
 
   describe("フルスクリーン機能", () => {
+    /** 全画面の切り替えを再現する（jsdom は document.fullscreenElement を持たない） */
+    function changeFullscreen(element: Element | null) {
+      Object.defineProperty(document, "fullscreenElement", {
+        configurable: true,
+        value: element,
+      });
+      act(() => {
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+    }
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, "fullscreenElement");
+    });
+
+    it("全画面かどうかをボタンの押下状態で伝える", () => {
+      setupModal();
+      const fullscreenButton = screen.getByRole("button", {
+        name: PDF_PREVIEW_FULLSCREEN_TOOLTIP,
+      });
+      expect(fullscreenButton).toHaveAttribute("aria-pressed", "false");
+
+      changeFullscreen(screen.getByRole("dialog"));
+      expect(fullscreenButton).toHaveAttribute("aria-pressed", "true");
+
+      // Esc キーなど、ボタン以外で解除したときも戻る
+      changeFullscreen(null);
+      expect(fullscreenButton).toHaveAttribute("aria-pressed", "false");
+    });
+
     it("フルスクリーンボタンが表示される", () => {
       setupModal();
 

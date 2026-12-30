@@ -4,6 +4,8 @@
  *
  * packages/assets/fonts/NotoSansJP-{Regular,Bold}.woff に、
  * PDF 出力で使われる固定ラベル・定型文・公式テンプレートの文字がすべて収録されているかを検証する。
+ * 利用者が入力する漢字は、追加フォント（NotoSansJP-Ext-{Regular,Bold}.woff）と合わせて
+ * 文字集合ごと収録されているかを検証する。
  *
  * サブセットに含まれない文字が PDF に含まれると、@react-pdf/renderer が標準フォント（Helvetica）へ
  * フォールバックし、WinAnsiEncoding の別文字（例: ○ → Ë）への文字化けや文字重なりが起きるため、
@@ -141,30 +143,78 @@ function collectStrings(value: unknown): string[] {
   return [];
 }
 
-const FONT_FILES = [
-  {
-    name: "NotoSansJP-Regular.woff",
-    path: fileURLToPath(
-      new URL("../../../../assets/fonts/NotoSansJP-Regular.woff", import.meta.url)
-    ),
-  },
-  {
-    name: "NotoSansJP-Bold.woff",
-    path: fileURLToPath(
-      new URL("../../../../assets/fonts/NotoSansJP-Bold.woff", import.meta.url)
-    ),
-  },
-] as const;
+/** フォントファイルを読み、収録文字の集合を名前付きで返す */
+function loadFont(name: string) {
+  const path = fileURLToPath(
+    new URL(`../../../../assets/fonts/${name}`, import.meta.url)
+  );
+  return { name, codePoints: readWoffCodePoints(path) };
+}
+
+/** 2 バイト文字を先頭バイトの範囲で総当たりし、漢字だけをつなげて返す */
+function decodeKanji(encoding: string, leadFrom: number, leadTo: number): string {
+  const decoder = new TextDecoder(encoding);
+  let kanji = "";
+  for (let lead = leadFrom; lead <= leadTo; lead++) {
+    for (let trail = 0x40; trail <= 0xfe; trail++) {
+      const char = decoder.decode(new Uint8Array([lead, trail]));
+      if (/^\p{Script=Han}$/u.test(char)) kanji += char;
+    }
+  }
+  return kanji;
+}
 
 const TEMPLATES_DIR = fileURLToPath(
   new URL("../../../../assets/templates", import.meta.url)
 );
 
 describe("PDF 用サブセットフォントの文字収録", () => {
-  const loadedFonts = FONT_FILES.map((font) => ({
-    name: font.name,
-    codePoints: readWoffCodePoints(font.path),
-  }));
+  const loadedFonts = [
+    loadFont("NotoSansJP-Regular.woff"),
+    loadFont("NotoSansJP-Bold.woff"),
+  ];
+  const extFonts = [
+    loadFont("NotoSansJP-Ext-Regular.woff"),
+    loadFont("NotoSansJP-Ext-Bold.woff"),
+  ];
+
+  it("標準と太字に同じ文字が収録されている（印刷できない文字の検出は標準だけを調べるため）", () => {
+    for (const [regular, bold] of [loadedFonts, extFonts]) {
+      expect(bold!.codePoints).toEqual(regular!.codePoints);
+    }
+  });
+
+  it.each([
+    { list: "chars.txt", fonts: loadedFonts },
+    { list: "chars-ext.txt", fonts: extFonts },
+  ])("$list の文字がすべて収録されている（元フォントに字形がない文字を見逃さない）", ({ list, fonts }) => {
+    const chars = readFileSync(
+      fileURLToPath(new URL(`../../../../../scripts/${list}`, import.meta.url)),
+      "utf8"
+    );
+    for (const { codePoints } of fonts) {
+      expect(findMissingChars(chars, codePoints)).toEqual([]);
+    }
+  });
+
+  it.each([
+    // EUC-JP の先頭バイトは 0xA0 + 区
+    { name: "JIS 第1水準漢字", encoding: "euc-jp", from: 0xb0, to: 0xcf, count: 2965 },
+    { name: "JIS 第2水準漢字", encoding: "euc-jp", from: 0xd0, to: 0xf4, count: 3390 },
+    { name: "IBM 拡張漢字（髙・﨑 など）", encoding: "shift_jis", from: 0xfa, to: 0xfc, count: 360 },
+  ])(
+    "基本フォントと追加フォントを合わせて $name がすべて収録されている",
+    ({ encoding, from, to, count }) => {
+      const kanji = decodeKanji(encoding, from, to);
+      expect(Array.from(kanji)).toHaveLength(count);
+
+      const covered = new Set([
+        ...loadedFonts[0]!.codePoints,
+        ...extFonts[0]!.codePoints,
+      ]);
+      expect(findMissingChars(kanji, covered)).toEqual([]);
+    }
+  );
 
   it.each(loadedFonts)(
     "$name に PDF の固定ラベル・箇条書き・切り詰め記号がすべて収録されている",

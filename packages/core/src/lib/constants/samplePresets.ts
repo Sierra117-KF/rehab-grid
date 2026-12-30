@@ -40,7 +40,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_lying_02",
     title: "足上げ運動（SLR）",
     description:
-      "反対側の膝を立て、運動する脚は**膝を伸ばしたまま床から30〜45°**持ち上げてゆっくり下ろします。",
+      "反対側の膝を立て、運動する脚は**膝を伸ばしたまま45°まで**持ち上げてゆっくり下ろします。",
     dosages: {
       reps: "10",
       sets: "3",
@@ -268,16 +268,16 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_lying_08",
     title: "お腹の引き締め",
     description:
-      "仰向けで両膝を立て、**息を吐きながら**腰と床の隙間を埋めるように**お腹を薄く引き締めます**。",
+      "仰向けで両膝を立て、**お腹を引き締めたまま**両脚を直角に持ち上げて保ち、ゆっくり下ろします。",
     dosages: {
       reps: "10",
       sets: "2",
       frequency: "朝・晩",
     },
     precautions: [
-      "力を入れたまま**5秒キープ**",
+      "脚を上げたまま**5秒キープ**",
       "**呼吸は止めず**浅く続ける",
-      "**肩や首に力を入れない**",
+      "腰が反る・痛むときは**中止**",
     ],
   },
   {
@@ -430,7 +430,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_lying_19",
     title: "四つ這い足上げ",
     description:
-      "四つ這いになり、**背筋をまっすぐ保ったまま**片脚を後ろへ水平に持ち上げてゆっくり戻します。",
+      "四つ這いになり、**背筋をまっすぐ保ったまま**片脚を後ろへ伸ばして持ち上げ、ゆっくり戻します。",
     dosages: {
       reps: "10",
       sets: "左右各2",
@@ -602,7 +602,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_sitting_24",
     title: "骨盤の前後傾（椅子）",
     description:
-      "椅子に座って両手を骨盤に当て、**骨盤を後ろへ倒して腰を丸め**、次に元のまっすぐな姿勢へ戻します。",
+      "椅子に座って両手を太ももに置き、**骨盤を後ろへ倒して腰を丸め**、次に元のまっすぐな姿勢へ戻します。",
     dosages: {
       reps: "10",
       sets: "2",
@@ -618,7 +618,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_sitting_21",
     title: "座って前かがみ練習",
     description:
-      "椅子に浅く座り、**お辞儀をするように**上体をゆっくり前へ傾けて戻します。",
+      "椅子に浅く座って両手を組み、**腕を前へ伸ばしながら**上体をゆっくり前へ傾けて戻します。",
     dosages: {
       reps: "10",
       sets: "2",
@@ -707,7 +707,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
       frequency: "1日3回",
     },
     precautions: [
-      "**顔より高く上げすぎない**",
+      "肩に痛みが出たら**中止**",
       "**反動をつけずに**、ゆっくり動かす",
       "**痛くない範囲**で動かす",
     ],
@@ -732,7 +732,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_sitting_09",
     title: "棒体操",
     description:
-      "椅子に座って棒やタオルを両手で持ち、**肘を伸ばしたまま**頭の上へゆっくり持ち上げます。",
+      "椅子に座って棒やタオルを両手で持ち、**肘を伸ばしながら**頭の上へゆっくり持ち上げます。",
     dosages: {
       reps: "10",
       sets: "3",
@@ -764,7 +764,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_sitting_26",
     title: "手指のグーパー運動",
     description:
-      "胸の前で指をしっかり握って**「グー」**にし、次に指を大きく開いて**「パー」**にします。",
+      "両肘を曲げて手を上げ、指をしっかり握って**「グー」**にし、次に指を大きく開いて**「パー」**にします。",
     dosages: {
       reps: "20",
       sets: "3",
@@ -1039,7 +1039,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     imageId: "sample_standing_05",
     title: "スクワット",
     description:
-      "テーブルに両手を添え、足を肩幅に開いて立ち、**お尻を後ろに引くように**ゆっくり膝を曲げ伸ばしします。",
+      "椅子の前に足を肩幅に開いて立ち、**お尻を後ろに引くように**ゆっくり膝を曲げ伸ばしします。",
     dosages: {
       reps: "10",
       sets: "3",
@@ -1047,7 +1047,7 @@ export const SAMPLE_EXERCISE_PRESETS: readonly SampleExercisePreset[] = [
     },
     precautions: [
       "**膝がつま先より前に出すぎない**よう注意",
-      "**息を止めずに**、ゆっくり呼吸する",
+      "ふらつくときは**机などに手を添える**",
       "膝に痛みが出たら**浅めに行う**",
     ],
   },

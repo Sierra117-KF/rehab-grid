@@ -46,7 +46,7 @@ export function ExternalLink({
   href,
   children,
   showIcon = true,
-  className = "text-blue-500 hover:text-blue-400 inline-flex items-center gap-1",
+  className = "text-blue-700 underline underline-offset-2 hover:text-blue-800 inline-flex items-center gap-1",
 }: ExternalLinkProps) {
   const handleClick = useCallback(
     async (e: React.MouseEvent<HTMLAnchorElement>) => {

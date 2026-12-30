@@ -27,6 +27,13 @@ import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import sharp from "sharp";
 
+// Node.js の型の除去（22.18 以降）で TypeScript のまま読み込む
+import {
+  SECURITY_DISCLAIMER_TIMESTAMP_KEY,
+  SECURITY_DISCLAIMER_VERSION,
+  SECURITY_DISCLAIMER_VERSION_KEY,
+} from "../packages/core/src/lib/constants/modal.ts";
+
 /** 書き出す画像の幅（px）。2 列のモーダルで 1 枚 約 330px 幅を高解像度画面でも粗く見せない大きさ */
 const PREVIEW_WIDTH = 480;
 
@@ -35,9 +42,6 @@ const WEBP_QUALITY = 70;
 
 /** 撮影するときのビューポート（デスクトップ表示） */
 const VIEWPORT = { width: 1440, height: 1000 };
-
-/** 同意ダイアログを出さないための sessionStorage のキー（`SECURITY_DISCLAIMER_SESSION_KEY`） */
-const DISCLAIMER_SESSION_KEY = "rehabgrid_disclaimer_session";
 
 /** ヘッダーのテンプレートボタンのラベル（`TEMPLATE_BUTTON_LABEL`） */
 const TEMPLATE_BUTTON_LABEL = "テンプレート";
@@ -90,9 +94,18 @@ async function captureTemplate(browser, template) {
   // テンプレートごとに新しいコンテキストにする（IndexedDB が空になり、確認画面なしで適用される）
   const context = await browser.newContext({ viewport: VIEWPORT });
   try {
-    await context.addInitScript((key) => {
-      sessionStorage.setItem(key, "true");
-    }, DISCLAIMER_SESSION_KEY);
+    // 同意済みにして「ご利用前の確認事項」を出さない
+    await context.addInitScript(
+      ([versionKey, version, timestampKey]) => {
+        localStorage.setItem(versionKey, version);
+        localStorage.setItem(timestampKey, Date.now().toString());
+      },
+      [
+        SECURITY_DISCLAIMER_VERSION_KEY,
+        SECURITY_DISCLAIMER_VERSION,
+        SECURITY_DISCLAIMER_TIMESTAMP_KEY,
+      ]
+    );
 
     const page = await context.newPage();
     await page.goto(`${BASE_URL}/training`);

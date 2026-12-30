@@ -28,8 +28,8 @@ export type ModalState = {
    * セキュリティモーダルの表示が必要かどうかを判定
    *
    * @remarks
-   * sessionStorage（タブ単位）と localStorage（時間ベース）を確認し、
-   * モーダルを表示すべきかどうかを返す。
+   * まだ同意していないか、同意した後に文面のバージョンが変わったか、
+   * 前回の同意から有効期限（30 日）を過ぎていれば表示する。
    *
    * @returns モーダル表示が必要な場合は true
    */
@@ -38,7 +38,7 @@ export type ModalState = {
    * セキュリティモーダルへの同意を記録
    *
    * @remarks
-   * sessionStorage にセッションフラグを、localStorage にタイムスタンプを保存する。
+   * 同意した文面のバージョンと、同意した時刻を localStorage に保存する。
    */
   recordDisclaimerConsent: () => void;
   /**

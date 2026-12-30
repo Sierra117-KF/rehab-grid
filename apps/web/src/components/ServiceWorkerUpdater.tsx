@@ -119,7 +119,7 @@ function UpdateToastContent({
           onClick={() => {
             void handleUpdateClick();
           }}
-          className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-70"
+          className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-strong disabled:pointer-events-none disabled:opacity-70"
         >
           {isUpdating ? "更新中..." : "更新する"}
         </button>

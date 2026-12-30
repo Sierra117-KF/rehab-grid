@@ -115,7 +115,7 @@ export const FONT_SIZES = {
 /**
  * 1列グリッド用フォントサイズ定義（ポイント単位）
  *
- * 高齢者向けに読みやすくするため拡大（標準の約1.7倍）
+ * 高齢者向けに読みやすくするため拡大（「小」の約1.7倍）
  * grid1レイアウト時のみ使用
  * タイトル・用量は説明・注意より大きく設定
  * A4用紙に1枚の運動カードが収まるよう調整
@@ -157,9 +157,9 @@ export const FONT_SIZES_SLIDE = {
 } as const;
 
 /**
- * 「大」の文字サイズ定義（ポイント単位）
+ * 「中」の文字サイズ定義（ポイント単位）
  *
- * 2〜4列で文字サイズ「大」を選んだときに使う（標準の約1.25倍）。
+ * 2〜4列で文字サイズ「中」を選んだときに使う（「小」の約1.25倍）。
  * 1列・スライドは専用の基準サイズに TEXT_SCALE_RATIOS を掛けるため使わない。
  */
 export const FONT_SIZES_LARGE = {
@@ -178,10 +178,10 @@ export const FONT_SIZES_LARGE = {
 } as const;
 
 /**
- * 「特大」の文字サイズ定義（ポイント単位）
+ * 「大」の文字サイズ定義（ポイント単位）
  *
- * 2〜4列で文字サイズ「特大」を選んだときに使う（説明・注意点は標準の1.5倍）。
- * タイトルと用量は、狭い列でも 1 行に収まるよう「大」と同じ大きさにする。
+ * 2〜4列で文字サイズ「大」を選んだときに使う（説明・注意点は「小」の1.5倍）。
+ * タイトルと用量は、狭い列でも 1 行に収まるよう「中」と同じ大きさにする。
  */
 export const FONT_SIZES_XLARGE = {
   ...FONT_SIZES_LARGE,
@@ -199,11 +199,11 @@ export const FONT_SIZES_XLARGE = {
  * タイトルと用量はもともと十分に大きいため拡大しない
  */
 export const TEXT_SCALE_RATIOS = {
-  /** 標準 */
+  /** 小 */
   standard: 1,
-  /** 大 */
+  /** 中 */
   large: 1.25,
-  /** 特大 */
+  /** 大 */
   xlarge: 1.5,
 } as const satisfies Record<TextScale, number>;
 
@@ -230,7 +230,7 @@ export const MONOCHROME_COLORS = {
   cardBorder: "#64748b",
   /** 用量の区切り線: slate-300 */
   dosageDivider: "#cbd5e1",
-  /** 用量ラベル: slate-600（slate-400 はグレースケール印刷で薄すぎるため） */
+  /** 用量ラベル: slate-600（グレースケール印刷でも判読できるよう、カラーの slate-500 より濃くする） */
   dosageLabel: "#475569",
   /** カード番号バッジの背景: slate-900 */
   cardNumberBackground: "#0f172a",
@@ -256,6 +256,6 @@ export const MONOCHROME_COLORS = {
 export const DOSAGE_COLORS = {
   /** 数値色: slate-800 */
   value: "#1e293b",
-  /** ラベル色: slate-400 */
-  label: "#94a3b8",
+  /** ラベル色: slate-500（白地でコントラスト比 4.5 以上） */
+  label: "#64748b",
 } as const;

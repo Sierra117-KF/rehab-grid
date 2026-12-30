@@ -54,8 +54,14 @@
   --popover-foreground: #09090b;
 
   /* プライマリ（オレンジアクセント） */
-  --primary: #ea580c; /* orange-600: 白背景でコントラスト確保 */
+  --primary: #c2410c; /* orange-700: 白文字・白背景でコントラスト比 4.5 以上 */
   --primary-foreground: #ffffff;
+
+  /* 濃いプライマリ（ボタンのホバーと、グレー・薄いオレンジの背景に置く小さい文字） */
+  --primary-strong: #9a3412; /* orange-800 */
+
+  /* 鮮やかなプライマリ（トップページの大きな面と大きな文字だけ。小さい白文字を載せるとコントラストが足りない） */
+  --primary-vivid: #ea580c; /* orange-600 */
 
   /* プライマリアクティブ（D&D強調用） */
   --primary-active: #fb923c; /* orange-400: ドラッグ時の明るいオレンジ */
@@ -75,15 +81,15 @@
   /* アクセントセカンダリ（装飾用） */
   --accent-secondary: #3b82f6; /* blue-500: 装飾グラデーション用 */
 
-  /* プライマリライト（グラデーション用） */
-  --primary-light: #fb923c; /* orange-400: テキストグラデーション終点 */
+  /* 明るいプライマリ（トップページの大きな面の背景用。文字は黒を載せる） */
+  --primary-light: #fb923c; /* orange-400 */
 
   /* 破壊的アクション */
-  --destructive: #dc2626; /* red-600 */
+  --destructive: #b91c1c; /* red-700: 赤を薄く敷いた背景の文字でもコントラスト確保 */
 
   /* 用量表示色（数値強調型デザイン） - shared.ts の DOSAGE_COLORS と同期 */
   --dosage-value: #1e293b; /* slate-800: 数値 */
-  --dosage-label: #94a3b8; /* slate-400: ラベル */
+  --dosage-label: #64748b; /* slate-500: ラベル */
   /* 下線（既定のテーマカラー blue-500 を白地に 30% 重ねた色）。Canvas がテーマカラーから上書きする */
   --dosage-accent-light: #c4dafc;
 
@@ -102,7 +108,7 @@
   /* ボーダー・入力・リング */
   --border: #a1a1aa; /* zinc-400: さらに濃いグレーで視認性向上 */
   --input: #a1a1aa;
-  --ring: #ea580c;
+  --ring: #c2410c;
 
   /* 角丸 */
   --radius: 0.75rem;
@@ -124,6 +130,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-vivid: var(--primary-vivid);
   --color-primary-active: var(--primary-active);
   --color-primary-light: var(--primary-light);
   --color-secondary: var(--secondary);
