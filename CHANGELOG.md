@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-30
+
 ### Changed
 
 - 文字の大きさの選択肢の名前を「標準 / 大 / 特大」から「小 / 中 / 大」に変えた。大きさと保存データの値（`"standard"` / `"large"` / `"xlarge"`）は変わらず、これまで「大」を選んでいた指導箋は「中」、「特大」は「大」と表示される
@@ -378,7 +380,8 @@
 - クライアントサイドPDF生成（@react-pdf/renderer）
 - Web版（PWA対応）およびDesktop版（Tauri）のマルチプラットフォーム対応
 
-[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.12.1...HEAD
+[1.12.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/Sierra117-KF/rehab-grid/compare/v1.10.3...v1.11.0
