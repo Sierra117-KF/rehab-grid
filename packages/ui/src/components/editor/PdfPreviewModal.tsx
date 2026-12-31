@@ -42,6 +42,30 @@ type PdfPreviewModalProps = {
 };
 
 // ==============================================================================
+// フック
+// ==============================================================================
+
+/**
+ * ブラウザのフルスクリーン状態の変化を受け取るフック
+ *
+ * @remarks
+ * Esc キーなどブラウザ側の操作でも変わるため、useEffect でイベントを購読する（システム制御）
+ */
+function useFullscreenChange(onChange: (isFullscreen: boolean) => void) {
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      onChange(document.fullscreenElement !== null);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, [onChange]);
+}
+
+// ==============================================================================
 // メインコンポーネント
 // ==============================================================================
 
@@ -63,19 +87,7 @@ export function PdfPreviewModal({
   // コンテンツ要素のref（フルスクリーン対象）
   const contentRef = useRef<HTMLDivElement>(null);
 
-  // フルスクリーン状態の監視
-  // useEffect例外: ブラウザAPIのイベントリスナー登録はシステム制御として許可
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(document.fullscreenElement !== null);
-    };
-
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-
-    return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-    };
-  }, []);
+  useFullscreenChange(setIsFullscreen);
 
   /**
    * ダイアログの開閉状態変更ハンドラ

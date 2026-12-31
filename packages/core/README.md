@@ -113,7 +113,7 @@ packages/core/
 │   │   ├── settings.ts     # プロジェクト設定のデフォルト値補完
 │   │   └── utils.ts        # cn() 関数
 │   ├── types/              # 型定義（11モジュール）
-│   ├── utils/              # ユーティリティ関数（21モジュール）
+│   ├── utils/              # ユーティリティ関数（22モジュール）
 │   └── workers/            # Web Worker
 │       └── pdf.worker.ts
 ├── tests/                  # テストファイル
@@ -402,6 +402,7 @@ type TemplateMetadata = {
 | `color.ts` | `mixWithWhite()` | HEX 色と白の合成色生成 |
 | `date.ts` | `getDateString()`, `formatJapaneseDate()` | ローカル日付の文字列整形 |
 | `debounce.ts` | `debounce()`（`flush()` / `cancel()` 付き） | 関数呼び出しの遅延実行。保留中の実行の確定・破棄 |
+| `defaultIfEmpty.ts` | `defaultIfEmpty()` | 空文字のときの既定値への置き換え |
 | `download.ts` | `downloadBlob()`, `downloadJSON()` | ファイルダウンロード |
 | `editor.ts` | `reorderEditorItems()`, `getDosageBadgeLayout()` | エディタ並び替え・バッジレイアウト計算 |
 | `editorTarget.ts` | `isNativeInputTarget()`, `isDialogOpen()` | キー操作・貼り付けを入力欄やダイアログに任せるかの判定 |
@@ -721,6 +722,7 @@ tests/
 │   ├── color.test.ts
 │   ├── date.test.ts
 │   ├── debounce.test.ts
+│   ├── defaultIfEmpty.test.ts
 │   ├── download.test.ts
 │   ├── editor.test.ts
 │   ├── export.test.ts

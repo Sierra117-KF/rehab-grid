@@ -132,7 +132,6 @@ packages/ui/
 │       └── wrapped/                # ラッパーコンポーネントテスト（1ファイル）
 ├── package.json
 ├── tsconfig.json
-├── eslint.config.mjs
 └── vitest.config.ts
 ```
 

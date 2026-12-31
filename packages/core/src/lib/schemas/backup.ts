@@ -10,6 +10,7 @@ import {
   MAX_BACKUP_RECORD_COUNT,
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { z } from "zod";
 
 import {
@@ -67,7 +68,7 @@ export const backupUserTemplateEntrySchema = z.object({
     const normalized = sanitizeText(value)
       .trim()
       .slice(0, TEXT_LIMITS.projectTitle);
-    return normalized || DEFAULT_PROJECT_TITLE;
+    return defaultIfEmpty(normalized, DEFAULT_PROJECT_TITLE);
   }),
   /** 更新日時（ISO 8601形式） */
   updatedAt: safeIsoDateSchema,

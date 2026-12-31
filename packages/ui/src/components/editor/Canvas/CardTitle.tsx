@@ -7,6 +7,7 @@ import {
   TEXT_LIMITS,
 } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 
 import { type CardInlineEdit } from "./cardTypes";
 import { InlineEditInput } from "./InlineEditInput";
@@ -81,12 +82,15 @@ export function CardTitle({
         <span
           className={cn(
             "min-w-0 truncate",
-            !title && "text-muted-foreground/80 italic",
+            title === "" && "text-muted-foreground/80 italic",
             inlineEdit.canEdit && "cursor-text"
           )}
           {...inlineEdit.triggerProps("title")}
         >
-          {title ? title.slice(0, TEXT_LIMITS.title) : LABELS.untitledExercise}
+          {defaultIfEmpty(
+            title.slice(0, TEXT_LIMITS.title),
+            LABELS.untitledExercise
+          )}
         </span>
       )}
     </h3>

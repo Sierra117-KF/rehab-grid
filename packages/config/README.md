@@ -6,7 +6,7 @@
 
 このパッケージは以下の設定を一元管理し、各パッケージから継承して使用します：
 
-- **ESLint**: コード品質・スタイルチェック
+- **Oxlint**: 内蔵されていない自作ルール（設定本体はルートの `oxlint.config.ts`）
 - **TypeScript**: 型チェック設定
 - **PostCSS**: Tailwind CSS v4 統合
 
@@ -14,157 +14,39 @@
 
 | エクスポートパス                | ファイル                     | 用途               |
 | ------------------------------- | ---------------------------- | ------------------ |
-| `@rehab-grid/config/eslint`      | `eslint/base.mjs`            | ESLint共有設定（packages/\*）       |
-| `@rehab-grid/config/eslint/next` | `eslint/next.mjs`            | ESLint共有設定 + Next.js（apps/\*） |
-| `@rehab-grid/config/typescript`  | `typescript/base.json`       | TypeScript基本設定                  |
-| `@rehab-grid/config/postcss`     | `postcss/postcss.config.mjs` | PostCSS設定                         |
+| `@rehab-grid/config/typescript` | `typescript/base.json`       | TypeScript基本設定 |
+| `@rehab-grid/config/postcss`    | `postcss/postcss.config.mjs` | PostCSS設定        |
 
 ---
 
-## ESLint設定
+## Oxlint
+
+リンターの設定は、リポジトリルートの `oxlint.config.ts` 1 ファイルに集約しています。パッケージごとの設定ファイルはありません。
 
 ### 設計思想
 
-- **厳格な型安全性**: `typescript-eslint`のstrictTypeChecked設定を採用
-- **React/Next.js対応**: React Hooks、アクセシビリティ、Next.js固有ルールを統合
-- **一貫したコードスタイル**: import順序、命名規則、JSDoc要件を標準化
-- **テスト環境の柔軟性**: テストファイルでは型安全性ルールを緩和
+- **厳格な型安全性**: typescript-eslint の strict / stylistic に相当する、型情報を使うルールを有効にする
+- **規約の強制**: 外部通信・バレル import・`useEffect`・命名規則・JSDoc など、文書だけの決まりをルールにする
+- **警告も失敗にする**: `denyWarnings` により、重大度に関係なくすべて直す
+- **テストの緩和**: テストではモックのために `any` などを許可する
 
-### 含まれるプラグイン・設定
+### 自作ルール（`oxlint/local-rules.js`）
 
-```
-dependencies:
-├── @eslint/js              # ESLint推奨ルール
-├── @vitest/eslint-plugin   # Vitestテストルール
-├── eslint-config-next      # Next.js Core Web Vitals
-├── eslint-config-prettier  # Prettier競合解決
-├── eslint-plugin-import    # インポート検証
-├── eslint-plugin-jsdoc     # JSDoc/TSDoc検証
-├── eslint-plugin-react     # Reactルール
-├── eslint-plugin-react-hooks # React Hooksルール
-├── eslint-plugin-simple-import-sort # インポート自動ソート
-├── eslint-plugin-testing-library    # Testing Libraryルール
-├── eslint-plugin-unused-imports     # 未使用インポート検出
-├── globals                 # グローバル変数定義
-└── typescript-eslint       # TypeScript ESLint統合
-```
+| ルール                       | 内容                                                             |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `local/naming-convention`    | 型は PascalCase、変数は camelCase / PascalCase / UPPER_CASE など |
+| `local/no-disable-directive` | `oxlint-disable` / `eslint-disable` のコメントを禁止する         |
+| `local/no-use-effect`        | `useEffect` 系の呼び出しをカスタムフック（`use*`）の中に限る     |
 
-### 設定セクション構成
+### ESLint 用プラグイン
 
-`eslint/base.mjs`は以下の12セクションで構成されています：
+Oxlint に内蔵されていないルールのため、次のプラグインを Oxlint の `jsPlugins` で動かしています（Oxlint 側ではアルファ版の機能）。設定ファイルから解決されるので、ルートの `package.json` に置きます。
 
-| #    | セクション名          | 概要                                         |
-| ---- | --------------------- | -------------------------------------------- |
-| 1    | global-ignores        | 除外パターン（.next, node_modules等）        |
-| 2    | ベース設定            | JS推奨                                       |
-| 3    | TypeScript Strict     | strictTypeChecked + stylisticTypeChecked     |
-| 4    | global-settings       | グローバル変数、parserOptions                |
-| 5    | plugins-setup         | 共通プラグイン登録（react, react-hooks含む） |
-| 6    | main-rules            | プロジェクト共通ルール                       |
-| 7    | jsdoc-rules           | JSDoc/TSDoc要件                              |
-| 8    | javascript-overrides  | JSファイルの型チェック無効化                 |
-| 9    | type-definition-files | .d.ts用設定                                  |
-| 10   | nextjs-special-files  | page.tsx等でdefault export許可               |
-| 10.1 | pwa-manifest          | manifest.tsの命名規則緩和                    |
-| 11   | test-environment      | テストファイル用設定                         |
-| 12   | browser-mode-tests    | ブラウザテスト専用設定                       |
-| 13   | Prettier              | eslint-config-prettier                       |
+- `eslint-plugin-jsdoc`（`require-jsdoc` など。内蔵の `jsdoc` と名前が重なるため `jsdoc-js` として読み込む）
+- `eslint-plugin-simple-import-sort`
+- `eslint-plugin-testing-library`
 
-`eslint/next.mjs`（Next.jsアプリ用）は、`eslint-config-next`（core-web-vitals / typescript）を先頭に、`base.mjs`の全セクションを続け、最後に`nextjs-app-rules`（`@next/next/*`の一部をerrorに引き上げ）を足したものです。重なる設定はbase側が優先されます。
-
-`files`で`apps/**`に絞る方式は使えません。`files`は各パッケージの`eslint.config.mjs`からの相対パスで評価されるため、アプリ側から見て一致しないからです。そのため、Next.js / jsx-a11y のルールはエントリを分けてアプリにだけ掛けています。
-
-### 主要ルール詳細
-
-#### セキュリティ・堅牢性
-
-```javascript
-eqeqeq: ["error", "always", { null: "ignore" }]  // 厳密等価演算子必須
-"no-eval": "error"              // eval禁止
-"no-implied-eval": "error"      // 暗黙eval禁止
-curly: ["error", "all"]         // ブロック文必須
-"no-param-reassign": "error"    // パラメータ再代入禁止
-```
-
-#### TypeScript厳格化
-
-```javascript
-"@typescript-eslint/no-explicit-any": "error"      // any禁止
-"@typescript-eslint/no-non-null-assertion": "error" // !演算子禁止
-"@typescript-eslint/strict-boolean-expressions": ["error", {...}]  // Boolean厳格チェック
-"@typescript-eslint/no-floating-promises": "error"  // Promise処理漏れ防止
-"@typescript-eslint/consistent-type-imports": ["error", {...}]     // type import統一
-```
-
-#### React/Next.js
-
-```javascript
-"react/jsx-no-leaked-render": "error"     // &&によるリーク防止
-"react/no-array-index-key": "error"       // index key禁止
-"react-hooks/exhaustive-deps": "error"    // 依存配列チェック
-"@next/next/no-img-element": "error"      // next/image使用強制
-```
-
-#### インポート管理
-
-```javascript
-"simple-import-sort/imports": "error"       // インポート自動ソート
-"simple-import-sort/exports": "error"       // エクスポート自動ソート
-"unused-imports/no-unused-imports": "error" // 未使用インポート削除
-"import/no-default-export": "error"         // default export禁止（例外あり）
-```
-
-### テスト環境での緩和ルール
-
-テストファイル（`**/*.test.{ts,tsx}`, `tests/**/*`等）では以下のルールが無効化されます：
-
-```javascript
-"@typescript-eslint/no-explicit-any": "off"
-"@typescript-eslint/no-unsafe-argument": "off"
-"@typescript-eslint/no-unsafe-assignment": "off"
-"@typescript-eslint/no-unsafe-call": "off"
-"@typescript-eslint/no-unsafe-member-access": "off"
-"@typescript-eslint/no-unsafe-return": "off"
-"@typescript-eslint/no-non-null-assertion": "off"
-"@typescript-eslint/strict-boolean-expressions": "off"
-"@typescript-eslint/no-empty-function": "off"
-"no-console": "off"
-"react/jsx-no-bind": "off"
-"import/no-default-export": "off"
-"jsdoc/require-jsdoc": "off"
-```
-
-### 各パッケージでの使用方法
-
-各パッケージでは`eslint.config.mjs`を作成し、`tsconfigRootDir`のみを設定します。
-Next.jsアプリ（`apps/*`）では、`baseConfig`の代わりに`import { nextAppConfig } from "@rehab-grid/config/eslint/next"`を使い、同じ形で`nextAppConfig.map(...)`します：
-
-```javascript
-// packages/*/eslint.config.mjs
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-import baseConfig from "@rehab-grid/config/eslint";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-export default baseConfig.map((config) => {
-  if (!config.languageOptions?.parserOptions) {
-    return config;
-  }
-  return {
-    ...config,
-    languageOptions: {
-      ...config.languageOptions,
-      parserOptions: {
-        ...config.languageOptions.parserOptions,
-        tsconfigRootDir: __dirname,
-      },
-    },
-  };
-});
-```
+`eslint` 本体はこれらの peer dependency として入るだけで、直接は使いません。
 
 ---
 
@@ -183,6 +65,11 @@ export default baseConfig.map((config) => {
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
+    "noUncheckedSideEffectImports": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "module": "esnext",
@@ -200,6 +87,7 @@ export default baseConfig.map((config) => {
 | -------------------------- | --------- | -------------------------------------------- |
 | `strict`                   | `true`    | 厳格モード有効（strictNullChecks等含む）     |
 | `noUncheckedIndexedAccess` | `true`    | 配列/オブジェクトアクセスで`undefined`を考慮 |
+| `erasableSyntaxOnly`       | `true`    | `enum` など、型を消すだけでは動かない構文を禁止 |
 | `verbatimModuleSyntax`     | `true`    | type importの明示的記述を強制                |
 | `moduleResolution`         | `bundler` | バンドラー向け解決方式                       |
 | `noEmit`                   | `true`    | 型チェックのみ（Next.jsがトランスパイル）    |
@@ -289,90 +177,32 @@ pnpm test:coverage     # カバレッジ付き
 
 ## 依存関係管理方針
 
-### このパッケージの役割
-
-- ESLint関連の全依存関係をここに集約
-- 各パッケージは`@rehab-grid/config`を参照するだけで済む
-- バージョン管理が1箇所で完結
-
-### peerDependencies
-
-```json
-{
-  "peerDependencies": {
-    "eslint": "10",
-    "typescript": "6"
-  }
-}
-```
-
-各パッケージには以下の最低限のdevDependenciesが必要です：
-
-```json
-{
-  "devDependencies": {
-    "@rehab-grid/config": "workspace:*",
-    "eslint": "10",
-    "typescript": "6"
-  }
-}
-```
+- リンターと、その `jsPlugins` は、ルートの `package.json` で管理する
+- TypeScript は、`tsc` を実行する各パッケージの `devDependencies` にも同じバージョンを置く
+- `oxlint-tsgolint` のバージョンは TypeScript のバージョンに対応する（`7.1.2000` は TypeScript 7.1.2 用）。TypeScript を上げるときは一緒に上げる
 
 ---
 
 ## 設定の変更・拡張
 
-### ESLintルールの追加・変更
+### ルールの追加・変更
 
-1. `eslint/base.mjs`の該当セクションを編集
-2. `pnpm lint`で全パッケージに反映を確認
-3. 必要に応じて新しい依存関係を`package.json`に追加
-
-### 新しいプラグインの追加
-
-```bash
-# 1. このパッケージに依存関係を追加
-cd packages/config
-pnpm add eslint-plugin-xxx
-
-# 2. base.mjsでimportしてplugins-setupセクションに追加
-```
-
-### パッケージ固有のルール追加
-
-特定パッケージでのみ必要なルールは、そのパッケージの`eslint.config.mjs`で追加設定を行います：
-
-```javascript
-// 例: 特定パッケージで追加ルールを設定
-import baseConfig from "@rehab-grid/config/eslint";
-
-export default [
-  ...baseConfig.map((config) => {
-    // tsconfigRootDir設定
-  }),
-  // パッケージ固有のルール追加
-  {
-    files: ["src/special/**/*.ts"],
-    rules: {
-      "some-rule": "warn",
-    },
-  },
-];
-```
+1. ルートの `oxlint.config.ts` を編集する（内蔵ルールの一覧は `pnpm exec oxlint --rules`）
+2. `pnpm lint` で全パッケージを確認する
+3. 特定のパッケージだけに掛ける場合は、`overrides` の `files` をルートからの相対パスで指定する
 
 ---
 
 ## トラブルシューティング
 
-### ESLintが動作しない
+### Oxlint が動作しない
 
 ```bash
-# 依存関係の再インストール
+# 依存関係の再インストール（型情報を使うルールには oxlint-tsgolint が必要）
 pnpm install
-
-# ESLintキャッシュのクリア
-pnpm lint -- --cache-location .eslintcache && rm -rf .eslintcache
 ```
+
+`oxlint.config.ts` の読み込みには Node.js 22.18 以上が必要です。
 
 ### 型エラーが出る
 
@@ -439,8 +269,8 @@ error TS2307: Cannot find module 'jszip' or its corresponding type declarations.
 
 ```
 packages/config/
-├── eslint/
-│   └── base.mjs          # ESLint共有設定（約660行）
+├── oxlint/
+│   └── local-rules.js    # Oxlint の自作ルール
 ├── typescript/
 │   └── base.json         # TypeScript基本設定
 ├── postcss/
@@ -452,6 +282,11 @@ packages/config/
 ---
 
 ## 変更履歴
+
+### 2027-01-01
+
+- ESLint を Oxlint に置き換え、設定をルートの`oxlint.config.ts`に集約
+- TypeScript を 7 に更新し、`noImplicitOverride`・`erasableSyntaxOnly`などを有効化
 
 ### 2026-01-25
 

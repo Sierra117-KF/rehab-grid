@@ -14,6 +14,7 @@ import {
   type PdfGenerationState,
   type PdfWorkerResponse,
 } from "@rehab-grid/core/types";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
@@ -115,7 +116,7 @@ export function usePdfWorker(): UsePdfWorkerReturn {
     };
 
     worker.onerror = (error) => {
-      handleError(error.message || WORKER_ERROR_MESSAGE);
+      handleError(defaultIfEmpty(error.message, WORKER_ERROR_MESSAGE));
     };
 
     workerRef.current = worker;

@@ -31,6 +31,7 @@ import {
   type TextSegment,
   toBoldSegments,
 } from "@rehab-grid/core/utils/boldMarkup";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { getDosageBadgeLayout } from "@rehab-grid/core/utils/editor";
 import type PptxGenJS from "pptxgenjs";
 
@@ -451,8 +452,10 @@ export function addPptxCard(
     },
   });
 
-  const displayTitle =
-    item.title.trim().slice(0, TEXT_LIMITS.title) || LABELS.untitledExercise;
+  const displayTitle = defaultIfEmpty(
+    item.title.trim().slice(0, TEXT_LIMITS.title),
+    LABELS.untitledExercise
+  );
 
   addTitleRow(
     slide,

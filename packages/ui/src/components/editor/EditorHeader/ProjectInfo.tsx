@@ -7,6 +7,7 @@ import {
 } from "@rehab-grid/core/lib/constants";
 import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
 import { cn } from "@rehab-grid/core/lib/utils";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { Input } from "@rehab-grid/ui/components/wrapped/Input";
 import { Label } from "@rehab-grid/ui/components/wrapped/Label";
 import { Pencil } from "lucide-react";
@@ -73,6 +74,8 @@ export function ProjectInfo({ variant = "desktop" }: ProjectInfoProps) {
     [handleConfirm, handleCancel]
   );
 
+  const displayTitle = defaultIfEmpty(title.trim(), DEFAULT_PROJECT_TITLE);
+
   if (isEditing) {
     return (
       <div
@@ -119,10 +122,10 @@ export function ProjectInfo({ variant = "desktop" }: ProjectInfoProps) {
           "hover:bg-accent/50 active:bg-accent",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         )}
-        title={title.trim() || DEFAULT_PROJECT_TITLE}
+        title={displayTitle}
       >
         <span className="max-w-[200px] truncate">
-          {title.trim() || DEFAULT_PROJECT_TITLE}
+          {displayTitle}
         </span>
         <span className="flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground/50">
           <Pencil
@@ -156,9 +159,9 @@ export function ProjectInfo({ variant = "desktop" }: ProjectInfoProps) {
           "hover:bg-accent hover:text-accent-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         )}
-        title={title.trim() || DEFAULT_PROJECT_TITLE}
+        title={displayTitle}
       >
-        {title.trim() || DEFAULT_PROJECT_TITLE}
+        {displayTitle}
       </button>
     </span>
   );

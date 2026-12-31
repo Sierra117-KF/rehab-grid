@@ -19,6 +19,7 @@ import {
   type EditorItem,
   type PrintColorMode,
 } from "@rehab-grid/core/types";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import type PptxGenJS from "pptxgenjs";
 
 import { type PptxSlideGeometry, ptToInches, toInchRect, toPptxHex } from "./layout";
@@ -163,7 +164,10 @@ export function addPptxCheckTable(
     ],
     ...items.map((item) => [
       createCell(
-        item.title.trim().slice(0, TEXT_LIMITS.title) || LABELS.untitledExercise,
+        defaultIfEmpty(
+          item.title.trim().slice(0, TEXT_LIMITS.title),
+          LABELS.untitledExercise
+        ),
         nameCellOptions
       ),
       ...columnLabels.map(() => createCell("", checkCellOptions)),

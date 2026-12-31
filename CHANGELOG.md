@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- リンターを ESLint から Oxlint に置き換え、設定をルートの `oxlint.config.ts` に集約した。あわせて、外部通信の API の使用、カスタムフックの外での `useEffect`、コメントによるルールの無効化、文字列と数値の暗黙の真偽判定を禁止するルールを加え、アクセシビリティと React Compiler のルールを全パッケージに広げた
+- TypeScript を 7 に更新し、`noImplicitOverride`・`noUnusedLocals`・`noUnusedParameters`・`erasableSyntaxOnly`・`noUncheckedSideEffectImports` を有効にした
+
 ### Fixed
 
 - Desktop 版の依存パッケージ（`quick-xml`、`tauri` が使う `plist` の間接依存）のセキュリティ脆弱性（RUSTSEC-2026-0194・RUSTSEC-2026-0195）を、`plist` `1.10.0`・`quick-xml` `0.41.0` へ更新して解消した。監査の除外がなくなったため `audit.toml` を削除した
