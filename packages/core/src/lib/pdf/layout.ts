@@ -255,7 +255,7 @@ export function getPdfCardTextLimits(
     PDF_GRID_GAP -
     PDF_CARD_FIT_MARGIN;
 
-  const descriptionLines = item.description
+  const descriptionLines = item.description !== ""
     ? countPdfTextLines(
         getPdfCardDescriptionText(
           item.description,
@@ -315,7 +315,7 @@ export function estimatePdfCardHeight(
 
   let height = estimatePdfCardFixedHeight(item, cardWidth, settings, fontSizes);
 
-  if (item.description) {
+  if (item.description !== "") {
     const { halfWidthRatio } = parsePdfDescription(item.description);
     const lines = countPdfTextLines(
       getPdfCardLimitedDescriptionText(

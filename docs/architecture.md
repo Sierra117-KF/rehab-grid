@@ -13,11 +13,12 @@ rehab-grid/
 │   └── web/                # Web版（PWA対応）
 ├── packages/
 │   ├── assets/             # 共有アセット（fonts / icons / images / templates）
-│   ├── config/             # eslint, typescript, postcss の共有設定
+│   ├── config/             # oxlint の自作ルール、typescript・postcss の共有設定
 │   ├── core/               # hooks, lib（DB/Store/Schemas/Constants）, types, utils, workers
 │   ├── pages/              # 共有ページ（training / privacy / terms / changelog）
 │   └── ui/                 # components（editor / layout / pdf / ui / wrapped）, styles
 ├── docs/
+├── oxlint.config.ts        # リンターの設定（全パッケージ共通）
 └── scripts/                # フォントサブセット生成等
 ```
 
@@ -25,11 +26,27 @@ rehab-grid/
 
 ## 共有設定パッケージ（`@rehab-grid/config`）
 
-- `@rehab-grid/config/eslint`: strictTypeChecked + React/Next.js 対応
-- `@rehab-grid/config/typescript`: strict + `noUncheckedIndexedAccess`
+- `@rehab-grid/config/typescript`: strict + `noUncheckedIndexedAccess` など
 - `@rehab-grid/config/postcss`: Tailwind CSS v4 統合
 
-各パッケージは `extends` / `import` で継承し、`tsconfigRootDir` のみ個別指定する。ESLint / TypeScript の依存はここで一元管理するため、各パッケージには `peerDependencies`（`eslint`, `typescript`）を満たす最小限の `devDependencies` だけを置く。
+各パッケージは `extends` / `import` で継承する。
+
+## リンター（Oxlint）
+
+設定はルートの `oxlint.config.ts` 1 ファイルに集約し、パッケージごとの違いは `overrides` の `files`（ルートからの相対パス）で表す。型情報を使うルールは、各ファイルに最も近い `tsconfig.json` で評価される。警告も失敗として扱う。
+
+規約のうち、次のものはルールで強制している。
+
+| 規約 | ルール |
+| --- | --- |
+| 外部へ通信しない | `no-restricted-globals` / `no-restricted-properties`（同梱ファイルを読む 3 ファイルだけ `fetch` を許可） |
+| バレルから import しない | `no-restricted-imports` |
+| `useEffect` は、コンポーネントの外で定義したカスタムフック（`use*`）の中だけ | `local/no-use-effect` |
+| 命名規則 | `local/naming-convention` |
+| コメントでルールを無効化しない | `local/no-disable-directive` |
+| export に JSDoc を付ける | `jsdoc-js/require-jsdoc` |
+
+`local/*` は Oxlint に内蔵されていないルールで、`packages/config/oxlint/local-rules.js` に置く。`local/no-disable-directive` だけは、報告ではなく例外を投げてファイルの検査を失敗させる（報告は、無効化コメント自体で消せてしまうため）。
 
 ## 共有アセットの自動コピー
 

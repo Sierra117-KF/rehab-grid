@@ -9,6 +9,7 @@ import {
   type ProjectMeta,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 
 import { getDateString } from "./date";
 import { collectExportImageBlobs } from "./exportImages";
@@ -54,6 +55,6 @@ export async function preparePptxGenerationData(
  * @returns "タイトル_YYYY-MM-DD.pptx" 形式のファイル名（日付はローカル時刻）
  */
 export function generatePptxFilename(title: string): string {
-  const sanitizedTitle = title.trim() || "training-sheet";
+  const sanitizedTitle = defaultIfEmpty(title.trim(), "training-sheet");
   return `${sanitizedTitle}_${getDateString()}.pptx`;
 }
