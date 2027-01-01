@@ -43,6 +43,10 @@ updates:
       # 実行環境の Node.js のメジャーに合わせて手動で上げる
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # 2.0.8 はトーストの表示領域が画面下部のボタンのクリックを遮り、ブラウザテストが失敗する。
+      # 本番グループの PR 全体が止まらないよう、このバージョンだけ除外する（2.0.9 以降は提案される）
+      - dependency-name: "sonner"
+        versions: ["2.0.8"]
     open-pull-requests-limit: 5
 
   # GitHub Actions
