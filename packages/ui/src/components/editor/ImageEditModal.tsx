@@ -68,9 +68,9 @@ import {
 } from "@rehab-grid/ui/components/wrapped/Dialog";
 import { Label } from "@rehab-grid/ui/components/wrapped/Label";
 import {
+  CaretsToAxisDashedVertical,
   Circle,
   Eraser,
-  FlipHorizontal2,
   MoveUpRight,
   RotateCw,
   Slash,
@@ -358,7 +358,7 @@ export function ImageEditModal({ image: sourceImage, onClose, onSave }: ImageEdi
                 disabled={isSaving}
                 onClick={() => handleOrientation("flipWhole")}
               >
-                <FlipHorizontal2 className="size-4" />
+                <CaretsToAxisDashedVertical className="size-4" />
                 {IMAGE_EDIT_FLIP_WHOLE_LABEL}
               </Button>
               <Button
@@ -369,7 +369,7 @@ export function ImageEditModal({ image: sourceImage, onClose, onSave }: ImageEdi
                 disabled={isSaving}
                 onClick={() => handleOrientation("flipPanels")}
               >
-                <FlipHorizontal2 className="size-4" />
+                <CaretsToAxisDashedVertical className="size-4" />
                 {IMAGE_EDIT_FLIP_PANELS_LABEL}
               </Button>
               <p className="text-[11px] text-muted-foreground">

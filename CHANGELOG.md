@@ -11,7 +11,7 @@
 
 - リンターを ESLint から Oxlint に置き換え、設定をルートの `oxlint.config.ts` に集約した。あわせて、外部通信の API の使用、カスタムフックの外での `useEffect`、コメントによるルールの無効化、文字列と数値の暗黙の真偽判定を禁止するルールを加え、アクセシビリティと React Compiler のルールを全パッケージに広げた
 - TypeScript を 7 に更新し、`noImplicitOverride`・`noUnusedLocals`・`noUnusedParameters`・`erasableSyntaxOnly`・`noUncheckedSideEffectImports` を有効にした
-- 依存パッケージを更新した（Next.js 16.5.3、React 19.3.1、lucide-react 1.96.0、Tauri 2.13.1、Radix UI、Vite 8.4.6 など）。Next.js 16.5 で `next/image` の `priority` が非推奨になったため、ヘッダーのロゴの指定を `preload` に置き換えた。sonner は、2.0.8 でトーストの表示領域が画面下部のボタンのクリックを遮るため 2.0.7 に据え置いた
+- 依存パッケージを更新した（Next.js 16.5.3、React 19.3.1、lucide-react 1.96.0、Tauri 2.13.1、Radix UI、Vite 8.4.6 など）。Next.js 16.5 で `next/image` の `priority` が非推奨になったため、ヘッダーのロゴの指定を `preload` に置き換えた。lucide-react 1 系で `FlipHorizontal2` が上下の図形に変わったため、画像の編集画面の左右反転のアイコンを、元と同じ左右の図形の `CaretsToAxisDashedVertical` に置き換えた。sonner は、2.0.8 でトーストの表示領域が画面下部のボタンのクリックを遮るため 2.0.7 に据え置いた
 
 ### Fixed
 
