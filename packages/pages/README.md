@@ -207,15 +207,15 @@ ImageEditModal; // 画像編集モーダル（反転・回転・トリミング�
 
 | ライブラリ     | バージョン | 用途                               |
 | -------------- | ---------- | ---------------------------------- |
-| `lucide-react` | 0.563.0    | アイコン（ChangelogPageで使用）    |
+| `lucide-react` | 1.96.0     | アイコン（ChangelogPageで使用）    |
 | `sonner`       | 2.0.7      | トースト通知（TrainingPageで使用） |
 
 ### peerDependencies
 
 ```json
 {
-  "react": "19.2.7",
-  "react-dom": "19.2.7"
+  "react": "19.3.1",
+  "react-dom": "19.3.1"
 }
 ```
 

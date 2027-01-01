@@ -124,7 +124,7 @@ export function Header() {
               width={32}
               height={32}
               className="rounded-md"
-              priority
+              preload
             />
             <span>{APP_NAME}</span>
           </Link>
@@ -148,7 +148,7 @@ export function Header() {
               width={32}
               height={32}
               className="rounded-md"
-              priority
+              preload
             />
             <span>{APP_NAME}</span>
           </Link>

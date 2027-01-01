@@ -79,11 +79,11 @@ apps/web/
 
 | カテゴリ       | 技術                | バージョン |
 | -------------- | ------------------- | ---------- |
-| フレームワーク | Next.js             | 16.4.6     |
-| UI             | React               | 19.2.7     |
+| フレームワーク | Next.js             | 16.5.3     |
+| UI             | React               | 19.3.1     |
 | 言語           | TypeScript          | 6.0.x      |
 | スタイル       | Tailwind CSS        | 4.3.x      |
-| アイコン       | lucide-react        | 0.563.0    |
+| アイコン       | lucide-react        | 1.96.0     |
 | テスト         | Vitest + Playwright | 5.1.x      |
 
 ### 内部パッケージ依存
