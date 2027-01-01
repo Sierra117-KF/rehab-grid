@@ -27,7 +27,7 @@ overrides:
   "picomatch": "4.0.4"
   "vite": "8.4.1"
   "postcss": "8.5.23"
-  "ws": "8.23.1"
+  "ws": "8.23.4"
   "js-yaml": "4.3.2"
   "browserslist": "4.28.8"
   # postcss が要求する nanoid@3.x のみを対象にする範囲指定

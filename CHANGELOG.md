@@ -9,6 +9,8 @@
 
 ### Fixed
 
+- Desktop 版の依存パッケージ（`zbus`、`tauri-plugin-opener` の Linux 向け間接依存）のセキュリティ脆弱性（RUSTSEC-2026-0752）を `zbus` `5.19.3` へ更新して解消した
+- 開発用の依存パッケージ（`ws`、Vitest の間接依存）のセキュリティ脆弱性（GHSA-rx28-c24h-x234・GHSA-w7p6-25gg-jppr・GHSA-8862-65x6-997w・GHSA-25qv-j4h4-x525）を、`pnpm-workspace.yaml` の overrides（`ws`: `8.23.4`）で解消した
 - Desktop 版の依存パッケージ（`quick-xml`、`tauri` が使う `plist` の間接依存）のセキュリティ脆弱性（RUSTSEC-2026-0194・RUSTSEC-2026-0195）を、`plist` `1.10.0`・`quick-xml` `0.41.0` へ更新して解消した。監査の除外がなくなったため `audit.toml` を削除した
 - 開発用の依存パッケージ（`minimatch`、ESLint と typescript-eslint の間接依存）のセキュリティ脆弱性（GHSA-p9q2-3w37-w9wr）を、`pnpm-workspace.yaml` の overrides（`minimatch` 11 系: `11.0.25`、`brace-expansion`: `5.1.6`）で解消した
 
