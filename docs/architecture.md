@@ -41,12 +41,12 @@ rehab-grid/
 | --- | --- |
 | 外部へ通信しない | `no-restricted-globals` / `no-restricted-properties`（同梱ファイルを読む 3 ファイルだけ `fetch` を許可） |
 | バレルから import しない | `no-restricted-imports` |
-| `useEffect` はカスタムフック（`use*`）の中だけ | `local/no-use-effect` |
+| `useEffect` は、コンポーネントの外で定義したカスタムフック（`use*`）の中だけ | `local/no-use-effect` |
 | 命名規則 | `local/naming-convention` |
 | コメントでルールを無効化しない | `local/no-disable-directive` |
 | export に JSDoc を付ける | `jsdoc-js/require-jsdoc` |
 
-`local/*` は Oxlint に内蔵されていないルールで、`packages/config/oxlint/local-rules.js` に置く。
+`local/*` は Oxlint に内蔵されていないルールで、`packages/config/oxlint/local-rules.js` に置く。`local/no-disable-directive` だけは、報告ではなく例外を投げてファイルの検査を失敗させる（報告は、無効化コメント自体で消せてしまうため）。
 
 ## 共有アセットの自動コピー
 

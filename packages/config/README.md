@@ -34,9 +34,9 @@
 
 | ルール                       | 内容                                                             |
 | ---------------------------- | ---------------------------------------------------------------- |
-| `local/naming-convention`    | 型は PascalCase、変数は camelCase / PascalCase / UPPER_CASE など |
+| `local/naming-convention`    | 型は PascalCase、変数とメンバーは camelCase / PascalCase / UPPER_CASE など |
 | `local/no-disable-directive` | `oxlint-disable` / `eslint-disable` のコメントを禁止する         |
-| `local/no-use-effect`        | `useEffect` 系の呼び出しをカスタムフック（`use*`）の中に限る     |
+| `local/no-use-effect`        | `useEffect` 系の呼び出しを、コンポーネントの外で定義したカスタムフック（`use*`）の中に限る |
 
 ### ESLint 用プラグイン
 

@@ -20,13 +20,17 @@ const TEST_FILES = [
 /** 外部へ通信できる API。製品の前提（外部送信ゼロ）を守るために使用を禁止する */
 const NETWORK_MESSAGE =
   "外部への通信は禁止です（完全クライアントサイド動作が製品の前提）。同梱ファイルの読み込みに限り、oxlint.config.ts の例外に追加できます。";
-const NETWORK_GLOBALS = [
+const NETWORK_CONSTRUCTORS = [
   "XMLHttpRequest",
   "WebSocket",
   "EventSource",
   "WebTransport",
   "RTCPeerConnection",
-].map((name) => ({ name, message: NETWORK_MESSAGE }));
+];
+const NETWORK_GLOBALS = NETWORK_CONSTRUCTORS.map((name) => ({
+  name,
+  message: NETWORK_MESSAGE,
+}));
 
 /** パッケージのバレルからの import を禁止する設定を作る */
 const restrictBarrels = (...names: string[]) =>
@@ -114,9 +118,11 @@ export default defineConfig({
     ],
     "no-restricted-properties": [
       "error",
-      { property: "sendBeacon", message: NETWORK_MESSAGE },
-      { object: "window", property: "fetch", message: NETWORK_MESSAGE },
-      { object: "globalThis", property: "fetch", message: NETWORK_MESSAGE },
+      // window / globalThis / self など、どのオブジェクトから参照しても禁止する
+      ...["fetch", "sendBeacon", ...NETWORK_CONSTRUCTORS].map((property) => ({
+        property,
+        message: NETWORK_MESSAGE,
+      })),
     ],
     "local/no-disable-directive": "error",
     "local/no-use-effect": "error",
