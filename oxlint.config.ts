@@ -449,24 +449,6 @@ export default defineConfig({
     },
 
     // ------------------------------------------------------
-    // 例外（要改善）: マウスでしか選択できない要素
-    // キーボード操作の設計が決まったら、対応したファイルから外す。新しいファイルは足さない
-    // ------------------------------------------------------
-    {
-      files: [
-        "packages/ui/src/components/editor/Canvas/SortableCard.tsx",
-        "packages/ui/src/components/editor/Canvas/index.tsx",
-        "packages/ui/src/components/editor/ImageLibraryPanel/ImageListRow.tsx",
-        "packages/ui/src/components/editor/ImageLibraryPanel/ThumbnailCard.tsx",
-      ],
-      rules: {
-        "jsx-a11y/click-events-have-key-events": "off",
-        "jsx-a11y/no-noninteractive-element-interactions": "off",
-        "jsx-a11y/no-static-element-interactions": "off",
-      },
-    },
-
-    // ------------------------------------------------------
     // 例外: Next.js の特殊ファイル
     // ------------------------------------------------------
     {

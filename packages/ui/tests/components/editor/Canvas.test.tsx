@@ -513,6 +513,107 @@ describe("Canvas", () => {
     });
   });
 
+  describe("キーボードでの選択", () => {
+    it("カードで Enter を押すと選択し、フォーカスはカードに残る", async () => {
+      const user = userEvent.setup();
+      const props = setupCanvas({
+        items: [
+          createTestItem({ id: "item-1" }),
+          createTestItem({ id: "item-2", order: 1 }),
+        ],
+      });
+
+      await user.tab();
+      await user.tab();
+      await user.keyboard("{Enter}");
+
+      expect(props.onItemSelect).toHaveBeenCalledExactlyOnceWith("item-2");
+      expect(screen.getByTestId("card-item-2")).toHaveFocus();
+    });
+
+    it("カードで Space を押しても選択しない（並べ替えに使う）", async () => {
+      const user = userEvent.setup();
+      const props = setupCanvas({ items: [createTestItem()] });
+
+      await user.tab();
+      await user.keyboard(" ");
+
+      expect(props.onItemSelect).not.toHaveBeenCalled();
+    });
+
+    it("カードで Esc を押すと選択を解除し、フォーカスはカードに残る", async () => {
+      const user = userEvent.setup();
+      const props = setupCanvas({
+        items: [createTestItem({ id: "item-1" })],
+        selectedItemId: "item-1",
+      });
+
+      await user.tab();
+      await user.keyboard("{Escape}");
+
+      expect(props.onItemSelect).toHaveBeenCalledExactlyOnceWith(null);
+      expect(screen.getByTestId("card-item-1")).toHaveFocus();
+    });
+
+    it("カード上の入力欄の Esc は編集の取り消しだけに使い、選択は解除しない", async () => {
+      const user = userEvent.setup();
+      const props = setupCanvas({
+        items: [createTestItem({ id: "item-1", title: "運動A" })],
+        selectedItemId: "item-1",
+        onItemInlineEdit: vi.fn(),
+      });
+      await user.dblClick(screen.getByText("運動A"));
+      vi.mocked(props.onItemSelect!).mockClear();
+
+      await user.keyboard("{Escape}");
+
+      expect(
+        screen.queryByLabelText(INLINE_EDIT_TITLE_LABEL)
+      ).not.toBeInTheDocument();
+      expect(props.onItemSelect).not.toHaveBeenCalled();
+    });
+
+    it("選択状態を aria-pressed で伝える", () => {
+      setupCanvas({
+        items: [
+          createTestItem({ id: "item-1" }),
+          createTestItem({ id: "item-2", order: 1 }),
+        ],
+        selectedItemId: "item-1",
+      });
+
+      expect(screen.getByTestId("card-item-1")).toHaveAttribute(
+        "aria-pressed",
+        "true"
+      );
+      expect(screen.getByTestId("card-item-2")).toHaveAttribute(
+        "aria-pressed",
+        "false"
+      );
+    });
+
+    it("モバイルではカード自体は操作部品にせず、「カードを編集」ボタンで選択できる", async () => {
+      const user = userEvent.setup();
+      const onSettingsClick = vi.fn();
+      const props = setupCanvas({
+        items: [createTestItem({ id: "item-1" })],
+        isMobile: true,
+        onSettingsClick,
+      });
+
+      expect(screen.getByTestId("card-item-1")).not.toHaveAttribute("tabindex");
+      expect(screen.getByTestId("card-item-1")).not.toHaveAttribute(
+        "aria-pressed"
+      );
+
+      screen.getByRole("button", { name: "カードを編集" }).focus();
+      await user.keyboard("{Enter}");
+
+      expect(onSettingsClick).toHaveBeenCalledExactlyOnceWith("item-1");
+      expect(props.onItemSelect).not.toHaveBeenCalled();
+    });
+  });
+
   describe("複製ボタン（ホバーアクション）", () => {
     it("クリックで onItemDuplicate(itemId) が呼ばれ、カードの選択は起きない", async () => {
       const user = userEvent.setup();

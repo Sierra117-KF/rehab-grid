@@ -15,6 +15,7 @@ import { CheckCircle, ImagePlus } from "lucide-react";
 import Image from "next/image";
 
 import { ImageDeleteButton } from "./ImageDeleteButton";
+import { ImageSelectButton } from "./ImageSelectButton";
 
 /**
  * サムネイルカードの Props
@@ -22,6 +23,8 @@ import { ImageDeleteButton } from "./ImageDeleteButton";
 type ThumbnailCardProps = {
   /** 画像データ */
   image: UnifiedImageRecord;
+  /** 接頭辞・番号・拡張子を除いた表示名 */
+  displayName: string;
   /** サムネイルURL */
   thumbnailUrl: string | undefined;
   /** まとめて削除モードかどうか */
@@ -51,6 +54,7 @@ type ThumbnailCardProps = {
  */
 export function ThumbnailCard({
   image,
+  displayName,
   thumbnailUrl,
   isBulkDeleteMode,
   isSelected,
@@ -63,55 +67,20 @@ export function ThumbnailCard({
   onClick,
   onDelete,
 }: ThumbnailCardProps) {
-  /**
-   * カードのクリックハンドラ
-   *
-   * @remarks
-   * 削除確認ダイアログはポータルに描画されるが、React の合成イベントはポータル越しにも
-   * このカードへ伝播する。ダイアログ内の「削除」「キャンセル」やオーバーレイのクリックで
-   * 選択の切り替えやモバイルの画像反映が起きないよう、DOM 上でカード内にある要素のクリックだけを扱う。
-   */
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!(e.target instanceof Node) || !e.currentTarget.contains(e.target)) {
-      return;
-    }
-    onClick(image.id);
-  };
+  // クリックで選択できるのはドラッグできないときだけ（デスクトップの通常モードでは D&D で配置する）
+  const isDraggable = !isBulkDeleteMode && !isMobile;
 
   /**
    * ドラッグ開始ハンドラ
    */
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>) => {
-    if (!isBulkDeleteMode && !isMobile) {
+    if (isDraggable) {
       onDragStart(e, image.id);
     }
   };
 
-  return (
-    <div
-      draggable={!isBulkDeleteMode && !isMobile}
-      onDragStart={handleDragStart}
-      onDragEnd={onDragEnd}
-      onClick={handleClick}
-      className={cn(
-        "group relative aspect-square overflow-hidden rounded-md border border-border/40",
-        "transition-all",
-        isBulkDeleteMode
-          ? "cursor-pointer hover:border-primary/60"
-          : cn(
-              isMobile
-                ? "cursor-pointer"
-                : "cursor-grab active:cursor-grabbing",
-              "hover:border-primary/40 hover:shadow-md"
-            ),
-        "animate-fade-in",
-        isDragging && "opacity-50",
-        isSelected && "ring-2 ring-primary"
-      )}
-      style={{
-        animationDelay: `${String(getAnimationStaggerDelay(animationIndex))}s`,
-      }}
-    >
+  const content = (
+    <>
       {thumbnailUrl !== undefined ? (
         <Image
           src={thumbnailUrl}
@@ -123,9 +92,9 @@ export function ThumbnailCard({
           draggable={false}
         />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-muted/30">
+        <span className="absolute inset-0 flex items-center justify-center bg-muted/30">
           <ImagePlus className="size-4 text-muted-foreground/30" />
-        </div>
+        </span>
       )}
 
       {/* 取り込み画像のラベル（編集したサンプル画像など、見た目の似た画像をサンプル画像と見分ける） */}
@@ -142,10 +111,50 @@ export function ThumbnailCard({
 
       {/* 選択マーク（削除モード時） */}
       {isBulkDeleteMode && isSelected ? (
-        <div className="absolute right-1 top-1 z-10 flex size-5 items-center justify-center rounded-full bg-white">
+        <span className="absolute right-1 top-1 z-10 flex size-5 items-center justify-center rounded-full bg-white">
           <CheckCircle className="size-5 text-primary" />
-        </div>
+        </span>
       ) : null}
+    </>
+  );
+
+  return (
+    <div
+      draggable={isDraggable}
+      onDragStart={handleDragStart}
+      onDragEnd={onDragEnd}
+      className={cn(
+        "group relative aspect-square overflow-hidden rounded-md border border-border/40",
+        "transition-all",
+        isBulkDeleteMode
+          ? "hover:border-primary/60"
+          : "hover:border-primary/40 hover:shadow-md",
+        isDraggable && "cursor-grab active:cursor-grabbing",
+        "animate-fade-in",
+        isDragging && "opacity-50",
+        isSelected && "ring-2 ring-primary"
+      )}
+      style={{
+        animationDelay: `${String(getAnimationStaggerDelay(animationIndex))}s`,
+      }}
+    >
+      {isDraggable ? (
+        content
+      ) : (
+        <ImageSelectButton
+          // 画像の alt はファイル名なので、読み上げには表示名を使う
+          label={
+            image.isSample
+              ? displayName
+              : `${IMAGE_LIBRARY_IMPORTED_LABEL} ${displayName}`
+          }
+          isSelected={isBulkDeleteMode ? isSelected : undefined}
+          onClick={() => onClick(image.id)}
+          className="absolute inset-0"
+        >
+          {content}
+        </ImageSelectButton>
+      )}
 
       {/* 削除ボタン（通常モード時、サンプル画像以外のみ） */}
       {!isBulkDeleteMode && !image.isSample && (

@@ -64,10 +64,6 @@ export function ImageDeleteButton({
             "focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-destructive",
             className
           )}
-          // 親（カード・行）のクリック処理を発火させない
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
         >
           <Trash2 className="size-3.5" />
         </button>

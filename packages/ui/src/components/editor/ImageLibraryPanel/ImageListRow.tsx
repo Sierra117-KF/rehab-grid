@@ -15,6 +15,7 @@ import { findImagePostureCategory } from "@rehab-grid/core/utils/image";
 import { CheckCircle } from "lucide-react";
 
 import { ImageDeleteButton } from "./ImageDeleteButton";
+import { ImageSelectButton } from "./ImageSelectButton";
 
 /** 姿勢ラベルの配色（すべて表示のときに姿勢を色でも見分けられるようにする） */
 const POSTURE_LABEL_CLASSES: Record<ImagePostureCategoryValue, string> = {
@@ -71,22 +72,8 @@ export function ImageListRow({
   onDelete,
 }: ImageListRowProps) {
   const posture = findImagePostureCategory(image.fileName);
+  // クリックで選択できるのはドラッグできないときだけ（デスクトップの通常モードでは D&D で配置する）
   const isDraggable = !isBulkDeleteMode && !isMobile;
-
-  /**
-   * 行のクリックハンドラ
-   *
-   * @remarks
-   * 削除確認ダイアログはポータルに描画されるが、React の合成イベントはポータル越しにも
-   * この行へ伝播する。ダイアログ内のクリックで選択の切り替えなどが起きないよう、
-   * DOM 上で行内にある要素のクリックだけを扱う（ThumbnailCard と同じ理由）。
-   */
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!(e.target instanceof Node) || !e.currentTarget.contains(e.target)) {
-      return;
-    }
-    onClick(image.id);
-  };
 
   /**
    * ドラッグ開始ハンドラ
@@ -97,24 +84,8 @@ export function ImageListRow({
     }
   };
 
-  return (
-    <div
-      role="listitem"
-      draggable={isDraggable}
-      onDragStart={handleDragStart}
-      onDragEnd={onDragEnd}
-      onClick={handleClick}
-      className={cn(
-        "group flex items-center gap-2 rounded-md border border-transparent transition-colors",
-        // モバイルでは指でタップしやすい行高と文字サイズを確保する
-        isMobile ? "px-2 py-2 text-sm" : "px-1.5 py-0.5 text-xs",
-        isDraggable
-          ? "cursor-grab hover:border-primary/40 hover:bg-primary/5 active:cursor-grabbing"
-          : "cursor-pointer hover:bg-muted/60",
-        isDragging && "opacity-50",
-        isSelected && "border-primary bg-primary/10"
-      )}
-    >
+  const content = (
+    <>
       <span
         className={cn(
           "shrink-0 rounded px-1 text-center font-medium leading-4",
@@ -130,17 +101,51 @@ export function ImageListRow({
       {isBulkDeleteMode && isSelected ? (
         <CheckCircle className="size-4 shrink-0 text-primary" />
       ) : null}
+    </>
+  );
 
-      {/* 削除ボタン（通常モード時、サンプル画像以外のみ） */}
-      {!isBulkDeleteMode && !image.isSample && (
-        <ImageDeleteButton
-          isUsedInOtherProjects={isUsedInOtherProjects}
-          onConfirm={() => {
-            onDelete(image.id);
-          }}
-          className="size-5 shrink-0"
-        />
-      )}
+  return (
+    <div
+      draggable={isDraggable}
+      onDragStart={handleDragStart}
+      onDragEnd={onDragEnd}
+    >
+      <div
+        role="listitem"
+        className={cn(
+          "group relative flex items-center gap-2 rounded-md border border-transparent transition-colors",
+          // モバイルでは指でタップしやすい行高と文字サイズを確保する
+          isMobile ? "px-2 py-2 text-sm" : "px-1.5 py-0.5 text-xs",
+          isDraggable
+            ? "cursor-grab hover:border-primary/40 hover:bg-primary/5 active:cursor-grabbing"
+            : "hover:bg-muted/60",
+          isDragging && "opacity-50",
+          isSelected && "border-primary bg-primary/10"
+        )}
+      >
+        {isDraggable ? (
+          content
+        ) : (
+          <ImageSelectButton
+            isSelected={isBulkDeleteMode ? isSelected : undefined}
+            onClick={() => onClick(image.id)}
+            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          >
+            {content}
+          </ImageSelectButton>
+        )}
+
+        {/* 削除ボタン（通常モード時、サンプル画像以外のみ） */}
+        {!isBulkDeleteMode && !image.isSample && (
+          <ImageDeleteButton
+            isUsedInOtherProjects={isUsedInOtherProjects}
+            onConfirm={() => {
+              onDelete(image.id);
+            }}
+            className="relative size-5 shrink-0"
+          />
+        )}
+      </div>
     </div>
   );
 }

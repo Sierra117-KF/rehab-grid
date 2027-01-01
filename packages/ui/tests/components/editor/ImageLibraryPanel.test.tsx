@@ -875,6 +875,90 @@ describe("ImageLibraryPanel", () => {
     );
   });
 
+  describe.each([
+    { viewName: "サムネイル", viewButton: IMAGE_LIBRARY_VIEW_GRID },
+    { viewName: "運動名の一覧", viewButton: IMAGE_LIBRARY_VIEW_LIST },
+  ])("キーボードでの選択（$viewName）", ({ viewButton }) => {
+    const images = [createTestImage({ id: "img-1", fileName: "knee.png" })];
+
+    /** 画像を選ぶボタン（中身の拡張子や「取込」を含まない表示名で探す） */
+    function getSelectButton() {
+      return screen.getByRole("button", { name: /knee$/ });
+    }
+
+    it("まとめて削除モードでは Enter で選択、Space で解除でき、状態を aria-pressed で伝える", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images });
+      await user.click(screen.getByRole("button", { name: viewButton }));
+      await user.click(
+        screen.getByRole("button", { name: IMAGE_LIBRARY_BULK_DELETE })
+      );
+      expect(getSelectButton()).toHaveAttribute("aria-pressed", "false");
+
+      getSelectButton().focus();
+      await user.keyboard("{Enter}");
+
+      expect(getSelectButton()).toHaveAttribute("aria-pressed", "true");
+      expect(getSelectButton()).toHaveFocus();
+      expect(
+        screen.getByRole("button", { name: createSelectedImagesDeleteLabel(1) })
+      ).toBeEnabled();
+
+      await user.keyboard(" ");
+
+      expect(getSelectButton()).toHaveAttribute("aria-pressed", "false");
+      expect(
+        screen.getByRole("button", { name: createSelectedImagesDeleteLabel(0) })
+      ).toBeDisabled();
+    });
+
+    it("モバイルでは Enter で画像を反映し、選択状態のないボタンとして伝える", async () => {
+      const user = userEvent.setup();
+      const props = setupImageLibraryPanel({ isMobile: true }, { images });
+      await user.click(screen.getByRole("button", { name: viewButton }));
+
+      expect(getSelectButton()).not.toHaveAttribute("aria-pressed");
+      getSelectButton().focus();
+      await user.keyboard("{Enter}");
+
+      expect(props.onImageSelect).toHaveBeenCalledExactlyOnceWith("img-1");
+    });
+
+    it.each([
+      { buttonName: BUTTON_DELETE, key: "{Enter}" },
+      { buttonName: BUTTON_CANCEL, key: " " },
+    ])(
+      "モバイルで削除確認ダイアログの $buttonName をキーで押しても画像は反映されない",
+      async ({ buttonName, key }) => {
+        const user = userEvent.setup();
+        const props = setupImageLibraryPanel({ isMobile: true }, { images });
+        await user.click(screen.getByRole("button", { name: viewButton }));
+
+        // 削除ボタンは選択ボタンの中に入れ子にしない
+        expect(
+          within(getSelectButton()).queryByRole("button")
+        ).not.toBeInTheDocument();
+        screen.getByRole("button", { name: IMAGE_DELETE_TITLE }).focus();
+        await user.keyboard("{Enter}");
+        screen.getByRole("button", { name: buttonName }).focus();
+        await user.keyboard(key);
+
+        expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+        expect(props.onImageSelect).not.toHaveBeenCalled();
+      }
+    );
+
+    it("デスクトップの通常モードでは選択ボタンを出さず、ドラッグだけを受け付ける", async () => {
+      const user = userEvent.setup();
+      setupImageLibraryPanel({}, { images });
+      await user.click(screen.getByRole("button", { name: viewButton }));
+
+      expect(
+        screen.queryByRole("button", { name: /knee$/ })
+      ).not.toBeInTheDocument();
+    });
+  });
+
   describe("表示切り替え（サムネイル / 運動名の一覧）", () => {
     /** 運動名の一覧表示に切り替える */
     async function switchToListView(user: ReturnType<typeof userEvent.setup>) {

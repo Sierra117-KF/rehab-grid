@@ -584,6 +584,13 @@ export const CANVAS_DROP_FILES_TO_ADD_CARDS = "ドロップしてカードを追
 export const CANVAS_DROP_FILES_TO_LIBRARY =
   "ドロップして画像ライブラリに追加（カード上限）";
 
+/** 並べ替えハンドル（モバイル）のスクリーンリーダー向けの操作説明 */
+export const DRAG_HANDLE_KEYBOARD_INSTRUCTIONS =
+  "Spaceでつかみ、矢印キーで動かします。もう一度Spaceを押すと置き、Escで取り消します。";
+
+/** カード（デスクトップ）のスクリーンリーダー向けの操作説明 */
+export const CARD_KEYBOARD_INSTRUCTIONS = `Enterで選択、Escで選択を解除します。${DRAG_HANDLE_KEYBOARD_INSTRUCTIONS}`;
+
 /** カード追加ボタンのラベル */
 export const BUTTON_ADD_CARD = "カードを追加";
 

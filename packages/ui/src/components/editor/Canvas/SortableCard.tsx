@@ -373,12 +373,36 @@ export const SortableCard = memo(function SortableCardImpl({
     touchHandlers,
   };
 
+  /**
+   * カードにフォーカスがあるときのキー操作（デスクトップ用）
+   *
+   * @remarks
+   * Enter はカードの選択に使い、dnd-kit へは渡さない（渡すとドラッグが始まる）。
+   * つかんだあとに Enter で置く操作は、dnd-kit が document で受け取るためここでは何もしない
+   */
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Enter") {
+      listeners?.onKeyDown?.(e);
+      return;
+    }
+    if (!isCurrentlyDragging && e.target === e.currentTarget) {
+      onClick?.(item.id);
+    }
+  };
+
   return (
     <div
       ref={setNodeRef}
       style={style}
-      // デスクトップ時のみカード全体をドラッグ可能に
-      {...(!isMobile && { ...attributes, ...listeners })}
+      // モバイルでは中の「カードを編集」ボタンで選択でき、カード自体は操作部品として伝えない
+      role="presentation"
+      // デスクトップ時のみカード全体をドラッグ・キーボード操作可能に（role は attributes の button で上書きする）
+      {...(!isMobile && {
+        ...attributes,
+        ...listeners,
+        "aria-pressed": isSelected,
+      })}
+      onKeyDown={isMobile ? undefined : handleKeyDown}
       data-testid={`card-${item.id}`}
       data-selected={isSelected ? "true" : "false"}
       className={cn(

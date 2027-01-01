@@ -7,14 +7,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- 編集画面のカードを、キーボードだけで選択・解除できるようにした（デスクトップ）。カードにフォーカスがあるときは Enter で選択し、キャンバスの中にフォーカスがあるときは Esc で解除する。選択しているかどうかはスクリーンリーダーにも伝わる（`aria-pressed`）
+- 画像ライブラリの「まとめて削除」での画像の選択と、モバイルでの画像の選択を、キーボード（Enter・Space）でもできるようにした。「まとめて削除」では、選択しているかどうかがスクリーンリーダーにも伝わる（`ImageSelectButton`）
+
 ### Changed
 
+- カードの並べ替えをキーボードで始めるキーを、Space だけにした（デスクトップ。以前は Enter でも始まった）。Enter はカードの選択に使う。つかんだカードは、これまでどおり Space・Enter・Tab で置ける。スクリーンリーダー向けの操作説明は英語から日本語に変えた
 - リンターを ESLint から Oxlint に置き換え、設定をルートの `oxlint.config.ts` に集約した。あわせて、外部通信の API の使用、カスタムフックの外での `useEffect`、コメントによるルールの無効化、文字列と数値の暗黙の真偽判定を禁止するルールを加え、アクセシビリティと React Compiler のルールを全パッケージに広げた
 - TypeScript を 7 に更新し、`noImplicitOverride`・`noUnusedLocals`・`noUnusedParameters`・`erasableSyntaxOnly`・`noUncheckedSideEffectImports` を有効にした
 - 依存パッケージを更新した（Next.js 16.5.3、React 19.3.1、lucide-react 1.96.0、Tauri 2.13.1、Radix UI、Vite 8.4.6 など）。Next.js 16.5 で `next/image` の `priority` が非推奨になったため、ヘッダーのロゴの指定を `preload` に置き換えた。lucide-react 1 系で `FlipHorizontal2` が上下の図形に変わったため、画像の編集画面の左右反転のアイコンを、元と同じ左右の図形の `CaretsToAxisDashedVertical` に置き換えた。sonner は、2.0.8 でトーストの表示領域が画面下部のボタンのクリックを遮るため 2.0.7 に据え置いた
 
 ### Fixed
 
+- カードの並べ替えを Esc で取り消すと、カードが浮き上がった見た目のまま戻らない問題を修正した
 - Desktop 版の依存パッケージ（`zbus`、`tauri-plugin-opener` の Linux 向け間接依存）のセキュリティ脆弱性（RUSTSEC-2026-0752）を `zbus` `5.19.3` へ更新して解消した
 - 開発用の依存パッケージ（`ws`、Vitest の間接依存）のセキュリティ脆弱性（GHSA-rx28-c24h-x234・GHSA-w7p6-25gg-jppr・GHSA-8862-65x6-997w・GHSA-25qv-j4h4-x525）を、`pnpm-workspace.yaml` の overrides（`ws`: `8.23.4`）で解消した
 - Desktop 版の依存パッケージ（`quick-xml`、`tauri` が使う `plist` の間接依存）のセキュリティ脆弱性（RUSTSEC-2026-0194・RUSTSEC-2026-0195）を、`plist` `1.10.0`・`quick-xml` `0.41.0` へ更新して解消した。監査の除外がなくなったため `audit.toml` を削除した

@@ -146,6 +146,7 @@ const ThumbnailItem = memo(function ThumbnailItemImpl({
   ) : (
     <ThumbnailCard
       image={image}
+      displayName={displayName}
       thumbnailUrl={thumbnailUrl}
       isBulkDeleteMode={isBulkDeleteMode}
       isSelected={isSelected}
