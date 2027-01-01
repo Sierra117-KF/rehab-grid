@@ -21,6 +21,7 @@ export { cn } from "./lib/utils";
 export * from "./utils/boldMarkup";
 export * from "./utils/color";
 export * from "./utils/debounce";
+export * from "./utils/defaultIfEmpty";
 export * from "./utils/download";
 export * from "./utils/editor";
 export * from "./utils/export";

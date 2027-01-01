@@ -317,7 +317,7 @@ export const SortableCard = memo(function SortableCardImpl({
       onCanvasDragEnd?.();
 
       const imageId = e.dataTransfer.getData(IMAGE_DRAG_TYPE);
-      if (imageId && onImageDrop) {
+      if (imageId !== "" && onImageDrop) {
         onImageDrop(item.id, imageId);
       }
     },

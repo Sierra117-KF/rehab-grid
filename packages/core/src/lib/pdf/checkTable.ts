@@ -17,6 +17,7 @@ import {
   type EditorItem,
   type PrintColorMode,
 } from "@rehab-grid/core/types";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { truncateToLines } from "@rehab-grid/core/utils/pdf";
 import { createElement, type ReactElement } from "react";
 
@@ -140,7 +141,7 @@ function createCheckTable(
           Text,
           { style: styles.checkTableName },
           truncateToLines(
-            item.title.trim() || LABELS.untitledExercise,
+            defaultIfEmpty(item.title.trim(), LABELS.untitledExercise),
             1,
             nameCharsPerLine
           )

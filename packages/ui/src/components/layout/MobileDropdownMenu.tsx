@@ -20,6 +20,23 @@ type MobileDropdownMenuProps = {
 };
 
 /**
+ * 閉じるアニメーションの終了が通知されなかったときに、時間切れで閉じるフック
+ *
+ * @remarks
+ * onAnimationEnd はブラウザやアニメーションの競合によって発火しないことがある。
+ * アンマウント時にタイマーを確実に解除するため useEffect を使う（システム制御）
+ */
+function useCloseFallbackTimer(isClosing: boolean, onTimeout: () => void) {
+  useEffect(() => {
+    if (!isClosing) return;
+
+    const timer = setTimeout(onTimeout, 400); // アニメーション時間(300ms) + バッファ
+
+    return () => clearTimeout(timer);
+  }, [isClosing, onTimeout]);
+}
+
+/**
  * モバイル用ドロップダウンメニューコンポーネント
  *
  * フローティングヘッダー直下からスライドダウンするメニュー。
@@ -53,11 +70,13 @@ export function MobileDropdownMenu({
   }, []);
 
   /**
-   * メニュー内クリック時のイベント伝播を停止
+   * 閉じる処理を完了し、親に通知
    */
-  const handleMenuClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-  }, []);
+  const finishClosing = useCallback(() => {
+    setIsClosing(false);
+    onClose();
+  }, [onClose]);
+  useCloseFallbackTimer(isClosing, finishClosing);
 
   /**
    * メニューのアニメーション終了時の処理
@@ -67,27 +86,10 @@ export function MobileDropdownMenu({
       // バブリング防止 (内部要素のアニメーション終了を無視)
       if (e && e.target !== e.currentTarget) return;
 
-      if (isClosing) {
-        setIsClosing(false);
-        onClose();
-      }
+      if (isClosing) finishClosing();
     },
-    [isClosing, onClose]
+    [isClosing, finishClosing]
   );
-
-  // 【ガイドライン例外: UIシステム制御】
-  // フォールバック: onAnimationEnd が発火しないケース（ブラウザ依存、アニメーション競合等）への安全策
-  // useEffect を使用する理由: コンポーネントのアンマウント時にタイマーを確実にクリーンアップするため
-  useEffect(() => {
-    if (!isClosing) return;
-
-    const timer = setTimeout(() => {
-      setIsClosing(false);
-      onClose();
-    }, 400); // アニメーション時間(300ms) + バッファ
-
-    return () => clearTimeout(timer);
-  }, [isClosing, onClose]);
 
   // 開いていない、かつ閉じるアニメーション中でもない場合は非表示
   if (!open && !isClosing) return null;
@@ -124,7 +126,6 @@ export function MobileDropdownMenu({
           // アニメーション
           isClosing ? "animate-menu-slide-up" : "animate-menu-slide-down"
         )}
-        onClick={handleMenuClick}
         onAnimationEnd={handleAnimationEnd}
         data-testid="mobile-dropdown-menu-body"
       >

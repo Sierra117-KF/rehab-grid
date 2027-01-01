@@ -87,7 +87,7 @@ export function createHeader(
   }
 
   const rowChildren: ReactElement[] = [];
-  if (displayTitle) {
+  if (displayTitle !== "") {
     rowChildren.push(
       createElement(
         Text,

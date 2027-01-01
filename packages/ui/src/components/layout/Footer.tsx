@@ -53,6 +53,9 @@ const FOOTER_SECTIONS: FooterLinkSection[] = [
   },
 ];
 
+/** コピーライトに出す年（静的エクスポートのためビルドした年になる） */
+const CURRENT_YEAR = new Date().getFullYear();
+
 /**
  * 共通フッターコンポーネント
  *
@@ -62,8 +65,6 @@ const FOOTER_SECTIONS: FooterLinkSection[] = [
  * @remarks サーバーコンポーネントとして実装（'use client'なし）
  */
 export function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
     <footer className="relative border-t border-border/40 bg-white pt-8 md:pt-10 pb-6 px-4 md:px-6 overflow-hidden">
       <div className="mx-auto max-w-6xl">
@@ -128,7 +129,7 @@ export function Footer() {
         {/* 下部: コピーライト */}
         <div className="border-t border-border/40 pt-6 md:pt-8 flex flex-col md:flex-row justify-center items-center gap-4">
           <p className="text-sm text-muted-foreground font-mono text-center">
-            &copy; {currentYear} REHAB-GRID SYSTEM. —{" "}
+            &copy; {CURRENT_YEAR} REHAB-GRID SYSTEM. —{" "}
             <ExternalLink
               href={GITHUB_LICENSE_URL}
               showIcon={false}

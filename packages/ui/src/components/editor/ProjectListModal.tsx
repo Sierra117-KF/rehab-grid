@@ -30,6 +30,7 @@ import { useEditorStore } from "@rehab-grid/core/lib/store/useEditorStore";
 import { cn } from "@rehab-grid/core/lib/utils";
 import { type ProjectSummary } from "@rehab-grid/core/types";
 import { formatJapaneseDate } from "@rehab-grid/core/utils/date";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { matchesSearchQuery } from "@rehab-grid/core/utils/search";
 import {
   AlertDialog,
@@ -78,7 +79,7 @@ function formatUpdatedAt(date: Date): string {
  * 表示用のタイトル（空なら既定のタイトル）
  */
 function getDisplayTitle(title: string): string {
-  return title.trim() || DEFAULT_PROJECT_TITLE;
+  return defaultIfEmpty(title.trim(), DEFAULT_PROJECT_TITLE);
 }
 
 /**

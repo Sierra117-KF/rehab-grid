@@ -448,7 +448,7 @@ export function createCard(
   );
 
   // 説明（行数制限 + 幅制限で折り返し）
-  if (item.description) {
+  if (item.description !== "") {
     const description = parsePdfDescription(item.description);
     const descriptionSegments = createPdfSegments(
       description,

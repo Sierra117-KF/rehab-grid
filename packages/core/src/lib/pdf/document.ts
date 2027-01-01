@@ -73,7 +73,7 @@ export function buildPdfDocument(
     createCard(
       item,
       cardWidth,
-      item.imageSource ? data.images[item.imageSource] : undefined,
+      item.imageSource === "" ? undefined : data.images[item.imageSource],
       settings,
       index + 1
     )
@@ -208,7 +208,7 @@ function buildSlidePages(
       ...createHeaderBlock(),
       createSlideCard(
         item,
-        item.imageSource ? data.images[item.imageSource] : undefined,
+        item.imageSource === "" ? undefined : data.images[item.imageSource],
         settings,
         index + 1
       ),

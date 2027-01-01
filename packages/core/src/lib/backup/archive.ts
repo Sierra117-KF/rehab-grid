@@ -341,7 +341,9 @@ export async function createBackupZIP(
   for (const image of targetImages) {
     totalImageBytes += image.blob.size;
     const mimeType =
-      image.blob.type || (await detectImageMimeType(image.blob)) || "";
+      image.blob.type === ""
+        ? ((await detectImageMimeType(image.blob)) ?? "")
+        : image.blob.type;
     const ext = getExtensionFromMimeType(mimeType);
     const filename = `img_${String(imageIndex).padStart(3, "0")}.${ext}`;
     const path = `images/${filename}`;
