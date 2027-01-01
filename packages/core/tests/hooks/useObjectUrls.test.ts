@@ -258,5 +258,39 @@ describe("useObjectUrls", () => {
       expect(url).toBeDefined();
       expect(mockRevokeObjectURL).not.toHaveBeenCalledWith(url);
     });
+
+    it("増減とアンマウントのあと、作ったURLがすべて1回ずつ解放される", () => {
+      const createdUrls: string[] = [];
+      mockCreateObjectURL.mockImplementation(() => {
+        const url = `blob:http://localhost/${String(createdUrls.length + 1)}`;
+        createdUrls.push(url);
+        return url;
+      });
+
+      const { result, rerender, unmount } = renderHook(
+        ({ data }: { data: BlobRecord[] }) => useObjectUrls(data),
+        {
+          initialProps: { data: [createTestBlobRecord("img-1")] },
+          wrapper: StrictMode,
+        }
+      );
+      rerender({
+        data: [createTestBlobRecord("img-1"), createTestBlobRecord("img-2")],
+      });
+      rerender({ data: [createTestBlobRecord("img-2")] });
+
+      // 表示中のURLは解放されていない
+      expect([...result.current.keys()]).toEqual(["img-2"]);
+      expect(mockRevokeObjectURL).not.toHaveBeenCalledWith(
+        result.current.get("img-2")
+      );
+
+      unmount();
+
+      const revokedUrls = mockRevokeObjectURL.mock.calls.map(
+        ([url]) => url as string
+      );
+      expect(revokedUrls.sort()).toEqual(createdUrls.sort());
+    });
   });
 });
