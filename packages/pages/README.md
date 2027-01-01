@@ -57,7 +57,6 @@ packages/pages/
 │   └── training/                   # エディタページ
 │       ├── index.ts
 │       └── TrainingPage.tsx
-├── eslint.config.mjs               # ESLint設定
 ├── tsconfig.json                   # TypeScript設定
 └── package.json                    # パッケージ定義
 ```

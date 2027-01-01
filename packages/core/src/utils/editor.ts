@@ -58,7 +58,10 @@ export function getDosageBadgeLayout(
   dosages: Dosages | undefined,
   layoutType: LayoutType
 ): BadgeRow[] {
-  if (!dosages || (!dosages.reps && !dosages.sets && !dosages.frequency)) {
+  if (
+    !dosages ||
+    (dosages.reps === "" && dosages.sets === "" && dosages.frequency === "")
+  ) {
     return [];
   }
 

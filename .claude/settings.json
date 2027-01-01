@@ -8,7 +8,6 @@
       "Bash(pnpm --filter * lint)",
       "Bash(pnpm --filter * type-check)",
       "Bash(pnpm --filter * test)",
-      "Bash(pnpm dlx eslint *)",
       "Bash(mkdir *)",
       "mcp__ide__getDiagnostics",
       "Skill(frontend-design)"

@@ -15,7 +15,7 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6)](https://www.typescriptlang.org/)
 [![Tauri](https://img.shields.io/badge/Tauri-2-FFC131)](https://v2.tauri.app/)
 
 <br />
@@ -164,12 +164,12 @@ form-action 'self';
 
 | カテゴリ | 採用技術 |
 | -------- | -------- |
-| フレームワーク / UI | Next.js 16（App Router / 静的エクスポート）、React 19、TypeScript 6、Tailwind CSS 4 |
+| フレームワーク / UI | Next.js 16（App Router / 静的エクスポート）、React 19、TypeScript 7、Tailwind CSS 4 |
 | デスクトップ / モノレポ | Tauri 2（Windows / Rust）、Turborepo 2、pnpm 11 |
 | 状態管理・データ・検証 | Zustand 5、Dexie 4（IndexedDB）、Zod 4、DOMPurify |
 | UI コンポーネント・操作 | shadcn/ui + Radix UI、Lucide React、@dnd-kit、Sonner |
 | PDF・PowerPoint・画像・ZIP 処理 | @react-pdf/renderer 4（Web Worker）、PptxGenJS 4、browser-image-compression、JSZip |
-| テスト・品質管理 | Vitest 5、Testing Library（jsdom）、Vitest Browser（Playwright）、ESLint 10（strictTypeChecked） |
+| テスト・品質管理 | Vitest 5、Testing Library（jsdom）、Vitest Browser（Playwright）、Oxlint（型情報を使うルールを含む） |
 
 ### アーキテクチャ概要
 
@@ -246,7 +246,7 @@ rehab-grid/
 │   └── web/          # Web版（PWA / Cloudflare Pages 向け静的エクスポート）
 ├── packages/
 │   ├── assets/       # 共有アセット（フォント・アイコン・サンプル画像・テンプレート）
-│   ├── config/       # 共有設定（ESLint / TypeScript / PostCSS）
+│   ├── config/       # 共有設定（Oxlint の自作ルール / TypeScript / PostCSS）
 │   ├── core/         # コアロジック（DB / Store / PDF生成 / Schemas / Hooks / Utils）
 │   ├── pages/        # 共有ページコンポーネント（training / privacy / terms / changelog）
 │   └── ui/           # 共有UIコンポーネント（editor / layout / ui / wrapped）
@@ -313,7 +313,7 @@ pnpm test --project=core
      ```bash
      pnpm lint && pnpm type-check && pnpm type-check:test && pnpm test
      ```
-  3. 外部通信の追加・ESLint ルールの無効化・`packages/ui/src/components/ui/` の直接編集は行わないでください
+  3. 外部通信の追加・Oxlint ルールの無効化・`packages/ui/src/components/ui/` の直接編集は行わないでください
   4. PR を作成し、自動適用されるテンプレートに沿って記入してください
 
 ---

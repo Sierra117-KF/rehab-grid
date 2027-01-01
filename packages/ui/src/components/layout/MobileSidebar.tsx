@@ -59,16 +59,6 @@ export function MobileSidebar({
   }, []);
 
   /**
-   * サイドバー内クリック時のイベント伝播を停止
-   */
-  const handleSidebarClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      e.stopPropagation();
-    },
-    []
-  );
-
-  /**
    * サイドバーのアニメーション終了時の処理
    */
   const handleAnimationEnd = useCallback(() => {
@@ -119,7 +109,6 @@ export function MobileSidebar({
               ? "animate-slide-out-right"
               : "animate-slide-in-right"
         )}
-        onClick={handleSidebarClick}
         onAnimationEnd={handleAnimationEnd}
         data-testid="mobile-sidebar-body"
       >

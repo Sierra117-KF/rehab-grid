@@ -149,7 +149,7 @@ describe("MobileDropdownMenu", () => {
       expect(menuBody).toHaveClass("animate-menu-slide-up");
     });
 
-    it("メニュー本体クリックでイベント伝播が停止される", async () => {
+    it("メニュー本体クリックで閉じない", async () => {
       const user = userEvent.setup();
       const props = setupMenu();
 

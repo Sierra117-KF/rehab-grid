@@ -116,7 +116,7 @@ export async function generatePptx(
       addSlideWithHeader(),
       geometry,
       item,
-      item.imageSource ? data.images[item.imageSource] : undefined,
+      item.imageSource === "" ? undefined : data.images[item.imageSource],
       settings,
       index + 1
     );

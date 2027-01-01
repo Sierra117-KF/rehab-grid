@@ -39,7 +39,12 @@ async function saveBeforeClose(event: CloseRequestedEvent): Promise<void> {
  *   応答するページがないとウィンドウを閉じられなくなる
  */
 export function DesktopSaveOnClose() {
-  // useEffect例外: システム制御（ウィンドウを閉じる操作の購読と解除）
+  useSaveOnClose();
+  return null;
+}
+
+/** ウィンドウを閉じる操作を購読するフック（購読と解除はシステム制御のため useEffect を使う） */
+function useSaveOnClose() {
   useEffect(() => {
     // ブラウザで開発サーバーを開いたときは、Tauri の API がない
     if (!Platform.isTauri) return undefined;
@@ -51,6 +56,4 @@ export function DesktopSaveOnClose() {
       });
     };
   }, []);
-
-  return null;
 }

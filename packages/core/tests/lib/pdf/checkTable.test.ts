@@ -32,7 +32,7 @@ function findRows(element: unknown) {
     (el) =>
       (el.props?.style as { flexDirection?: string; alignItems?: string } | undefined)
         ?.flexDirection === "row" &&
-      (el.props?.style as { alignItems?: string }).alignItems === undefined
+      (el.props?.style as { alignItems?: string } | undefined)?.alignItems === undefined
   );
 }
 

@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- リンターを ESLint から Oxlint に置き換え、設定をルートの `oxlint.config.ts` に集約した。あわせて、外部通信の API の使用、カスタムフックの外での `useEffect`、コメントによるルールの無効化、文字列と数値の暗黙の真偽判定を禁止するルールを加え、アクセシビリティと React Compiler のルールを全パッケージに広げた
+- TypeScript を 7 に更新し、`noImplicitOverride`・`noUnusedLocals`・`noUnusedParameters`・`erasableSyntaxOnly`・`noUncheckedSideEffectImports` を有効にした
+
 ### Fixed
 
 - Desktop 版の依存パッケージ（`zbus`、`tauri-plugin-opener` の Linux 向け間接依存）のセキュリティ脆弱性（RUSTSEC-2026-0752）を `zbus` `5.19.3` へ更新して解消した
