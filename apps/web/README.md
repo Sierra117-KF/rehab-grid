@@ -72,7 +72,6 @@ apps/web/
 ├── tsconfig.json                   # TypeScript設定
 ├── tsconfig.test.json              # テスト用TypeScript設定
 ├── vitest.config.ts                # Vitest設定（ブラウザモード）
-├── eslint.config.mjs               # ESLint設定
 └── postcss.config.mjs              # PostCSS設定
 ```
 

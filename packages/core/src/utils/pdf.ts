@@ -15,6 +15,7 @@ import {
   type ProjectMeta,
   type ResolvedProjectSettings,
 } from "@rehab-grid/core/types";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 
 import { getDateString } from "./date";
 import { collectExportImageBlobs } from "./exportImages";
@@ -57,7 +58,7 @@ export function truncateToLines(
   maxLines: number,
   charsPerLine: number
 ): string {
-  if (!text || maxLines <= 0 || charsPerLine <= 0) {
+  if (text === "" || maxLines <= 0 || charsPerLine <= 0) {
     return text;
   }
 
@@ -68,7 +69,7 @@ export function truncateToLines(
 
   for (const line of lines) {
     // 空行は1行としてカウント
-    const lineCount = Math.ceil(line.length / charsPerLine) || 1;
+    const lineCount = Math.max(1, Math.ceil(line.length / charsPerLine));
 
     if (currentLine + lineCount > maxLines) {
       // 残りの行数分の文字数を計算
@@ -155,6 +156,6 @@ export function formatPageNumber(
  * @returns "タイトル_YYYY-MM-DD.pdf" 形式のファイル名（日付はローカル時刻）
  */
 export function generatePdfFilename(title: string): string {
-  const sanitizedTitle = title.trim() || "training-sheet";
+  const sanitizedTitle = defaultIfEmpty(title.trim(), "training-sheet");
   return `${sanitizedTitle}_${getDateString()}.pdf`;
 }

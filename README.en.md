@@ -15,7 +15,7 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6)](https://www.typescriptlang.org/)
 [![Tauri](https://img.shields.io/badge/Tauri-2-FFC131)](https://v2.tauri.app/)
 
 <br />
@@ -164,12 +164,12 @@ When used in healthcare settings, responsibility for managing created data and p
 
 | Category | Technologies |
 | -------- | ------------ |
-| Framework & UI | Next.js 16 (App Router, Static Export), React 19, TypeScript 6, Tailwind CSS 4 |
+| Framework & UI | Next.js 16 (App Router, Static Export), React 19, TypeScript 7, Tailwind CSS 4 |
 | Desktop & Monorepo | Tauri 2 (Windows / Rust), Turborepo 2, pnpm 11 |
 | State, Storage & Validation | Zustand 5, Dexie 4 (IndexedDB), Zod 4, DOMPurify |
 | Components & Interaction | shadcn/ui + Radix UI, Lucide React, @dnd-kit, Sonner |
 | PDF, PowerPoint, Images & Archives | @react-pdf/renderer 4 (Web Worker), PptxGenJS 4, browser-image-compression, JSZip |
-| Testing & Quality | Vitest 5, Testing Library (jsdom), Vitest Browser (Playwright), ESLint 10 (`strictTypeChecked`) |
+| Testing & Quality | Vitest 5, Testing Library (jsdom), Vitest Browser (Playwright), Oxlint (type-aware) |
 
 ### Architecture Overview
 
@@ -246,7 +246,7 @@ rehab-grid/
 │   └── web/          # Web app (PWA / static export for Cloudflare Pages)
 ├── packages/
 │   ├── assets/       # Shared static assets (fonts, icons, sample images, templates)
-│   ├── config/       # Shared ESLint, TypeScript, and PostCSS configs
+│   ├── config/       # Shared custom Oxlint rules, TypeScript, and PostCSS configs
 │   ├── core/         # Core logic (DB, Store, PDF builder, Schemas, Hooks, Utils)
 │   ├── pages/        # Shared page components (training, privacy, terms, changelog)
 │   └── ui/           # Shared UI components (editor, layout, ui, wrapped)
@@ -313,7 +313,7 @@ Contributions, bug reports, and feature requests are welcome! See [.github/CONTR
      ```bash
      pnpm lint && pnpm type-check && pnpm type-check:test && pnpm test
      ```
-  3. Do not introduce external network requests, disable ESLint rules, or edit `packages/ui/src/components/ui/` directly
+  3. Do not introduce external network requests, disable Oxlint rules, or edit `packages/ui/src/components/ui/` directly
   4. Open a Pull Request and complete the PR template checklist
 
 ---

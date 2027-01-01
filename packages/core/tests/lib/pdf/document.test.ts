@@ -269,7 +269,7 @@ describe("buildPdfDocument", () => {
           el.props?.wrap === false &&
           (el.props.style as { width?: number }).width !== undefined
       );
-      expect((card?.props?.style as { width: number }).width).toBeCloseTo(374.945, 6);
+      expect((card?.props?.style as { width: number } | undefined)?.width).toBeCloseTo(374.945, 6);
     });
   });
 

@@ -15,6 +15,7 @@ import {
 } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
 import { type BadgeType, type DosageLabels } from "@rehab-grid/core/types";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { Input } from "@rehab-grid/ui/components/wrapped/Input";
 import { Label } from "@rehab-grid/ui/components/wrapped/Label";
 import { useId, useState } from "react";
@@ -63,7 +64,8 @@ function DosageLabelField({ type, value, onChange }: DosageLabelFieldProps) {
   /**
    * 入力中の値から反映する値を求める（前後の空白を除き、空欄ならデフォルトのラベル）
    */
-  const toLabel = (text: string) => text.trim() || defaultLabel;
+  const toLabel = (text: string) =>
+    defaultIfEmpty(text.trim(), defaultLabel);
 
   // 入力中の値（空欄も保持する）
   const [draft, setDraft] = useState(value);

@@ -7,7 +7,7 @@
 | パッケージ | 説明 | 依存先 |
 |-----------|------|--------|
 | [@rehab-grid/assets](#rehab-gridassets) | 共有静的アセット（フォント、画像、テンプレート） | - |
-| [@rehab-grid/config](#rehab-gridconfig) | 共有設定（ESLint, TypeScript, PostCSS） | - |
+| [@rehab-grid/config](#rehab-gridconfig) | 共有設定（Oxlint の自作ルール, TypeScript, PostCSS） | - |
 | [@rehab-grid/core](#rehab-gridcore) | コアロジック（DB, Store, Utils, Hooks） | - |
 | [@rehab-grid/ui](#rehab-gridui) | 共通UIコンポーネント | core |
 | [@rehab-grid/pages](#rehab-gridpages) | 共有ページコンポーネント | ui, core |
@@ -76,12 +76,6 @@ assets/
 ### エクスポート
 
 ```javascript
-// ESLint設定（packages/*）
-import eslintConfig from "@rehab-grid/config/eslint";
-
-// ESLint設定（Next.jsアプリ: apps/*。Next.js / jsx-a11y ルール込み）
-import { nextAppConfig } from "@rehab-grid/config/eslint/next";
-
 // TypeScript設定（tsconfig.json の extends で使用）
 { "extends": "@rehab-grid/config/typescript" }
 
@@ -89,12 +83,9 @@ import { nextAppConfig } from "@rehab-grid/config/eslint/next";
 import postcssConfig from "@rehab-grid/config/postcss";
 ```
 
-### ESLint設定の特徴
+### リンター
 
-- **strictTypeChecked** 水準の厳格な型チェック
-- React / Next.js / Vitest 対応
-- JSDoc 要件（export関数にドキュメント必須）
-- 13セクション構成による細かな制御
+設定はルートの `oxlint.config.ts` に集約しています。このパッケージには、Oxlint に内蔵されていない自作ルール（`oxlint/local-rules.js`）だけを置いています。
 
 ### TypeScript設定の特徴
 
@@ -106,15 +97,6 @@ import postcssConfig from "@rehab-grid/config/postcss";
   "moduleResolution": "bundler"
 }
 ```
-
-### 管理する依存関係
-
-ESLint関連の依存関係はすべてこのパッケージで一元管理：
-- `typescript-eslint` (v8.73)
-- `eslint-config-next` (v16.4.6)
-- `eslint-plugin-react` / `react-hooks`
-- `eslint-plugin-jsdoc`
-- `@vitest/eslint-plugin`
 
 ---
 

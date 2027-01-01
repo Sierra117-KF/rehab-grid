@@ -29,6 +29,9 @@ type MockWorkerInstanceType = {
 const { MockWorkerClass, mockWorkerInstance, resetMockWorkerInstance } = vi.hoisted(() => {
   // Worker インスタンスを保持（テスト間で参照可能にする）
   let currentInstance: MockWorkerInstanceType | null = null;
+  const setCurrentInstance = (instance: MockWorkerInstanceType) => {
+    currentInstance = instance;
+  };
 
   /**
    * モック Worker クラス
@@ -42,8 +45,7 @@ const { MockWorkerClass, mockWorkerInstance, resetMockWorkerInstance } = vi.hois
     terminate = vi.fn();
 
     constructor() {
-      // eslint-disable-next-line @typescript-eslint/no-this-alias -- モックインスタンスを保持するため必要
-      currentInstance = this;
+      setCurrentInstance(this);
     }
 
     /** Worker からのメッセージをシミュレート */

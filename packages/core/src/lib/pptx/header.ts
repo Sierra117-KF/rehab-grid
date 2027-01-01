@@ -112,7 +112,7 @@ export function addPptxHeader(
   const fieldsLeft = row.x + row.w - fieldsWidth;
 
   const displayTitle = title.trim();
-  if (displayTitle) {
+  if (displayTitle !== "") {
     const titleRight =
       fields.length > 0 ? fieldsLeft - HEADER_FIELD_GAP : row.x + row.w;
     slide.addText(displayTitle, {

@@ -6,6 +6,7 @@ import {
   MOBILE_TAP_TO_SELECT_IMAGE,
 } from "@rehab-grid/core/lib/constants";
 import { cn } from "@rehab-grid/core/lib/utils";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { ImagePlus } from "lucide-react";
 import Image from "next/image";
 
@@ -53,7 +54,7 @@ export function CardImage({
       {hasImage ? (
         <Image
           src={imageUrl}
-          alt={title || LABELS.untitledExercise}
+          alt={defaultIfEmpty(title, LABELS.untitledExercise)}
           fill
           sizes="(max-width: 768px) 50vw, 300px"
           className="object-contain"

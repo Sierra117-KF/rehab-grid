@@ -143,7 +143,7 @@ export async function loadTemplate(templateId: string): Promise<ImportResult> {
   const pathToNewId = new Map<string, string>();
 
   for (const item of validatedData.items) {
-    if (item.imageSource) {
+    if (item.imageSource !== "") {
       // サンプル画像IDの場合はそのまま維持（fetchスキップ）
       if (isSampleImage(item.imageSource)) {
         pathToNewId.set(item.imageSource, item.imageSource);

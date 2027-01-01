@@ -43,6 +43,7 @@ import type {
   TextScale,
 } from "@rehab-grid/core/types";
 import { mixWithWhite } from "@rehab-grid/core/utils/color";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { reorderEditorItems } from "@rehab-grid/core/utils/editor";
 import { Button } from "@rehab-grid/ui/components/wrapped/Button";
 import { ImagePlus } from "lucide-react";
@@ -415,6 +416,10 @@ export function Canvas({
   // アクティブなアイテム（ドラッグ中のオーバーレイ用）
   const activeItem =
     activeId !== null ? items.find((item) => item.id === activeId) : null;
+  const activeItemTitle = defaultIfEmpty(
+    activeItem?.title ?? "",
+    LABELS.untitledExercise
+  );
 
   /**
    * キャンバスへのドラッグオーバー時の処理
@@ -475,7 +480,7 @@ export function Canvas({
       }
 
       const imageId = e.dataTransfer.getData(IMAGE_DRAG_TYPE);
-      if (imageId) {
+      if (imageId !== "") {
         e.preventDefault();
         // 最大数に達している場合はカード追加をスキップ
         if (canAddCard && onAddCardWithImage) {
@@ -584,9 +589,9 @@ export function Canvas({
                       isDragging={activeId === item.id}
                       onImageDrop={onImageDrop}
                       imageUrl={
-                        item.imageSource
-                          ? imageUrls?.get(item.imageSource)
-                          : undefined
+                        item.imageSource === ""
+                          ? undefined
+                          : imageUrls?.get(item.imageSource)
                       }
                       onCanvasDragEnd={handleCanvasDragEnd}
                       onDuplicate={onItemDuplicate}
@@ -620,7 +625,7 @@ export function Canvas({
                       }}
                     >
                       <h3 className="font-semibold text-sm">
-                        {activeItem.title || LABELS.untitledExercise}
+                        {activeItemTitle}
                       </h3>
                       <div className="w-1/2 flex-1 rounded-lg bg-muted/30" />
                     </div>
@@ -628,7 +633,7 @@ export function Canvas({
                     <div className="flex flex-col gap-3 p-4">
                       <div className="aspect-4/3 rounded-lg bg-muted/30" />
                       <h3 className="font-semibold text-sm">
-                        {activeItem.title || LABELS.untitledExercise}
+                        {activeItemTitle}
                       </h3>
                     </div>
                   )}
