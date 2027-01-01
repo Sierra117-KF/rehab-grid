@@ -129,8 +129,8 @@ importers:
         specifier: 2.7.3
         version: 2.7.3
       lucide-react:
-        specifier: 0.563.0
-        version: 0.563.0(react@19.2.7)
+        specifier: 1.96.0
+        version: 1.96.0(@types/react@19.2.17)(react@19.2.7)
       next:
         specifier: 16.4.6
         version: 16.4.6(@types/node@25.9.12)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -178,8 +178,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       lucide-react:
-        specifier: 0.563.0
-        version: 0.563.0(react@19.2.7)
+        specifier: 1.96.0
+        version: 1.96.0(@types/react@19.2.17)(react@19.2.7)
       next:
         specifier: 16.4.6
         version: 16.4.6(@types/node@25.9.12)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -256,8 +256,8 @@ importers:
         specifier: 3.10.2
         version: 3.10.2
       lucide-react:
-        specifier: 0.563.0
-        version: 0.563.0(react@19.2.7)
+        specifier: 1.96.0
+        version: 1.96.0(@types/react@19.2.17)(react@19.2.7)
       nanoid:
         specifier: 6.0.2
         version: 6.0.2
@@ -296,8 +296,8 @@ importers:
         specifier: workspace:*
         version: link:../ui
       lucide-react:
-        specifier: 0.563.0
-        version: 0.563.0(react@19.2.7)
+        specifier: 1.96.0
+        version: 1.96.0(@types/react@19.2.17)(react@19.2.7)
       react:
         specifier: 19.2.7
         version: 19.2.7
@@ -363,8 +363,8 @@ importers:
         specifier: 4.4.0
         version: 4.4.0(dexie@4.4.7)(react@19.2.7)
       lucide-react:
-        specifier: 0.563.0
-        version: 0.563.0(react@19.2.7)
+        specifier: 1.96.0
+        version: 1.96.0(@types/react@19.2.17)(react@19.2.7)
       nanoid:
         specifier: 6.0.2
         version: 6.0.2
@@ -2705,10 +2705,14 @@ packages:
     resolution: {integrity: sha512-B8nJCTi8JuSaDBg0tBdnImV6j5O2CXaqKfdj24ZTCFbyivN8KZ2Z+RL3aHjwJAfLutD9cNnObG4SIgW4gMufiw==}
     engines: {node: 20 || >=22}
 
-  lucide-react@0.563.0:
-    resolution: {integrity: sha512-8dXPB2GI4dI8jV4MgUDGBeLdGk8ekfqVZ0BdLcrRzocGgG75ltNEmWS+gE7uokKF/0oSUuczNDT+g9hFJ23FkA==}
+  lucide-react@1.96.0:
+    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
     peerDependencies:
+      '@types/react': 19.2.17
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
@@ -5335,9 +5339,11 @@ snapshots:
 
   lru-cache@11.5.4: {}
 
-  lucide-react@0.563.0(react@19.2.7):
+  lucide-react@1.96.0(@types/react@19.2.17)(react@19.2.7):
     dependencies:
       react: 19.2.7
+    optionalDependencies:
+      '@types/react': 19.2.17
 
   lz-string@1.5.0: {}
 
