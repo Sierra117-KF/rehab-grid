@@ -650,7 +650,7 @@ if (data) downloadBlob(await generatePptx(data), generatePptxFilename(meta.title
 
 | ライブラリ | バージョン | 用途 |
 |-----------|-----------|------|
-| zustand | 5.1.0 | グローバル状態管理 |
+| zustand | 5.1.1 | グローバル状態管理 |
 | dexie | 4.4.7 | IndexedDB ラッパー |
 | dexie-react-hooks | 4.4.0 | Dexie の React フック |
 | zod | 4.6.7 | スキーマバリデーション |
@@ -660,9 +660,9 @@ if (data) downloadBlob(await generatePptx(data), generatePptxFilename(meta.title
 | browser-image-compression | 2.0.2 | 画像圧縮 |
 | jszip | 3.10.2 | ZIP 生成・展開 |
 | pptxgenjs | 4.0.1 | PowerPoint（.pptx）生成（動的 import） |
-| dompurify | 3.5.1 | XSS 対策 |
+| dompurify | 3.5.2 | XSS 対策 |
 | nanoid | 6.0.2 | 一意 ID 生成 |
-| lucide-react | 0.563.0 | アイコン |
+| lucide-react | 1.96.0 | アイコン |
 | tailwind-merge | 3.7.3 | Tailwind クラス結合 |
 | clsx | 2.1.1 | 条件付きクラス結合 |
 

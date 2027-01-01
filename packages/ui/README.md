@@ -338,7 +338,7 @@ import { Button, Dialog, Input } from "@rehab-grid/ui";
 | `class-variance-authority` | 0.7.1 | CVAスタイリング |
 | `clsx` | 2.1.1 | クラス名結合 |
 | `dexie-react-hooks` | 4.4.0 | IndexedDB データのリアクティブ購読 |
-| `lucide-react` | 0.563.0 | アイコン |
+| `lucide-react` | 1.96.0 | アイコン |
 | `nanoid` | 6.0.2 | 一意 ID 生成 |
 | `sonner` | 2.0.7 | トースト通知 |
 | `tailwind-merge` | 3.7.3 | Tailwindクラスマージ |

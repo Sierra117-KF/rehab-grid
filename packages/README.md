@@ -236,14 +236,14 @@ type LayoutType = "grid1" | "grid2" | "grid3" | "grid4";
 
 | ライブラリ | バージョン | 用途 |
 |-----------|-----------|------|
-| zustand | 5.1.0 | グローバル状態管理 |
+| zustand | 5.1.1 | グローバル状態管理 |
 | dexie | 4.4.7 | IndexedDB ラッパー |
 | zod | 4.6.7 | スキーマバリデーション |
 | @react-pdf/renderer | 4.9.2 | PDF生成 |
 | browser-image-compression | 2.0.2 | 画像圧縮 |
 | jszip | 3.10.2 | ZIP生成 |
 | pptxgenjs | 4.0.1 | PowerPoint（`.pptx`）生成（動的 import） |
-| dompurify | 3.5.1 | XSS対策 |
+| dompurify | 3.5.2 | XSS対策 |
 | nanoid | 6.0.2 | ID生成 |
 
 ---
