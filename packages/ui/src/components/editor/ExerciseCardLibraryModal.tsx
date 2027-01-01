@@ -26,6 +26,7 @@ import {
   type ExerciseCardRecord,
 } from "@rehab-grid/core/types";
 import { parseBoldMarkup } from "@rehab-grid/core/utils/boldMarkup";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import { matchesSearchQuery } from "@rehab-grid/core/utils/search";
 import {
   AlertDialog,
@@ -71,7 +72,7 @@ const EMPTY_ITEMS: EditorItem[] = [];
 
 /** 表示用の運動名（空なら「無題の運動」） */
 function getDisplayTitle(item: EditorItem): string {
-  return item.title.trim() || LABELS.untitledExercise;
+  return defaultIfEmpty(item.title.trim(), LABELS.untitledExercise);
 }
 
 /** 一覧の 2 行目に出す要約（用量があれば用量、なければ `**太字**` の記号を外した説明） */

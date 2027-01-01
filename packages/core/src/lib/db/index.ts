@@ -29,6 +29,7 @@ import {
   type ProjectSummary,
   type UserTemplateRecord,
 } from "@rehab-grid/core/types";
+import { defaultIfEmpty } from "@rehab-grid/core/utils/defaultIfEmpty";
 import Dexie, { type EntityTable } from "dexie";
 import { nanoid } from "nanoid";
 
@@ -156,7 +157,10 @@ export async function duplicateProject(
   if (!source) return undefined;
 
   const newId = nanoid();
-  const sourceTitle = source.meta.title.trim() || DEFAULT_PROJECT_TITLE;
+  const sourceTitle = defaultIfEmpty(
+    source.meta.title.trim(),
+    DEFAULT_PROJECT_TITLE
+  );
   const baseTitle = sourceTitle.slice(
     0,
     TEXT_LIMITS.projectTitle - PROJECT_COPY_SUFFIX.length
@@ -228,7 +232,7 @@ export async function saveUserTemplate(
     .slice(0, TEXT_LIMITS.projectTitle);
   await db.userTemplates.put({
     id,
-    name: normalizedName || DEFAULT_PROJECT_TITLE,
+    name: defaultIfEmpty(normalizedName, DEFAULT_PROJECT_TITLE),
     data: result.data,
     updatedAt: new Date(),
   });

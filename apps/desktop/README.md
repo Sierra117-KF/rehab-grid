@@ -69,7 +69,6 @@ apps/desktop/
 ├── tsconfig.test.json           # テスト用TypeScript設定
 ├── vitest.config.ts             # テスト設定
 ├── next.config.ts
-├── eslint.config.mjs
 └── postcss.config.mjs
 ```
 
@@ -327,7 +326,7 @@ packages/assets/
 ├── @tauri-apps/plugin-opener  # 外部リンクを開く
 ├── next                  # Next.js 16.x
 ├── react / react-dom     # React 19.x
-└── typescript            # TypeScript 6.x
+└── typescript            # TypeScript 7.x
 ```
 
 ### Rust（Cargo.toml）

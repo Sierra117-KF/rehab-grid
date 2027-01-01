@@ -10,22 +10,17 @@ import { useEffect, useState } from "react";
 const REDIRECT_DELAY_SECONDS = 5;
 
 /**
- * 404 Not Foundページ
- *
- * 存在しないページにアクセスした際に表示されるエラーページ。
- * 5秒後に自動的にトップページへリダイレクトし、
- * 手動でのナビゲーションリンクも提供する。
+ * 一定時間後にトップページへ移動するフック
  *
  * @remarks
- * - useEffectはタイマー制御（システム制御）のため例外として使用
- * - Header/Footerを含まないシンプルな全画面デザイン
+ * タイマーの開始と解除はシステム制御のため useEffect を使う
+ *
+ * @returns 移動までの残り秒数
  */
-export default function NotFound() {
-  const router = useRouter();
+function useHomeRedirect(router: ReturnType<typeof useRouter>): number {
   const [countdown, setCountdown] = useState(REDIRECT_DELAY_SECONDS);
 
   // カウントダウン & 自動リダイレクト処理
-  // 注: タイマー制御はシステム制御のため、useEffectの例外として許容
   useEffect(() => {
     // 1秒ごとにカウントダウン
     const intervalId = setInterval(() => {
@@ -48,6 +43,23 @@ export default function NotFound() {
       clearTimeout(timeoutId);
     };
   }, [router]);
+
+  return countdown;
+}
+
+/**
+ * 404 Not Foundページ
+ *
+ * 存在しないページにアクセスした際に表示されるエラーページ。
+ * 5秒後に自動的にトップページへリダイレクトし、
+ * 手動でのナビゲーションリンクも提供する。
+ *
+ * @remarks
+ * Header/Footerを含まないシンプルな全画面デザイン
+ */
+export default function NotFound() {
+  const router = useRouter();
+  const countdown = useHomeRedirect(router);
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary/30 flex items-center justify-center">

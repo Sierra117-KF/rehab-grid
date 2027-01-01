@@ -86,7 +86,7 @@ type-check ───┼──→ test-jsdom ───┐
 audit ────────┘    test-browser ─┴──→ build
 ```
 
-1. **lint**: ESLint によるコードスタイルチェック
+1. **lint**: Oxlint によるコード品質・規約のチェック
 2. **type-check**: TypeScript の型チェック（ソース・テスト両方）
 3. **audit**: npm パッケージのセキュリティ監査
 4. **test-jsdom**: jsdom 環境でのユニットテスト

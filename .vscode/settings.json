@@ -28,23 +28,12 @@
   // @tailwind, @apply などの独自ルールを警告扱いしない
   "css.lint.unknownAtRules": "ignore",
 
-  // --- 3. リンター設定 (ESLint) ---
-  // 入力中にリアルタイムで検証（高速化）
-  "eslint.run": "onType",
+  // --- 3. リンター設定 (Oxlint。拡張機能 oxc.oxc-vscode が必要) ---
+  // 入力中にリアルタイムで検証
+  "oxc.lint.run": "onType",
 
-  // 【重要】ESLint Flat Config (eslint.config.mjs) を使用している場合のみ true
-  "eslint.useFlatConfig": true,
-
-  // 保存時にESLintの修正可能なエラー（import順序など）を自動修正
+  // 保存時に Oxlint の修正可能なエラー（import順序など）を自動修正
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
-  },
-
-  // 明示的に検証対象を指定
-  "eslint.validate": [
-    "javascript",
-    "javascriptreact",
-    "typescript",
-    "typescriptreact"
-  ]
+    "source.fixAll.oxc": "explicit"
+  }
 }

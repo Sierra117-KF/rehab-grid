@@ -548,7 +548,7 @@ export function getPdfCardTitleText(
   titleWidth: number,
   fontSize: number
 ): string {
-  if (!title) return LABELS.untitledExercise;
+  if (title === "") return LABELS.untitledExercise;
   return fitPdfTextToLines(
     title.slice(0, TEXT_LIMITS.title),
     LINE_CLAMP.title,
@@ -625,7 +625,7 @@ export function breakPdfOverflowWords(
   fontSize: number,
   halfWidthRatio: number
 ): string {
-  if (!text || width <= 0) return text;
+  if (text === "" || width <= 0) return text;
 
   return text
     .split("\n")

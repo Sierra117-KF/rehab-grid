@@ -131,7 +131,7 @@ export function VerticalCardBody({
         />
 
         {/* 説明（あれば） */}
-        {item.description ? (
+        {item.description !== "" ? (
           <div className={textStyle.descriptionSize}>
             <p
               className="text-muted-foreground whitespace-pre-line wrap-break-word"
