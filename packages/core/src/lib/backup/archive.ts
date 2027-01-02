@@ -43,6 +43,7 @@ import {
   BACKUP_FORMAT,
   BACKUP_IMAGE_PATH_PATTERN,
   BACKUP_SCHEMA_VERSION,
+  backupFormatSchema,
   backupManifestSchema,
 } from "@rehab-grid/core/lib/schemas";
 import { resolveProjectSettings } from "@rehab-grid/core/lib/settings";
@@ -486,14 +487,12 @@ async function parseBackupFromLoadedZip(zip: JSZip): Promise<ParsedBackup> {
   }
 
   // 既知フォーマットの場合はバージョンと件数上限を先に検証して明確なエラーを返す
-  if (typeof parsed === "object" && parsed !== null) {
-    const raw = parsed as Record<string, unknown>;
-    if (raw.format === BACKUP_FORMAT) {
-      if (raw.schemaVersion !== BACKUP_SCHEMA_VERSION) {
-        throw new Error(BACKUP_ERROR_UNSUPPORTED_VERSION);
-      }
-      checkRawManifestLimits(raw);
+  const known = backupFormatSchema.safeParse(parsed);
+  if (known.success) {
+    if (known.data.schemaVersion !== BACKUP_SCHEMA_VERSION) {
+      throw new Error(BACKUP_ERROR_UNSUPPORTED_VERSION);
     }
+    checkRawManifestLimits(known.data);
   }
 
   const result = backupManifestSchema.safeParse(parsed);

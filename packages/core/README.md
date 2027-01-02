@@ -411,6 +411,7 @@ type TemplateMetadata = {
 | `externalLink.ts` | `isAllowedExternalUrl()` | 外部リンク検証 |
 | `image.ts` | `processAndSaveImage()`, `isValidImageBlob()`, `partitionImageIds()` | 画像処理・検証 |
 | `imageEdit.ts` | `loadImageEditSource()`, `applyOrientation()`, `drawEditedImage()`, `createEditedImageBlob()`, `encodeEditedCanvas()`, `saveEditedImage()` | 画像編集（反転・回転・トリミング・注釈）。座標計算は純粋関数で、トリミング枠の縦横比は引数で変えられる（既定は 5:3） |
+| `objectKeys.ts` | `objectKeys()` | 型を保ったままのキーの取り出し |
 | `pdf.ts` | `calculatePdfCardWidth()`, `truncateToLines()`, `preparePdfGenerationData()` | PDF レイアウト計算・生成データ準備 |
 | `pptx.ts` | `preparePptxGenerationData()`, `generatePptxFilename()` | PowerPoint 生成データ準備（画像を JPEG/PNG と寸法に変換）・ファイル名 |
 | `project.ts` | `applyImportResult()` | インポート／テンプレート結果を指定 ID で IndexedDB に保存（ストアへの反映は `openImportResult`） |
@@ -729,6 +730,7 @@ tests/
 │   ├── exportImages.test.ts
 │   ├── image.test.ts
 │   ├── imageEdit.test.ts
+│   ├── objectKeys.test.ts
 │   ├── pdf.test.ts
 │   ├── pptx.test.ts
 │   ├── project.test.ts

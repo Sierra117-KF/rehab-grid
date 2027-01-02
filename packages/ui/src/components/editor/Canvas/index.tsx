@@ -22,8 +22,10 @@ import {
   BUTTON_ADD_CARD,
   CANVAS_DROP_FILES_TO_ADD_CARDS,
   CANVAS_DROP_FILES_TO_LIBRARY,
+  CARD_KEYBOARD_INSTRUCTIONS,
   createPageBreakLabel,
   DOSAGE_DIVIDER_OPACITY,
+  DRAG_HANDLE_KEYBOARD_INSTRUCTIONS,
   IMAGE_DRAG_TYPE,
   LABELS,
   LAYOUT_COLUMNS,
@@ -101,6 +103,20 @@ const TOUCH_SENSOR_OPTIONS = {
 /** キーボードでの並び替え時の座標計算設定 */
 const KEYBOARD_SENSOR_OPTIONS = {
   coordinateGetter: sortableKeyboardCoordinates,
+};
+
+/** デスクトップのカードに付けるスクリーンリーダー向けの操作説明（dnd-kit の既定は英語） */
+const DESKTOP_DND_ACCESSIBILITY = {
+  screenReaderInstructions: {
+    draggable: CARD_KEYBOARD_INSTRUCTIONS,
+  },
+};
+
+/** モバイルの並べ替えハンドルに付けるスクリーンリーダー向けの操作説明 */
+const MOBILE_DND_ACCESSIBILITY = {
+  screenReaderInstructions: {
+    draggable: DRAG_HANDLE_KEYBOARD_INSTRUCTIONS,
+  },
 };
 
 /**
@@ -363,6 +379,13 @@ export function Canvas({
   );
 
   /**
+   * ドラッグが取り消されたとき（Esc など）の処理（並び順は変えない）
+   */
+  const handleDragCancel = useCallback(() => {
+    setActiveId(null);
+  }, []);
+
+  /**
    * キャンバス背景クリックで選択解除
    *
    * @remarks
@@ -373,6 +396,21 @@ export function Canvas({
     if (items.length === 0) return;
     onItemSelect?.(null);
   }, [items.length, onItemSelect]);
+
+  /**
+   * キャンバス内にフォーカスがあるときの Esc で選択解除（フォーカスは動かさない）
+   *
+   * @remarks
+   * カードをつかんでいる間の Esc は並べ替えの取り消しだけに使う。
+   * カード上の入力欄の Esc（編集の取り消し）は、入力欄が伝播を止めるためここには届かない
+   */
+  const handleCanvasKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== "Escape" || activeId !== null) return;
+      onItemSelect?.(null);
+    },
+    [activeId, onItemSelect]
+  );
 
   /**
    * カード追加クリック時の処理
@@ -452,7 +490,10 @@ export function Canvas({
   const handleCanvasDragLeave = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
       // キャンバス内の子要素間を移動しただけの場合は何もしない
-      if (e.currentTarget.contains(e.relatedTarget as Node)) {
+      if (
+        e.relatedTarget instanceof Node &&
+        e.currentTarget.contains(e.relatedTarget)
+      ) {
         return;
       }
       setCanvasDragKind(null);
@@ -499,170 +540,181 @@ export function Canvas({
   }, []);
 
   return (
+    // region は操作部品ではないため、中から伝わるイベントは外側のこの要素で受ける
     <div
-      data-testid="canvas"
-      role="region"
-      aria-label="キャンバス"
-      className="relative flex h-full flex-col"
+      role="presentation"
+      className="h-full"
       onClick={handleCanvasClick}
+      onKeyDown={handleCanvasKeyDown}
       onDragOver={handleCanvasDragOver}
       onDragLeave={handleCanvasDragLeave}
       onDrop={handleCanvasDrop}
     >
-      {/* 背景装飾 */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-20 -top-20 size-80 rounded-full bg-primary/5 blur-[100px]" />
-        <div className="absolute -bottom-20 -left-20 size-60 rounded-full bg-accent-secondary/5 blur-[80px]" />
-      </div>
-
-      {/* ドラッグオーバー時の視覚効果（子要素への出入りで dragleave がちらつかないよう、文字ごとポインターを通す） */}
-      {canvasDragKind !== null ? (
-        <div
-          data-testid="canvas-drag-overlay"
-          className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-xl border-2 border-dashed border-primary-active bg-primary-active/20 transition-all"
-        >
-          {canvasDragKind === "files" ? (
-            <span className="rounded-full bg-white/95 px-5 py-2 text-sm font-semibold text-primary shadow-md">
-              {canAddCard
-                ? CANVAS_DROP_FILES_TO_ADD_CARDS
-                : CANVAS_DROP_FILES_TO_LIBRARY}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* グリッドコンテナ（テーマカラーは CSS 変数の上書きで子孫のカードに効かせる） */}
       <div
-        data-testid="canvas-scroll"
-        className={cn(
-          "relative flex-1 overflow-auto pb-20",
-          isMobile ? "px-6 pt-20" : "p-6"
-        )}
-        style={themeStyle}
+        data-testid="canvas"
+        role="region"
+        aria-label="キャンバス"
+        className="relative flex h-full flex-col"
       >
-        {/* ヘッダー・チェック表はキャンバスに描かないため、PDF に出る内容の要約と A4 ページ数の目安を出す */}
-        {items.length > 0 && (sheetSummary !== null || pageEstimate !== undefined) ? (
-          <div className="mb-4 flex flex-wrap gap-2">
-            {sheetSummary}
-            {pageEstimate !== undefined ? (
-              <PageEstimateBadge estimate={pageEstimate} />
+        {/* 背景装飾 */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-20 -top-20 size-80 rounded-full bg-primary/5 blur-[100px]" />
+          <div className="absolute -bottom-20 -left-20 size-60 rounded-full bg-accent-secondary/5 blur-[80px]" />
+        </div>
+
+        {/* ドラッグオーバー時の視覚効果（子要素への出入りで dragleave がちらつかないよう、文字ごとポインターを通す） */}
+        {canvasDragKind !== null ? (
+          <div
+            data-testid="canvas-drag-overlay"
+            className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-xl border-2 border-dashed border-primary-active bg-primary-active/20 transition-all"
+          >
+            {canvasDragKind === "files" ? (
+              <span className="rounded-full bg-white/95 px-5 py-2 text-sm font-semibold text-primary shadow-md">
+                {canAddCard
+                  ? CANVAS_DROP_FILES_TO_ADD_CARDS
+                  : CANVAS_DROP_FILES_TO_LIBRARY}
+              </span>
             ) : null}
           </div>
         ) : null}
 
-        {items.length === 0 ? (
-          emptyState
-        ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={itemIds}
-              strategy={rectSortingStrategy}
-            >
-              <div
-                data-testid="canvas-grid"
-                role="list"
-                className="grid gap-4"
-                style={{
-                  gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))`,
-                }}
-              >
-                {items.map((item, index) => (
-                  <Fragment key={item.id}>
-                    {pageStartByIndex.has(index) ? (
-                      <PageBreakDivider page={pageStartByIndex.get(index) ?? 0} />
-                    ) : null}
-                  <div
-                    role="listitem"
-                    style={{
-                      animationDelay: `${String(index * ANIMATION_STAGGER_DELAY)}s`,
-                    }}
-                  >
-                    <SortableCard
-                      item={item}
-                      isSelected={selectedItemId === item.id}
-                      onClick={onItemSelect}
-                      isDragging={activeId === item.id}
-                      onImageDrop={onImageDrop}
-                      imageUrl={
-                        item.imageSource === ""
-                          ? undefined
-                          : imageUrls?.get(item.imageSource)
-                      }
-                      onCanvasDragEnd={handleCanvasDragEnd}
-                      onDuplicate={onItemDuplicate}
-                      onImageAreaClick={onImageAreaClick}
-                      onSettingsClick={onSettingsClick}
-                      isMobile={isMobile}
-                      layoutType={layoutType}
-                      textScale={textScale}
-                      pageOrientation={pageOrientation}
-                      cardNumber={showCardNumbers ? index + 1 : undefined}
-                      dosageLabels={dosageLabels}
-                      printColorMode={printColorMode}
-                      onInlineEdit={isMobile ? undefined : onItemInlineEdit}
-                    />
-                  </div>
-                  </Fragment>
-                ))}
-              </div>
-            </SortableContext>
+        {/* グリッドコンテナ（テーマカラーは CSS 変数の上書きで子孫のカードに効かせる） */}
+        <div
+          data-testid="canvas-scroll"
+          className={cn(
+            "relative flex-1 overflow-auto pb-20",
+            isMobile ? "px-6 pt-20" : "p-6"
+          )}
+          style={themeStyle}
+        >
+          {/* ヘッダー・チェック表はキャンバスに描かないため、PDF に出る内容の要約と A4 ページ数の目安を出す */}
+          {items.length > 0 && (sheetSummary !== null || pageEstimate !== undefined) ? (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {sheetSummary}
+              {pageEstimate !== undefined ? (
+                <PageEstimateBadge estimate={pageEstimate} />
+              ) : null}
+            </div>
+          ) : null}
 
-            {/* ドラッグオーバーレイ */}
-            <DragOverlay>
-              {activeItem ? (
-                <div className="rounded-xl border border-primary bg-card shadow-2xl opacity-95">
-                  {slideCardSize !== null ? (
-                    // スライドは横長のカードと同じ比率の箱にする
+          {items.length === 0 ? (
+            emptyState
+          ) : (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragStart={handleDragStart}
+              onDragEnd={handleDragEnd}
+              onDragCancel={handleDragCancel}
+              accessibility={
+                isMobile ? MOBILE_DND_ACCESSIBILITY : DESKTOP_DND_ACCESSIBILITY
+              }
+            >
+              <SortableContext
+                items={itemIds}
+                strategy={rectSortingStrategy}
+              >
+                <div
+                  data-testid="canvas-grid"
+                  role="list"
+                  className="grid gap-4"
+                  style={{
+                    gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {items.map((item, index) => (
+                    <Fragment key={item.id}>
+                      {pageStartByIndex.has(index) ? (
+                        <PageBreakDivider page={pageStartByIndex.get(index) ?? 0} />
+                      ) : null}
                     <div
-                      className="flex flex-col gap-3 p-4"
+                      role="listitem"
                       style={{
-                        aspectRatio: slideCardSize.width / slideCardSize.height,
+                        animationDelay: `${String(index * ANIMATION_STAGGER_DELAY)}s`,
                       }}
                     >
-                      <h3 className="font-semibold text-sm">
-                        {activeItemTitle}
-                      </h3>
-                      <div className="w-1/2 flex-1 rounded-lg bg-muted/30" />
+                      <SortableCard
+                        item={item}
+                        isSelected={selectedItemId === item.id}
+                        onClick={onItemSelect}
+                        isDragging={activeId === item.id}
+                        onImageDrop={onImageDrop}
+                        imageUrl={
+                          item.imageSource === ""
+                            ? undefined
+                            : imageUrls?.get(item.imageSource)
+                        }
+                        onCanvasDragEnd={handleCanvasDragEnd}
+                        onDuplicate={onItemDuplicate}
+                        onImageAreaClick={onImageAreaClick}
+                        onSettingsClick={onSettingsClick}
+                        isMobile={isMobile}
+                        layoutType={layoutType}
+                        textScale={textScale}
+                        pageOrientation={pageOrientation}
+                        cardNumber={showCardNumbers ? index + 1 : undefined}
+                        dosageLabels={dosageLabels}
+                        printColorMode={printColorMode}
+                        onInlineEdit={isMobile ? undefined : onItemInlineEdit}
+                      />
                     </div>
-                  ) : (
-                    <div className="flex flex-col gap-3 p-4">
-                      <div className="aspect-4/3 rounded-lg bg-muted/30" />
-                      <h3 className="font-semibold text-sm">
-                        {activeItemTitle}
-                      </h3>
-                    </div>
-                  )}
+                    </Fragment>
+                  ))}
                 </div>
-              ) : null}
-            </DragOverlay>
-          </DndContext>
-        )}
+              </SortableContext>
 
-        {/* デスクトップ用: キャンバス下部の余白（D&Dで新規カード追加しやすくする） */}
-        {!isMobile && items.length > 0 ? (
-          <div className="min-h-25" aria-hidden="true" />
-        ) : null}
+              {/* ドラッグオーバーレイ */}
+              <DragOverlay>
+                {activeItem ? (
+                  <div className="rounded-xl border border-primary bg-card shadow-2xl opacity-95">
+                    {slideCardSize !== null ? (
+                      // スライドは横長のカードと同じ比率の箱にする
+                      <div
+                        className="flex flex-col gap-3 p-4"
+                        style={{
+                          aspectRatio: slideCardSize.width / slideCardSize.height,
+                        }}
+                      >
+                        <h3 className="font-semibold text-sm">
+                          {activeItemTitle}
+                        </h3>
+                        <div className="w-1/2 flex-1 rounded-lg bg-muted/30" />
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-3 p-4">
+                        <div className="aspect-4/3 rounded-lg bg-muted/30" />
+                        <h3 className="font-semibold text-sm">
+                          {activeItemTitle}
+                        </h3>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+              </DragOverlay>
+            </DndContext>
+          )}
 
-        {/* モバイル用: グリッド下部のカード追加ボタン（スクロール末尾に表示） */}
-        {isMobile && items.length > 0 ? (
-          <div className="mt-4 px-4 pb-4">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full gap-2 bg-white"
-              onClick={handleAddCardClick}
-              disabled={!canAddCard}
-            >
-              <ImagePlus className="size-4" />
-              {BUTTON_ADD_CARD}
-            </Button>
-          </div>
-        ) : null}
+          {/* デスクトップ用: キャンバス下部の余白（D&Dで新規カード追加しやすくする） */}
+          {!isMobile && items.length > 0 ? (
+            <div className="min-h-25" aria-hidden="true" />
+          ) : null}
+
+          {/* モバイル用: グリッド下部のカード追加ボタン（スクロール末尾に表示） */}
+          {isMobile && items.length > 0 ? (
+            <div className="mt-4 px-4 pb-4">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full gap-2 bg-white"
+                onClick={handleAddCardClick}
+                disabled={!canAddCard}
+              >
+                <ImagePlus className="size-4" />
+                {BUTTON_ADD_CARD}
+              </Button>
+            </div>
+          ) : null}
+        </div>
       </div>
     </div>
   );

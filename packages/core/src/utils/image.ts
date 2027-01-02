@@ -360,7 +360,12 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
-      resolve(reader.result as string);
+      // readAsDataURL の結果は文字列だが、result の型は ArrayBuffer と null も含む
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+      } else {
+        reject(new Error("FileReaderでの読み込みに失敗しました"));
+      }
     };
     reader.onerror = () => {
       reject(new Error("FileReaderでの読み込みに失敗しました"));

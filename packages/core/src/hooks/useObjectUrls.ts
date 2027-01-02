@@ -7,26 +7,61 @@
  * メモリリークを防止するカスタムフック
  *
  * @remarks
- * このフックはuseEffectを使用していますが、正当な例外ケースに該当します（システム制御：リソースの解放）
- * URL.createObjectURLで生成したURLは明示的にrevokeObjectURLで
- * 解放しないとメモリリークを引き起こすため、useEffectによる
- * クリーンアップが必要です。
+ * useLayoutEffect の例外的使用（システム制御：リソースの確保と解放）。
+ * URL.createObjectURLで作ったURLはrevokeObjectURLで解放するまでメモリに残るため、
+ * 作成も解放もeffectの中で行い、アンマウント時に必ず解放する
  */
 
 import { type BlobRecord } from "@rehab-grid/core/types";
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 
-/** 生成済み Object URL のキャッシュ（effect 内でだけ書き換える） */
-type UrlCache = {
-  /** 画面に反映済みの URL。次の計算で同じ ID の URL を使い回す */
-  committedUrls: Map<string, string>;
-  /** アンマウント時に解放した URL。再マウントされたときの検出に使う */
-  releasedUrls: Map<string, string> | null;
+/** Object URL の作成と解放を受け持つストア */
+type ObjectUrlStore = {
+  /** records に合わせて、足りない URL を作り、使われなくなった URL を解放する */
+  sync: (records: BlobRecord[]) => void;
+  /** 変更の購読（useSyncExternalStore 用） */
+  subscribe: (listener: () => void) => () => void;
+  /** 画像IDからObject URLへの現在のMap（useSyncExternalStore 用） */
+  getSnapshot: () => Map<string, string>;
 };
 
-/** 空のキャッシュを作る */
-function createUrlCache(): UrlCache {
-  return { committedUrls: new Map(), releasedUrls: null };
+/** Object URL のストアを作る */
+function createObjectUrlStore(): ObjectUrlStore {
+  let urls = new Map<string, string>();
+  const listeners = new Set<() => void>();
+
+  return {
+    sync: (records) => {
+      const nextUrls = new Map<string, string>();
+      let hasNewUrl = false;
+
+      for (const { id, blob } of records) {
+        const existing = nextUrls.get(id) ?? urls.get(id);
+        if (existing !== undefined) {
+          nextUrls.set(id, existing);
+        } else {
+          nextUrls.set(id, URL.createObjectURL(blob));
+          hasNewUrl = true;
+        }
+      }
+
+      // ID 集合が変わっていなければ前の Map 参照を使い回し、下流の useMemo 再計算も防ぐ
+      if (!hasNewUrl && nextUrls.size === urls.size) return;
+
+      for (const [id, url] of urls) {
+        if (!nextUrls.has(id)) URL.revokeObjectURL(url);
+      }
+      urls = nextUrls;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getSnapshot: () => urls,
+  };
 }
 
 /**
@@ -40,8 +75,7 @@ function createUrlCache(): UrlCache {
  * （Dexieは読むたびに新しいBlobを返すため、Blobの参照では比較できない）。
  * IDの集合が変わらなければ、返すMapの参照も変わらない。
  *
- * URLはレンダー中に生成するため、破棄されたレンダー（開発時のStrictModeの二重
- * レンダーなど）で作られたURLは解放されず、ページを閉じるまで残る。
+ * URLはrecordsを反映したあとに作るため、増えたIDのURLは直後の再レンダーで加わる。
  *
  * @example
  * ```tsx
@@ -62,56 +96,24 @@ function createUrlCache(): UrlCache {
 export function useObjectUrls(
   records: BlobRecord[] | undefined
 ): Map<string, string> {
-  // 差し替えると urlMap が空のキャッシュから計算し直される
-  const [cache, setCache] = useState(createUrlCache);
+  const [store] = useState(createObjectUrlStore);
 
-  const urlMap = useMemo(() => {
-    const prev = cache.committedUrls;
-    const newMap = new Map<string, string>();
-    let hasNewUrl = false;
+  // useLayoutEffect例外: リソースの確保と解放（画像のない状態が一瞬描かれないよう、描画の前に URL を作る）
+  useLayoutEffect(() => {
+    store.sync(records ?? []);
+  }, [store, records]);
 
-    for (const record of records ?? []) {
-      const existing = newMap.get(record.id) ?? prev.get(record.id);
-      if (existing !== undefined) {
-        newMap.set(record.id, existing);
-      } else {
-        newMap.set(record.id, URL.createObjectURL(record.blob));
-        hasNewUrl = true;
-      }
-    }
-
-    // ID 集合が変わっていなければ前の Map 参照を使い回し、下流の useMemo 再計算も防ぐ
-    if (!hasNewUrl && newMap.size === prev.size) {
-      return prev;
-    }
-    return newMap;
-  }, [records, cache]);
-
-  // useEffect例外: リソース解放（使われなくなった URL だけを解放する）
-  useEffect(() => {
-    // StrictMode の仮想アンマウントで解放済みの URL を表示している場合は、すべて作り直す
-    if (cache.releasedUrls === urlMap) {
-      setCache(createUrlCache());
-      return;
-    }
-    for (const [id, url] of cache.committedUrls) {
-      if (urlMap.get(id) !== url) {
-        URL.revokeObjectURL(url);
-      }
-    }
-    cache.committedUrls = urlMap;
-  }, [cache, urlMap]);
-
-  // useEffect例外: リソース解放（アンマウント時に残りをすべて解放する）
-  useEffect(() => {
+  // useLayoutEffect例外: リソース解放（アンマウント時に残りをすべて解放する）。
+  // StrictMode の仮想アンマウントのあとは、上の effect が再び動いて URL を作り直す
+  useLayoutEffect(() => {
     return () => {
-      for (const url of cache.committedUrls.values()) {
-        URL.revokeObjectURL(url);
-      }
-      cache.releasedUrls = cache.committedUrls;
-      cache.committedUrls = new Map();
+      store.sync([]);
     };
-  }, [cache]);
+  }, [store]);
 
-  return urlMap;
+  return useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getSnapshot
+  );
 }

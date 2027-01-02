@@ -17,8 +17,7 @@
 │   └── feature_request_en.md  # 機能要望（英語）
 └── workflows/                 # GitHub Actions ワークフロー
     ├── ci.yml                 # CI パイプライン
-    ├── release-desktop.yml    # Desktop版リリース
-    └── lighthouse.yml         # Lighthouse CI
+    └── release-desktop.yml    # Desktop版リリース
 ```
 
 ---
@@ -66,9 +65,8 @@ contact_links: [] # 外部リンク（未設定）
 
 | ファイル               | 名前            | トリガー                      | 説明                                      |
 | ---------------------- | --------------- | ----------------------------- | ----------------------------------------- |
-| `ci.yml`               | CI              | main・`phase/**` への push/PR | リント、型チェック、テスト、ビルド        |
+| `ci.yml`               | CI              | main・`phase/**` への push/PR | リント、型チェック、監査、テスト、ビルド、Lighthouse |
 | `release-desktop.yml`  | Release Desktop | `v*` タグ push                | Desktop版インストーラーのビルドとリリース |
-| `lighthouse.yml`       | Lighthouse CI   | main・`phase/**` への push/PR | 性能・アクセシビリティのチェック          |
 
 ---
 
@@ -76,28 +74,33 @@ contact_links: [] # 外部リンク（未設定）
 
 #### 概要
 
-main・`phase/**` ブランチへのプルリクエストとpush時に、コード品質とビルドの検証を行います。
+main・`phase/**` ブランチへのプルリクエストと直接 push のときに、コード品質・テスト・ビルド・Lighthouse の検査を行います。
 
-#### ジョブ構成
+#### 構成
 
-```
-lint ─────────┐
-type-check ───┼──→ test-jsdom ───┐
-audit ────────┘    test-browser ─┴──→ build
-```
+検査は 1 つのジョブ（`Verify`）にまとめています。ジョブを分けると、依存のインストールなどの準備をジョブの数だけ繰り返すことになるためです。
 
-1. **lint**: Oxlint によるコード品質・規約のチェック
-2. **type-check**: TypeScript の型チェック（ソース・テスト両方）
-3. **audit**: npm パッケージのセキュリティ監査
-4. **test-jsdom**: jsdom 環境でのユニットテスト
-5. **test-browser**: Playwright を使用したブラウザテスト
-6. **build**: プロダクションビルドの検証
+| 順番 | 検査                                          | コマンド                                              |
+| ---- | --------------------------------------------- | ----------------------------------------------------- |
+| 1    | Oxlint によるコード品質・規約のチェック       | `pnpm lint`                                           |
+| 2    | TypeScript の型チェック（ソース・テスト両方） | `pnpm type-check`・`pnpm type-check:test`             |
+| 3    | npm と Cargo のパッケージのセキュリティ監査   | `pnpm audit --prod --audit-level=high`・`cargo audit` |
+| 4    | jsdom 環境でのユニットテスト                  | `pnpm test:jsdom`                                     |
+| 5    | Playwright を使用したブラウザテスト           | `pnpm test:browser`                                   |
+| 6    | プロダクションビルドの検証                    | `pnpm build`                                          |
+| 7    | [Lighthouse](#lighthouse) による計測          | `treosh/lighthouse-ci-action`                         |
+
+1〜3 は、どれかが失敗しても残りを実行します。4 以降は、それまでがすべて成功したときだけ実行します。
 
 #### 実行条件
 
-- `main`・`phase/**` ブランチへの push
 - `main`・`phase/**` ブランチへの PR
+- `main`・`phase/**` ブランチへの直接 push
 - 手動実行（workflow_dispatch）
+
+PR のマージによる push では、ジョブを省きます（`skipped` と表示されます）。PR で同じ検査が済んでいるためです。
+
+> **Note**: PR の検査は、その PR に最後に push した時点の `main` と合わせた内容で行われます。複数の PR を続けてマージしたときは、組み合わせた結果は検査されません。Actions の画面の「Run workflow」か `gh workflow run ci.yml --ref main` で、`main` を手動で検査してください。
 
 ---
 
@@ -145,11 +148,11 @@ audit ────────┘    test-browser ─┴──→ build
 
 ---
 
-### Lighthouse CI (`workflows/lighthouse.yml`)
+### Lighthouse
 
 #### 概要
 
-Web版のパフォーマンス、アクセシビリティ、ベストプラクティス、SEOを自動チェックします。
+CI の最後のステップで、Web版のパフォーマンス、アクセシビリティ、ベストプラクティス、SEOを自動チェックします。
 
 #### 計測対象
 

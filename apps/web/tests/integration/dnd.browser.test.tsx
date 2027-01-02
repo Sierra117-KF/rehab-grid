@@ -12,6 +12,7 @@
  * Canvas内のカード並び替え（dnd-kit）について:
  * dnd-kit は PointerEvents を使用しており、HTML5 D&D API（userEvent.dragAndDrop）
  * では動作しません。並び替えロジック自体は単体テスト（reorderEditorItems）で検証しています。
+ * キーボードでの並び替え（KeyboardSensor）は「カードのキーボード操作」で検証しています。
  *
  * @see tests/unit/utils/editor.test.ts - 並び替えロジックの単体テスト
  */
@@ -1129,6 +1130,101 @@ describe("D&D機能", () => {
       await expect.element(card).toHaveAttribute("data-selected", "false");
       // 記録された操作は複製の 1 件だけ（並び替えは記録されていない）
       expect(useEditorStore.getState().past).toHaveLength(1);
+    });
+  });
+
+  describe("カードのキーボード操作", () => {
+    const cardB = () => page.getByTestId("card-item-2");
+
+    /** 並び順（タイトル） */
+    const getTitles = () =>
+      useEditorStore.getState().items.map((item) => item.title);
+
+    /** 2 枚のカードを表示し、左のカードから Tab で右のカード（運動B）へフォーカスを移す */
+    async function setupFocusedCard(selectedItemId: string | null = null) {
+      useEditorStore.setState({
+        ...getInitialEditorState(),
+        items: [
+          createTestItem({ id: "item-1", order: 0, title: "運動A" }),
+          createTestItem({ id: "item-2", order: 1, title: "運動B" }),
+        ],
+        selectedItemId,
+      });
+      await renderPage();
+
+      (page.getByTestId("card-item-1").element() as HTMLElement).focus();
+      // カードの中の複製ボタンを通って次のカードへ進む
+      await userEvent.keyboard("{Tab}{Tab}");
+      await expect.element(cardB()).toHaveFocus();
+    }
+
+    /** カードをつかむ（KeyboardSensor は次のタスクで矢印キーなどを受け付け始める） */
+    async function pickUp() {
+      await userEvent.keyboard(" ");
+      await expect.element(cardB()).toHaveClass("shadow-2xl");
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    /** つかんだカードを前へ動かし、運動A が場所を空けるまで待つ（テストでは CSS を読み込まず、カードは縦に並ぶ） */
+    async function moveUp() {
+      await userEvent.keyboard("{ArrowUp}");
+      await expect
+        .poll(
+          () =>
+            (page.getByTestId("card-item-1").element() as HTMLElement).style
+              .transform
+        )
+        .not.toBe("");
+    }
+
+    it("Enter で選択してもドラッグは始まらず、Esc で解除できる。フォーカスはカードに残る", async () => {
+      await setupFocusedCard();
+
+      await userEvent.keyboard("{Enter}");
+      await expect.element(cardB()).toHaveAttribute("aria-pressed", "true");
+      await expect.element(cardB()).not.toHaveClass("shadow-2xl");
+      await expect.element(cardB()).toHaveFocus();
+
+      await userEvent.keyboard("{Escape}");
+      await expect.element(cardB()).toHaveAttribute("aria-pressed", "false");
+      await expect.element(cardB()).toHaveFocus();
+      expect(useEditorStore.getState().past).toHaveLength(0);
+    });
+
+    it.each([
+      { keyName: "Space", key: " " },
+      { keyName: "Enter", key: "{Enter}" },
+    ])(
+      "Space でつかんで矢印キーで動かし、$keyName で置ける。選択は変わらない",
+      async ({ key }) => {
+        await setupFocusedCard("item-1");
+
+        await pickUp();
+        await moveUp();
+        await userEvent.keyboard(key);
+
+        await expect.poll(getTitles).toEqual(["運動B", "運動A"]);
+        expect(useEditorStore.getState().selectedItemId).toBe("item-1");
+      }
+    );
+
+    it("つかんでいる間の Esc は並べ替えの取り消しだけで、選択は次の Esc で解除される", async () => {
+      await setupFocusedCard("item-2");
+
+      await pickUp();
+      await moveUp();
+      await userEvent.keyboard("{Escape}");
+
+      // つかんだ見た目が残らず、並び順も選択も元のまま
+      await expect.element(cardB()).not.toHaveClass("shadow-2xl");
+      expect(getTitles()).toEqual(["運動A", "運動B"]);
+      expect(useEditorStore.getState().selectedItemId).toBe("item-2");
+
+      await expect.element(cardB()).toHaveFocus();
+      await userEvent.keyboard("{Escape}");
+      await expect
+        .poll(() => useEditorStore.getState().selectedItemId)
+        .toBeNull();
     });
   });
 

@@ -344,7 +344,9 @@ describe("loadImageEditSource", () => {
   it("取り込み画像が見つからなければ例外を投げる", async () => {
     mockGetImageRecord.mockResolvedValue(undefined);
 
-    await expect(loadImageEditSource("missing")).rejects.toThrow();
+    await expect(loadImageEditSource("missing")).rejects.toThrow(
+      "画像が見つかりません"
+    );
   });
 });
 
