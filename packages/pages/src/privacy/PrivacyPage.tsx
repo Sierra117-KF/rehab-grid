@@ -69,7 +69,7 @@ export function PrivacyPage() {
               ソースコードは以下のリポジトリで公開されています:
               <br />
               <ExternalLink href={GITHUB_REPO_URL}>
-                {GITHUB_REPO_URL}
+                GitHubリポジトリ
               </ExternalLink>
             </p>
           </div>
