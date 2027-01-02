@@ -53,6 +53,7 @@ import {
   type RightPanelTab,
 } from "@rehab-grid/core/types";
 import { debounce } from "@rehab-grid/core/utils/debounce";
+import { objectKeys } from "@rehab-grid/core/utils/objectKeys";
 import { applyImportResult } from "@rehab-grid/core/utils/project";
 import {
   readLocalStorage,
@@ -488,9 +489,7 @@ function isSameSettings(
   b: ResolvedProjectSettings
 ) {
   if (a === b) return true;
-  return (Object.keys(a) as (keyof ResolvedProjectSettings)[]).every((key) =>
-    isSameSettingValue(key, a[key], b[key])
-  );
+  return objectKeys(a).every((key) => isSameSettingValue(key, a[key], b[key]));
 }
 
 /**
@@ -515,7 +514,7 @@ function isSameSnapshot(a: EditorSnapshot, b: EditorSnapshot) {
  * 変化のない更新で履歴を積まないよう、キーごとに値を比較する。
  */
 function hasItemChanges(item: EditorItem, updates: Partial<EditorItem>) {
-  return (Object.keys(updates) as (keyof EditorItem)[]).some((key) => {
+  return objectKeys(updates).some((key) => {
     if (key === "dosages") return !isSameDosages(item.dosages, updates.dosages);
     return !Object.is(item[key], updates[key]);
   });
@@ -1213,9 +1212,9 @@ export const useEditorStore = create<EditorState & EditorActions>()(
 
       updateSettings: (updates, options) => {
         const { settings } = get();
-        const hasChanges = (
-          Object.keys(updates) as (keyof ResolvedProjectSettings)[]
-        ).some((key) => !isSameSettingValue(key, settings[key], updates[key]));
+        const hasChanges = objectKeys(updates).some(
+          (key) => !isSameSettingValue(key, settings[key], updates[key])
+        );
         if (!hasChanges) return;
 
         commit({ settings: { ...settings, ...updates } }, options?.mergeKey);

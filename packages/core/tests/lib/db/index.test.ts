@@ -336,10 +336,10 @@ describe("lib/db", () => {
       await saveProject("project-1", projectData);
 
       const { calls } = mockProjectsPut.mock;
-      const savedObj = calls[0]?.[0];
+      const savedObj = calls[0]?.[0] as { title: string; data: ProjectFile };
 
-      expect(savedObj?.title).toBe(newTitle);
-      expect(savedObj?.data.meta.title).toBe(newTitle);
+      expect(savedObj.title).toBe(newTitle);
+      expect(savedObj.data.meta.title).toBe(newTitle);
     });
   });
 

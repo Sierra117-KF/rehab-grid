@@ -397,20 +397,32 @@ function measureRealLineWidth(line: LayoutLine): number {
   return advances.slice(0, visibleCount).reduce((sum, w) => sum + w, 0);
 }
 
+/** レイアウト済み（行と大きさが決まった）の TEXT ノードをすべて集める */
+function collectLaidOutTexts(
+  node: LayoutNode
+): { box: NonNullable<LayoutNode["box"]>; lines: LayoutLine[] }[] {
+  const { type, box, lines, children = [] } = node;
+  return [
+    ...(type === "TEXT" && box !== undefined && lines !== undefined
+      ? [{ box, lines }]
+      : []),
+    ...children.flatMap((child) => collectLaidOutTexts(child)),
+  ];
+}
+
 /**
  * カード内のすべての TEXT ノードについて、各行の実測描画幅が自身の幅（box.width）を
  * はみ出していないことを検証する
  */
 function expectNoHorizontalOverflow(node: LayoutNode) {
-  if (node.type === "TEXT" && node.lines !== undefined && node.box !== undefined) {
-    // 浮動小数点丸め誤差のみ許容（1pt 未満）
-    const limit = node.box.width + 1;
-    for (const line of node.lines) {
-      expect(measureRealLineWidth(line)).toBeLessThanOrEqual(limit);
+  const texts = collectLaidOutTexts(node);
+  // 1 件も見つからないまま成功しないようにする
+  expect(texts).not.toHaveLength(0);
+  for (const { box, lines } of texts) {
+    for (const line of lines) {
+      // 浮動小数点丸め誤差のみ許容（1pt 未満）
+      expect(measureRealLineWidth(line)).toBeLessThanOrEqual(box.width + 1);
     }
-  }
-  for (const child of node.children ?? []) {
-    expectNoHorizontalOverflow(child);
   }
 }
 
@@ -420,16 +432,15 @@ function expectNoHorizontalOverflow(node: LayoutNode) {
  * ページに入りきらないカードは縦に押し縮められ、箱からはみ出した行が次の項目に重なる
  */
 function expectNoLineOverlap(node: LayoutNode) {
-  if (node.type === "TEXT" && node.lines !== undefined && node.box !== undefined) {
-    const linesHeight = node.lines.reduce(
+  const texts = collectLaidOutTexts(node);
+  expect(texts).not.toHaveLength(0);
+  for (const { box, lines } of texts) {
+    const linesHeight = lines.reduce(
       (sum, line) => sum + (line.box?.height ?? 0),
       0
     );
     // Yoga の丸め誤差のみ許容
-    expect(linesHeight).toBeLessThanOrEqual(node.box.height + 0.1);
-  }
-  for (const child of node.children ?? []) {
-    expectNoLineOverlap(child);
+    expect(linesHeight).toBeLessThanOrEqual(box.height + 0.1);
   }
 }
 

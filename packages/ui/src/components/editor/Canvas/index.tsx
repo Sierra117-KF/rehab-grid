@@ -490,7 +490,10 @@ export function Canvas({
   const handleCanvasDragLeave = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
       // キャンバス内の子要素間を移動しただけの場合は何もしない
-      if (e.currentTarget.contains(e.relatedTarget as Node)) {
+      if (
+        e.relatedTarget instanceof Node &&
+        e.currentTarget.contains(e.relatedTarget)
+      ) {
         return;
       }
       setCanvasDragKind(null);

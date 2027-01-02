@@ -122,6 +122,17 @@ export const backupImageEntrySchema = z.object({
 });
 
 /**
+ * 一括バックアップ形式かどうかだけを確かめるスキーマ
+ *
+ * @remarks
+ * 全体を検証する前に、バージョンと件数の上限を調べて分かりやすいエラーを返すために使う
+ */
+export const backupFormatSchema = z.looseObject({
+  /** 形式識別子 */
+  format: z.literal(BACKUP_FORMAT),
+});
+
+/**
  * 一括バックアップマニフェスト（backup.json）全体のスキーマ
  */
 export const backupManifestSchema = z.object({

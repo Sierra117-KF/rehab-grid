@@ -6,6 +6,10 @@
  * tsconfig.json を Oxlint が自動で見つけて評価する。
  *
  * AI エージェントを含む全員に規約を守らせるためのものなので、警告も失敗として扱う。
+ *
+ * ルールは、バグの予防・型の安全性・このプロジェクトの規約のどれかに効くものだけを書く。
+ * correctness / suspicious カテゴリのルールは書かなくても有効なので、オプションを変えるか
+ * 無効にするときだけ書く。TypeScript が検査することや、見た目だけの好みは書かない。
  */
 import { defineConfig } from "oxlint";
 
@@ -32,15 +36,29 @@ const NETWORK_GLOBALS = NETWORK_CONSTRUCTORS.map((name) => ({
   message: NETWORK_MESSAGE,
 }));
 
-/** パッケージのバレルからの import を禁止する設定を作る */
-const restrictBarrels = (...names: string[]) =>
+/**
+ * import の制限を作る
+ *
+ * 相対パスでパッケージの境界を越える import は、常に禁止する。
+ * overrides の指定は上書きになるため、どの指定もこの関数で作る。
+ *
+ * @param barrels - バレルからの import も禁止するパッケージ
+ */
+const restrictImports = (...barrels: string[]) =>
   [
     "error",
     {
-      paths: names.map((name) => ({
+      paths: barrels.map((name) => ({
         name,
         message: `バレルを読むとエディタのストアが初期化されます。${name}/... の個別パスを使ってください。`,
       })),
+      patterns: [
+        {
+          regex: String.raw`^(\.\./)+((packages|apps)/)?(core|ui|pages|web|desktop)/src(/|$)`,
+          message:
+            "相対パスでパッケージの境界を越えないでください。@rehab-grid/* のエイリアスを使ってください。",
+        },
+      ],
     },
   ] as const;
 
@@ -101,7 +119,6 @@ export default defineConfig({
     "react/iframe-missing-sandbox": "off", // sandbox を付けるとブラウザ内蔵の PDF ビューアが動かない
     "react/react-in-jsx-scope": "off", // 新しい JSX 変換では不要
     "typescript/consistent-return": "off", // tsconfig の noImplicitReturns で検査する
-    "typescript/no-unsafe-type-assertion": "off", // 既存の該当が 100 件以上あるため見送り
     "unicorn/consistent-function-scoping": "off",
     "unicorn/no-array-reverse": "off", // 代わりの toReversed / toSorted は target（ES2022）にない
     "unicorn/no-array-sort": "off",
@@ -124,20 +141,21 @@ export default defineConfig({
         message: NETWORK_MESSAGE,
       })),
     ],
+    "no-restricted-imports": restrictImports(),
     "local/no-disable-directive": "error",
     "local/no-use-effect": "error",
     "local/naming-convention": "error",
+    "no-alert": "error", // 通知はトースト、確認は AlertDialog を使う
 
     // ------------------------------------------------------
     // 堅牢性
     // ------------------------------------------------------
+    "array-callback-return": "error",
     eqeqeq: ["error", "always", { null: "ignore" }],
-    "no-array-constructor": "error",
     "no-case-declarations": "error",
     "no-console": "error",
     "no-empty": "error",
     "no-empty-function": "error",
-    "no-fallthrough": "error",
     "no-irregular-whitespace": [
       "error",
       {
@@ -149,9 +167,9 @@ export default defineConfig({
     ],
     "no-new-func": "error",
     "no-param-reassign": "error",
-    "no-proto": "error",
     "no-prototype-builtins": "error",
-    "no-regex-spaces": "error",
+    "no-self-compare": "error",
+    "no-template-curly-in-string": "error",
     "no-unreachable-loop": "error",
     "no-unused-vars": [
       "error",
@@ -164,21 +182,13 @@ export default defineConfig({
         caughtErrorsIgnorePattern: "^_",
       },
     ],
+    "no-useless-assignment": "error",
     "no-var": "error",
     "prefer-const": "error",
-    "prefer-destructuring": [
-      "error",
-      { array: false, object: true },
-      { enforceForRenamedProperties: false },
-    ],
-    "prefer-rest-params": "error",
-    "prefer-spread": "error",
 
     // ------------------------------------------------------
-    // TypeScript（typescript-eslint の strict / stylistic 相当）
+    // TypeScript（型の抜け穴と、非同期処理のエラーの見落としを防ぐ）
     // ------------------------------------------------------
-    "typescript/adjacent-overload-signatures": "error",
-    "typescript/array-type": "error",
     "typescript/ban-ts-comment": [
       "error",
       {
@@ -189,10 +199,6 @@ export default defineConfig({
         minimumDescriptionLength: 10,
       },
     ],
-    "typescript/ban-tslint-comment": "error",
-    "typescript/class-literal-property-style": "error",
-    "typescript/consistent-generic-constructors": "error",
-    "typescript/consistent-indexed-object-style": "error",
     "typescript/consistent-type-assertions": [
       "error",
       { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
@@ -202,7 +208,6 @@ export default defineConfig({
       "error",
       { prefer: "type-imports", fixStyle: "inline-type-imports" },
     ],
-    "typescript/dot-notation": "error",
     "typescript/method-signature-style": ["error", "property"],
     "typescript/no-confusing-void-expression": [
       "error",
@@ -216,24 +221,21 @@ export default defineConfig({
       "error",
       { ignoreVoid: true, ignoreIIFE: false },
     ],
-    "typescript/no-inferrable-types": "error",
     "typescript/no-invalid-void-type": "error",
     "typescript/no-misused-promises": [
       "error",
       {
         checksConditionals: true,
         checksVoidReturn: {
-          // 非同期のイベントハンドラとコールバックは許可する
+          // JSX のイベントハンドラだけは、async 関数をそのまま渡すことを許可する
           attributes: false,
-          arguments: false,
+          arguments: true,
           properties: true,
           returns: true,
           variables: true,
         },
       },
     ],
-    "typescript/no-mixed-enums": "error",
-    "typescript/no-namespace": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-require-imports": "error",
     "typescript/no-unnecessary-condition": [
@@ -246,25 +248,14 @@ export default defineConfig({
     "typescript/no-unsafe-function-type": "error",
     "typescript/no-unsafe-member-access": "error",
     "typescript/no-unsafe-return": "error",
-    "typescript/non-nullable-type-assertion-style": "error",
     "typescript/only-throw-error": "error",
-    "typescript/prefer-find": "error",
-    "typescript/prefer-for-of": "error",
-    "typescript/prefer-function-type": "error",
-    "typescript/prefer-includes": "error",
-    "typescript/prefer-literal-enum-member": "error",
     "typescript/prefer-nullish-coalescing": [
       "error",
       { ignorePrimitives: { string: true, number: true, boolean: true } },
     ],
     "typescript/prefer-optional-chain": "error",
     "typescript/prefer-promise-reject-errors": "error",
-    "typescript/prefer-reduce-type-parameter": "error",
-    "typescript/prefer-regexp-exec": "error",
-    "typescript/prefer-return-this-type": "error",
-    "typescript/prefer-string-starts-ends-with": "error",
     "typescript/promise-function-async": "error",
-    "typescript/related-getter-setter-pairs": "error",
     "typescript/require-await": "error",
     "typescript/restrict-plus-operands": [
       "error",
@@ -301,7 +292,6 @@ export default defineConfig({
       },
     ],
     "typescript/switch-exhaustiveness-check": "error",
-    "typescript/unified-signatures": "error",
     "typescript/use-unknown-in-catch-callback-variable": "error",
 
     // ------------------------------------------------------
@@ -324,20 +314,11 @@ export default defineConfig({
     "jsx-a11y/label-has-associated-control": ["error", { depth: 4 }],
 
     // ------------------------------------------------------
-    // React / Next.js
+    // React（Hooks の依存配列・React Compiler・Next.js の規則は correctness で有効）
     // ------------------------------------------------------
-    "nextjs/no-css-tags": "error",
-    "nextjs/no-html-link-for-pages": "error",
-    "nextjs/no-img-element": "error",
-    "nextjs/no-sync-scripts": "error",
     "react/button-has-type": "error",
-    "react/display-name": "error",
-    "react/exhaustive-deps": "error",
-    "react/jsx-boolean-value": ["error", "never"],
-    "react/jsx-curly-brace-presence": [
-      "error",
-      { props: "never", children: "never" },
-    ],
+    "react/checked-requires-onchange-or-readonly": "error",
+    "react/jsx-no-constructed-context-values": "error",
     "react/jsx-key": [
       "error",
       {
@@ -347,23 +328,12 @@ export default defineConfig({
       },
     ],
     "react/jsx-no-target-blank": ["error", { enforceDynamicLinks: "always" }],
-    "react/jsx-no-useless-fragment": ["error", { allowExpressions: true }],
     "react/no-array-index-key": "error",
     "react/no-danger": "error",
-    "react/no-unescaped-entities": "error",
+    "react/no-deriving-state-in-effects": "error",
+    "react/no-object-type-as-default-prop": "error",
+    "react/no-unknown-property": "error",
     "react/rules-of-hooks": "error",
-    "react/self-closing-comp": "error",
-    // React Compiler の規則（メモ化が壊れる書き方・レンダー中の副作用を検出する）
-    "react/error-boundaries": "error",
-    "react/immutability": "error",
-    "react/incompatible-library": "error",
-    "react/preserve-manual-memoization": "error",
-    "react/purity": "error",
-    "react/refs": "error",
-    "react/set-state-in-effect": "error",
-    "react/set-state-in-render": "error",
-    "react/static-components": "error",
-    "react/use-memo": "error",
   },
 
   overrides: [
@@ -373,7 +343,6 @@ export default defineConfig({
     {
       files: [TS_FILES],
       rules: {
-        "jsdoc-js/check-syntax": "error",
         "jsdoc-js/check-tag-names": [
           "error",
           {
@@ -410,7 +379,7 @@ export default defineConfig({
     {
       files: ["apps/*/src/**/*.{ts,tsx}"],
       rules: {
-        "no-restricted-imports": restrictBarrels(
+        "no-restricted-imports": restrictImports(
           "@rehab-grid/core",
           "@rehab-grid/ui",
           "@rehab-grid/pages"
@@ -425,7 +394,7 @@ export default defineConfig({
         "packages/pages/src/index.ts",
       ],
       rules: {
-        "no-restricted-imports": restrictBarrels(
+        "no-restricted-imports": restrictImports(
           "@rehab-grid/core",
           "@rehab-grid/ui"
         ),
@@ -433,7 +402,7 @@ export default defineConfig({
     },
     {
       files: ["packages/ui/src/**/*.{ts,tsx}"],
-      rules: { "no-restricted-imports": restrictBarrels("@rehab-grid/core") },
+      rules: { "no-restricted-imports": restrictImports("@rehab-grid/core") },
     },
 
     // ------------------------------------------------------
@@ -493,47 +462,24 @@ export default defineConfig({
         "import/no-default-export": "off",
         "jsdoc-js/require-jsdoc": "off",
         "local/no-use-effect": "off",
-        "no-console": "off",
         "no-empty-function": "off",
         "no-restricted-globals": "off",
         "no-restricted-properties": "off",
-        "typescript/no-explicit-any": "off",
         "typescript/no-non-null-assertion": "off",
-        "typescript/no-unsafe-argument": "off",
-        "typescript/no-unsafe-assignment": "off",
-        "typescript/no-unsafe-call": "off",
-        "typescript/no-unsafe-member-access": "off",
-        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-assignment": "off", // expect.any() などの戻り値が any
+        "typescript/no-unsafe-type-assertion": "off", // モックは必要な項目だけを作る
         "typescript/strict-boolean-expressions": "off",
-        "typescript/unbound-method": "off",
-        "vitest/no-conditional-expect": "off", // 検証用ヘルパーの中の分岐を誤検出する
-        "vitest/require-mock-type-parameters": "off",
-        "vitest/require-to-throw-message": "off",
+        "typescript/unbound-method": "off", // expect(obj.method) を誤検出する
+        "vitest/require-mock-type-parameters": "off", // vi.fn() の型は代入先で決まる
 
         "vitest/consistent-test-it": [
           "error",
           { fn: "test", withinDescribe: "it" },
         ],
-        "vitest/expect-expect": "error",
-        "vitest/no-commented-out-tests": "error",
-        "vitest/no-disabled-tests": "error",
-        "vitest/no-focused-tests": "error",
         "vitest/no-identical-title": "error",
-        "vitest/no-import-node-test": "error",
-        "vitest/no-interpolation-in-snapshots": "error",
-        "vitest/no-mocks-import": "error",
-        "vitest/no-standalone-expect": "error",
         "vitest/no-unneeded-async-expect-function": "error",
         "vitest/prefer-called-exactly-once-with": "error",
-        "vitest/prefer-to-be": "error",
-        "vitest/prefer-to-be-falsy": "error",
-        "vitest/prefer-to-be-truthy": "error",
         "vitest/prefer-to-have-length": "error",
-        "vitest/require-local-test-context-for-concurrent-snapshots": "error",
-        "vitest/valid-describe-callback": "error",
-        "vitest/valid-expect": "error",
-        "vitest/valid-expect-in-promise": "error",
-        "vitest/valid-title": "error",
 
         "testing-library/await-async-events": [
           "error",
@@ -557,7 +503,6 @@ export default defineConfig({
         "testing-library/no-unnecessary-act": "error",
         "testing-library/no-wait-for-multiple-assertions": "error",
         "testing-library/no-wait-for-side-effects": "error",
-        "testing-library/no-wait-for-snapshot": "error",
         "testing-library/prefer-find-by": "error",
         "testing-library/prefer-presence-queries": "error",
         "testing-library/prefer-query-by-disappearance": "error",

@@ -290,7 +290,10 @@ export const SortableCard = memo(function SortableCardImpl({
       // 画像ライブラリからのドラッグ以外（OS のファイルなど）はキャンバスに任せる
       if (!e.dataTransfer.types.includes(IMAGE_DRAG_TYPE)) return;
       // カード内の子要素間を移動しただけの場合は何もしない（ちらつき防止）
-      if (e.currentTarget.contains(e.relatedTarget as Node)) {
+      if (
+        e.relatedTarget instanceof Node &&
+        e.currentTarget.contains(e.relatedTarget)
+      ) {
         return;
       }
       e.preventDefault();

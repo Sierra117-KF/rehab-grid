@@ -1,12 +1,20 @@
 import { downloadBlob } from "@rehab-grid/core/utils/download";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockInstance,
+  vi,
+} from "vitest";
 
 describe("downloadBlob", () => {
   const mockObjectUrl = "blob:http://localhost:3000/mock-object-url";
 
-  let createObjectURLSpy: ReturnType<typeof vi.spyOn>;
-  let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>;
-  let clickSpy: ReturnType<typeof vi.spyOn>;
+  let createObjectURLSpy: MockInstance<typeof URL.createObjectURL>;
+  let revokeObjectURLSpy: MockInstance<typeof URL.revokeObjectURL>;
+  let clickSpy: MockInstance<HTMLAnchorElement["click"]>;
 
   beforeEach(() => {
     // URL APIのモック
